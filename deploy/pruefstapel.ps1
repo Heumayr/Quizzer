@@ -9,8 +9,9 @@
 #   ./pruefstapel.ps1 weg      anhalten und Daten loeschen
 #   ./pruefstapel.ps1 status   Container und /version
 #   ./pruefstapel.ps1 absender echte Absenderadresse hinter dem Tunnel pruefen (M36 A3)
+#   ./pruefstapel.ps1 code     aktueller Zwei-Faktor-Code des Pruef-Admins, fuer die Anmeldung im WPF (M38)
 param(
-    [Parameter(Mandatory)][ValidateSet('up', 'smoke', 'down', 'weg', 'status', 'absender')][string]$Befehl,
+    [Parameter(Mandatory)][ValidateSet('up', 'smoke', 'down', 'weg', 'status', 'absender', 'code')][string]$Befehl,
     # Nur fuer smoke. Die Domain steht bewusst nicht im Repo (F-M36-01), deshalb als Parameter.
     [string]$Tunnel
 )
@@ -41,6 +42,22 @@ if (-not (Test-Path $envDatei)) {
 }
 
 $adresse = "https://127.0.0.1:$port"
+
+# TOTP nach RFC 6238 wie Quizzer.Server/Auth/Totp.cs (HMAC-SHA1, 30 s, 6 Ziffern). Geprueft am
+# 2026-11-29 gegen alle sechs Werte aus RFC 6238 Anhang B.
+function TotpCode([string]$base32, [long]$unix) {
+    $alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
+    $bits = -join ($base32.ToUpperInvariant().TrimEnd('=').ToCharArray() | ForEach-Object {
+            $i = $alphabet.IndexOf($_); if ($i -lt 0) { throw 'Der Schluessel in .pruef-totp ist kein Base32.' }
+            [Convert]::ToString($i, 2).PadLeft(5, '0') })
+    $schluessel = [byte[]](0..([math]::Floor($bits.Length / 8) - 1) | ForEach-Object { [Convert]::ToByte($bits.Substring($_ * 8, 8), 2) })
+    $zaehler = [BitConverter]::GetBytes([long][math]::Floor($unix / 30))
+    if ([BitConverter]::IsLittleEndian) { [Array]::Reverse($zaehler) }
+    $hash = [System.Security.Cryptography.HMACSHA1]::HashData($schluessel, $zaehler)
+    $o = $hash[19] -band 0xF
+    $wert = (([int]$hash[$o] -band 0x7F) -shl 24) -bor ([int]$hash[$o + 1] -shl 16) -bor ([int]$hash[$o + 2] -shl 8) -bor [int]$hash[$o + 3]
+    return '{0:D6}' -f ($wert % 1000000)
+}
 
 # Fehlanmeldungen mit einem erfundenen Namen (keine Kontosperre), gesendet aus dem Netz edge des
 # Pruefstapels von Adresse $von, mit Cf-Connecting-Ip $cfIp. Liefert die Statuscodes.
@@ -83,6 +100,13 @@ switch ($Befehl) {
             $tunnelB[0] -eq '401' -and $fremd[0] -eq '401' -and $lokal -eq '401'
         if (-not $gut) { Write-Host 'ROT: Die API trennt die Absender nicht wie erwartet.'; exit 1 }
         Write-Host 'GRUEN: echte Absenderadresse nur vom Tunnel, je Absender eine eigene Bremse.'
+    }
+    'code' {
+        # Den Zwei-Faktor des Pruef-Admins hat der Rauchtest eingerichtet; der Schluessel steht nur in .pruef-totp.
+        if (-not (Test-Path $totpDatei)) { throw 'Der Pruef-Admin hat noch keinen Zwei-Faktor - zuerst ./pruefstapel.ps1 smoke.' }
+        $jetzt = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+        # Der Server nimmt auch den Code des vorigen Zeitschritts (Totp.Window = 1): gut 30 s mehr Zeit.
+        Write-Host ("Code: {0}  - gilt noch etwa {1} s" -f (TotpCode (Get-Content $totpDatei -TotalCount 1).Trim() $jetzt), (60 - $jetzt % 30))
     }
     'smoke' {
         $env:QUIZZER_E2E_USER = Wert 'QUIZZER_ADMIN_USER'

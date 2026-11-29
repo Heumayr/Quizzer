@@ -146,6 +146,7 @@ Spiele haben, sondern gegen einen **Prüfstapel mit Wegwerfdaten** (M36 A1):
 ./pruefstapel.ps1 smoke -Tunnel https://quizzer.<domain>  # dasselbe über den Cloudflare Tunnel (M36 A10)
 ./pruefstapel.ps1 status  # Container und /version
 ./pruefstapel.ps1 absender  # echte Absenderadresse hinter dem Tunnel (M36 A3), mit hartem Ergebnis
+./pruefstapel.ps1 code    # Zwei-Faktor-Code des Prüf-Admins für die Anmeldung im WPF (aus .pruef-totp)
 ./pruefstapel.ps1 weg     # anhalten und Daten löschen (down: nur anhalten)
 ```
 
