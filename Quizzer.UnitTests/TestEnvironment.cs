@@ -24,6 +24,9 @@ namespace Quizzer.UnitTests
         /// <summary>Wohin die Testfenster ihre Plätze schreiben (P12-3): neben die Testausgabe, zu Beginn jedes Laufs geleert.</summary>
         public static string FensterplatzOrdner { get; } = System.IO.Path.Combine(AppContext.BaseDirectory, "Fensterplaetze");
 
+        /// <summary>Wohin settings.json im Testlauf geht (M39) - nie in %APPDATA%\Quizzer des Nutzers.</summary>
+        public static string EinstellungsOrdner { get; } = System.IO.Path.Combine(AppContext.BaseDirectory, "Einstellungen");
+
         /// <summary>Ausnahmen, die der ExceptionManager waehrend eines Tests aufgefangen hat.</summary>
         public static List<Exception> SwallowedExceptions { get; } = new();
 
@@ -51,6 +54,13 @@ namespace Quizzer.UnitTests
                 System.IO.Directory.Delete(FensterplatzOrdner, recursive: true);
 
             WindowPlacementStore.UseFolderForTests(FensterplatzOrdner);
+
+            // Dasselbe fuer die Einstellungen (M39): der Anmeldeweg schreibt „Anmeldung merken" -
+            // als Vorgabe fuer den ganzen Lauf, damit UseFolderForTests(null) nicht zurueck zum Nutzer fuehrt.
+            if (System.IO.Directory.Exists(EinstellungsOrdner))
+                System.IO.Directory.Delete(EinstellungsOrdner, recursive: true);
+
+            UserSettings.UseFolderAsDefaultForTests(EinstellungsOrdner);
 
             // Kein Buzzer-Ton und kein Gong aus dem Testlauf - und keine Abhaengigkeit von der
             // settings.json des Rechners, auf dem er laeuft.

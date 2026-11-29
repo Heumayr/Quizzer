@@ -38,7 +38,8 @@ namespace Quizzer.DataModels
             bool ScoresLeft = false,
             bool Animationen = true,
             bool Toene = true,
-            VorbelegungWerte? Vorbelegung = null);
+            VorbelegungWerte? Vorbelegung = null,
+            bool RememberSignIn = false);
 
         /// <summary>
         /// Womit eine neue Frage beginnt - Typ, Kategorie, Punkte der zuletzt gespeicherten
@@ -53,6 +54,8 @@ namespace Quizzer.DataModels
 
         private static string? folderOverride;
 
+        private static string? folderDefaultForTests;
+
         /// <summary>
         /// Der Ordner, in dem die Datei liegt - er gehört dem angemeldeten Windows-Nutzer.
         /// <para>
@@ -61,11 +64,17 @@ namespace Quizzer.DataModels
         /// startet.
         /// </para>
         /// </summary>
-        public static string Folder => folderOverride ?? Path.Combine(
+        public static string Folder => folderOverride ?? folderDefaultForTests ?? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Quizzer");
 
         /// <summary>Nur für Tests: lenkt die Ablage in einen Wegwerfordner um.</summary>
         internal static void UseFolderForTests(string? ordner) => folderOverride = ordner;
+
+        /// <summary>
+        /// Nur für Tests: der Ordner für den ganzen Lauf - auch nach <see cref="UseFolderForTests"/>(null).
+        /// Seit M39 schreibt der Anmeldeweg; ohne das träfe ein Test die echte Datei des Nutzers.
+        /// </summary>
+        internal static void UseFolderAsDefaultForTests(string? ordner) => folderDefaultForTests = ordner;
 
         /// <summary>Die Datei selbst.</summary>
         public static string FilePath => Path.Combine(Folder, "settings.json");
@@ -169,6 +178,21 @@ namespace Quizzer.DataModels
             Directory.CreateDirectory(Folder);
 
             var werte = Load() with { ScoresLeft = scoresLeft };
+
+            File.WriteAllText(
+                FilePath,
+                JsonSerializer.Serialize(werte, new JsonSerializerOptions { WriteIndented = true }));
+        }
+
+        /// <summary>
+        /// Merkt sich „Anmeldung merken" (M39): beim Start mit dem DPAPI-geschützten
+        /// Erneuerungsschlüssel anmelden statt zu fragen. Ein Kennwort wird nie gespeichert.
+        /// </summary>
+        public static void SaveRememberSignIn(bool merken)
+        {
+            Directory.CreateDirectory(Folder);
+
+            var werte = Load() with { RememberSignIn = merken };
 
             File.WriteAllText(
                 FilePath,

@@ -291,6 +291,9 @@ namespace Quizzer.Server
             Account = null;
             Sync = null;
             IsOffline = false;
+
+            // Abmelden heisst vergessen (M39): der naechste Start fragt wieder, bis jemand den Haken neu setzt.
+            UserSettings.SaveRememberSignIn(false);
         }
 
         /// <summary>Vor dem Beenden: noch Offenes schicken, aber nicht ewig warten.</summary>

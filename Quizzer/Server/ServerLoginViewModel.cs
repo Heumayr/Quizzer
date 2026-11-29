@@ -93,6 +93,7 @@ namespace Quizzer.Server
         protected override async Task OnloadAsync()
         {
             UserName = UserSettings.Load().LastUserName ?? string.Empty;
+            RememberSignIn = UserSettings.Load().RememberSignIn;
 
             QuizzerApiClient api;
             try
@@ -107,12 +108,10 @@ namespace Quizzer.Server
                 return;
             }
 
-            // M28 „immer fragen": kein Selbst-Anmelden mehr mit dem gemerkten Erneuerungsschluessel -
-            // der dient nur noch dem Offline-Start und der Wiederverbindung. Hier wird bloss
-            // nachgesehen, ob der Server da ist, damit „Ohne Server weiterarbeiten" am Spielort ohne
-            // Netz gleich dasteht und nicht erst nach einem vergeblichen Anmelden. Ohne Busy: das
-            // Formular bleibt bedienbar, auch wenn die Suche dauert.
+            // Erst nachsehen, ob der Server da ist (Offline-Knopf, neue Version) - ohne Busy, das Formular
+            // bleibt bedienbar. Selbst anmelden nur mit „Anmeldung merken" (M39), sonst M28 „immer fragen".
             await ProbeAsync(api);
+            await TryAutoSignInAsync(api);
         }
 
         /// <summary>Ist der Server da - und hat er ein neueres Paket (M36 A7)? Getrennt, damit Tests es ohne Einstellungen erreichen.</summary>
@@ -165,7 +164,8 @@ namespace Quizzer.Server
 
                 Password = string.Empty;
                 Code = string.Empty;
-                await CompleteAsync(ServerSession.Api);
+                UserSettings.SaveRememberSignIn(RememberSignIn);
+                await FinishAsync(ServerSession.Api);
             }
             catch (TotpRequiredException ex)
             {

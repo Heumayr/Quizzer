@@ -44,6 +44,9 @@
                              ToolTip="Sechs Ziffern aus der App auf deinem Handy - oder einer deiner Wiederherstellungscodes." />
                 </StackPanel>
 
+                <CheckBox Content="Anmeldung merken" IsChecked="{Binding RememberSignIn}" Margin="0,12,0,0"
+                          ToolTip="Beim nächsten Start ohne Kennwort anmelden. Gespeichert wird kein Kennwort, sondern ein verschlüsselter Schlüssel, den nur dein Windows-Konto lesen kann. „Abmelden“ im Hauptfenster hebt es wieder auf." />
+
                 <TextBlock Text="{Binding Error}" Visibility="{Binding ErrorVisibility}"
                            Foreground="#FF8A80" Margin="0,10,0,0" TextWrapping="Wrap" />
 

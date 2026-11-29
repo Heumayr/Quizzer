@@ -827,7 +827,9 @@ Kontosperre je Konto wirkt unabhängig davon.</p>
     SmartScreen-Warnung („Weitere Informationen" → „Trotzdem ausführen"): das Programm ist nicht signiert.</li>
   <li>Mit dem Konto anmelden, das du in der Kontenverwaltung angelegt hast, und das Kennwort ändern — <strong>eines, das
     der Freund nirgends sonst benutzt</strong>. Ohne vorbelegte Adresse vorher unter <em>Einstellungen → Server</em>
-    <code>https://quizzer.&lt;deine-domain&gt;</code> oder die Tailscale-Adresse eintragen.</li>
+    <code>https://quizzer.&lt;deine-domain&gt;</code> oder die Tailscale-Adresse eintragen. Mit <em>Anmeldung merken</em>
+    (M39) meldet sich das Programm beim nächsten Start selbst an — gespeichert wird kein Kennwort, sondern ein
+    DPAPI-verschlüsselter Schlüssel, 14 Tage ab der letzten Nutzung gültig; <em>Abmelden</em> hebt es auf.</li>
   <li><strong>Jede weitere Version kommt über den Server:</strong> Liegt ein neueres Paket bereit, bietet das
     Anmeldefenster „Neue Version verfügbar" an — auch dann, wenn der Server das alte Programm schon abweist. Die neue
     Version landet in <code>%LOCALAPPDATA%\Quizzer\app\</code>; die erste Installation startet sie künftig von selbst.</li>
