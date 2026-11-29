@@ -235,7 +235,12 @@ bietet ein neueres Paket an, auch wenn der Server das Programm als zu alt abweis
 
 ```powershell
 .\wpf-paket.ps1 -Bereitstellen                    # Betriebsstapel; Prüfstapel: -Projekt quizzer-pruef
+.\wpf-paket.ps1 -ServerUrl https://quizzer.<domain>  # zum Weitergeben: startet gleich im Servermodus (M38)
 ```
+
+`-ServerUrl` legt `server-vorgabe.json` neben `Quizzer.exe`; das WPF übernimmt die Adresse beim Start,
+solange keine eingetragen ist (`ServerPresetUnitTests`). Beim Freund braucht es zusätzlich **SQL Server
+Express LocalDB** - die Zwischendatenbank des Servermodus liegt dort (`Installation.html`).
 
 Das Paket liegt dann als `client/Quizzer-<Version>.zip` im Medien-Volume; ältere dort werden
 entfernt. Installiert wird nach `%LOCALAPPDATA%\Quizzer\app\<Version>\`, und die erste

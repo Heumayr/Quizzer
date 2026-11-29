@@ -813,15 +813,21 @@ Kontosperre je Konto wirkt unabhängig davon.</p>
 
 <h3>Das WPF für die Freunde</h3>
 <ol>
-  <li><strong>Paket bauen und bereitstellen:</strong> <code>.\wpf-paket.ps1 -Bereitstellen</code> — baut das WPF
-    eigenständig (kein .NET beim Freund nötig, rund 105 MB), legt es nach <code>deploy\pakete\</code> und in den
-    laufenden Betriebsstapel. Die lokale <code>appsettings.json</code> bleibt draußen.</li>
+  <li><strong>Paket bauen und bereitstellen:</strong> <code>.\wpf-paket.ps1 -Bereitstellen -ServerUrl https://quizzer.&lt;deine-domain&gt;</code>
+    — baut das WPF eigenständig (kein .NET beim Freund nötig, rund 105 MB), legt es nach <code>deploy\pakete\</code> und in den
+    laufenden Betriebsstapel. Die lokale <code>appsettings.json</code> bleibt draußen. <code>-ServerUrl</code> belegt die
+    Serveradresse vor (<code>server-vorgabe.json</code> neben <code>Quizzer.exe</code>, M38): das Paket startet beim Freund
+    gleich mit dem Anmeldefenster. Eine schon eingetragene Adresse gewinnt immer. Ohne <code>-ServerUrl</code> startet es im Einzelbetrieb.</li>
+  <li><strong>Voraussetzung beim Freund: SQL Server Express LocalDB.</strong> Auch im Servermodus legt das WPF seine
+    Zwischendatenbank (<code>Quizzer_Server_…</code>) dort an; das Paket bringt LocalDB nicht mit. Installiert wird sie über das
+    Installationsprogramm von SQL Server Express („Medien herunterladen" → LocalDB). <em>Was das WPF ohne LocalDB meldet, ist
+    UNVERIFIZIERT - auf diesem Rechner ist LocalDB installiert.</em></li>
   <li><strong>Erste Installation:</strong> die ZIP aus <code>deploy\pakete\</code> weitergeben (USB-Stick, Cloud-Ordner);
     beim Freund entpacken und <code>Quizzer.exe</code> starten. Windows zeigt beim ersten Start eine
     SmartScreen-Warnung („Weitere Informationen" → „Trotzdem ausführen"): das Programm ist nicht signiert.</li>
-  <li>Im Anmeldefenster unter <em>Einstellungen → Server</em> die Adresse eintragen
-    (<code>https://quizzer.&lt;deine-domain&gt;</code> oder die Tailscale-Adresse), mit dem Konto anmelden, das du in der
-    Kontenverwaltung angelegt hast, und das Kennwort ändern — <strong>eines, das der Freund nirgends sonst benutzt</strong>.</li>
+  <li>Mit dem Konto anmelden, das du in der Kontenverwaltung angelegt hast, und das Kennwort ändern — <strong>eines, das
+    der Freund nirgends sonst benutzt</strong>. Ohne vorbelegte Adresse vorher unter <em>Einstellungen → Server</em>
+    <code>https://quizzer.&lt;deine-domain&gt;</code> oder die Tailscale-Adresse eintragen.</li>
   <li><strong>Jede weitere Version kommt über den Server:</strong> Liegt ein neueres Paket bereit, bietet das
     Anmeldefenster „Neue Version verfügbar" an — auch dann, wenn der Server das alte Programm schon abweist. Die neue
     Version landet in <code>%LOCALAPPDATA%\Quizzer\app\</code>; die erste Installation startet sie künftig von selbst.</li>

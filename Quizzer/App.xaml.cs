@@ -30,6 +30,9 @@ namespace Quizzer
 
             Settings.LoadSettings();
 
+            // M38: ein weitergegebenes Paket bringt die Serveradresse mit - nur ohne eingetragene.
+            Server.ServerPreset.ApplyIfUnset();
+
             // Die Werte des Nutzers ueber die ausgelieferten Vorgaben. Ausdruecklich hier und
             // nicht in LoadSettings: DataContext laedt die Einstellungen ebenfalls, und ein
             // Testlauf, der dabei die Werte des Nutzers erwischt, schreibt in dessen echte

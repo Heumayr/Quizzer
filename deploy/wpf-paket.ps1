@@ -5,6 +5,10 @@
 #
 #   ./wpf-paket.ps1                                        nur bauen
 #   ./wpf-paket.ps1 -Bereitstellen [-Projekt quizzer-pruef] bauen und in den laufenden Stapel legen
+#   ./wpf-paket.ps1 -ServerUrl https://quizzer.<domain>    mit vorbelegter Serveradresse (M38)
+#
+# -ServerUrl legt server-vorgabe.json neben Quizzer.exe: das WPF startet damit gleich im Servermodus,
+# solange beim Freund keine Adresse eingetragen ist. Die Domain kommt als Parameter, nie ins Repo.
 #
 # Die Paketversion (yyyyMMdd-HHmm-<Commit>, UTC) steht in der Assembly; nur damit kennt das WPF
 # seine eigene. Ein Bau ohne sie ist ein Entwicklungsbau und bietet nie eine Aktualisierung an.
@@ -14,7 +18,9 @@
 # 2026-11-16, ohne diesen Schritt war sie im Paket.
 param(
     [switch]$Bereitstellen,
-    [ValidateSet('quizzer', 'quizzer-pruef')][string]$Projekt = 'quizzer'
+    [ValidateSet('quizzer', 'quizzer-pruef')][string]$Projekt = 'quizzer',
+    # Nur die Adresse, ohne Pfad - das WPF haengt /api/v1/ selbst an.
+    [ValidatePattern('^https://[^/\s]+/?$')][string]$ServerUrl
 )
 
 $ErrorActionPreference = 'Stop'
@@ -38,6 +44,12 @@ if ($gelesen -ne $version) { throw "Paketversion nicht in Quizzer.dll: erwartet 
 $lokal = @(Get-ChildItem $ordner -Recurse -Filter 'appsettings*.json')
 $lokal | Remove-Item
 Write-Host "Entfernt: $($lokal.Count) lokale Einstellungsdatei(en)."
+
+if ($ServerUrl) {
+    # Der Name muss zu Quizzer.Server.ServerPreset.FileName passen.
+    @{ ServerUrl = $ServerUrl.TrimEnd('/') } | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $ordner 'server-vorgabe.json')
+    Write-Host "Serveradresse vorbelegt: $($ServerUrl.TrimEnd('/'))"
+}
 
 $zip = "$ordner.zip"
 if (Test-Path $zip) { Remove-Item $zip }
