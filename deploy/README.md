@@ -143,6 +143,7 @@ Spiele haben, sondern gegen einen **Prüfstapel mit Wegwerfdaten** (M36 A1):
 ```powershell
 ./pruefstapel.ps1 up      # bauen und starten; beim ersten Mal entsteht .env.pruef
 ./pruefstapel.ps1 smoke   # StackSmoke gegen https://127.0.0.1:8544
+./pruefstapel.ps1 smoke -Tunnel https://quizzer.<domain>  # dasselbe über den Cloudflare Tunnel (M36 A10)
 ./pruefstapel.ps1 status  # Container und /version
 ./pruefstapel.ps1 absender  # echte Absenderadresse hinter dem Tunnel (M36 A3), mit hartem Ergebnis
 ./pruefstapel.ps1 weg     # anhalten und Daten löschen (down: nur anhalten)
@@ -157,6 +158,12 @@ Braucht PowerShell 7.
 Gemessen 2026-11-15: Prüfstapel neben dem laufenden Betriebsstapel gestartet, StackSmoke grün
 (1/1, 18 s); 22 API-Anfragen an der Tür des Prüfstapels, 0 am Betriebsstapel, dessen API-Abbild
 und Startzeit unverändert.
+
+**Über den Tunnel** (`-Tunnel`, ohne PIN - am Rand gilt das öffentliche Zertifikat): gemessen
+2026-11-29 grün (1/1); alle 30 Anfragen kamen im Caddy-Protokoll vom Tunnel-Container, die längste
+(Snapshot, Push) brauchte 2,2 s - weit unter dem Zeitablauf von Cloudflare (100 s). `-Tunnel`
+verweigert, wenn der Tunnel-Container des Prüfstapels nicht läuft: der Test schreibt, und nach dem
+Umzug hängt der Tunnel am Betriebsstapel.
 
 Von Hand gegen einen anderen Stapel - **nur gegen einen ohne echte Daten**:
 

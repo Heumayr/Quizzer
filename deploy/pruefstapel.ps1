@@ -4,11 +4,16 @@
 #
 #   ./pruefstapel.ps1 up       bauen und starten (legt .env.pruef beim ersten Mal an)
 #   ./pruefstapel.ps1 smoke    StackSmoke gegen den Pruefstapel
+#   ./pruefstapel.ps1 smoke -Tunnel https://quizzer.<domain>   dasselbe ueber den Cloudflare Tunnel (M36 A10)
 #   ./pruefstapel.ps1 down     anhalten, Daten bleiben
 #   ./pruefstapel.ps1 weg      anhalten und Daten loeschen
 #   ./pruefstapel.ps1 status   Container und /version
 #   ./pruefstapel.ps1 absender echte Absenderadresse hinter dem Tunnel pruefen (M36 A3)
-param([Parameter(Mandatory)][ValidateSet('up', 'smoke', 'down', 'weg', 'status', 'absender')][string]$Befehl)
+param(
+    [Parameter(Mandatory)][ValidateSet('up', 'smoke', 'down', 'weg', 'status', 'absender')][string]$Befehl,
+    # Nur fuer smoke. Die Domain steht bewusst nicht im Repo (F-M36-01), deshalb als Parameter.
+    [string]$Tunnel
+)
 
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
@@ -80,10 +85,20 @@ switch ($Befehl) {
         Write-Host 'GRUEN: echte Absenderadresse nur vom Tunnel, je Absender eine eigene Bremse.'
     }
     'smoke' {
-        $env:QUIZZER_E2E_URL = $adresse
         $env:QUIZZER_E2E_USER = Wert 'QUIZZER_ADMIN_USER'
         $env:QUIZZER_E2E_PASSWORD = Wert 'QUIZZER_ADMIN_PASSWORD'
-        $env:QUIZZER_E2E_PIN = (Get-Content certs/server.sha256 -Raw).Trim()
+        if ($Tunnel) {
+            # Der Rauchtest schreibt. Haengt der Tunnel nicht am Pruefstapel, traefe er den Betriebsstapel.
+            $tunnelLaeuft = docker ps -q --filter "name=^$projekt-tunnel-1$" --filter status=running
+            if (-not $tunnelLaeuft) { throw "Der Tunnel laeuft nicht am Pruefstapel ($projekt-tunnel-1) - kein Rauchtest ueber $Tunnel." }
+            $env:QUIZZER_E2E_URL = $Tunnel
+            # Am Rand von Cloudflare gilt ein oeffentliches Zertifikat; ein PIN liesse die Anmeldung scheitern.
+            Remove-Item Env:QUIZZER_E2E_PIN -ErrorAction SilentlyContinue
+        }
+        else {
+            $env:QUIZZER_E2E_URL = $adresse
+            $env:QUIZZER_E2E_PIN = (Get-Content certs/server.sha256 -Raw).Trim()
+        }
         # Der Admin braucht seit M36 A5 Zwei-Faktor; der Rauchtest richtet es beim ersten Lauf ein.
         $env:QUIZZER_E2E_TOTP_FILE = $totpDatei
         dotnet test ../Quizzer.Server.Tests --filter StackSmoke
