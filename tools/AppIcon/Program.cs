@@ -1,8 +1,8 @@
 using SkiaSharp;
 
-// Zeichnet das Quizzer-Icon (M40): ein verzauberter Quiz-Buzzer von der Seite - Bernstein-Kuppel (Okabe-Ito-Orange wie die
-// Telefonseite), goldener Sockel, Nachthimmel. Jede Groesse einzeln gezeichnet, unter 32 px ohne Funken
-// und Fragezeichen. Aufruf: dotnet run --project tools/AppIcon -- <Ausgabeordner>
+// Zeichnet das Quizzer-Icon (M40) im Stil des Spielbretts: Lederplatte im Eisenrahmen mit Messingschrauben
+// wie CellBackground.png, darauf ein gluehendes Fragezeichen in den Glutfarben von Background.png. Jede
+// Groesse einzeln gezeichnet, unter 32 px ohne Funken und Koernung. Aufruf: dotnet run --project tools/AppIcon -- <Ausgabeordner>
 // Danach <Ausgabeordner>/Quizzer.ico nach Quizzer/Quizzer.ico kopieren; vorschau.png zeigt alle Groessen.
 var ziel = args.Length > 0 ? args[0] : "aus";
 Directory.CreateDirectory(ziel);
@@ -27,23 +27,17 @@ Console.WriteLine($"fertig: {bilder.Count} Groessen nach {Path.GetFullPath(ziel)
 
 static class Icon
 {
-    // Fantasy-Fassung (M40, 2026-11-29: „etwas mehr fantasylastig"): ein verzauberter Buzzer - Kuppel als
-    // leuchtender Bernstein, goldener Sockel mit Steinen, Nachthimmel statt grauer Kachel, Funken statt Strichen.
-    static readonly SKColor Nacht1 = SKColor.Parse("#2E1C55");
-    static readonly SKColor Nacht2 = SKColor.Parse("#0C0A1C");
-    static readonly SKColor Rahmen = SKColor.Parse("#B8913A");
-    static readonly SKColor Funke = SKColor.Parse("#FFF2C2");
-    static readonly SKColor Bernstein = SKColor.Parse("#E69F00");  // Okabe-Ito, wie die Telefonseite
-    static readonly SKColor BernsteinHell = SKColor.Parse("#FFF0B8");
-    static readonly SKColor BernsteinMitte = SKColor.Parse("#FFC233");
-    static readonly SKColor BernsteinDunkel = SKColor.Parse("#9A5800");
-    static readonly SKColor Gold1 = SKColor.Parse("#5C3D0E");
-    static readonly SKColor Gold2 = SKColor.Parse("#F0CD6A");
-    static readonly SKColor Stein = SKColor.Parse("#9D6BFF");
-    static readonly SKColor Schrift = SKColor.Parse("#2A1746");
-
-    // Alle Masse auf einer 256er-Flaeche. Sockel oben bei y=176, Kuppel darauf.
-    const float Mx = 128, Oben = 176, SockelRx = 92, SockelRy = 22, SockelH = 30, KuppelR = 70;
+    // Im Stil des Spielbretts (M40, 2026-11-29: „orientieren am fantasyhintergrund meines original spiels"):
+    // die Zellenplatte aus CellBackground.png - Leder in dunklem Eisenrahmen mit Messingschrauben - und darauf
+    // ein glühendes Fragezeichen in den Glutfarben von Background.png. Nachgezeichnet, nicht eingebettet.
+    static readonly SKColor Eisen1 = SKColor.Parse("#2B221C");
+    static readonly SKColor Eisen2 = SKColor.Parse("#0E0A08");
+    static readonly SKColor Leder1 = SKColor.Parse("#7A4A2C");
+    static readonly SKColor Leder2 = SKColor.Parse("#2A170E");
+    static readonly SKColor Glut1 = SKColor.Parse("#FFF1B0");
+    static readonly SKColor Glut2 = SKColor.Parse("#FFA236");
+    static readonly SKColor Glut3 = SKColor.Parse("#C2410C");
+    static readonly SKColor Funke = SKColor.Parse("#FF8A2A");
 
     public static void Zeichne(SKCanvas c, int groesse)
     {
@@ -51,134 +45,140 @@ static class Icon
         c.Clear(SKColors.Transparent);
         c.Scale(k);
 
-        Kachel(c, k, groesse);
+        Rahmen(c, groesse);
+        Platte(c, groesse);
 
+        if (groesse >= 128)
+            FerneFragezeichen(c);
         if (groesse >= 32)
             Funken(c, groesse);
-        else
-        {
-            // Ohne Funken stuende der Knopf klein in der unteren Haelfte: mittig setzen und groesser.
-            c.Translate(Mx, 128);
-            c.Scale(1.17f);
-            c.Translate(-Mx, -167);
-        }
-
-        if (groesse >= 24)
-            Schein(c);
-
-        Sockel(c, groesse);
-        Kuppel(c, groesse);
-    }
-
-    static void Kachel(SKCanvas c, float k, int groesse)
-    {
-        var kachel = new SKRoundRect(new SKRect(6, 6, 250, 250), 54, 54);
-        using (var f = new SKPaint { IsAntialias = true })
-        {
-            f.Shader = SKShader.CreateRadialGradient(new SKPoint(128, 60), 260, [Nacht1, Nacht2], SKShaderTileMode.Clamp);
-            c.DrawRoundRect(kachel, f);
-        }
-
-        // Ein paar Sterne im Hintergrund - erst ab 48 px, darunter waeren sie Rauschen.
-        if (groesse >= 48)
-        {
-            using var stern = new SKPaint { IsAntialias = true };
-            foreach (var (x, y, r, a) in new[] { (40f, 46f, 2.2f, 200), (214f, 40f, 2.6f, 220), (30f, 120f, 1.6f, 150), (226f, 128f, 1.8f, 160), (92f, 26f, 1.4f, 140), (170f, 24f, 1.5f, 150) })
-            {
-                stern.Color = Funke.WithAlpha((byte)a);
-                c.DrawCircle(x, y, r, stern);
-            }
-        }
-
-        using var rand = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Stroke, Color = Rahmen.WithAlpha(200), StrokeWidth = Math.Max(5f, 1f / k) };
-        c.DrawRoundRect(kachel, rand);
-    }
-
-    static void Schein(SKCanvas c)
-    {
-        // Das Leuchten der Kuppel auf dem Nachthimmel.
-        using var f = new SKPaint { IsAntialias = true };
-        f.Shader = SKShader.CreateRadialGradient(new SKPoint(Mx, Oben - 30), 120,
-            [Bernstein.WithAlpha(150), Bernstein.WithAlpha(40), Bernstein.WithAlpha(0)], [0f, 0.55f, 1f], SKShaderTileMode.Clamp);
-        c.DrawCircle(Mx, Oben - 30, 120, f);
-    }
-
-    static void Sockel(SKCanvas c, int groesse)
-    {
-        // Goldener Zylinder: Mantel mit Licht in der Mitte, oben eine hellere Ellipse.
-        using var mantel = new SKPaint { IsAntialias = true };
-        mantel.Shader = SKShader.CreateLinearGradient(new SKPoint(Mx - SockelRx, 0), new SKPoint(Mx + SockelRx, 0),
-            [Gold1, Gold2, Gold1], [0f, 0.42f, 1f], SKShaderTileMode.Clamp);
-        c.DrawOval(new SKRect(Mx - SockelRx, Oben + SockelH - SockelRy, Mx + SockelRx, Oben + SockelH + SockelRy), mantel);
-        c.DrawRect(new SKRect(Mx - SockelRx, Oben, Mx + SockelRx, Oben + SockelH), mantel);
-        using var deckel = new SKPaint { IsAntialias = true, Color = SKColor.Parse("#F6DB8C") };
-        c.DrawOval(new SKRect(Mx - SockelRx, Oben - SockelRy, Mx + SockelRx, Oben + SockelRy), deckel);
-
-        // Steine im Band - erst ab 64 px.
         if (groesse >= 64)
-        {
-            using var stein = new SKPaint { IsAntialias = true };
-            foreach (var dx in new[] { -60f, -30f, 0f, 30f, 60f })
-            {
-                // Auf der Rundung: aussen etwas tiefer, wie die untere Ellipse.
-                var y = Oben + SockelH / 2 + 8 + (float)(SockelRy * (1 - Math.Sqrt(1 - Math.Pow(dx / SockelRx, 2))) * -0.6);
-                stein.Shader = SKShader.CreateRadialGradient(new SKPoint(Mx + dx - 2, y - 2), 7, [SKColor.Parse("#E4D2FF"), Stein], SKShaderTileMode.Clamp);
-                c.DrawCircle(Mx + dx, y, 5.5f, stein);
-            }
-        }
+            Schrauben(c);
+
+        GluehendesFragezeichen(c, groesse);
     }
 
-    static void Kuppel(SKCanvas c, int groesse)
+    static readonly SKRect Aussen = new(6, 6, 250, 250);
+    static readonly SKRect Innen = new(24, 24, 232, 232);
+
+    static void Rahmen(SKCanvas c, int groesse)
     {
-        var pfad = new SKPath();
-        pfad.AddArc(new SKRect(Mx - KuppelR, Oben - KuppelR, Mx + KuppelR, Oben + KuppelR), 180, 180);
-        pfad.ArcTo(new SKRect(Mx - KuppelR, Oben - SockelRy * 0.8f, Mx + KuppelR, Oben + SockelRy * 0.8f), 0, 180, false);
-        pfad.Close();
+        // Dunkles Eisen mit einer hellen Kante oben - wie der Rahmen der Spielfeldzellen.
+        var rr = new SKRoundRect(Aussen, 46, 46);
         using var f = new SKPaint { IsAntialias = true };
-        f.Shader = SKShader.CreateRadialGradient(new SKPoint(Mx - 22, Oben - 50), KuppelR * 1.45f,
-            [BernsteinHell, BernsteinMitte, Bernstein, BernsteinDunkel], [0f, 0.25f, 0.6f, 1f], SKShaderTileMode.Clamp);
-        c.DrawPath(pfad, f);
+        f.Shader = SKShader.CreateLinearGradient(new SKPoint(0, 6), new SKPoint(0, 250), [Eisen1, Eisen2], SKShaderTileMode.Clamp);
+        c.DrawRoundRect(rr, f);
 
         if (groesse >= 32)
-            Stern4(c, Mx - 36, Oben - 46, 13, SKColors.White.WithAlpha(230));
-
-        if (groesse >= 40)
         {
-            using var schrift = SKTypeface.FromFamilyName("Segoe UI", SKFontStyleWeight.Black, SKFontStyleWidth.Normal, SKFontStyleSlant.Upright)
-                ?? SKTypeface.Default;
-            using var font = new SKFont(schrift, 74) { Edging = SKFontEdging.Antialias, Subpixel = true };
-            using var p = new SKPaint { IsAntialias = true, Color = Schrift };
-            font.MeasureText("?", out var grenzen, p);
-            c.DrawText("?", Mx + 8 - grenzen.MidX, Oben - 30 - grenzen.MidY, SKTextAlign.Left, font, p);
+            using var kante = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = 3, Color = SKColor.Parse("#5A4636") };
+            c.DrawRoundRect(new SKRoundRect(new SKRect(Aussen.Left + 3, Aussen.Top + 3, Aussen.Right - 3, Aussen.Bottom - 3), 43, 43), kante);
+        }
+    }
+
+    static void Platte(SKCanvas c, int groesse)
+    {
+        // Leder, in der Mitte heller - darüber eine feine Körnung, ab 48 px.
+        var rr = new SKRoundRect(Innen, 30, 30);
+        using (var f = new SKPaint { IsAntialias = true })
+        {
+            f.Shader = SKShader.CreateRadialGradient(new SKPoint(128, 112), 150, [Leder1, Leder2], SKShaderTileMode.Clamp);
+            c.DrawRoundRect(rr, f);
+        }
+
+        if (groesse >= 48)
+        {
+            c.Save();
+            c.ClipRoundRect(rr, antialias: true);
+            using var korn = new SKPaint { IsAntialias = true, BlendMode = SKBlendMode.Overlay, Color = SKColors.White.WithAlpha(70) };
+            korn.Shader = SKShader.CreatePerlinNoiseFractalNoise(0.09f, 0.09f, 4, 7);
+            c.DrawRect(Innen, korn);
+            c.Restore();
+        }
+
+        // Die eingelassene Kante zwischen Platte und Rahmen.
+        using var fuge = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = groesse >= 32 ? 5 : 8, Color = SKColor.Parse("#080504") };
+        c.DrawRoundRect(rr, fuge);
+    }
+
+    static void Schrauben(SKCanvas c)
+    {
+        // Messingschrauben mit Kreuzschlitz in den Ecken, wie auf den Zellen.
+        foreach (var (x, y) in new[] { (40f, 40f), (216f, 40f), (40f, 216f), (216f, 216f) })
+        {
+            using var kopf = new SKPaint { IsAntialias = true };
+            kopf.Shader = SKShader.CreateRadialGradient(new SKPoint(x - 2.5f, y - 2.5f), 10, [SKColor.Parse("#F2DFA8"), SKColor.Parse("#8A6A2C"), SKColor.Parse("#3B2A10")], [0f, 0.55f, 1f], SKShaderTileMode.Clamp);
+            c.DrawCircle(x, y, 8.5f, kopf);
+            using var schlitz = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = 1.8f, Color = SKColor.Parse("#2A1D0A"), StrokeCap = SKStrokeCap.Round };
+            c.DrawLine(x - 4, y - 4, x + 4, y + 4, schlitz);
+            c.DrawLine(x - 4, y + 4, x + 4, y - 4, schlitz);
+        }
+    }
+
+    static void FerneFragezeichen(SKCanvas c)
+    {
+        // Wie im Hintergrund des Spiels: blasse Fragezeichen in der Platte.
+        using var schrift = Schrift();
+        using var p = new SKPaint { IsAntialias = true, Color = SKColor.Parse("#E8B48A").WithAlpha(38) };
+        foreach (var (x, y, s, w) in new[] { (58f, 92f, 34f, -14f), (190f, 196f, 28f, 12f), (196f, 82f, 22f, 8f) })
+        {
+            using var font = new SKFont(schrift, s);
+            c.Save();
+            c.RotateDegrees(w, x, y);
+            c.DrawText("?", x, y, SKTextAlign.Center, font, p);
+            c.Restore();
         }
     }
 
     static void Funken(SKCanvas c, int groesse)
     {
-        // Funken statt Buzz-Strichen: es hat gebuzzert - mit etwas Magie.
-        Stern4(c, Mx, 44, 24, Funke);
-        Stern4(c, Mx - 66, 74, 15, Funke);
-        Stern4(c, Mx + 66, 70, 17, Funke);
-        if (groesse >= 64)
+        // Glutfunken, die vom Fragezeichen aufsteigen.
+        var funken = groesse >= 96
+            ? new[] { (76f, 70f, 3.2f), (182f, 58f, 2.6f), (196f, 118f, 2.2f), (64f, 150f, 2.4f), (170f, 178f, 1.8f), (98f, 44f, 1.8f), (150f, 36f, 2.0f) }
+            : new[] { (74f, 70f, 5f), (184f, 60f, 4.5f), (196f, 132f, 4f) };
+        using var schein = new SKPaint { IsAntialias = true, Color = Funke.WithAlpha(150), MaskFilter = SKMaskFilter.CreateBlur(SKBlurStyle.Normal, 4) };
+        using var kern = new SKPaint { IsAntialias = true, Color = Glut1 };
+        foreach (var (x, y, r) in funken)
         {
-            Stern4(c, Mx - 34, 30, 7, Funke.WithAlpha(210));
-            Stern4(c, Mx + 36, 34, 8, Funke.WithAlpha(210));
+            c.DrawCircle(x, y, r * 2.2f, schein);
+            c.DrawCircle(x, y, r, kern);
         }
     }
 
-    /// <summary>Ein vierzackiger Funke mit eingezogenen Seiten.</summary>
-    static void Stern4(SKCanvas c, float x, float y, float r, SKColor farbe)
+    static void GluehendesFragezeichen(SKCanvas c, int groesse)
     {
-        using var pfad = new SKPath();
-        pfad.MoveTo(x, y - r);
-        pfad.QuadTo(x, y, x + r, y);
-        pfad.QuadTo(x, y, x, y + r);
-        pfad.QuadTo(x, y, x - r, y);
-        pfad.QuadTo(x, y, x, y - r);
-        pfad.Close();
-        using var p = new SKPaint { IsAntialias = true, Color = farbe };
-        c.DrawPath(pfad, p);
+        using var schrift = Schrift();
+        // Unter 32 px größer und ohne Feinheiten - dort trägt nur die Form.
+        var hoehe = groesse >= 32 ? 168f : 196f;
+        using var font = new SKFont(schrift, hoehe) { Edging = SKFontEdging.Antialias };
+        using var pfad = font.GetTextPath("?", new SKPoint(0, 0));
+        var b = pfad.Bounds;
+        pfad.Transform(SKMatrix.CreateTranslation(128 - b.MidX, 132 - b.MidY));
+        var r = pfad.Bounds;
+
+        // Glühen: erst weit und tief orange, dann eng und hell.
+        if (groesse >= 32)
+        {
+            using var weit = new SKPaint { IsAntialias = true, Color = Glut3.WithAlpha(210), MaskFilter = SKMaskFilter.CreateBlur(SKBlurStyle.Normal, 24) };
+            c.DrawPath(pfad, weit);
+        }
+        using (var gluehen = new SKPaint { IsAntialias = true, Color = Glut2.WithAlpha(groesse >= 32 ? (byte)220 : (byte)110), MaskFilter = SKMaskFilter.CreateBlur(SKBlurStyle.Normal, groesse >= 32 ? 10 : 9) })
+            c.DrawPath(pfad, gluehen);
+
+        using var f = new SKPaint { IsAntialias = true };
+        f.Shader = SKShader.CreateLinearGradient(new SKPoint(0, r.Top), new SKPoint(0, r.Bottom), [Glut1, Glut2, Glut3], [0f, 0.45f, 1f], SKShaderTileMode.Clamp);
+        c.DrawPath(pfad, f);
+
+        if (groesse >= 48)
+        {
+            using var rand = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = 2.5f, Color = SKColor.Parse("#5A1A05").WithAlpha(200) };
+            c.DrawPath(pfad, rand);
+        }
     }
+
+    static SKTypeface Schrift()
+        => SKTypeface.FromFamilyName("Georgia", SKFontStyleWeight.Bold, SKFontStyleWidth.Normal, SKFontStyleSlant.Upright)
+           ?? SKTypeface.Default;
 }
 
 static class Ico
