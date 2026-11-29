@@ -66,6 +66,12 @@ namespace Quizzer.DataModels.Questions
         /// <summary>Ob der Typ ein Bild und die Aufdeck-Einstellungen braucht.</summary>
         public bool ShowRevealImage { get; init; }
 
+        /// <summary>
+        /// Ob der Abschlussbildschirm die Lösung von selbst zeigt - bei der Aufdeckfrage das ganz
+        /// aufgedeckte Bild (M41). Dann ist ein eigener Abschlusstext Zugabe, keine Pflicht.
+        /// </summary>
+        public bool FinishShowsSolution { get; init; }
+
         // --- Regeln fuer das Schrittmodell, gelesen von der Pruefung ---
 
         /// <summary>Wie viele normale Schritte dieser Typ mindestens braucht.</summary>

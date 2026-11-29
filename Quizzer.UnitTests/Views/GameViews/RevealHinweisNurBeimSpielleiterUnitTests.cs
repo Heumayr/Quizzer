@@ -2,6 +2,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Models.QuestionTypes;
 using Quizzer.DataModels;
+using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Questions;
 using System.IO;
 using System.Windows.Media;
@@ -86,7 +87,7 @@ namespace Quizzer.UnitTests.Views.GameViews
         /// Baut eine Aufdeckfrage mit Flächen und liest die Meldung des Spielleiters auf dem
         /// n-ten Aufdeckschritt.
         /// </summary>
-        private static string MeldungAufSchritt(int schrittIndex, int flaechen)
+        private static string MeldungAufSchritt(int schrittIndex, int flaechen, bool amAbschluss = false, RevealMode modus = RevealMode.Areas)
         {
             var text = "nicht gelesen";
             var bild = LegeProbebildAn();
@@ -105,6 +106,8 @@ namespace Quizzer.UnitTests.Views.GameViews
                     Designation = "Mit Flaechen",
                     ImageFileName = bild,
                     AreasJson = RevealAreas.ToJson(bereiche),
+                    Mode = modus,
+                    BlurStart = 40,
                 };
 
                 for (var i = 0; i < flaechen; i++)
@@ -135,7 +138,8 @@ namespace Quizzer.UnitTests.Views.GameViews
                             QuestionBase = frage,
                         },
                     },
-                    Step = inhalt[schrittIndex],
+                    // Der Abschluss steht nicht in Steps - CalculateOrderdSteps ergaenzt ihn (M41).
+                    Step = amAbschluss ? frage.OrderedSteps.Single(x => x.IsFinish) : inhalt[schrittIndex],
                 };
 
                 ansicht.RefreshView();
@@ -165,6 +169,21 @@ namespace Quizzer.UnitTests.Views.GameViews
                 "Auf dem letzten Aufdeckschritt ist das Bild noch nicht frei - es wird erst auf "
                 + "der Aufloesung ganz sichtbar, wenn niemand mehr raten darf: "
                 + MeldungAufSchritt(2, 3));
+        }
+
+        /// <summary>
+        /// <b>M41:</b> der vom Programm ergänzte Abschluss zeigt das ganze Bild - die Voraussetzung
+        /// dafür, dass die Aufdeckfrage keinen eigenen Abschlusstext mehr braucht
+        /// (<c>QuestionTypeProfile.FinishShowsSolution</c>). Flächen und Unschärfe getrennt.
+        /// </summary>
+        [TestMethod]
+        public void TheAddedFinishShowsTheWholePicture()
+        {
+            StringAssert.Contains(MeldungAufSchritt(0, 3, amAbschluss: true), "3 von 3",
+                "Auf dem ergaenzten Abschluss ist das Bild noch verdeckt.");
+
+            Assert.AreEqual("Bild scharf", MeldungAufSchritt(0, 3, amAbschluss: true, modus: RevealMode.Blur),
+                "Auf dem ergaenzten Abschluss ist das Bild noch unscharf.");
         }
 
         /// <summary>

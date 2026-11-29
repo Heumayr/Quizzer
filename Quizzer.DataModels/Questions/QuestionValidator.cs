@@ -128,7 +128,7 @@ namespace Quizzer.DataModels.Questions
                 issues.Add(new(MultipleFinishSteps, ValidationSeverity.Error,
                     "Es darf höchstens einen Abschlussschritt geben.", nameof(question.Steps)));
 
-            ValidateAufloesung(question, steps, issues);
+            ValidateAufloesung(question, profile, steps, issues);
 
             foreach (var step in steps)
             {
@@ -170,11 +170,17 @@ namespace Quizzer.DataModels.Questions
         /// es genau eine, <c>Aufdeckfrage</c> - die vier Eigenschaftsfragen haben ihren
         /// gefüllten Abschlussschritt bereits.
         /// </para>
+        /// <para>
+        /// <b>Ausgenommen seit M41 (2026-11-29):</b> ein Typ, dessen Abschluss die Lösung selbst
+        /// zeigt (<see cref="QuestionTypeProfile.FinishShowsSolution"/>). Die Aufdeckfrage ließ
+        /// sich sonst gar nicht fertigstellen - ihre Maske hat keinen Schritt-Knopf, und die
+        /// Meldung nannte ein Feld, das es dort nicht gibt.
+        /// </para>
         /// </summary>
         private static void ValidateAufloesung(
-            QuestionBase question, List<QuestionStepResource> steps, List<ValidationIssue> issues)
+            QuestionBase question, QuestionTypeProfile profile, List<QuestionStepResource> steps, List<ValidationIssue> issues)
         {
-            if (!question.UseProportionalScoreReductionOnStep)
+            if (!question.UseProportionalScoreReductionOnStep || profile.FinishShowsSolution)
                 return;
 
             var gefuellt = steps.Any(s => s.IsFinish
@@ -182,10 +188,16 @@ namespace Quizzer.DataModels.Questions
                     || !string.IsNullOrWhiteSpace(s.Designation)
                     || !string.IsNullOrWhiteSpace(s.ResourceFileName)));
 
-            if (!gefuellt)
-                issues.Add(new(FinishStepMissing, ValidationSeverity.Error,
-                    "Es fehlt ein gefüllter Auflösungsschritt - erst dort stehen 0 Punkte, "
-                    + "und erst dort steht die Lösung.", nameof(question.Steps)));
+            if (gefuellt)
+                return;
+
+            // Die Meldung nennt das Feld, wie es in der Maske heißt - „Auflösungsschritt" steht dort nirgends.
+            var feld = Schrittbau.StepComposers.For(question.Typ).AbschlussTitel;
+            var wo = string.IsNullOrEmpty(feld) ? "den Abschlussschritt" : $"das Feld „{feld}“";
+
+            issues.Add(new(FinishStepMissing, ValidationSeverity.Error,
+                $"Es fehlt die Auflösung - bitte {wo} ausfüllen. Erst dort stehen 0 Punkte, "
+                + "und erst dort steht die Lösung.", nameof(question.Steps)));
         }
 
         /// <summary>

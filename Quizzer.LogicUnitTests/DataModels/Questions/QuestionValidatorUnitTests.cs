@@ -4,6 +4,7 @@ using Quizzer.DataModels.Helpers;
 using Quizzer.DataModels.Models;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Questions;
+using Quizzer.DataModels.Questions.Schrittbau;
 
 namespace Quizzer.LogicUnitTests.DataModels.Questions
 {
@@ -345,6 +346,35 @@ namespace Quizzer.LogicUnitTests.DataModels.Questions
             Assert.IsFalse(question.UseProportionalScoreReductionOnStep);
 
             CollectionAssert.DoesNotContain(CodesOf(question), QuestionValidator.FinishStepMissing);
+        }
+
+        /// <summary>
+        /// <b>M41:</b> die Aufdeckfrage wird ohne eigenen Abschlusstext fertig - ihr Abschluss zeigt
+        /// das ganze Bild. Vorher ließ sie sich nicht speichern: die Maske hat keinen Schritt-Knopf,
+        /// und die Meldung verlangte einen „Auflösungsschritt“.
+        /// </summary>
+        [TestMethod]
+        public void ARevealQuestionFinishesByItself()
+        {
+            var question = Valid(QuestionType.Reveal);
+            question.Steps.RemoveAll(s => s.IsFinish);
+
+            Assert.IsTrue(question.UseProportionalScoreReductionOnStep,
+                "Die Aufdeckfrage muss die Punkte je Schritt senken - sonst prueft dieser Test die Ausnahme gar nicht.");
+
+            CollectionAssert.DoesNotContain(CodesOf(question), QuestionValidator.FinishStepMissing);
+        }
+
+        /// <summary>Wo die Auflösung Pflicht bleibt, nennt die Meldung das Feld, wie es in der Maske heißt (M41).</summary>
+        [TestMethod]
+        public void TheMissingResolutionNamesTheFieldToFill()
+        {
+            var question = Valid(QuestionType.Properties);
+            question.Steps.RemoveAll(s => s.IsFinish);
+
+            var meldung = QuestionValidator.Validate(question).Single(i => i.Code == QuestionValidator.FinishStepMissing).Message;
+
+            StringAssert.Contains(meldung, "„" + StepComposers.For(QuestionType.Properties).AbschlussTitel + "“");
         }
 
         [TestMethod]

@@ -101,6 +101,9 @@ namespace Quizzer.DataModels.Questions
             UseProportionalScoreReductionOnStep = true,
 
             ShowRevealImage = true,
+            // Auf dem Abschluss ist das Bild frei (RevealStepView) und die Punkte stehen auf 0
+            // (PlayerResultContext) - auch ohne eingetragenen Text.
+            FinishShowsSolution = true,
             MinNormalSteps = 1,
             RequiresResultStep = false,
             AllowsMultipleResultSteps = false,

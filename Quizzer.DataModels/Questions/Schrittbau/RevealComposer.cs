@@ -17,7 +17,8 @@ namespace Quizzer.DataModels.Questions.Schrittbau
 
         public override string ZeilenTitel => "Aufdeckschritte";
 
-        public override string AbschlussTitel => "Was am Ende steht";
+        // Optional seit M41: am Ende ist das Bild ganz frei - ein Text (etwa der Name) ist Zugabe.
+        public override string AbschlussTitel => "Was am Ende zusätzlich steht (optional)";
 
         public override void Schreib(QuestionBase frage, Schrittbild bild)
         {

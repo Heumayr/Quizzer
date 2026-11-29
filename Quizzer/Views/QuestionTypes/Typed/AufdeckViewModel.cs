@@ -52,7 +52,7 @@ namespace Quizzer.Views.QuestionTypes.Typed
         public string Schrittzeile
             => Zeilen.Count == 0
                 ? "Daraus entsteht noch kein Aufdeckschritt."
-                : $"Das ergibt {Zeilen.Count} Aufdeckschritt(e).";
+                : $"Das ergibt {Zeilen.Count} Aufdeckschritt(e); danach zeigt der Abschluss das ganze Bild.";
 
         public override string Zeilenhinweis => Zusammenfassung + " " + Schrittzeile;
 
