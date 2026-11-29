@@ -10,6 +10,9 @@
     <base:WindowBase.DataContext>
         <local:EditPlayerViewModel />
     </base:WindowBase.DataContext>
+    <base:WindowBase.Resources>
+        <base:SpielerbildConverter x:Key="Spielerbild" />
+    </base:WindowBase.Resources>
     <Grid Background="Black">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="auto" />
@@ -39,6 +42,11 @@
                 <Button Content="Auswählen"
                         ToolTip="Wählt ein Bild vom Rechner als Foto dieses Mitspielers." Command="{Binding SelectResourceCommnad}" />
             </StackPanel>
+
+            <!-- M43: das Bild selbst, wenn eins hinterlegt ist - ohne Bild hat es keine Größe. -->
+            <Image Source="{Binding Path=Player.UserPictureFileName, Converter={StaticResource Spielerbild}}"
+                   MaxWidth="160" MaxHeight="160" Stretch="Uniform" HorizontalAlignment="Left"
+                   Margin="135,0,5,5" RenderOptions.BitmapScalingMode="HighQuality" />
 
             <!-- Wer leiten darf, steht bei der Anmeldung zur Wahl. Ohne diesen Haken taucht
                  niemand dort auf, und die Fragen bleiben ungeteilt. -->

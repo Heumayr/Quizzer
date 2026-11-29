@@ -10,6 +10,9 @@
     <base:WindowBase.DataContext>
         <local:PlayersViewModel />
     </base:WindowBase.DataContext>
+    <base:WindowBase.Resources>
+        <base:SpielerbildConverter x:Key="Spielerbild" />
+    </base:WindowBase.Resources>
     <Grid Background="Black">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="auto" />
@@ -27,6 +30,16 @@
                 base:DataGridSelectedItemsBehavior.SelectedItems="{Binding SelectedPlayers}"
                 base:DataGridRowDoubleClickBehavior.DoubleClickCommand="{Binding OpenPlayerCommand}">
             <DataGrid.Columns>
+                <!-- M43: das Bild, wenn eins hinterlegt ist - sonst bleibt die Zelle leer. -->
+                <DataGridTemplateColumn Header="Bild" Width="Auto" IsReadOnly="True">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Image Source="{Binding UserPictureFileName, Converter={StaticResource Spielerbild}}"
+                                   Width="40" Height="40" Stretch="UniformToFill" Margin="2"
+                                   RenderOptions.BitmapScalingMode="HighQuality" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
                 <DataGridTextColumn Header="Name" Binding="{Binding Designation}" Width="2*" />
             </DataGrid.Columns>
         </DataGrid>

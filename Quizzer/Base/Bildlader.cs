@@ -30,7 +30,12 @@ namespace Quizzer.Base
         /// Liefert das Bild, oder <c>null</c>, wenn es fehlt oder sich nicht lesen lässt. Wirft
         /// nie.
         /// </summary>
-        internal static BitmapImage? Lade(string? pfad)
+        /// <param name="pfad">Die Datei.</param>
+        /// <param name="frisch">
+        /// Am Zwischenspeicher von WPF vorbei lesen - für Dateien, die unter demselben Namen ersetzt
+        /// werden (Mitspielerbild, M43). Ohne zeigte WPF gemessen weiter das alte Bild.
+        /// </param>
+        internal static BitmapImage? Lade(string? pfad, bool frisch = false)
         {
             if (string.IsNullOrWhiteSpace(pfad) || !File.Exists(pfad))
                 return null;
@@ -42,6 +47,8 @@ namespace Quizzer.Base
                 bild.BeginInit();
                 bild.UriSource = new Uri(pfad, UriKind.Absolute);
                 bild.CacheOption = BitmapCacheOption.OnLoad;
+                if (frisch)
+                    bild.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
                 bild.EndInit();
                 bild.Freeze();
 
