@@ -122,6 +122,54 @@ namespace Quizzer.UnitTests.Views.QuestionTypes
             });
         }
 
+        /// <summary>
+        /// <b>Kein Knopf der unteren Leiste wird abgeschnitten oder überdeckt</b> (M41).
+        /// <para>
+        /// <b>Gemessen 2026-11-29</b> an einer neuen Aufdeckfrage bei 1200 Punkten Breite: sieben
+        /// Knöpfe brauchten mehr Platz, als neben der Zusammenfassung blieb - vom ersten stand nur
+        /// noch „…n Typ umwandeln", und der Text lag darunter.
+        /// </para>
+        /// </summary>
+        [TestMethod]
+        public void TheButtonBarFitsANarrowWindow()
+        {
+            OnUiThread(() =>
+            {
+                var view = new EditQuestionsView();
+                var vm = (EditQuestionViewModel)view.DataContext;
+                var frage = (RevealQuestion)Factory.CreateNewQuestion(QuestionType.Reveal);
+                frage.Designation = "Wer ist das?";
+                frage.CategoryId = Guid.NewGuid();
+                frage.ImageFileName = "portraet.png";
+                vm.Question = frage;
+
+                const double breite = 1200;
+                var inhalt = (FrameworkElement)view.Content;
+                inhalt.Measure(new Size(breite, 800));
+                inhalt.Arrange(new Rect(0, 0, breite, 800));
+                inhalt.UpdateLayout();
+
+                var leiste = (Panel)Nachfahren<Button>(inhalt).Single(b => b.Command == vm.SaveCommand).Parent;
+                var teile = leiste.Children.OfType<FrameworkElement>()
+                    .Concat(Nachfahren<TextBlock>(inhalt).Where(t => t.Text == vm.RevealSummary))
+                    .Where(e => e.Visibility == Visibility.Visible)
+                    .Select(e => (Name: (e as ContentControl)?.Content?.ToString() ?? "Zusammenfassung",
+                        Rahmen: new Rect(e.TranslatePoint(new Point(0, 0), inhalt), new Size(e.ActualWidth, e.ActualHeight))))
+                    .ToList();
+
+                foreach (var (name, rahmen) in teile)
+                    Assert.IsTrue(rahmen.Left >= 0 && rahmen.Right <= breite,
+                        $"„{name}“ ragt aus dem Fenster: {rahmen.Left:0} bis {rahmen.Right:0} von {breite}.");
+
+                foreach (var a in teile)
+                    foreach (var b in teile.Where(b => b.Name != a.Name && a.Rahmen.IntersectsWith(b.Rahmen)))
+                        Assert.IsTrue(Rect.Intersect(a.Rahmen, b.Rahmen).Width < 1,
+                            $"„{a.Name}“ und „{b.Name}“ überdecken sich.");
+
+                view.Close();
+            });
+        }
+
         private static IEnumerable<T> Nachfahren<T>(DependencyObject wurzel)
             where T : DependencyObject
         {
