@@ -79,6 +79,7 @@ namespace Quizzer.Server
                 OnPropertyChanged(nameof(BusyVisibility));
                 OnPropertyChanged(nameof(FormVisibility));
                 OnPropertyChanged(nameof(OfflineVisibility));
+                OnPropertyChanged(nameof(SwitchServerVisibility));
             }
         }
 

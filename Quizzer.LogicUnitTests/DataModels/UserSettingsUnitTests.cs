@@ -217,5 +217,50 @@ namespace Quizzer.LogicUnitTests.DataModels
 
             Assert.IsTrue(UserSettings.Load().ScoresLeft, "Speichern des Ordners hat die Platzierung vergessen.");
         }
+
+        private static void Schreibe(UserSettings.Werte werte)
+        {
+            Directory.CreateDirectory(UserSettings.Folder);
+            File.WriteAllText(UserSettings.FilePath, System.Text.Json.JsonSerializer.Serialize(werte));
+        }
+
+        private static readonly UserSettings.Werte ZweiServer = new(null, null, UseServer: true,
+            ServerUrl: "https://quizzer.example.org", LastUserName: "anna", ScoresLeft: true, ServerName: "Echt",
+            OtherServerName: "Prüfstand", OtherServerUrl: "https://localhost:8544", OtherServerCertificateSha256: "AB12",
+            OtherLastUserName: "leitung-1");
+
+        /// <summary>
+        /// <b>M42:</b> der Wechsel tauscht den ganzen Platz - Adresse, Fingerabdruck, Name, letzter
+        /// Benutzername - und zweimal gewechselt ist alles wie vorher. Fehlte der Fingerabdruck,
+        /// scheiterte der Prüfstand am selbst erzeugten Zertifikat; fehlte der Name, stünde der
+        /// falsche Benutzer im Anmeldefenster.
+        /// </summary>
+        [TestMethod]
+        public void SwitchingServersSwapsTheWholeSlotAndBack()
+        {
+            Schreibe(ZweiServer);
+
+            Assert.IsTrue(UserSettings.SwitchServer());
+
+            var w = UserSettings.Load();
+            Assert.AreEqual(("https://localhost:8544", "AB12", "leitung-1", "Prüfstand"),
+                (w.ServerUrl, w.ServerCertificateSha256, w.LastUserName, w.ServerName));
+            Assert.AreEqual(("https://quizzer.example.org", (string?)null, "anna", "Echt"),
+                (w.OtherServerUrl, w.OtherServerCertificateSha256, w.OtherLastUserName, w.OtherServerName));
+            Assert.IsTrue(w.ScoresLeft, "Was nicht zum Server gehört, bleibt.");
+
+            Assert.IsTrue(UserSettings.SwitchServer());
+            Assert.AreEqual(ZweiServer, UserSettings.Load());
+        }
+
+        [TestMethod]
+        public void WithoutASecondServerNothingIsSwitched()
+        {
+            Schreibe(ZweiServer with { OtherServerUrl = null });
+
+            Assert.IsFalse(UserSettings.SwitchServer());
+
+            Assert.AreEqual("https://quizzer.example.org", UserSettings.Load().ServerUrl);
+        }
     }
 }

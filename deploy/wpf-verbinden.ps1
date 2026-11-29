@@ -3,8 +3,10 @@
 # Datenbank und Anzeigeschalter in %APPDATA%\Quizzer\settings.json bleiben, wie sie sind.
 #   .\wpf-verbinden.ps1            einschalten
 #   .\wpf-verbinden.ps1 -Aus       zurueck in den Einzelbetrieb (die Adresse bleibt gemerkt)
+#   .\wpf-verbinden.ps1 -Pruefstand den Pruefstapel als ZWEITEN Server eintragen (M42) - der aktive
+#                                  bleibt, gewechselt wird im WPF ("Zu Pruefstand wechseln")
 # Dasselbe geht von Hand im WPF unter Einstellungen -> Server.
-param([switch]$Aus)
+param([switch]$Aus, [switch]$Pruefstand)
 
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
@@ -26,6 +28,25 @@ if (Test-Path $datei) {
     Copy-Item $datei "$datei.vor-wpf-verbinden-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
     $vorhanden = Get-Content $datei -Raw | ConvertFrom-Json
     foreach ($feld in $vorhanden.PSObject.Properties) { $werte[$feld.Name] = $feld.Value }
+}
+
+if ($Pruefstand) {
+    # Port wie in pruefstapel.ps1. Ist der Pruefstand gerade der aktive, wird dort nachgezogen.
+    $pruefUrl = 'https://localhost:8544'
+    if ($werte.ServerUrl -eq $pruefUrl) {
+        $werte.ServerName = 'Prüfstand'
+        $werte.ServerCertificateSha256 = $fingerabdruck
+    }
+    else {
+        $werte.OtherServerName = 'Prüfstand'
+        $werte.OtherServerUrl = $pruefUrl
+        $werte.OtherServerCertificateSha256 = $fingerabdruck
+        $werte.OtherLastUserName = (Read-QuizzerEnv '.env.pruef')['QUIZZER_ADMIN_USER']
+        if (-not $werte.ServerName) { $werte.ServerName = 'Echt' }
+    }
+    $werte | ConvertTo-Json | Set-Content $datei -Encoding utf8NoBOM
+    Write-Host "Pruefstand ($pruefUrl) eingetragen. Im Anmeldefenster und im Hauptfenster: Zu `"Prüfstand`" wechseln."
+    return
 }
 
 $werte.UseServer = -not $Aus

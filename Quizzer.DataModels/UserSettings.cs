@@ -39,7 +39,12 @@ namespace Quizzer.DataModels
             bool Animationen = true,
             bool Toene = true,
             VorbelegungWerte? Vorbelegung = null,
-            bool RememberSignIn = false);
+            bool RememberSignIn = false,
+            string? ServerName = null,
+            string? OtherServerName = null,
+            string? OtherServerUrl = null,
+            string? OtherServerCertificateSha256 = null,
+            string? OtherLastUserName = null);
 
         /// <summary>
         /// Womit eine neue Frage beginnt - Typ, Kategorie, Punkte der zuletzt gespeicherten
@@ -198,6 +203,43 @@ namespace Quizzer.DataModels
                 FilePath,
                 JsonSerializer.Serialize(werte, new JsonSerializerOptions { WriteIndented = true }));
         }
+
+        /// <summary>
+        /// Tauscht den aktiven Server mit dem zweiten (M42, etwa Echt und Prüfstand): Adresse,
+        /// Fingerabdruck, Name und letzter Benutzername wandern zusammen. Wer die Serverangaben
+        /// liest, sieht weiter nur den aktiven. Ohne zweiten Server geschieht nichts.
+        /// </summary>
+        public static bool SwitchServer()
+        {
+            var w = Load();
+            if (string.IsNullOrWhiteSpace(w.OtherServerUrl))
+                return false;
+
+            Directory.CreateDirectory(Folder);
+
+            var getauscht = w with
+            {
+                UseServer = true,
+                ServerUrl = w.OtherServerUrl,
+                ServerCertificateSha256 = w.OtherServerCertificateSha256,
+                ServerName = w.OtherServerName,
+                LastUserName = w.OtherLastUserName,
+                OtherServerUrl = w.ServerUrl,
+                OtherServerCertificateSha256 = w.ServerCertificateSha256,
+                OtherServerName = w.ServerName,
+                OtherLastUserName = w.LastUserName,
+            };
+
+            File.WriteAllText(
+                FilePath,
+                JsonSerializer.Serialize(getauscht, new JsonSerializerOptions { WriteIndented = true }));
+            return true;
+        }
+
+        /// <summary>Wie der zweite Server heißt - sein Name, sonst seine Adresse; leer, wenn es keinen gibt.</summary>
+        public static string OtherServerLabel(Werte w)
+            => string.IsNullOrWhiteSpace(w.OtherServerUrl) ? string.Empty
+                : string.IsNullOrWhiteSpace(w.OtherServerName) ? w.OtherServerUrl.Trim() : w.OtherServerName.Trim();
 
         /// <summary>Merkt sich die Vorbelegung neuer Fragen (M32). Alles andere bleibt unberührt.</summary>
         public static void SaveVorbelegung(VorbelegungWerte vorbelegung)
