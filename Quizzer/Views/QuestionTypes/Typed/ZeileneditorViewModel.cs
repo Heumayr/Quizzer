@@ -36,8 +36,30 @@ namespace Quizzer.Views.QuestionTypes.Typed
             foreach (var zeile in Zeilen)
                 Beobachte(zeile);
 
+            // M41: auch Abschluss und Start - sonst blieb „Es fehlt die Auflösung" stehen, nachdem man
+            // sie eingetragen hatte. Nur auf eigene Eingaben (Beruehrt): ein Vorschlag des Übersetzers
+            // (Schätzfrage) meldet sich bei jeder Prüfung, und darauf neu zu prüfen liefe im Kreis.
+            foreach (var feld in new[] { Bild.Abschluss, Bild.Start })
+            {
+                if (feld != null)
+                    feld.PropertyChanged += (_, e) =>
+                    {
+                        if (e.PropertyName == nameof(StepZeile.Text) && feld.Beruehrt)
+                            Geaendert();
+                    };
+            }
+
             foreach (var schritt in frage.Steps)
                 bekannt.Add(schritt.Id);
+
+            // M41: auch was Lies selbst anlegt - vorbereitete Zeilen, Abschluss, Start. Fehlte es hier,
+            // hielt Vorschau es nach dem Zurückschreiben für fremd und nahm es doppelt mit: zwei
+            // Abschlüsse, und keine Frage mit neu eingetragenem Abschluss ließ sich speichern.
+            foreach (var zeile in Bild.Zeilen.Append(Bild.Abschluss).Append(Bild.Start))
+            {
+                if (zeile != null)
+                    bekannt.Add(zeile.Schritt.Id);
+            }
         }
 
         /// <summary>Das gelesene Schrittbild - hier hängen auch die mitgeführten Schritte dran.</summary>

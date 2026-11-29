@@ -142,5 +142,57 @@ namespace Quizzer.UnitTests.Views.QuestionTypes
 
             Assert.AreEqual("neuer Text", loaded!.Steps.Single().StepText);
         }
+
+        /// <summary>
+        /// <b>Über die Maske gefüllt, wirklich gespeichert, in der Datenbank nachgezählt</b> (M41).
+        /// <para>
+        /// Die Tests darüber hängen Schritte an <c>Question.Steps</c> - an der Maske vorbei. Den
+        /// Abschluss, den die Maske selbst anlegt, hat keiner je gespeichert. Gemeldet 2026-11-29:
+        /// „ich kann keinen abschluss schritt ersellen und dadurch nie die frage fertig erstellen".
+        /// </para>
+        /// </summary>
+        [TestMethod]
+        [DataRow(QuestionType.Properties)]
+        [DataRow(QuestionType.Reveal)]
+        public async Task AFinishTypedIntoTheMaskIsStoredOnce(QuestionType typ)
+        {
+            var frage = Factory.CreateNewQuestion(typ);
+            frage.Id = Guid.NewGuid();
+            frage.Designation = $"Frage-{Guid.NewGuid():N}";
+            frage.DesignationShort = "F";
+            frage.CategoryId = category.Id;
+            if (frage is DataModels.Models.QuestionTypes.RevealQuestion aufdeck)
+            {
+                aufdeck.ImageFileName = "bild.png";
+                aufdeck.AreasJson = "[{\"X\":0,\"Y\":0,\"W\":0.5,\"H\":1},{\"X\":0.5,\"Y\":0,\"W\":0.5,\"H\":1}]";
+            }
+            createdQuestions.Add(frage.Id);
+
+            var vm = new EditQuestionViewModel { Question = frage };
+            if (typ == QuestionType.Reveal)
+            {
+                Base.UserPrompt.Current = new RecordingUserPrompt(answer: true);
+                try { vm.SchritteAngleichen(2); } finally { Base.UserPrompt.Reset(); }
+            }
+            else
+            {
+                vm.Zeileneditor!.Zeilen[0].Text = "Hinweis 1";
+            }
+
+            vm.Zeileneditor!.Abschluss!.Text = "Die Lösung";
+
+            await vm.VMSaveAsync();
+
+            // Mit vorab vergebener Id meldet der Editor Updated statt New - es zaehlt nur: gespeichert.
+            Assert.AreNotEqual(EditResultState.None, vm.ResultState,
+                "Nicht gespeichert: " + string.Join("; ", vm.Issues.Select(i => i.Code)));
+
+            using var ctrl = new QuestionBasesController();
+            var geladen = await ctrl.GetAsync(frage.Id);
+            var abschluesse = geladen!.Steps.Where(s => s.IsFinish).ToList();
+
+            Assert.AreEqual(1, abschluesse.Count, "Der Abschluss steht nicht genau einmal in der Datenbank.");
+            Assert.AreEqual("Die Lösung", abschluesse[0].StepText);
+        }
     }
 }
