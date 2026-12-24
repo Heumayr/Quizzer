@@ -1,0 +1,25 @@
+<UserControl x:Class="Quizzer.Views.GameViews.QuestionViews.Typed.AbschlussBanner"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Quizzer.Views.GameViews.QuestionViews.Typed">
+    <!-- DataContext ist der QuestionStepViewContext der Ansicht; die Sichtbarkeit setzt der Aufrufer. -->
+    <Border Margin="8,0,8,8" Padding="16,10" CornerRadius="12" Background="#D9101010">
+        <DockPanel HorizontalAlignment="Center">
+            <Grid DockPanel.Dock="Left" Height="260" MaxWidth="560" Margin="0,0,16,0"
+                  Visibility="{Binding FinishDisplayItem.HasResourceVisibility, FallbackValue=Collapsed}">
+                <local:ResourceViewerControl
+                    DataContext="{Binding FinishDisplayItem.Step}"
+                    RootFolder="{Binding DataContext.ResourceRootFolder, RelativeSource={RelativeSource AncestorType={x:Type local:UserControlStepViewBase}}}"
+                    IsMasterView="{Binding DataContext.IsMasterView, RelativeSource={RelativeSource AncestorType={x:Type local:UserControlStepViewBase}}}"
+                    AudioPlaceholderFile="{Binding DataContext.AudioPlaceholderFile, RelativeSource={RelativeSource AncestorType={x:Type local:UserControlStepViewBase}}}" />
+            </Grid>
+
+            <!-- Hoechstbreite, damit langer Text umbricht statt zu schrumpfen (Lesbarkeit, M16). -->
+            <Viewbox Stretch="Uniform" StretchDirection="DownOnly" MaxHeight="240" VerticalAlignment="Center">
+                <TextBlock x:Name="AbschlussText" Text="{Binding FinishDisplayItem.DisplayText}"
+                           MaxWidth="1200" FontSize="44" FontWeight="SemiBold" Foreground="Wheat"
+                           TextWrapping="Wrap" TextAlignment="Center" />
+            </Viewbox>
+        </DockPanel>
+    </Border>
+</UserControl>

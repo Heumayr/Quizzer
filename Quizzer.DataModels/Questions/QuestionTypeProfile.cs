@@ -74,7 +74,7 @@ namespace Quizzer.DataModels.Questions
 
         /// <summary>
         /// Ob der Beamer ein Medium am Abschluss zeigt. Nur dann bietet die Maske es dort an - die
-        /// Rasteransicht und die Aufdeckfrage zeigen auf dem Abschluss keines (M41, F7).
+        /// Aufdeckfrage und die Tafel der Minispiele zeigen auf dem Abschluss keines (M41, F7).
         /// </summary>
         public bool FinishShowsMedium { get; init; }
 

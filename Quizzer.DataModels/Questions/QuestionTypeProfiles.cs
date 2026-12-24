@@ -44,6 +44,7 @@ namespace Quizzer.DataModels.Questions
             ShowMaxAllowedKeySelect = true,
             ShowShowTextOnKeySelect = true,
             ShowIsResultPerStep = true,
+            FinishShowsMedium = true,
             MinNormalSteps = 2,
             RequiresResultStep = true,
             AllowsMultipleResultSteps = true,
@@ -132,6 +133,7 @@ namespace Quizzer.DataModels.Questions
             UseProportionalScoreReductionOnStep = false,
             ShowShowTextOnKeySelect = true,
             ShowIsResultPerStep = false,
+            FinishShowsMedium = true,
             MinNormalSteps = 3,
             RequiresResultStep = false,
 
@@ -158,6 +160,7 @@ namespace Quizzer.DataModels.Questions
             UseProportionalScoreReductionOnStep = false,
             ShowShowTextOnKeySelect = true,
             ShowIsResultPerStep = false,
+            FinishShowsMedium = true,
             MinNormalSteps = 3,
             RequiresResultStep = false,
             AllowsMultipleResultSteps = true,
@@ -178,6 +181,7 @@ namespace Quizzer.DataModels.Questions
             UseProportionalScoreReductionOnStep = false,
             ShowShowTextOnKeySelect = true,
             ShowIsResultPerStep = true,
+            FinishShowsMedium = true,
             MinNormalSteps = 2,
 
             // Alle Aussagen duerfen falsch sein - auch das ist eine Runde.

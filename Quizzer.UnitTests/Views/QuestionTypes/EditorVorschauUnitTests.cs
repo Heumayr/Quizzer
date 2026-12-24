@@ -43,7 +43,8 @@ namespace Quizzer.UnitTests.Views.QuestionTypes
         [DataRow(QuestionType.Default, Visibility.Visible)]
         [DataRow(QuestionType.Properties, Visibility.Visible)]
         [DataRow(QuestionType.Appreciate, Visibility.Visible)]
-        [DataRow(QuestionType.MultipleChoice, Visibility.Collapsed)]
+        [DataRow(QuestionType.MultipleChoice, Visibility.Visible)]
+        [DataRow(QuestionType.Minigame, Visibility.Collapsed)]
         [DataRow(QuestionType.Reveal, Visibility.Collapsed)]
         public void TheFinishOffersAMediumOnlyWhereItIsShown(QuestionType typ, Visibility erwartet)
             => Assert.AreEqual(erwartet, ZeileneditorUnitTests.Mit(typ).Zeileneditor!.AbschlussMediumVisibility);
