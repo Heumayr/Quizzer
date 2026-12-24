@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:Quizzer.Views.GameViews.Sub"
+             xmlns:base="clr-namespace:Quizzer.Base"
              mc:Ignorable="d"
              d:DesignHeight="120" d:DesignWidth="320">
 
@@ -16,7 +17,7 @@
     <!-- Die Punkteaenderung einer Frage (2026-10-21): die Zahl zaehlt zum neuen Stand
          (AnzeigePunkte), die Kachel leuchtet kurz in Gruen oder Rot auf, und oben rechts schwebt
          "+200" bzw. "-100" ein, steht und blendet aus. Alles haengt an WechselAktiv. -->
-    <Grid>
+    <Grid base:Bewegung.Puls="{Binding WechselAktiv}">
     <Border Background="#CC111111"
             BorderBrush="{Binding DesignationBrush}"
             BorderThickness="2"

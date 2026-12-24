@@ -15,13 +15,17 @@ namespace Quizzer.Base
 
         /// <summary>Einblenden und aus leicht verkleinert auf volle Größe.</summary>
         Zoomen,
+
+        /// <summary>Deutlich kleiner herein, über die volle Größe hinaus und zurück - für die Augenblicke, auf die alle schauen.</summary>
+        Springen,
     }
 
     /// <summary>
     /// Die Bewegungen in den Abläufen (Nutzerwunsch 2026-10-21: „generell können in Abläufe
     /// Animation eingebaut werden ... passend ohne den Spielfluss zu stören").
     /// <para>
-    /// <b>Die Regeln, an die sich jede Stelle hält:</b> kurz (bis 0,3 s), nie blockierend - es wird
+    /// <b>Die Regeln, an die sich jede Stelle hält:</b> kurz (Auftritte bis 0,5 s, seit dem Wunsch nach mehr
+    /// Dynamik vom 2026-12-24 auch gestaffelt über <c>Versatz</c>), nie blockierend - es wird
     /// nur Deckkraft und <c>RenderTransform</c> bewegt, nie Layout, und keine Eingabe wartet -, nur
     /// bei einem echten Wechsel, nie in Schleife. Und abschaltbar: <see cref="Aktiv"/> folgt dem
     /// Schalter in den Einstellungen <b>und</b> Windows ("Animationen in Windows anzeigen").
@@ -36,6 +40,11 @@ namespace Quizzer.Base
     {
         /// <summary>Die gewöhnliche Dauer eines Auftritts.</summary>
         public static readonly Duration Dauer = new(TimeSpan.FromMilliseconds(260));
+
+        /// <summary>Ein Sprung braucht länger, sonst sieht man das Überschwingen nicht.</summary>
+        public static readonly Duration SprungDauer = new(TimeSpan.FromMilliseconds(480));
+
+        private static readonly IEasingFunction Ueberschwingend = Gefroren(new BackEase { Amplitude = 0.45, EasingMode = EasingMode.EaseOut });
 
         private static readonly IEasingFunction Auslaufend = Gefroren(new CubicEase { EasingMode = EasingMode.EaseOut });
 
@@ -66,6 +75,17 @@ namespace Quizzer.Base
         public static BewegungsStil GetStil(DependencyObject d) => (BewegungsStil)d.GetValue(StilProperty);
 
         public static void SetStil(DependencyObject d, BewegungsStil value) => d.SetValue(StilProperty, value);
+
+        /// <summary>
+        /// Wartezeit in Millisekunden vor dem Auftritt - damit Zellen und Karten nacheinander kommen. Bis dahin ist das
+        /// Element unsichtbar, aber schon ausgelegt und bedienbar.
+        /// </summary>
+        public static readonly DependencyProperty VersatzProperty = DependencyProperty.RegisterAttached(
+            "Versatz", typeof(int), typeof(Bewegung), new PropertyMetadata(0));
+
+        public static int GetVersatz(DependencyObject d) => (int)d.GetValue(VersatzProperty);
+
+        public static void SetVersatz(DependencyObject d, int value) => d.SetValue(VersatzProperty, value);
 
         private static void EinblendenGeaendert(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
@@ -154,7 +174,29 @@ namespace Quizzer.Base
         {
             // Nur der Uebergang falsch -> wahr an einem schon stehenden Element. Beim Laden eines
             // Spiels mit lauter erledigten Zellen pulsiert so nichts.
-            if (d is not FrameworkElement element || e.OldValue is not false || e.NewValue is not true || !element.IsLoaded || !Aktiv)
+            if (d is FrameworkElement element && e.OldValue is false && e.NewValue is true)
+                Pulsiere(element, 1.08);
+        }
+
+        // --- Derselbe Puls bei jedem neuen Wert (etwa: die letzten Sekunden des Countdowns) ---
+
+        public static readonly DependencyProperty PulsBeiWechselProperty = DependencyProperty.RegisterAttached(
+            "PulsBeiWechsel", typeof(object), typeof(Bewegung), new PropertyMetadata(null, PulsWertGewechselt));
+
+        public static object? GetPulsBeiWechsel(DependencyObject d) => d.GetValue(PulsBeiWechselProperty);
+
+        public static void SetPulsBeiWechsel(DependencyObject d, object? value) => d.SetValue(PulsBeiWechselProperty, value);
+
+        private static void PulsWertGewechselt(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            // Der erste Wert ist kein Wechsel, ein weggefallener auch nicht.
+            if (d is FrameworkElement element && e.OldValue != null && e.NewValue != null)
+                Pulsiere(element, 1.18);
+        }
+
+        private static void Pulsiere(FrameworkElement element, double spitze)
+        {
+            if (!element.IsLoaded || !Aktiv)
                 return;
 
             var skala = Skala(element);
@@ -164,7 +206,7 @@ namespace Quizzer.Base
 
             var puls = new DoubleAnimationUsingKeyFrames { Duration = new Duration(TimeSpan.FromMilliseconds(420)) };
             puls.KeyFrames.Add(new EasingDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.Zero)));
-            puls.KeyFrames.Add(new EasingDoubleKeyFrame(1.08, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(160)), Auslaufend));
+            puls.KeyFrames.Add(new EasingDoubleKeyFrame(spitze, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(160)), Auslaufend));
             puls.KeyFrames.Add(new EasingDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(420)), Auslaufend));
             puls.Freeze();
 
@@ -187,13 +229,13 @@ namespace Quizzer.Base
             if (!Aktiv)
                 return;
 
-            var zeit = dauer.HasValue ? new Duration(dauer.Value) : Dauer;
+            var zeit = dauer ?? (stil == BewegungsStil.Springen ? SprungDauer : Dauer).TimeSpan;
+            var versatz = TimeSpan.FromMilliseconds(Math.Max(0, GetVersatz(element)));
             var ziel = element.Opacity;
 
             if (ziel > 0)
             {
-                var blende = new DoubleAnimation(0, ziel, zeit) { EasingFunction = Auslaufend, FillBehavior = FillBehavior.Stop };
-                blende.Freeze();
+                var blende = Verlauf(0, ziel, versatz, zeit, Auslaufend, FillBehavior.Stop);
                 element.BeginAnimation(UIElement.OpacityProperty, blende);
             }
 
@@ -201,21 +243,45 @@ namespace Quizzer.Base
             {
                 case BewegungsStil.Gleiten when Verschiebung(element) is { } schub:
                     {
-                        var gleiten = new DoubleAnimation(18, 0, zeit) { EasingFunction = Auslaufend };
-                        gleiten.Freeze();
+                        var gleiten = Verlauf(36, 0, versatz, zeit, Auslaufend);
                         schub.BeginAnimation(TranslateTransform.YProperty, gleiten);
                         break;
                     }
 
                 case BewegungsStil.Zoomen when Skala(element) is { } skala:
                     {
-                        var zoom = new DoubleAnimation(0.94, 1, zeit) { EasingFunction = Auslaufend };
-                        zoom.Freeze();
+                        var zoom = Verlauf(0.88, 1, versatz, zeit, Auslaufend);
                         skala.BeginAnimation(ScaleTransform.ScaleXProperty, zoom);
                         skala.BeginAnimation(ScaleTransform.ScaleYProperty, zoom);
                         break;
                     }
+
+                case BewegungsStil.Springen when Skala(element) is { } skala:
+                    {
+                        var sprung = Verlauf(0.55, 1, versatz, zeit, Ueberschwingend);
+                        skala.BeginAnimation(ScaleTransform.ScaleXProperty, sprung);
+                        skala.BeginAnimation(ScaleTransform.ScaleYProperty, sprung);
+                        break;
+                    }
             }
+        }
+
+        /// <summary>
+        /// Von-nach-Verlauf mit Wartezeit. Der Anfangswert steht schon während des Wartens - mit <c>BeginTime</c> stünde das
+        /// Element bis dahin sichtbar da und verschwände erst zum Auftritt.
+        /// </summary>
+        private static DoubleAnimationUsingKeyFrames Verlauf(double von, double bis, TimeSpan versatz, TimeSpan zeit, IEasingFunction easing,
+            FillBehavior danach = FillBehavior.HoldEnd)
+        {
+            var verlauf = new DoubleAnimationUsingKeyFrames { Duration = new Duration(versatz + zeit), FillBehavior = danach };
+            verlauf.KeyFrames.Add(new DiscreteDoubleKeyFrame(von, KeyTime.FromTimeSpan(TimeSpan.Zero)));
+
+            if (versatz > TimeSpan.Zero)
+                verlauf.KeyFrames.Add(new DiscreteDoubleKeyFrame(von, KeyTime.FromTimeSpan(versatz)));
+
+            verlauf.KeyFrames.Add(new EasingDoubleKeyFrame(bis, KeyTime.FromTimeSpan(versatz + zeit), easing));
+            verlauf.Freeze();
+            return verlauf;
         }
 
         /// <summary>

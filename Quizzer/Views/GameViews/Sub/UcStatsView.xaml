@@ -64,12 +64,13 @@
 
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <!-- Siegerehrung: die Sieger zoomen herein (Bewegung - folgt dem Schalter) -->
+                        <!-- Siegerehrung: erst die uebrigen, dann springt der Sieger herein (Bewegung - folgt dem Schalter) -->
                         <Border Margin="20,0,20,0"
                                 Width="{Binding CardWidth}"
                                 Height="{Binding CardHeight}"
                                 base:Bewegung.Einblenden="True"
-                                base:Bewegung.Stil="Zoomen">
+                                base:Bewegung.Stil="Springen"
+                                base:Bewegung.Versatz="700">
                             <Viewbox Stretch="Uniform">
                                 <local:UcPlayerStatsView Width="220" Height="340" />
                             </Viewbox>
@@ -121,7 +122,8 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Border Margin="20,0" Width="560" Height="300"
-                                    base:Bewegung.Einblenden="True" base:Bewegung.Stil="Zoomen">
+                                    base:Bewegung.Einblenden="True" base:Bewegung.Stil="Springen"
+                                    base:Bewegung.Versatz="700">
                                 <local:UcTeamScoreTile />
                             </Border>
                         </DataTemplate>
