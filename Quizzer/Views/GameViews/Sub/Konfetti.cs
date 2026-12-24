@@ -84,9 +84,9 @@ namespace Quizzer.Views.GameViews.Sub
         {
             var (farben, start, zeit, groesse) = schema switch
             {
-                AnimationScheme.DarkFantasy => (Glut, 2.4, 2.4 + Zufall(1.8), 5 + Zufall(9)),
+                AnimationScheme.DarkFantasy => (Glut, 2.0, 2.4 + Zufall(1.8), 9 + Zufall(15)),
                 AnimationScheme.Neon => (Leuchtfarben, 1.8, 0.7 + Zufall(0.6), 16 + Zufall(26)),
-                AnimationScheme.Elegant => (Gold, 1.6, 3 + Zufall(1.4), 3 + Zufall(4)),
+                AnimationScheme.Elegant => (Gold, 1.6, 3 + Zufall(1.4), 5 + Zufall(6)),
                 _ => (Bunt, 2.2, 2.2 + Zufall(1.6), 10 + Zufall(8)),
             };
 
@@ -101,7 +101,8 @@ namespace Quizzer.Views.GameViews.Sub
                 Laufzeit: zeit,
                 Pendel: Zufall(Math.Tau),
                 Drehung: 180 + Zufall(540),
-                Groesse: groesse,
+                // In Punkten bei 720 Zeilen: am Full-HD-Beamer groesser, in der Vorschau kleiner.
+                Groesse: groesse * Math.Clamp(ActualHeight / 720, 0.5, 3),
                 Farbe: schema is AnimationScheme.DarkFantasy or AnimationScheme.Elegant ? Leuchtpunkt(farbe) : Voll(farbe));
         }
 
@@ -169,7 +170,7 @@ namespace Quizzer.Views.GameViews.Sub
             var x = s.X * ActualWidth + Math.Sin(s.Pendel + anteil * 7) * 26;
             var radius = s.Groesse * (1 - schrumpft * anteil);
 
-            dc.PushOpacity(Math.Sin(anteil * Math.PI) * (Dauerhaft ? 0.55 : 1));
+            dc.PushOpacity(Math.Sin(anteil * Math.PI) * (Dauerhaft ? 0.7 : 1));
             dc.DrawEllipse(s.Farbe, null, new Point(x, y), radius, radius);
             dc.Pop();
         }
