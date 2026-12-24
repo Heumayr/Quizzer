@@ -1,3 +1,4 @@
+using Quizzer.DataModels.Enumerations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Quizzer.DataModels.Models.Base
@@ -43,6 +44,9 @@ namespace Quizzer.DataModels.Models.Base
         /// <summary>Kurze Beschreibung für die Auswahlliste.</summary>
         public string Notes { get; set; } = string.Empty;
 
+        /// <summary>Wie sich Beamer und Telefone mit diesem Design bewegen.</summary>
+        public AnimationScheme AnimationScheme { get; set; } = AnimationScheme.Party;
+
         /// <summary>Die Spiele, die dieses Design verwenden.</summary>
         public List<Game> Games { get; set; } = new();
 
@@ -63,6 +67,7 @@ namespace Quizzer.DataModels.Models.Base
                 CellTextColor = CellTextColor,
                 HeaderTextColor = HeaderTextColor,
                 Notes = Notes,
+                AnimationScheme = AnimationScheme,
                 Games = new List<Game>(),
             };
 

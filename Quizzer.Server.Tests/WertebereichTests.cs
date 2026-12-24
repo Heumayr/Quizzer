@@ -34,6 +34,7 @@ namespace Quizzer.Server.Tests
             [typeof(GameGridCoordinate)] = l => new GameGridCoordinate { Id = Guid.NewGuid(), GameId = l.Spiel.Game.Id, QuestionBaseId = l.Spiel.Question.Id, X = 1, Y = 0 },
             [typeof(Header)] = l => new Header { Id = Guid.NewGuid(), GameId = l.Spiel.Game.Id, Designation = "Kopf", Index = 1 },
             [typeof(QuestionStepResource)] = l => new QuestionStepResource { Id = Guid.NewGuid(), QuestionBaseId = l.Spiel.Question.Id, StepText = "Hinweis" },
+            [typeof(GameTheme)] = _ => new GameTheme { Id = Guid.NewGuid(), Designation = "Design" },
             [typeof(PlayerJoker)] = l => new PlayerJoker
             {
                 Id = Guid.NewGuid(), GameId = l.Spiel.Game.Id, PlayerId = l.MaxId, Kind = JokerKind.Double, Reason = "Minispiel gewonnen", GrantedAt = DateTimeOffset.UtcNow,

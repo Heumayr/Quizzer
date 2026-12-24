@@ -383,6 +383,9 @@ namespace Quizzer.Logic.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<int>("AnimationScheme")
+                        .HasColumnType("int");
+
                     b.Property<string>("BackgroundColor")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
