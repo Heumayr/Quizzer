@@ -50,7 +50,7 @@ namespace Quizzer.DataModels
         public static string ResourceRootFolder => Path.Combine(FilePathQuizzer, "Resources");
 
         /// <summary>Platzhalterbild für Audio-Ressourcen ohne eigenes Vorschaubild.</summary>
-        public static string AudioPlaceholderFile => Path.Combine(FilePathQuizzer, "AudioPlaceholderFile.png");
+        public static string AudioPlaceholderFile => ResolveGrundtextur("AudioPlaceholderFile.png");
 
         /// <summary>
         /// Der Ordner neben dem Programm mit dem mitgelieferten Design (M44). Nur die
