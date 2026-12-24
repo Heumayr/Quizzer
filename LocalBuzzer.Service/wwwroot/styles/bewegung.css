@@ -1,0 +1,431 @@
+/* Bewegung der Telefonseite (Nutzerwunsch 2026-12-24: "mehr animationen etwas cooler und dynamischer").
+   Regeln: nur Deckkraft und Transform, nie eine Eingabe aufhalten, Schleifen nur als Zier und nie dort, wo ein Takt
+   beim Spielen hilft oder stoert (Stoppuhr, Reaktion). Alles faellt unter "Bewegung reduzieren" weg - Block am Ende.
+   Die einmaligen Effekte (Welle, Konfetti, Zahl) steuert JS/bewegung.js. */
+
+/* ===== Hintergrund: zwei Lichtflecken, die langsam wandern; die Farbe folgt der Stimmung ===== */
+body {
+    isolation: isolate;
+    --licht-a: #1f6feb;
+    --licht-b: #7c3aed;
+}
+
+    body[data-stimmung="bereit"] {
+        --licht-a: #0ea5e9;
+        --licht-b: #22c55e;
+    }
+
+    body[data-stimmung="dran"] {
+        --licht-a: #f59e0b;
+        --licht-b: #ec4899;
+    }
+
+    body[data-stimmung="vorbei"] {
+        --licht-a: #334155;
+        --licht-b: #475569;
+    }
+
+    body::before,
+    body::after {
+        content: "";
+        position: fixed;
+        z-index: -1;
+        width: 130vmax;
+        height: 130vmax;
+        border-radius: 50%;
+        opacity: 0.32;
+        pointer-events: none;
+        will-change: transform;
+    }
+
+    body::before {
+        left: -65vmax;
+        top: -65vmax;
+        background: radial-gradient(circle, var(--licht-a) 0%, transparent 60%);
+        animation: licht-wandern-a 17s ease-in-out infinite alternate;
+    }
+
+    body::after {
+        right: -65vmax;
+        bottom: -65vmax;
+        background: radial-gradient(circle, var(--licht-b) 0%, transparent 60%);
+        animation: licht-wandern-b 23s ease-in-out infinite alternate;
+    }
+
+@keyframes licht-wandern-a {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(28vw, 22vh) scale(1.2); }
+}
+
+@keyframes licht-wandern-b {
+    from { transform: translate(0, 0) scale(1.15); }
+    to   { transform: translate(-26vw, -24vh) scale(0.95); }
+}
+
+/* ===== Auftritt eines Layouts und Warten ===== */
+@keyframes layout-springen {
+    0%   { opacity: 0; transform: translateY(28px) scale(0.94); }
+    60%  { opacity: 1; transform: translateY(-4px) scale(1.01); }
+    100% { opacity: 1; transform: none; }
+}
+
+.layout {
+    animation: layout-springen 0.38s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.layout-empty {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 40px;
+    animation: layout-springen 0.38s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+    .layout-empty::before {
+        content: "?";
+        display: grid;
+        place-items: center;
+        width: 120px;
+        height: 120px;
+        border-radius: 32px;
+        font-size: 76px;
+        font-weight: 900;
+        color: #ffffff;
+        background: linear-gradient(145deg, #3b82f6, #6d28d9);
+        box-shadow: 0 18px 44px rgba(59, 130, 246, 0.35);
+        animation: frage-huepfen 2.6s ease-in-out infinite;
+    }
+
+@keyframes frage-huepfen {
+    0%, 100% { transform: translateY(0) rotate(-6deg); }
+    50%      { transform: translateY(-18px) rotate(6deg); }
+}
+
+/* ===== Buzzer ===== */
+.layout-buzzer .buzz-btn {
+    position: relative;
+    overflow: hidden;
+    padding: var(--space-md);
+    overflow-wrap: anywhere;
+    background: radial-gradient(circle at 50% 38%, #4b93ff 0%, #1f6feb 45%, #1547a8 100%);
+    box-shadow: inset 0 -10px 0 rgba(0, 0, 0, 0.25), inset 0 3px 0 rgba(255, 255, 255, 0.25);
+    transition: transform 0.09s ease, filter 0.09s ease;
+}
+
+    .layout-buzzer .buzz-btn[data-zustand="bereit"] {
+        font-size: clamp(64px, 23vw, 150px);
+        letter-spacing: 0.02em;
+        text-shadow: 0 6px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    /* Zwei Ringe laufen nach aussen, solange gebuzzert werden darf - die Einladung sieht man auch aus dem Augenwinkel. */
+    .layout-buzzer .buzz-btn[data-zustand="bereit"]::before,
+    .layout-buzzer .buzz-btn[data-zustand="bereit"]::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 100vmin;
+        height: 100vmin;
+        margin: -50vmin 0 0 -50vmin;
+        border-radius: 50%;
+        border: 6px solid rgba(255, 255, 255, 0.55);
+        box-sizing: border-box;
+        opacity: 0;
+        pointer-events: none;
+        animation: ring-laufen 1.8s ease-out infinite;
+    }
+
+    .layout-buzzer .buzz-btn[data-zustand="bereit"]::after {
+        animation-delay: 0.9s;
+    }
+
+    .layout-buzzer .buzz-btn:active:not(:disabled) {
+        transform: scale(0.94);
+        filter: brightness(1.3);
+    }
+
+    .layout-buzzer .buzz-btn[data-zustand="gesperrt"]:disabled {
+        background: var(--disabled);
+    }
+
+    /* Gedrueckt, der Server hat noch nicht geantwortet: eingedrueckt statt grau - der Druck kam an. */
+    .layout-buzzer .buzz-btn[data-zustand="bereit"]:disabled {
+        background: radial-gradient(circle at 50% 38%, #2f6fd6 0%, #174ea6 100%);
+        opacity: 1;
+        transform: scale(0.97);
+    }
+
+        .layout-buzzer .buzz-btn[data-zustand="bereit"]:disabled::before,
+        .layout-buzzer .buzz-btn[data-zustand="bereit"]:disabled::after {
+            animation: none;
+        }
+
+    /* Gewonnen: Gold, Sprung, und ein Glanz faehrt darueber. Dunkle Schrift - auf Gold waere Weiss nicht zu lesen. */
+    .layout-buzzer .buzz-btn[data-zustand="dran"],
+    .layout-buzzer .buzz-btn[data-zustand="dran"]:disabled {
+        font-size: clamp(48px, 15vw, 110px);
+        color: #1c1300;
+        opacity: 1;
+        background: radial-gradient(circle at 50% 38%, #ffe68a 0%, #ffc21f 50%, #e79a00 100%);
+        animation: gewinner-sprung 0.6s cubic-bezier(0.2, 0.8, 0.3, 1);
+    }
+
+        .layout-buzzer .buzz-btn[data-zustand="dran"]::before {
+            content: "";
+            position: absolute;
+            inset: 0 auto 0 0;
+            width: 45%;
+            background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+            pointer-events: none;
+            animation: glanz-fahren 2.2s ease-in-out 0.3s infinite backwards;
+        }
+
+    .layout-buzzer .buzz-btn[data-zustand="vorbei"]:disabled {
+        background: var(--disabled);
+        animation: kopf-schuetteln 0.45s ease-out;
+    }
+
+@keyframes ring-laufen {
+    0%   { transform: scale(0.35); opacity: 0; }
+    20%  { opacity: 0.7; }
+    100% { transform: scale(1.5); opacity: 0; }
+}
+
+@keyframes gewinner-sprung {
+    0%   { transform: scale(0.8); }
+    45%  { transform: scale(1.03) rotate(-1.5deg); }
+    70%  { transform: scale(0.98) rotate(1deg); }
+    100% { transform: none; }
+}
+
+@keyframes glanz-fahren {
+    0%        { transform: translateX(-110%); }
+    55%, 100% { transform: translateX(340%); }
+}
+
+@keyframes kopf-schuetteln {
+    0%, 100% { transform: none; }
+    20%      { transform: translateX(-12px); }
+    40%      { transform: translateX(10px); }
+    60%      { transform: translateX(-6px); }
+    80%      { transform: translateX(4px); }
+}
+
+/* ===== Antworttasten: nacheinander herein, --i setzt keySelectLayout.js =====
+   Der Auftritt steht auch bei der gewaehlten Taste in der Liste: fehlte er dort, liefe er beim Abwaehlen von vorn. */
+@keyframes taste-auftritt {
+    from { opacity: 0; transform: translateY(26px) scale(0.85); }
+    to   { opacity: 1; transform: none; }
+}
+
+@keyframes taste-gewaehlt {
+    0%   { transform: scale(0.88); }
+    55%  { transform: scale(1.05); }
+    100% { transform: none; }
+}
+
+.key-btn {
+    animation: taste-auftritt 0.32s cubic-bezier(0.2, 0.8, 0.3, 1.2) calc(var(--i, 0) * 45ms) backwards;
+    transition: background-color 0.15s ease, transform 0.08s ease;
+}
+
+    .key-btn:active:not(:disabled) {
+        transform: scale(0.95);
+    }
+
+    .key-btn.selected {
+        animation: taste-auftritt 0.32s cubic-bezier(0.2, 0.8, 0.3, 1.2) calc(var(--i, 0) * 45ms) backwards,
+                   taste-gewaehlt 0.28s ease-out;
+    }
+
+.commit-btn,
+.notice-btn,
+.join-candidate,
+.join-guest,
+.spielerwahl-taste,
+.duell-zug,
+.raeuber-schild,
+.raeuber-opfer,
+.teilen-taste,
+.einsatz-taste,
+.risiko-taste,
+.blitzrunde-taste,
+.kartoffel-taste,
+.kartoffel-ziel,
+.kopfrechnen-taste,
+.bluff-option,
+.memory-karte {
+    transition: transform 0.09s ease;
+}
+
+    .commit-btn:active:not(:disabled),
+    .notice-btn:active,
+    .join-candidate:active,
+    .join-guest:active,
+    .spielerwahl-taste:active:not(:disabled),
+    .duell-zug:active:not(:disabled),
+    .raeuber-schild:active:not(:disabled),
+    .raeuber-opfer:active:not(:disabled),
+    .teilen-taste:active:not(:disabled),
+    .einsatz-taste:active:not(:disabled),
+    .risiko-taste:active:not(:disabled),
+    .blitzrunde-taste:active:not(:disabled),
+    .kartoffel-taste:active:not(:disabled),
+    .kartoffel-ziel:active:not(:disabled),
+    .kopfrechnen-taste:active:not(:disabled),
+    .bluff-option:active:not(:disabled),
+    .memory-karte:active {
+        transform: scale(0.93);
+    }
+
+.input-submitted:not([hidden]) {
+    animation: taste-gewaehlt 0.28s ease-out;
+}
+
+/* ===== Minispiele ===== */
+/* Memory: jede Karte dreht sich beim Wechsel ihres Zustands - die Klasse wechselt nur dann. */
+@keyframes karte-drehen {
+    from { transform: perspective(500px) rotateY(90deg); }
+    to   { transform: perspective(500px) rotateY(0); }
+}
+
+@keyframes karte-schliessen {
+    from { transform: perspective(500px) rotateY(-90deg); }
+    to   { transform: perspective(500px) rotateY(0); }
+}
+
+@keyframes karte-gefunden {
+    0%   { transform: none; }
+    40%  { transform: scale(1.22) rotate(6deg); }
+    100% { transform: none; }
+}
+
+.memory-verdeckt {
+    animation: karte-schliessen 0.2s ease-out;
+}
+
+.memory-offen {
+    animation: karte-drehen 0.22s ease-out;
+}
+
+.memory-gefunden {
+    animation: karte-gefunden 0.45s ease-out;
+}
+
+/* Heisse Kartoffel: wer sie haelt, sieht sie zappeln. Der Takt ist immer derselbe - der Zuender bleibt geheim. */
+.kartoffel-inhalt[data-haelt="ja"] .kartoffel-halter {
+    animation: kartoffel-zappeln 0.5s ease-in-out infinite;
+}
+
+@keyframes kartoffel-zappeln {
+    0%, 100% { transform: rotate(-1.5deg); }
+    50%      { transform: rotate(1.5deg) scale(1.02); }
+}
+
+.gluecksrad-inhalt[data-dreht="ja"]:empty::before {
+    content: "";
+    width: 190px;
+    height: 190px;
+    margin: auto;
+    border-radius: 50%;
+    border: 8px solid #ffffff;
+    box-sizing: border-box;
+    background: repeating-conic-gradient(#1f6feb 0 30deg, #f59e0b 30deg 60deg, #22c55e 60deg 90deg, #ec4899 90deg 120deg);
+    animation: rad-drehen 2.4s linear infinite;
+}
+
+/* Kopf, Rad und Satz untereinander - nebeneinander bliebe dem Rad nur ein Streifen. */
+.minispiel-feld:has(> .gluecksrad-inhalt) {
+    flex-direction: column;
+}
+
+@keyframes rad-drehen {
+    to { transform: rotate(360deg); }
+}
+
+.zocker-taste:not(:disabled):not([hidden]) {
+    animation: zocker-puls 0.9s ease-in-out infinite;
+}
+
+@keyframes zocker-puls {
+    0%, 100% { transform: none; }
+    50%      { transform: scale(1.025); }
+}
+
+/* ===== Kopfzeile und Meldungen ===== */
+#connection[data-state="reconnecting"] {
+    animation: verbindung-blinken 1.2s ease-in-out infinite;
+}
+
+@keyframes verbindung-blinken {
+    50% { opacity: 0.4; }
+}
+
+.toast {
+    transform: translateY(-24px) scale(0.92);
+    transition: opacity 0.18s ease, transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+}
+
+    .toast.show {
+        transform: none;
+    }
+
+/* ===== Die Ebene der einmaligen Effekte (JS/bewegung.js) ===== */
+.effekt-ebene {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.effekt-welle {
+    position: absolute;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    box-sizing: border-box;
+    border: 5px solid #ffffff;
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.effekt-konfetti {
+    position: absolute;
+    width: 11px;
+    height: 17px;
+    border-radius: 2px;
+}
+
+.effekt-zahl {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    font-size: min(46vw, 260px);
+    font-weight: 900;
+    line-height: 1;
+    white-space: nowrap;
+    color: #ffffff;
+    text-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+}
+
+/* ===== "Bewegung reduzieren": keine Bewegung, nur die Farben bleiben ===== */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .key-btn:active:not(:disabled),
+    .layout-buzzer .buzz-btn:active:not(:disabled) {
+        transform: none;
+    }
+
+    /* Der Glanz stuende sonst als heller Streifen still. */
+    .layout-buzzer .buzz-btn[data-zustand="dran"]::before {
+        display: none;
+    }
+}

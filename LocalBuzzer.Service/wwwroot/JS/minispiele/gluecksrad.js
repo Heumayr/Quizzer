@@ -29,6 +29,7 @@ export class GluecksradModul {
     }
 
     starte(artInfo, senden) {
+        this.dreht(true);
         this.inhalt.innerHTML = "";
         this.kopf.textContent = artInfo?.segmentName ? `Das Rad zeigt: ${artInfo.segmentName}` : "Glücksrad";
 
@@ -42,21 +43,29 @@ export class GluecksradModul {
     }
 
     zeigeErgebnis(artInfo) {
+        this.dreht(false);
         this.inhalt.innerHTML = "";
         this.kopf.textContent = artInfo?.segmentName ? `Das Rad zeigt: ${artInfo.segmentName}` : "Glücksrad";
         this.text.textContent = "Gewählt – gleich steht es am Beamer.";
     }
 
     zeigeEnde(artInfo) {
+        this.dreht(false);
         this.inhalt.innerHTML = "";
         this.kopf.textContent = artInfo?.segmentName ? `Das Rad zeigte: ${artInfo.segmentName}` : "Glücksrad";
         this.text.textContent = artInfo?.resultText || "Schaut auf den Beamer.";
     }
 
     leeren() {
+        this.dreht(true);
         if (this.inhalt) this.inhalt.innerHTML = "";
         if (this.kopf) this.kopf.textContent = "Glücksrad";
         if (this.text) this.text.textContent = "Gleich dreht sich das Rad";
+    }
+
+    // Das drehende Rad der CSS (styles/bewegung.css) - nur, solange der Ausgang offen ist.
+    dreht(an) {
+        if (this.inhalt) this.inhalt.dataset.dreht = an ? "ja" : "nein";
     }
 
     setLocked(locked) {

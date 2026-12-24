@@ -68,6 +68,11 @@ const gewaehlt = () => host.querySelectorAll(".key-btn").filter(b => b.classList
 pruefe(typeof ereignis.Assigned === "function" && typeof ereignis.StateChanged === "function",
     "index.js meldet sich nicht fuer Assigned und StateChanged an - der Ersatz misst nichts.");
 
+// --- Verbunden, noch keine Frage: der Satz steht da, die Seite bleibt nicht leer ---
+ereignis.Assigned({ playerName: "Anna", round: 0, resetCount: 0, layout: Layouts.None });
+pruefe(dokument.getElementById("layout_host").querySelector(".layout-empty") !== null,
+    "Vor der ersten Frage ist die Seite leer.");
+
 // --- Wiederkommen mitten in der Abstimmung: der erste Stand baut das Layout mit der gezaehlten Stimme ---
 ereignis.Assigned(stand(1, laeuft(["A"])));
 

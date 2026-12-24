@@ -1,3 +1,4 @@
+import { grosseZahl, konfetti } from "../bewegung.js";
 import { MinigameKinds, MinigamePhases, SpecialRules, PrePhases } from "../constants.js";
 import { ReaktionModul } from "./reaktion.js";
 import { TippsprintModul } from "./tippsprint.js";
@@ -140,7 +141,12 @@ export class MinigameLayout {
             return;
         }
 
+        // Beim ersten Stand nach dem Aufbau (auch nach dem Wiederverbinden) ist der Sieg keine Neuigkeit mehr.
+        if (this.signatur && serverInfo.phase === MinigamePhases.Finished && this.phase !== serverInfo.phase
+            && !serverInfo.aborted && artInfo.isWinner) konfetti();
+
         this.signatur = signatur;
+        this.phase = serverInfo.phase;
         this.zeige(serverInfo, artInfo, gesperrt);
     }
 
@@ -192,16 +198,19 @@ export class MinigameLayout {
         // V24: nur, was vom Countdown an der Serveruhr noch bleibt - wer mitten im Durchgang neu verbindet, zaehlt nicht von vorn.
         const ms = Math.max(0, serverInfo.countdownRemainingMs ?? (serverInfo.countdownSeconds ?? 0) * 1000);
         let rest = Math.ceil(ms / 1000);
+        const zaehlt = rest > 0;
 
         const tick = (warte) => {
             if (rest <= 0) {
                 this.countdownUhr = null;
+                if (zaehlt) grosseZahl("Los!");
                 this.status.textContent = specialRule || prePhase ? (serverInfo.rulesText || "Los!") : "Los!";
                 modul?.starte(this.artInfo ?? artInfo, senden);
                 return;
             }
 
             this.status.textContent = `Gleich geht es los: ${rest}`;
+            grosseZahl(String(rest));
             rest--;
             this.countdownUhr = this.timer.setTimeout(() => tick(1000), warte);
         };

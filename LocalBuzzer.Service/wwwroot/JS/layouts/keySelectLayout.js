@@ -171,6 +171,8 @@
             btn.type = "button";
             btn.className = "key-btn";
             btn.dataset.key = key;
+            // Die Tasten kommen nacheinander herein (styles/bewegung.css); gedeckelt, damit auch viele gleich da sind.
+            btn.style.setProperty("--i", Math.min(this.keysWrap.children.length, 7));
             btn.dataset.label = showDesignations
                 ? `${key}: ${designation}`
                 : key;

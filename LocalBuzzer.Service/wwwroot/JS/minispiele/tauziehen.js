@@ -3,6 +3,7 @@
 // Antwort kommt das Seil zurueck. Ueber der Grenze zaehlt das Telefon gar nicht erst. Die Taste traegt die Teamfarbe nur als
 // Klasse team-farbe-N (styles/team.css), nie als Farbwert aus der Nachricht; Teamnamen kommen nur als Text hinein.
 
+import { welle } from "../bewegung.js";
 import { TEAM_FARBEN } from "../team.js";
 
 export function tippText(n) {
@@ -121,7 +122,11 @@ export class TauziehenModul {
 
     onPointerDown(e) {
         if (e?.button > 0) return;
+
+        const vorher = this.tipps;
         this.tippe();
+        // Nur ein gezaehlter Tipp schlaegt eine Welle - so sieht man, wenn man ueber der Grenze tippt.
+        if (this.tipps > vorher) welle(e);
     }
 
     tippe() {
