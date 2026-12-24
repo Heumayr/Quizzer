@@ -137,6 +137,7 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
         [DataRow(typeof(SchereSteinPapier), "SchereSteinPapier")]
         [DataRow(typeof(global::LocalBuzzer.Service.Base.States.Joker.MinigamePrePhase), "PrePhases")]
         [DataRow(typeof(CellSpecialRule), "SpecialRules")]
+        [DataRow(typeof(AnimationScheme), "AnimationSchemes")]
         public void TheConstantsMirrorTheServerEnums(Type aufzaehlung, string name)
         {
             var konstanten = ReadScript("constants.js");

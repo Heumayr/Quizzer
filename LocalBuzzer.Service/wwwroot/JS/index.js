@@ -7,7 +7,7 @@ import { KeySelectLayout } from "./layouts/keySelectLayout.js";
 import { InputLayout } from "./layouts/inputLayout.js";
 import { MinigameLayout } from "./minispiele/rahmen.js";
 import { zeigeTeam } from "./team.js";
-import { setzeStimmung, stimmungFuer } from "./bewegung.js";
+import { setzeStil, setzeStimmung, stimmungFuer } from "./bewegung.js";
 import { wachHalten } from "./wachbleiben.js";
 
 const WAITING_FOR_HOST = "Verbunden – warte auf den Spielleiter";
@@ -107,6 +107,7 @@ function applyServerState(serverState) {
     dom.name.textContent = state.playerName || "—";
     dom.status.textContent = buildStatusText();
     zeigeTeam(dom.team, serverState.team ?? null);
+    setzeStil(serverState.animationScheme);
     setzeStimmung(stimmungFuer({
         winner: state.winner,
         playerName: state.playerName,

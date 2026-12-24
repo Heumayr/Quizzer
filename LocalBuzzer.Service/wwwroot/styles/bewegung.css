@@ -4,8 +4,25 @@
    Die einmaligen Effekte (Welle, Konfetti, Zahl) steuert JS/bewegung.js. */
 
 /* ===== Hintergrund: zwei Lichtflecken, die langsam wandern; die Farbe folgt der Stimmung ===== */
+html {
+    /* Der Animationsstil (animationsstile.css) tauscht nur diese Namen und Dauern; die Regeln unten bleiben eine Fassung. */
+    --auftritt-layout: layout-springen;
+    --auftritt-layout-dauer: 0.38s;
+    --auftritt-taste: taste-auftritt;
+    --auftritt-taste-dauer: 0.32s;
+    --auftritt-kurve: cubic-bezier(0.2, 0.8, 0.3, 1.2);
+    --gewaehlt: taste-gewaehlt;
+    --gewinner: gewinner-sprung;
+    --gewinner-dauer: 0.6s;
+    --verloren: kopf-schuetteln;
+    --warten: frage-huepfen;
+    --warten-dauer: 2.6s;
+}
+
+/* Der Grund kommt von html - ein eigener am body laege ueber dem, was die Stile an html::before haengen. */
 body {
     isolation: isolate;
+    background: transparent;
     --licht-a: #1f6feb;
     --licht-b: #7c3aed;
 }
@@ -70,7 +87,7 @@ body {
 }
 
 .layout {
-    animation: layout-springen 0.38s cubic-bezier(0.2, 0.8, 0.3, 1);
+    animation: var(--auftritt-layout) var(--auftritt-layout-dauer) cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 
 .layout-empty {
@@ -79,7 +96,7 @@ body {
     justify-content: center;
     align-items: center;
     gap: 40px;
-    animation: layout-springen 0.38s cubic-bezier(0.2, 0.8, 0.3, 1);
+    animation: var(--auftritt-layout) var(--auftritt-layout-dauer) cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 
     .layout-empty::before {
@@ -94,7 +111,7 @@ body {
         color: #ffffff;
         background: linear-gradient(145deg, #3b82f6, #6d28d9);
         box-shadow: 0 18px 44px rgba(59, 130, 246, 0.35);
-        animation: frage-huepfen 2.6s ease-in-out infinite;
+        animation: var(--warten) var(--warten-dauer) ease-in-out infinite;
     }
 
 @keyframes frage-huepfen {
@@ -169,7 +186,7 @@ body {
         color: #1c1300;
         opacity: 1;
         background: radial-gradient(circle at 50% 38%, #ffe68a 0%, #ffc21f 50%, #e79a00 100%);
-        animation: gewinner-sprung 0.6s cubic-bezier(0.2, 0.8, 0.3, 1);
+        animation: var(--gewinner) var(--gewinner-dauer) cubic-bezier(0.2, 0.8, 0.3, 1);
     }
 
         .layout-buzzer .buzz-btn[data-zustand="dran"]::before {
@@ -184,7 +201,7 @@ body {
 
     .layout-buzzer .buzz-btn[data-zustand="vorbei"]:disabled {
         background: var(--disabled);
-        animation: kopf-schuetteln 0.45s ease-out;
+        animation: var(--verloren) 0.45s ease-out;
     }
 
 @keyframes ring-laufen {
@@ -227,7 +244,7 @@ body {
 }
 
 .key-btn {
-    animation: taste-auftritt 0.32s cubic-bezier(0.2, 0.8, 0.3, 1.2) calc(var(--i, 0) * 45ms) backwards;
+    animation: var(--auftritt-taste) var(--auftritt-taste-dauer) var(--auftritt-kurve) calc(var(--i, 0) * 45ms) backwards;
     transition: background-color 0.15s ease, transform 0.08s ease;
 }
 
@@ -236,8 +253,8 @@ body {
     }
 
     .key-btn.selected {
-        animation: taste-auftritt 0.32s cubic-bezier(0.2, 0.8, 0.3, 1.2) calc(var(--i, 0) * 45ms) backwards,
-                   taste-gewaehlt 0.28s ease-out;
+        animation: var(--auftritt-taste) var(--auftritt-taste-dauer) var(--auftritt-kurve) calc(var(--i, 0) * 45ms) backwards,
+                   var(--gewaehlt) 0.28s ease-out;
     }
 
 .commit-btn,
@@ -281,7 +298,7 @@ body {
     }
 
 .input-submitted:not([hidden]) {
-    animation: taste-gewaehlt 0.28s ease-out;
+    animation: var(--gewaehlt) 0.28s ease-out;
 }
 
 /* ===== Minispiele ===== */
@@ -396,6 +413,7 @@ body {
     width: 11px;
     height: 17px;
     border-radius: 2px;
+    background: currentColor;
 }
 
 .effekt-zahl {

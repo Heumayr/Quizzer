@@ -18,7 +18,7 @@ function pruefe(bedingung, satz) {
     fehler++;
 }
 
-const { welle, konfetti, grosseZahl, stimmungFuer } = await import("../../../LocalBuzzer.Service/wwwroot/JS/bewegung.js");
+const { welle, konfetti, grosseZahl, stimmungFuer, setzeStil } = await import("../../../LocalBuzzer.Service/wwwroot/JS/bewegung.js");
 const { BuzzerLayout } = await import("../../../LocalBuzzer.Service/wwwroot/JS/layouts/buzzerLayout.js");
 
 // --- Ohne body und ohne Web Animations: nichts, auch kein Fehler ---
@@ -88,6 +88,35 @@ pruefe(stimmung({ gesperrt: true }) === "ruhe", "Gesperrt ist nicht 'ruhe'.");
 pruefe(stimmung({ spielt: false }) === "ruhe", "Ohne Frage ist nicht 'ruhe'.");
 pruefe(stimmung({ winner: "Anna", gesperrt: true }) === "dran", "Der Sieger ist nicht 'dran'.");
 pruefe(stimmung({ winner: "Bert" }) === "vorbei", "Ein fremder Sieg ist nicht 'vorbei'.");
+
+// --- Die Animationsstile der Designs: jeder kommt an, jeder feiert und zaehlt, jeder hat seine CSS ---
+const { AnimationSchemes } = await import("../../../LocalBuzzer.Service/wwwroot/JS/constants.js");
+const { readFileSync } = await import("node:fs");
+const css = readFileSync(new URL("../../../LocalBuzzer.Service/wwwroot/styles/animationsstile.css", import.meta.url), "utf8");
+dokument.documentElement ??= dokument.createElement("html");
+const gesetzt = () => dokument.documentElement.dataset.stil;
+
+const gesehen = new Set();
+for (const [schluessel, zahl] of Object.entries(AnimationSchemes)) {
+    setzeStil(zahl);
+    gesehen.add(gesetzt());
+    pruefe(zahl === AnimationSchemes.Party || css.includes(`html[data-stil="${gesetzt()}"] .layout-buzzer .buzz-btn`),
+        `${schluessel}: kein Aussehen fuer den Buzzer in animationsstile.css.`);
+
+    neu();
+    konfetti();
+    pruefe(laeufe.length > 10, `${schluessel}: der Sieger wird nicht gefeiert.`);
+    neu();
+    grosseZahl("3");
+    pruefe(laeufe.length === 1, `${schluessel}: die grosse Zahl erscheint nicht.`);
+}
+pruefe(gesehen.size === Object.keys(AnimationSchemes).length, "Zwei Animationsstile sehen gleich aus: " + [...gesehen].join(", "));
+
+for (const unbekannt of [99, undefined, null]) {
+    setzeStil(AnimationSchemes.Neon);
+    setzeStil(unbekannt);
+    pruefe(gesetzt() === "party", `Ein unbekannter Stil (${unbekannt}) bekommt nicht den Auslieferungsstand, sondern: ${gesetzt()}`);
+}
 
 if (fehler > 0) {
     console.error(`${fehler} Zusicherung(en) rot.`);
