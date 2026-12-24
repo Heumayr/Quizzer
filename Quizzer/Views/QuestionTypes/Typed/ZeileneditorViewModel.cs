@@ -107,6 +107,12 @@ namespace Quizzer.Views.QuestionTypes.Typed
         public Visibility AbschlussVisibility
             => Abschluss == null ? Visibility.Collapsed : Visibility.Visible;
 
+        /// <summary>Ob am Abschluss ein Medium angeboten wird - nur, wo der Beamer es auch zeigt.</summary>
+        public Visibility AbschlussMediumVisibility
+            => Abschluss != null && QuestionTypeProfiles.For(composer.Typ).FinishShowsMedium
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+
         /// <summary>
         /// Ob je Zeile ein zweites Feld für den Begriff links steht - nur bei der Zuordnung.
         /// </summary>
@@ -297,6 +303,7 @@ namespace Quizzer.Views.QuestionTypes.Typed
             {
                 Zeilen = [.. Zeilen],
                 Abschluss = Bild.Abschluss,
+                Start = Bild.Start,
                 Mitgefuehrt = mitgefuehrt,
             };
 
