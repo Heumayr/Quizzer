@@ -109,6 +109,8 @@
                     <beamer:PassText Text="{Binding MinispielRegeltext}" MaxSchrift="38" MaxHeight="110" />
                 </Border>
 
+                <local:AbschlussBanner DockPanel.Dock="Bottom" Visibility="{Binding AbschlussBannerVisibility}" />
+
                 <!-- Zuordnung: die festen Begriffe links, nummeriert; das Raster rechts traegt
                      die gemischten Gegenstuecke. Bei allen anderen Typen zusammengeklappt. -->
                 <Border DockPanel.Dock="Left"

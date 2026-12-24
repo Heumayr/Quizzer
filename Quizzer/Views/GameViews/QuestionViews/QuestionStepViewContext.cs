@@ -328,6 +328,7 @@ namespace Quizzer.Views.GameViews.QuestionViews
             OnPropertyChanged(nameof(FinishDisplayItem));
             OnPropertyChanged(nameof(SeitenspalteItem));
             OnPropertyChanged(nameof(SeitenspalteVisibility));
+            OnPropertyChanged(nameof(AbschlussBannerVisibility));
         }
 
         public static QuestionStepViewContext CloneForDifferentView(QuestionStepViewContext original, bool isMasterView, StepDisplayLayoutMode layoutMode)

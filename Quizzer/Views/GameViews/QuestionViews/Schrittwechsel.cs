@@ -36,7 +36,12 @@ namespace Quizzer.Views.GameViews.QuestionViews
             if (!BautAuf(neu))
                 return SchrittwechselArt.Blaettern;
 
-            return neu.QuestionType == QuestionType.Properties && (alt.SeitenspalteItem != null || neu.SeitenspalteItem != null)
+            // Beides nimmt den Kacheln Platz weg: sie stuenden sonst mit einem Ruck woanders.
+            var platzAendertSich = neu.QuestionType == QuestionType.Properties
+                ? alt.SeitenspalteItem != null || neu.SeitenspalteItem != null
+                : alt.AbschlussBannerVisibility != neu.AbschlussBannerVisibility;
+
+            return platzAendertSich
                 ? SchrittwechselArt.Ueberblenden
                 : SchrittwechselArt.Keiner;
         }

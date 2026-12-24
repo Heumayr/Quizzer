@@ -160,6 +160,13 @@ namespace Quizzer.LogicUnitTests.DataModels.Questions
             question.BuzzerMaxAllowedKeySelect = 1;
 
             CollectionAssert.Contains(CodesOf(question), QuestionValidator.KeySelectCountMismatch);
+
+            // M41 (F8): einstellen laesst sich die Zahl nirgends - die Meldung muss den Weg nennen.
+            var meldung = QuestionValidator.Validate(question)
+                .Single(i => i.Code == QuestionValidator.KeySelectCountMismatch).Message;
+
+            Assert.IsFalse(meldung.Contains("eingestellt"), meldung);
+            StringAssert.Contains(meldung, "im Frageneditor öffnen und speichern");
         }
 
         [TestMethod]

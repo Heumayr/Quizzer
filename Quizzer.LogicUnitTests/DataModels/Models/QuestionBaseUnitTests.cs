@@ -1,4 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Quizzer.DataModels.Enumerations;
+using Quizzer.DataModels.Helpers;
 using Quizzer.DataModels.Models;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Models.QuestionTypes;
@@ -33,13 +35,37 @@ namespace Quizzer.LogicUnitTests.DataModels.Models
         }
 
         [TestMethod]
-        public void CalculateOrderdSteps_WithoutSteps_YieldsNothing()
+        [DataRow(QuestionType.MultipleChoice)]
+        [DataRow(QuestionType.Properties)]
+        [DataRow(QuestionType.Minigame)]
+        public void CalculateOrderdSteps_WithoutSteps_YieldsNothing(QuestionType typ)
         {
-            var question = QuestionWith();
+            var question = Factory.CreateNewQuestion(typ);
 
             question.CalculateOrderdSteps();
 
             Assert.AreEqual(0, question.OrderedSteps.Length);
+        }
+
+        /// <summary>
+        /// M41 (F4): eine vorgelesene Frage braucht keinen Schritt - sie ist speicherbar, also muss
+        /// sie auch spielbar sein. Die ergaenzten Bildschirme bleiben aus der Schrittliste heraus.
+        /// </summary>
+        [TestMethod]
+        [DataRow(QuestionType.Default)]
+        [DataRow(QuestionType.Appreciate)]
+        public void CalculateOrderdSteps_WithoutSteps_StillShowsQuestionAndFinish(QuestionType typ)
+        {
+            var question = Factory.CreateNewQuestion(typ);
+
+            question.CalculateOrderdSteps();
+
+            CollectionAssert.AreEqual(
+                new[] { "Start", "Frage", "Abschluss" },
+                question.OrderedSteps
+                    .Select(s => s.IsStart ? "Start" : s.IsQuestionOnly ? "Frage" : s.IsFinish ? "Abschluss" : "?")
+                    .ToArray());
+            Assert.AreEqual(0, question.Steps.Count, "Ergaenzte Bildschirme wuerden mitgespeichert.");
         }
 
         [TestMethod]
