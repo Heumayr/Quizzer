@@ -177,6 +177,57 @@ namespace Quizzer.Base
                 Pulsiere(element, 1.08);
         }
 
+        // --- Der Puls beim Laden, wenn eine Bedingung gilt (etwa: diese Antwort ist die richtige) ---
+
+        public static readonly DependencyProperty PulsWennProperty = DependencyProperty.RegisterAttached(
+            "PulsWenn", typeof(bool), typeof(Bewegung), new PropertyMetadata(false, (d, e) =>
+            {
+                if (e.NewValue is true)
+                    BeimLaden(d, element => Pulsiere(element, 1.05));
+            }));
+
+        public static bool GetPulsWenn(DependencyObject d) => (bool)d.GetValue(PulsWennProperty);
+
+        public static void SetPulsWenn(DependencyObject d, bool value) => d.SetValue(PulsWennProperty, value);
+
+        // --- Von einer Deckkraft auf die eigene, beim Laden (etwa: falsche Antworten treten zurück). NaN: nichts tun ---
+
+        public static readonly DependencyProperty BlendeVonProperty = DependencyProperty.RegisterAttached(
+            "BlendeVon", typeof(double), typeof(Bewegung), new PropertyMetadata(double.NaN, (d, e) =>
+            {
+                if (e.NewValue is double von && !double.IsNaN(von))
+                    BeimLaden(d, element =>
+                    {
+                        if (Aktiv)
+                            element.BeginAnimation(UIElement.OpacityProperty, Verlauf(
+                                von, element.Opacity, TimeSpan.Zero, Bewegungsablauf.Zu(Schema).Dauer, Auslaufend, FillBehavior.Stop));
+                    });
+            }));
+
+        public static double GetBlendeVon(DependencyObject d) => (double)d.GetValue(BlendeVonProperty);
+
+        public static void SetBlendeVon(DependencyObject d, double value) => d.SetValue(BlendeVonProperty, value);
+
+        private static void BeimLaden(DependencyObject d, Action<FrameworkElement> tu)
+        {
+            if (d is not FrameworkElement element)
+                return;
+
+            if (element.IsLoaded)
+            {
+                tu(element);
+                return;
+            }
+
+            void Einmal(object sender, RoutedEventArgs e)
+            {
+                element.Loaded -= Einmal;
+                tu(element);
+            }
+
+            element.Loaded += Einmal;
+        }
+
         // --- Derselbe Puls bei jedem neuen Wert (etwa: die letzten Sekunden des Countdowns) ---
 
         public static readonly DependencyProperty PulsBeiWechselProperty = DependencyProperty.RegisterAttached(
@@ -275,7 +326,7 @@ namespace Quizzer.Base
         /// Von-nach-Verlauf mit Wartezeit. Der Anfangswert steht schon während des Wartens - mit <c>BeginTime</c> stünde das
         /// Element bis dahin sichtbar da und verschwände erst zum Auftritt.
         /// </summary>
-        private static DoubleAnimationUsingKeyFrames Verlauf(double von, double bis, TimeSpan versatz, TimeSpan zeit, IEasingFunction easing,
+        internal static DoubleAnimationUsingKeyFrames Verlauf(double von, double bis, TimeSpan versatz, TimeSpan zeit, IEasingFunction easing,
             FillBehavior danach = FillBehavior.HoldEnd)
         {
             var verlauf = new DoubleAnimationUsingKeyFrames { Duration = new Duration(versatz + zeit), FillBehavior = danach };
@@ -290,7 +341,7 @@ namespace Quizzer.Base
         }
 
         /// <summary>Wie eine Leuchtröhre: an, fast aus, an. Nur ein Wechsel je Auftritt - schnelles Flackern kann Anfälle auslösen.</summary>
-        private static DoubleAnimationUsingKeyFrames Flackern(double ziel, TimeSpan versatz, TimeSpan zeit)
+        internal static DoubleAnimationUsingKeyFrames Flackern(double ziel, TimeSpan versatz, TimeSpan zeit)
         {
             var verlauf = new DoubleAnimationUsingKeyFrames { Duration = new Duration(versatz + zeit), FillBehavior = FillBehavior.Stop };
             verlauf.KeyFrames.Add(new DiscreteDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.Zero)));

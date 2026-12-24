@@ -29,17 +29,19 @@
                    TextWrapping="Wrap"
                    HorizontalAlignment="Center"
                    VerticalAlignment="Center"
+                   FontSize="30"
                    Opacity="0.8"
                    Visibility="Collapsed" />
 
         <!-- IMAGE -->
         <Border x:Name="ImageContainer"
                 Grid.Row="1"
-                Padding="4"
                 Visibility="Collapsed"
                 MouseLeftButtonUp="Preview_MouseLeftButtonUp">
             <Image x:Name="ImgPreview"
                    Stretch="Uniform"
+                   RenderOptions.BitmapScalingMode="HighQuality"
+                   SizeChanged="RundeEcken"
                    Visibility="Collapsed" />
         </Border>
 
@@ -54,40 +56,67 @@
 
             <Border x:Name="MediaPlayerBorder"
                     Grid.Row="0"
-                    CornerRadius="3"
-                    Padding="4"
                     Visibility="Collapsed"
                     MouseLeftButtonUp="Preview_MouseLeftButtonUp">
                 <Grid>
-                    <Image x:Name="AudioPlaceholder"
-                          Stretch="Uniform"
-                          Visibility="Collapsed" />
+                    <!-- Was hier spielt, solange kein Videobild steht: Note oder Filmrolle, darunter die Pegel. Ohne diese Karte
+                         war ein Tonschritt am Beamer eine leere Flaeche. -->
+                    <Viewbox x:Name="MedienKarte" Stretch="Uniform" StretchDirection="DownOnly">
+                        <Border Style="{StaticResource BeamerKarte}" Width="520" Height="400" Padding="32">
+                            <DockPanel>
+                                <local:Pegelanzeige x:Name="Pegel" DockPanel.Dock="Bottom" Height="90" Margin="60,24,60,0" />
+
+                                <Grid>
+                                    <Image x:Name="AudioPlaceholder"
+                                           Stretch="Uniform"
+                                           Visibility="Collapsed" />
+
+                                    <Viewbox x:Name="MedienSymbol" Stretch="Uniform">
+                                        <Grid Width="100" Height="100">
+                                            <Ellipse Stroke="Wheat" StrokeThickness="4" Fill="#22F5DEB3" />
+                                            <Path x:Name="SymbolTon" Fill="Wheat"
+                                                  Data="M44,28 L72,22 L72,60 A9,7 0 1 1 66,53.5 L66,35 L50,38.5 L50,68 A9,7 0 1 1 44,61.5 Z" />
+                                            <Path x:Name="SymbolVideo" Fill="Wheat" Data="M40,29 L73,50 L40,71 Z" />
+                                        </Grid>
+                                    </Viewbox>
+                                </Grid>
+                            </DockPanel>
+                        </Border>
+                    </Viewbox>
 
                     <MediaElement x:Name="MediaPlayer"
                                   LoadedBehavior="Manual"
                                   UnloadedBehavior="Manual"
+                                  MediaOpened="MediaPlayer_MediaOpened"
+                                  MediaEnded="MediaPlayer_MediaEnded"
                                   MediaFailed="MediaPlayer_MediaFailed"
+                                  SizeChanged="RundeEcken"
                                   Stretch="Uniform" />
                 </Grid>
             </Border>
 
-            <StackPanel Grid.Row="1"
-                        x:Name="MediaControls"
+            <!-- Gross, weil die Schrittansichten beim Spielleiter verkleinert werden; in engen Kacheln schrumpfen sie mit. -->
+            <Viewbox Grid.Row="1" Stretch="Uniform" StretchDirection="DownOnly" Margin="0,12,0,0">
+            <StackPanel x:Name="MediaControls"
                         Orientation="Horizontal"
                         HorizontalAlignment="Center"
-                        Margin="0,8,0,0"
                         Visibility="Collapsed">
                 <Button Content="Abspielen"
-                        Width="90"
-                        Margin="4"
+                        Width="250"
+                        Height="80"
+                        FontSize="34"
+                        Margin="6"
                         ToolTip="Startet Ton oder Video. Nur der Spielleiter sieht diese beiden Knöpfe."
                         Click="Start_Click" />
                 <Button Content="Anhalten"
-                        Width="90"
-                        Margin="4"
+                        Width="250"
+                        Height="80"
+                        FontSize="34"
+                        Margin="6"
                         ToolTip="Hält die Wiedergabe an. Erneutes Abspielen beginnt wieder von vorn."
                         Click="Stop_Click" />
             </StackPanel>
+            </Viewbox>
         </Grid>
 
         <!-- DOCUMENT -->
@@ -96,6 +125,7 @@
                 Visibility="Collapsed"
                 Padding="12">
             <TextBlock Text="Dokument kann hier nicht direkt angezeigt werden."
+                       FontSize="30"
                        TextWrapping="Wrap" />
         </Border>
     </Grid>

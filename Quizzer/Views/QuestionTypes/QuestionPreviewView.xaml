@@ -25,7 +25,7 @@
         </Border>
 
         <!-- Dasselbe Steuerelement wie im Spielerfenster. -->
-        <Border Grid.Row="1" Background="Black" BorderBrush="#3A3A3A" BorderThickness="1" Margin="10">
+        <Border Grid.Row="1" Background="{Binding Beamer.PlayGroundBackGroundBrush}" BorderBrush="#3A3A3A" BorderThickness="1" Margin="10">
             <game:QuestionScreenView DataContext="{Binding Beamer}" />
         </Border>
 
