@@ -85,13 +85,13 @@ namespace Quizzer.UnitTests
             Quizzer.App.DatenordnerPruefen();
 
             Assert.AreEqual(1, prompt.Confirms.Count,
-                "Der fehlende Datenordner wurde nicht gemeldet - das Programm startet mit "
-                + "schwarzer Oberflaeche und sagt nicht warum.");
+                "Der fehlende Datenordner wurde nicht gemeldet - eigene Designs, Spielerbilder "
+                + "und Medien fehlen, und das Programm sagt nicht warum.");
 
             StringAssert.Contains(prompt.Confirms[0].Message, fehlend,
                 "Die Meldung nennt den Pfad nicht, um den es geht: " + prompt.Confirms[0].Message);
 
-            StringAssert.Contains(prompt.Confirms[0].Message, "Ersatzfarben",
+            StringAssert.Contains(prompt.Confirms[0].Message, "mitgelieferten Design",
                 "Die Meldung nennt die Folge nicht: " + prompt.Confirms[0].Message);
 
             Assert.IsFalse(Directory.Exists(fehlend),

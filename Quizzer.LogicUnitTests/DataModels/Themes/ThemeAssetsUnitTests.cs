@@ -17,29 +17,42 @@ namespace Quizzer.LogicUnitTests.DataModels.Themes
     public class ThemeAssetsUnitTests
     {
         private string wurzel = null!;
+        private string mitgeliefert = null!;
         private string vorher = null!;
+        private string mitgeliefertVorher = null!;
 
         [TestInitialize]
         public void SetUp()
         {
             vorher = Settings.FilePathQuizzer;
+            mitgeliefertVorher = Settings.GrunddesignRoot;
 
-            wurzel = Path.Combine(Path.GetTempPath(), "QuizzerThemeTest-" + Guid.NewGuid().ToString("N"));
+            var probe = Path.Combine(Path.GetTempPath(), "QuizzerThemeTest-" + Guid.NewGuid().ToString("N"));
+
+            wurzel = Path.Combine(probe, "Daten");
+            mitgeliefert = Path.Combine(probe, "Grunddesign");
 
             Directory.CreateDirectory(wurzel);
 
             Settings.FilePathQuizzer = wurzel;
+
+            // Umgelenkt und leer: sonst hinge jede Zusicherung hier davon ab, ob neben dem
+            // Testlauf zufaellig ein mitgeliefertes Design liegt.
+            Settings.GrunddesignRoot = mitgeliefert;
         }
 
         [TestCleanup]
         public void TearDown()
         {
             Settings.FilePathQuizzer = vorher;
+            Settings.GrunddesignRoot = mitgeliefertVorher;
 
             try
             {
-                if (Directory.Exists(wurzel))
-                    Directory.Delete(wurzel, recursive: true);
+                var probe = Path.GetDirectoryName(wurzel)!;
+
+                if (Directory.Exists(probe))
+                    Directory.Delete(probe, recursive: true);
             }
             catch
             {
@@ -117,6 +130,48 @@ namespace Quizzer.LogicUnitTests.DataModels.Themes
                 ThemeAssets.Resolve("GibtEsNicht", "Background.png"));
 
             Assert.IsFalse(ThemeAssets.IsOwn("GibtEsNicht", "Background.png"));
+        }
+
+        /// <summary>
+        /// M44: fehlt eine Grundtextur im Datenverzeichnis, kommt sie aus dem mitgelieferten
+        /// Design - ohne Design am Spiel und ebenso für ein Design, das sie nicht mitbringt.
+        /// </summary>
+        [TestMethod]
+        public void WhatTheDataFolderLacksComesFromTheShippedDesign()
+        {
+            var datei = Path.Combine(mitgeliefert, "CellBackground.png");
+
+            Directory.CreateDirectory(mitgeliefert);
+            File.WriteAllText(datei, "x");
+
+            Assert.AreEqual(datei, Settings.CellBackgroundImagePath,
+                "Die Grundtextur kommt nicht aus dem mitgelieferten Design.");
+
+            Assert.AreEqual(datei, ThemeAssets.Resolve(null, "CellBackground.png"));
+
+            Assert.AreEqual(datei, ThemeAssets.Resolve("Probe", "CellBackground.png"),
+                "Ein Design ohne diese Textur muss sie ebenfalls mitgeliefert bekommen.");
+
+            // Was auch dort nicht liegt, zeigt weiter ins Datenverzeichnis - dorthin gehoert es.
+            Assert.AreEqual(Path.Combine(wurzel, "Background.png"), Settings.BackgroundImagePath);
+        }
+
+        /// <summary>
+        /// Die Gegenrichtung: eine eigene Datei im Datenverzeichnis schlägt das mitgelieferte
+        /// Design. Sonst verlöre ein bestehender Rechner mit eigenen Grundtexturen sein Aussehen.
+        /// </summary>
+        [TestMethod]
+        public void AnOwnFileInTheDataFolderBeatsTheShippedDesign()
+        {
+            Directory.CreateDirectory(mitgeliefert);
+            File.WriteAllText(Path.Combine(mitgeliefert, "CellBackground.png"), "x");
+            LegeDateiAn("CellBackground.png");
+
+            Assert.AreEqual(Path.Combine(wurzel, "CellBackground.png"), Settings.CellBackgroundImagePath,
+                "Das mitgelieferte Design hat die eigene Grundtextur verdraengt.");
+
+            Assert.AreEqual(Path.Combine(wurzel, "CellBackground.png"),
+                ThemeAssets.Resolve(null, "CellBackground.png"));
         }
 
         /// <summary>

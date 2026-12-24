@@ -213,21 +213,14 @@ namespace Quizzer
         /// <summary>
         /// Sagt es, wenn der Datenordner fehlt - und führt in die Einstellungen.
         /// <para>
-        /// <b>Gemessen 2026-09-07.</b> Für die Datenbank gab es diesen Weg längst, für den
-        /// Datenordner nicht. Fehlt er, wirft nichts: <c>StaticResources</c> fällt für jedes
-        /// nicht gefundene Bild auf <b>Schwarz</b> zurück. Wer das Programm gerade bekommen hat,
-        /// startet es also, sieht eine schwarze Oberfläche und bekommt <b>kein einziges Wort</b>
-        /// dazu - obwohl nur ein Pfad falsch steht.
+        /// <b>Es wird nicht beendet.</b> Ohne Datenordner läuft das Programm mit dem
+        /// mitgelieferten Design (M44); es fehlen eigene Designs, Spielerbilder und Medien. Wer
+        /// die Rückfrage verneint, spielt weiter.
         /// </para>
         /// <para>
-        /// <b>Es wird nicht beendet.</b> Anders als bei der Datenbank ist ein fehlender
-        /// Datenordner nicht tödlich - das Programm läuft, es sieht nur falsch aus. Wer die
-        /// Rückfrage verneint, spielt weiter.
-        /// </para>
-        /// <para>
-        /// <b>Und der Ordner wird nicht heimlich angelegt.</b> Ein leerer Ordner behebt nichts:
-        /// die Bilder sind dann immer noch weg, und der Hinweis käme beim nächsten Start nicht
-        /// mehr. Angelegt wird er beim Speichern in den Einstellungen, wo es der Nutzer sieht.
+        /// <b>Und der Ordner wird nicht heimlich angelegt.</b> Ein leerer Ordner bringt das
+        /// Fehlende nicht zurück, und der Hinweis käme beim nächsten Start nicht mehr. Angelegt
+        /// wird er beim Speichern in den Einstellungen, wo es der Nutzer sieht.
         /// <b>Ausnahme seit M28:</b> unter <c>Settings.ProgramDataRoot</c> liegt die Vorgabe, und
         /// dort fehlt nichts, was verloren sein könnte - der wird still angelegt.
         /// </para>
@@ -253,8 +246,8 @@ namespace Quizzer
                 + Environment.NewLine + Environment.NewLine
                 + "Ordner: " + (string.IsNullOrWhiteSpace(ordner) ? "(nicht eingetragen)" : ordner)
                 + Environment.NewLine + Environment.NewLine
-                + "Ohne ihn stehen statt der Hintergrund-, Zell- und Spielerbilder schlichte Ersatzfarben, und "
-                + "Medien lassen sich nicht ablegen. Gespielt werden kann trotzdem."
+                + "Ohne ihn fehlen eigene Designs und die Bilder der Mitspieler, und Medien lassen sich "
+                + "nicht ablegen. Gespielt werden kann trotzdem - mit dem mitgelieferten Design."
                 + Environment.NewLine + Environment.NewLine
                 + "Sollen die Einstellungen jetzt geöffnet werden?",
                 "Quizzer einrichten");

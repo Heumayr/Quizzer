@@ -21,6 +21,13 @@
 		<Folder Include="Styles\" />
 	</ItemGroup>
 
+	<!-- M44: das mitgelieferte Design; Settings.ResolveGrundtextur sucht es neben dem Programm. -->
+	<ItemGroup>
+		<Content Include="Grunddesign\*.png">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Content>
+	</ItemGroup>
+
 	<!-- Testnaehte (UiInvokerOverride, LoadForTestAsync, StaticManager.Reset) sind internal. -->
 	<ItemGroup>
 		<InternalsVisibleTo Include="Quizzer.UnitTests" />

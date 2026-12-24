@@ -7,7 +7,8 @@ namespace Quizzer.DataModels.Themes
     /// <para>
     /// <b>Die Dateinamen sind dieselben wie bisher.</b> Ein Design ist ein Unterordner unter
     /// <c>Themes</c> im Datenverzeichnis, in dem Dateien mit genau diesen Namen liegen dürfen.
-    /// Was dort fehlt, kommt aus dem Datenverzeichnis selbst - also aus dem Auslieferungsstand.
+    /// Was dort fehlt, kommt aus dem Auslieferungsstand: dem Datenverzeichnis selbst, sonst dem
+    /// mitgelieferten Design neben dem Programm (<see cref="Settings.ResolveGrundtextur"/>).
     /// Deshalb muss ein neues Design nie vollständig sein, und deshalb sieht ein Spiel ohne
     /// Design aus wie immer.
     /// </para>
@@ -62,9 +63,10 @@ namespace Quizzer.DataModels.Themes
         /// <summary>
         /// Der Pfad, unter dem eine Textur wirklich zu finden ist.
         /// <para>
-        /// Erst im Design-Ordner, dann im Datenverzeichnis. Gibt es beides nicht, kommt der Pfad
-        /// im Datenverzeichnis zurück - der Aufrufer muss ohnehin mit einer fehlenden Datei
-        /// zurechtkommen, und so steht in einer Fehlermeldung der Ort, an den die Datei gehört.
+        /// Erst im Design-Ordner, dann im Datenverzeichnis, dann im mitgelieferten Design (M44).
+        /// Gibt es sie nirgends, kommt der Pfad im Datenverzeichnis zurück - der Aufrufer muss
+        /// ohnehin mit einer fehlenden Datei zurechtkommen, und so steht in einer Fehlermeldung
+        /// der Ort, an den die Datei gehört.
         /// </para>
         /// </summary>
         public static string Resolve(string? folderName, string dateiname)
@@ -79,7 +81,7 @@ namespace Quizzer.DataModels.Themes
                     return eigen;
             }
 
-            return Path.Combine(Settings.FilePathQuizzer, dateiname);
+            return Settings.ResolveGrundtextur(dateiname);
         }
 
         /// <summary>
