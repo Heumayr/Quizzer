@@ -13,9 +13,17 @@ namespace Quizzer.Server.Auth
         /// <summary>Ob das Konto beim Ausstellen TOTP eingeschaltet hatte (M36 A5).</summary>
         public const string TotpClaim = "totp";
 
+        /// <summary>
+        /// Mit Wiederherstellungscode angemeldet, waehrend das TOTP-Geheimnis unlesbar war (F-M36-08): darf neu
+        /// einrichten. Ein erneuerter Ausweis traegt ihn nicht - ein alter Erneuerungsschluessel genuegt also nie.
+        /// </summary>
+        public const string TotpRenewalClaim = "totp_renewal";
+
         public bool IsAdmin => Role == AccountRole.Admin;
 
         public static bool HasTotp(ClaimsPrincipal user) => user.FindFirstValue(TotpClaim) == "true";
+
+        public static bool MayRenewTotp(ClaimsPrincipal user) => user.FindFirstValue(TotpRenewalClaim) == "true";
 
         public static CurrentAccount From(ClaimsPrincipal user)
         {

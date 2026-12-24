@@ -25,13 +25,15 @@ namespace Quizzer.DataModels.Transfer.Server
 
     public sealed record RefreshRequest(string RefreshToken);
 
+    /// <summary><see cref="TotpRenewal"/>: das TOTP-Geheimnis ist unlesbar, diese Anmeldung darf neu einrichten (F-M36-08).</summary>
     public sealed record AccountInfo(
         Guid AccountId,
         string UserName,
         AccountRole Role,
         Guid PlayerId,
         string PlayerName,
-        bool TotpEnabled = false);
+        bool TotpEnabled = false,
+        bool TotpRenewal = false);
 
     public sealed record TokenResponse(
         string AccessToken,

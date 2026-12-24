@@ -70,7 +70,8 @@ namespace Quizzer.Server.Auth
             account.LockedUntil = null;
             account.LastLoginAt = now;
 
-            var response = await IssueAsync(context, account, Guid.NewGuid(), now, ct);
+            // F-M36-08: ist das Geheimnis unlesbar, kam nur ein Wiederherstellungscode durch - nur dieser Ausweis darf neu einrichten.
+            var response = await IssueAsync(context, account, Guid.NewGuid(), now, ct, totpRenewal: twoFactor.NeedsRenewal(account));
             await context.SaveChangesAsync(ct);
 
             log.LogInformation("Anmeldung erfolgreich: Konto {AccountId}", account.Id);
@@ -218,7 +219,7 @@ namespace Quizzer.Server.Auth
         /// Schaltet die begonnene Einrichtung mit einem Code ein. Alle Sitzungen enden; der Aufrufer
         /// bekommt neue Ausweise mit dem TOTP-Stand und die Wiederherstellungscodes.
         /// </summary>
-        public async Task<(string? Error, TotpConfirmResponse? Result)> ConfirmTotpAsync(Guid accountId, string? code, CancellationToken ct)
+        public async Task<(string? Error, TotpConfirmResponse? Result)> ConfirmTotpAsync(Guid accountId, string? code, bool mayRenew, CancellationToken ct)
         {
             var now = time.GetUtcNow();
             await using var context = new DataContext();
@@ -227,7 +228,7 @@ namespace Quizzer.Server.Auth
             if (account == null)
                 return ("Dieses Konto gibt es nicht mehr.", null);
 
-            var (error, codes) = await twoFactor.ActivateAsync(context, account, code, ct);
+            var (error, codes) = await twoFactor.ActivateAsync(context, account, code, mayRenew, ct);
             if (error != null)
                 return (error, null);
 
@@ -402,12 +403,12 @@ namespace Quizzer.Server.Auth
             return Session.VerifyPassword(new Player { PasswordHash = hash }, password);
         }
 
-        private async Task<TokenResponse> IssueAsync(DataContext context, Account account, Guid familyId, DateTimeOffset now, CancellationToken ct)
+        private async Task<TokenResponse> IssueAsync(DataContext context, Account account, Guid familyId, DateTimeOffset now, CancellationToken ct, bool totpRenewal = false)
         {
             var playerName = account.Player?.CalculatedDisplayName
                 ?? (await context.Players.AsNoTracking().FirstAsync(p => p.Id == account.PlayerId, ct)).CalculatedDisplayName;
 
-            var (access, accessExpires) = tokens.CreateAccessToken(account, playerName, now);
+            var (access, accessExpires) = tokens.CreateAccessToken(account, playerName, now, totpRenewal);
             var refresh = TokenService.NewRefreshToken();
             var refreshExpires = now + tokens.Options.RefreshTokenLifetime;
 
@@ -422,7 +423,7 @@ namespace Quizzer.Server.Auth
             });
 
             return new TokenResponse(access, accessExpires, refresh, refreshExpires,
-                new AccountInfo(account.Id, account.UserName, account.Role, account.PlayerId, playerName, account.TotpEnabled));
+                new AccountInfo(account.Id, account.UserName, account.Role, account.PlayerId, playerName, account.TotpEnabled, totpRenewal));
         }
 
         private static async Task RevokeFamilyAsync(DataContext context, Guid familyId, DateTimeOffset now, CancellationToken ct)
