@@ -45,5 +45,21 @@ namespace Quizzer.LogicUnitTests.DataModels
             var fehler = Assert.ThrowsExactly<InvalidDataException>(() => GameExportSerializer.Pruefe(negativ));
             StringAssert.Contains(fehler.Message, "negativ");
         }
+
+        /// <summary>F-M37-30: ein fremdes Bündel mit riesigem Raster blockierte das Programm.</summary>
+        [TestMethod]
+        [DataRow(nameof(GameExportDocument.GameData.Height))]
+        [DataRow(nameof(GameExportDocument.GameData.Width))]
+        public void MoreThanThirtyRowsOrColumnsAreRejected(string feld)
+        {
+            var passt = Dokument();
+            Setze(passt, feld, 30);
+            GameExportSerializer.Pruefe(passt);
+
+            var zuGross = Dokument();
+            Setze(zuGross, feld, 31);
+            var fehler = Assert.ThrowsExactly<InvalidDataException>(() => GameExportSerializer.Pruefe(zuGross));
+            StringAssert.Contains(fehler.Message, "höchstens 30");
+        }
     }
 }

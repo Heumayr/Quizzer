@@ -5,6 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Quizzer.Views"
         xmlns:base="clr-namespace:Quizzer.Base"
+        xmlns:fragen="clr-namespace:Quizzer.DataModels.Questions;assembly=Quizzer.DataModels"
         xmlns:val="clr-namespace:Quizzer.Validators"
         xmlns:helper="clr-namespace:Quizzer.Views.HelperViewModels"
         mc:Ignorable="d"
@@ -224,12 +225,12 @@
                 </TextBox>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Margin="5">
-                <Label MinWidth="210" Content="Zeilen / Spalten:" ToolTip="Größe des Spielfelds. Verkleinern geht nur, solange die wegfallenden Zellen nicht gespielt sind." VerticalAlignment="Center" />
+                <Label MinWidth="210" Content="Zeilen / Spalten:" ToolTip="Größe des Spielfelds, je Richtung höchstens 30. Verkleinern geht nur, solange die wegfallenden Zellen nicht gespielt sind." VerticalAlignment="Center" />
                 <TextBox VerticalContentAlignment="Center" MinWidth="50" Margin="5,0,0,0">
                     <TextBox.Text>
                         <Binding Path="Height" UpdateSourceTrigger="LostFocus" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
                             <Binding.ValidationRules>
-                                <val:PositiveIntValidationRule />
+                                <val:PositiveIntValidationRule Maximum="{x:Static fragen:Rastergrenzen.MaxZeilenSpalten}" />
                             </Binding.ValidationRules>
                         </Binding>
                     </TextBox.Text>
@@ -238,7 +239,7 @@
                     <TextBox.Text>
                         <Binding Path="Width" UpdateSourceTrigger="LostFocus" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
                             <Binding.ValidationRules>
-                                <val:PositiveIntValidationRule />
+                                <val:PositiveIntValidationRule Maximum="{x:Static fragen:Rastergrenzen.MaxZeilenSpalten}" />
                             </Binding.ValidationRules>
                         </Binding>
                     </TextBox.Text>
