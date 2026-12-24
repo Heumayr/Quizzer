@@ -1,0 +1,20 @@
+using Quizzer.DataModels.Enumerations;
+using Quizzer.Extentions;
+
+namespace Quizzer.Views
+{
+    /// <summary>Ein wählbarer Animationsstil im Design-Fenster: Name und ein Satz, was man bekommt.</summary>
+    public sealed record AnimationSchemeOption(AnimationScheme Schema)
+    {
+        public string Name => Schema.DescriptionOrString();
+
+        public string Beschreibung => Schema switch
+        {
+            AnimationScheme.Party => "Bunt und verspielt: alles springt federnd herein, für den Sieger regnet es Konfetti.",
+            AnimationScheme.DarkFantasy => "Düster und schwer: alles tritt langsam aus dem Schatten, Glut steigt auf, der Buzzer am Handy ist ein glühender Runenkreis.",
+            AnimationScheme.Neon => "Schnell und grell: Leuchtröhren in Cyan und Magenta schalten sich flackernd ein, Splitter fliegen auseinander.",
+            AnimationScheme.Elegant => "Ruhig und edel: Gold auf Nachtblau, alles blendet sanft ein, Goldstaub statt Konfetti.",
+            _ => string.Empty,
+        };
+    }
+}

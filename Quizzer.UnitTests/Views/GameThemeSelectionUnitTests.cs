@@ -1,9 +1,11 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Quizzer.Base;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Models.QuestionTypes;
 using Quizzer.DataModels.Themes;
 using Quizzer.ViewModels;
+using Quizzer.Views;
 using Quizzer.Views.StaticRessources;
 using System.IO;
 using System.Windows.Media;
@@ -192,6 +194,38 @@ namespace Quizzer.UnitTests.Views
             Assert.AreSame(ThemeBrushes.Standard.Zelle, ThemeBrushes.Current.Zelle,
                 "Nach der Rueckkehr zeichnet das Programm nicht wieder mit dem "
                 + "Auslieferungsstand.");
+        }
+
+        /// <summary>
+        /// Der Animationsstil wechselt auch zwischen Designs, die sich die Pinsel teilen (ohne Ordner), und nach dem Speichern
+        /// eines schon geladenen Designs - der Zwischenspeicher der Pinsel haengt nur am Ordner.
+        /// </summary>
+        [TestMethod]
+        [DataRow("")]
+        [DataRow("Probe")]
+        public void TheAnimationSchemeFollowsTheDesignEvenWhenTheBrushesStay(string ordner)
+        {
+            ThemeBrushes.SetCurrent(new GameTheme { FolderName = ordner, AnimationScheme = AnimationScheme.DarkFantasy });
+            Assert.AreEqual(AnimationScheme.DarkFantasy, Bewegung.Schema);
+
+            Assert.IsFalse(ThemeBrushes.SetCurrent(new GameTheme { FolderName = ordner, AnimationScheme = AnimationScheme.Neon }),
+                "Dieselben Pinsel melden eine Aenderung.");
+            Assert.AreEqual(AnimationScheme.Neon, Bewegung.Schema);
+
+            ThemeBrushes.SetCurrent(null);
+            Assert.AreEqual(AnimationScheme.Party, Bewegung.Schema, "Ohne Design bleibt der Stil des letzten haengen.");
+        }
+
+        /// <summary>Jeder Stil hat einen eigenen Ablauf und im Design-Fenster einen Namen samt Beschreibung.</summary>
+        [TestMethod]
+        public void EveryAnimationSchemeMovesDifferentlyAndIsDescribed()
+        {
+            var stile = Enum.GetValues<AnimationScheme>();
+
+            Assert.AreEqual(stile.Length, stile.Select(Bewegungsablauf.Zu).Distinct().Count(), "Zwei Stile bewegen sich gleich.");
+
+            foreach (var auswahl in new GameThemesViewModel().AnimationSchemes)
+                Assert.IsTrue(auswahl.Name.Length > 0 && auswahl.Beschreibung.Length > 0, $"{auswahl.Schema} ist nicht beschrieben.");
         }
     }
 }

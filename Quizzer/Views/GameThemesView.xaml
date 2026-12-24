@@ -5,8 +5,9 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:base="clr-namespace:Quizzer.Base"
         xmlns:local="clr-namespace:Quizzer.Views"
+        xmlns:enums="clr-namespace:Quizzer.DataModels.Enumerations;assembly=Quizzer.DataModels"
         mc:Ignorable="d"
-        Title="Designs" Height="720" Width="1000">
+        Title="Designs" Height="800" Width="1000">
     <base:WindowBase.DataContext>
         <local:GameThemesViewModel />
     </base:WindowBase.DataContext>
@@ -20,7 +21,7 @@
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Content="Speichern" Command="{Binding SaveCommand}"
                         MinWidth="150" Height="34" Margin="0,0,8,0"
-                        ToolTip="Schreibt Namen und Notizen. Texturen sind sofort gespeichert." />
+                        ToolTip="Schreibt Namen, Notizen und Animationsstil. Texturen sind sofort gespeichert." />
                 <Button Content="Schließen"
                         ToolTip="Schließt die Design-Verwaltung. Gewählte Bilder sind bereits übernommen." Command="{Binding CloseCommand}"
                         MinWidth="120" Height="34" />
@@ -71,6 +72,25 @@
                     <TextBox Text="{Binding SelectedTheme.Notes, UpdateSourceTrigger=PropertyChanged}"
                              MinWidth="500" VerticalContentAlignment="Center" />
                 </StackPanel>
+
+                <!-- Die Vorschau haengt an der Auswahl selbst, nicht am gespeicherten Design: man sieht den Stil, bevor man
+                     ihn speichert. -->
+                <DockPanel Margin="0,0,0,6">
+                    <Label Content="Animationen:" MinWidth="90" VerticalAlignment="Top" />
+                    <local:UcAnimationPreview DockPanel.Dock="Right" Margin="12,0,0,0"
+                                              Schema="{Binding SelectedItem.Schema, ElementName=Animationsstil,
+                                                       FallbackValue={x:Static enums:AnimationScheme.Party}}" />
+                    <StackPanel>
+                        <ComboBox x:Name="Animationsstil"
+                                  ItemsSource="{Binding AnimationSchemes}"
+                                  DisplayMemberPath="Name" SelectedValuePath="Schema"
+                                  SelectedValue="{Binding SelectedTheme.AnimationScheme}"
+                                  Height="30" VerticalContentAlignment="Center"
+                                  ToolTip="Wie sich Beamer und Handys in Spielen mit diesem Design bewegen. Gilt nach „Speichern“." />
+                        <TextBlock Text="{Binding SelectedItem.Beschreibung, ElementName=Animationsstil}"
+                                   Opacity="0.65" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0" />
+                    </StackPanel>
+                </DockPanel>
 
                 <TextBlock Text="{Binding FolderHint}" Opacity="0.6" FontSize="12"
                            TextWrapping="Wrap" Margin="0,2,0,0" />

@@ -1,0 +1,45 @@
+using Quizzer.DataModels.Enumerations;
+using System.Windows.Media.Animation;
+
+namespace Quizzer.Base
+{
+    /// <summary>
+    /// Was ein Animationsstil an den Auftritten von <see cref="Bewegung"/> ändert: Dauer, Anfangsgröße und Kurve. Welches
+    /// Element wie auftritt, sagt weiter die Ansicht (<see cref="BewegungsStil"/>).
+    /// <para>
+    /// <b>Nie größer als 1,12 beginnen:</b> die Einblendungen am Beamer haben nur 24 Punkte Rand und würden sonst angeschnitten.
+    /// </para>
+    /// </summary>
+    public sealed record Bewegungsablauf(
+        TimeSpan Dauer, TimeSpan SprungDauer, double GleitenVon, double ZoomVon, double SprungVon,
+        IEasingFunction Kurve, IEasingFunction SprungKurve, bool Flackert = false)
+    {
+        private static readonly IEasingFunction Auslaufend = Bewegung.Gefroren(new CubicEase { EasingMode = EasingMode.EaseOut });
+        private static readonly IEasingFunction Schwer = Bewegung.Gefroren(new QuarticEase { EasingMode = EasingMode.EaseOut });
+        private static readonly IEasingFunction Sanft = Bewegung.Gefroren(new SineEase { EasingMode = EasingMode.EaseInOut });
+
+        /// <summary>Springt über die volle Größe hinaus und zurück; der Sprung dauert länger, sonst sieht man das nicht.</summary>
+        private static readonly Bewegungsablauf Party = new(Ms(260), Ms(480), 36, 0.88, 0.55,
+            Auslaufend, Bewegung.Gefroren(new BackEase { Amplitude = 0.45, EasingMode = EasingMode.EaseOut }));
+
+        /// <summary>Tritt aus dem Schatten: etwas zu groß und dunkel, senkt sich langsam und schwer an seinen Platz.</summary>
+        private static readonly Bewegungsablauf DarkFantasy = new(Ms(520), Ms(780), 60, 1.06, 1.12, Schwer, Schwer);
+
+        /// <summary>Schaltet sich ein wie eine Leuchtröhre.</summary>
+        private static readonly Bewegungsablauf Neon = new(Ms(200), Ms(300), 14, 0.97, 0.94, Auslaufend, Auslaufend, Flackert: true);
+
+        /// <summary>Blendet ruhig ein, fast ohne Weg.</summary>
+        private static readonly Bewegungsablauf Elegant = new(Ms(600), Ms(800), 12, 0.98, 0.96, Sanft, Sanft);
+
+        /// <summary>Der Ablauf zu einem Stil; eine unbekannte Zahl bekommt den Auslieferungsstand.</summary>
+        public static Bewegungsablauf Zu(AnimationScheme schema) => schema switch
+        {
+            AnimationScheme.DarkFantasy => DarkFantasy,
+            AnimationScheme.Neon => Neon,
+            AnimationScheme.Elegant => Elegant,
+            _ => Party,
+        };
+
+        private static TimeSpan Ms(double ms) => TimeSpan.FromMilliseconds(ms);
+    }
+}

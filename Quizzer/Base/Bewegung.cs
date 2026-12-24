@@ -1,3 +1,4 @@
+using Quizzer.DataModels.Enumerations;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -24,7 +25,7 @@ namespace Quizzer.Base
     /// Die Bewegungen in den Abläufen (Nutzerwunsch 2026-10-21: „generell können in Abläufe
     /// Animation eingebaut werden ... passend ohne den Spielfluss zu stören").
     /// <para>
-    /// <b>Die Regeln, an die sich jede Stelle hält:</b> kurz (Auftritte bis 0,5 s, seit dem Wunsch nach mehr
+    /// <b>Die Regeln, an die sich jede Stelle hält:</b> kurz (Auftritte bis 0,8 s je nach Animationsstil, seit dem Wunsch nach mehr
     /// Dynamik vom 2026-12-24 auch gestaffelt über <c>Versatz</c>), nie blockierend - es wird
     /// nur Deckkraft und <c>RenderTransform</c> bewegt, nie Layout, und keine Eingabe wartet -, nur
     /// bei einem echten Wechsel, nie in Schleife. Und abschaltbar: <see cref="Aktiv"/> folgt dem
@@ -38,13 +39,11 @@ namespace Quizzer.Base
     /// </summary>
     public static class Bewegung
     {
-        /// <summary>Die gewöhnliche Dauer eines Auftritts.</summary>
-        public static readonly Duration Dauer = new(TimeSpan.FromMilliseconds(260));
-
-        /// <summary>Ein Sprung braucht länger, sonst sieht man das Überschwingen nicht.</summary>
-        public static readonly Duration SprungDauer = new(TimeSpan.FromMilliseconds(480));
-
-        private static readonly IEasingFunction Ueberschwingend = Gefroren(new BackEase { Amplitude = 0.45, EasingMode = EasingMode.EaseOut });
+        /// <summary>
+        /// Der Animationsstil des Designs, mit dem gerade gezeichnet wird. Gesetzt von <c>ThemeBrushes</c> zusammen mit
+        /// dessen Pinseln - wie sich etwas je Stil bewegt, steht in <see cref="Bewegungsablauf"/>.
+        /// </summary>
+        public static AnimationScheme Schema { get; set; } = AnimationScheme.Party;
 
         private static readonly IEasingFunction Auslaufend = Gefroren(new CubicEase { EasingMode = EasingMode.EaseOut });
 
@@ -223,19 +222,25 @@ namespace Quizzer.Base
         /// eigene Wert): sonst ueberstimmte die Animation fuer immer eine Bindung auf
         /// <c>Opacity</c>, etwa <c>SlotOpacity</c> der Antwortkacheln.
         /// </para>
+        /// <para>
+        /// <paramref name="schema"/> nur für die Vorschau im Design-Fenster - sonst gilt <see cref="Schema"/>.
+        /// </para>
         /// </summary>
-        public static void Auftritt(FrameworkElement element, BewegungsStil stil, TimeSpan? dauer = null)
+        public static void Auftritt(FrameworkElement element, BewegungsStil stil, TimeSpan? dauer = null, AnimationScheme? schema = null)
         {
             if (!Aktiv)
                 return;
 
-            var zeit = dauer ?? (stil == BewegungsStil.Springen ? SprungDauer : Dauer).TimeSpan;
+            var ablauf = Bewegungsablauf.Zu(schema ?? Schema);
+            var zeit = dauer ?? (stil == BewegungsStil.Springen ? ablauf.SprungDauer : ablauf.Dauer);
             var versatz = TimeSpan.FromMilliseconds(Math.Max(0, GetVersatz(element)));
             var ziel = element.Opacity;
 
             if (ziel > 0)
             {
-                var blende = Verlauf(0, ziel, versatz, zeit, Auslaufend, FillBehavior.Stop);
+                var blende = ablauf.Flackert && stil != BewegungsStil.Blenden
+                    ? Flackern(ziel, versatz, zeit)
+                    : Verlauf(0, ziel, versatz, zeit, ablauf.Kurve, FillBehavior.Stop);
                 element.BeginAnimation(UIElement.OpacityProperty, blende);
             }
 
@@ -243,14 +248,14 @@ namespace Quizzer.Base
             {
                 case BewegungsStil.Gleiten when Verschiebung(element) is { } schub:
                     {
-                        var gleiten = Verlauf(36, 0, versatz, zeit, Auslaufend);
+                        var gleiten = Verlauf(ablauf.GleitenVon, 0, versatz, zeit, ablauf.Kurve);
                         schub.BeginAnimation(TranslateTransform.YProperty, gleiten);
                         break;
                     }
 
                 case BewegungsStil.Zoomen when Skala(element) is { } skala:
                     {
-                        var zoom = Verlauf(0.88, 1, versatz, zeit, Auslaufend);
+                        var zoom = Verlauf(ablauf.ZoomVon, 1, versatz, zeit, ablauf.Kurve);
                         skala.BeginAnimation(ScaleTransform.ScaleXProperty, zoom);
                         skala.BeginAnimation(ScaleTransform.ScaleYProperty, zoom);
                         break;
@@ -258,7 +263,7 @@ namespace Quizzer.Base
 
                 case BewegungsStil.Springen when Skala(element) is { } skala:
                     {
-                        var sprung = Verlauf(0.55, 1, versatz, zeit, Ueberschwingend);
+                        var sprung = Verlauf(ablauf.SprungVon, 1, versatz, zeit, ablauf.SprungKurve);
                         skala.BeginAnimation(ScaleTransform.ScaleXProperty, sprung);
                         skala.BeginAnimation(ScaleTransform.ScaleYProperty, sprung);
                         break;
@@ -280,6 +285,18 @@ namespace Quizzer.Base
                 verlauf.KeyFrames.Add(new DiscreteDoubleKeyFrame(von, KeyTime.FromTimeSpan(versatz)));
 
             verlauf.KeyFrames.Add(new EasingDoubleKeyFrame(bis, KeyTime.FromTimeSpan(versatz + zeit), easing));
+            verlauf.Freeze();
+            return verlauf;
+        }
+
+        /// <summary>Wie eine Leuchtröhre: an, fast aus, an. Nur ein Wechsel je Auftritt - schnelles Flackern kann Anfälle auslösen.</summary>
+        private static DoubleAnimationUsingKeyFrames Flackern(double ziel, TimeSpan versatz, TimeSpan zeit)
+        {
+            var verlauf = new DoubleAnimationUsingKeyFrames { Duration = new Duration(versatz + zeit), FillBehavior = FillBehavior.Stop };
+            verlauf.KeyFrames.Add(new DiscreteDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.Zero)));
+            verlauf.KeyFrames.Add(new DiscreteDoubleKeyFrame(ziel, KeyTime.FromTimeSpan(versatz + zeit * 0.15)));
+            verlauf.KeyFrames.Add(new DiscreteDoubleKeyFrame(ziel * 0.3, KeyTime.FromTimeSpan(versatz + zeit * 0.35)));
+            verlauf.KeyFrames.Add(new LinearDoubleKeyFrame(ziel, KeyTime.FromTimeSpan(versatz + zeit)));
             verlauf.Freeze();
             return verlauf;
         }
@@ -323,7 +340,7 @@ namespace Quizzer.Base
             }
         }
 
-        private static T Gefroren<T>(T freezable) where T : Freezable
+        internal static T Gefroren<T>(T freezable) where T : Freezable
         {
             freezable.Freeze();
             return freezable;

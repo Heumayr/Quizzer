@@ -1,5 +1,6 @@
 using Quizzer.Base;
 using Quizzer.DataModels.Models.Base;
+using Quizzer.Extentions;
 using Quizzer.Logic.Controller.TypedControllers;
 using Quizzer.Views.StaticRessources;
 using System;
@@ -72,9 +73,9 @@ namespace Quizzer.Views
                 var gewaehlt = Game?.GameTheme;
 
                 if (gewaehlt == null || gewaehlt.Id == Guid.Empty)
-                    return "Das mitgelieferte Design mit seinen Texturen.";
+                    return "Das mitgelieferte Design mit seinen Texturen, Animationen: Party. Für einen anderen Animationsstil ein eigenes Design anlegen.";
 
-                var teile = new List<string>();
+                var teile = new List<string> { $"Animationen: {gewaehlt.AnimationScheme.DescriptionOrString()}" };
 
                 if (!string.IsNullOrWhiteSpace(gewaehlt.FolderName))
                     teile.Add($"Ordner: Themes\\{gewaehlt.FolderName}");
@@ -82,7 +83,7 @@ namespace Quizzer.Views
                 if (!string.IsNullOrWhiteSpace(gewaehlt.Notes))
                     teile.Add(gewaehlt.Notes);
 
-                return teile.Count == 0 ? "Ohne eigene Texturen." : string.Join(" — ", teile);
+                return string.Join(" — ", teile);
             }
         }
 

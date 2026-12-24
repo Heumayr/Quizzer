@@ -59,6 +59,9 @@
             <ColumnDefinition Width="{Binding ShowLeftStats, Converter={StaticResource MainContentRowHeightConverter}}" />
         </Grid.ColumnDefinitions>
 
+        <!-- Als Erstes, also hinter Raster und Frage: Glut oder Goldstaub, wenn der Animationsstil des Designs das hat. -->
+        <sub:Konfetti Dauerhaft="True" Grid.RowSpan="2" Grid.ColumnSpan="2" />
+
         <!-- MAIN AREA -->
         <Grid Grid.Row="0" Grid.Column="1" Visibility="{Binding ShowMainContent}">
             <Grid.RowDefinitions>

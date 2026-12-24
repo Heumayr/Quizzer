@@ -1,4 +1,5 @@
 using Quizzer.Base;
+using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Themes;
 using Quizzer.Logic.Controller.TypedControllers;
@@ -59,6 +60,10 @@ namespace Quizzer.Views
                 BaueTexturliste();
             }
         }
+
+        /// <summary>Die wählbaren Animationsstile, in der Reihenfolge der Enum.</summary>
+        public IReadOnlyList<AnimationSchemeOption> AnimationSchemes { get; } =
+            Enum.GetValues<AnimationScheme>().Select(s => new AnimationSchemeOption(s)).ToList();
 
         public bool HasSelection => SelectedTheme != null;
 
