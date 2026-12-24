@@ -15,17 +15,6 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- Nur fuer den Spielleiter: Zustand des Schritts -->
-        <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Left"
-                    Visibility="{Binding MasterViewVisibility}" Margin="4">
-            <Label Content="Lösung:" />
-            <CheckBox VerticalContentAlignment="Center" IsEnabled="False"
-                      IsChecked="{Binding Step.IsResult}" />
-            <Label Content="Abschluss:" Margin="12,0,0,0" />
-            <CheckBox VerticalContentAlignment="Center" IsEnabled="False"
-                      IsChecked="{Binding Step.IsFinish}" />
-        </StackPanel>
-
         <!-- Schritt-Inhalt: Medium und Text -->
         <Grid Grid.Row="1" ClipToBounds="True">
             <Grid.RowDefinitions>

@@ -1,6 +1,8 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Quizzer.Base;
 using Quizzer.DataModels.Enumerations;
+using Quizzer.DataModels.Models.QuestionTypes;
+using Quizzer.DataModels.Questions.Minispiele;
 using Quizzer.UnitTests.PlayThrough;
 using Quizzer.Views.BuzzerViews;
 using Quizzer.Views.GameViews;
@@ -12,8 +14,13 @@ using System.Windows.Media;
 namespace Quizzer.UnitTests.Views.GameViews
 {
     /// <summary>
-    /// Die Handlungsknoepfe rechts unten im Fragefenster bleiben erreichbar - auch bei voller
-    /// Mannschaft.
+    /// Die Bedienung des Fragefensters bleibt erreichbar - bei voller Mannschaft, im kleinen Fenster
+    /// und bei jedem Fragetyp.
+    /// <para>
+    /// <b>Gemessen am 2026-12-24 (M44)</b>, bei 1300x800: "Runde starten" eines Minispiels und der
+    /// ganze Countdown lagen unterhalb des Fensters. Diese Klasse sah nur fuenf Knoepfe einer
+    /// Standardfrage an und blieb gruen. Seither steht die Bedienleiste in einer eigenen Zeile.
+    /// </para>
     /// <para>
     /// <b>Gemessen am 2026-09-06</b>, bei 1300x800: mit zwei Mitspielern endet der unterste Knopf
     /// bei 705, mit sechs bei 777, mit zehn bei 849 - also 49 Bildpunkte ausserhalb des Fensters.
@@ -46,7 +53,9 @@ namespace Quizzer.UnitTests.Views.GameViews
         private static readonly string[] Pflichtknoepfe =
         [
             "Bewerten", "Abschließen", "Nächster wählt aus", "Gleicher wählt weiter",
-            "Runde zurücksetzen",
+            "Runde zurücksetzen", "Runde jetzt schließen",
+            "Weiter (Enter)", "Zurück (Rücktaste)", "Zum ersten Schritt",
+            "10 s", "30 s", "60 s", "Countdown anhalten",
         ];
 
         private TestGameBuilder? world;
@@ -84,6 +93,35 @@ namespace Quizzer.UnitTests.Views.GameViews
             }
         }
 
+        /// <summary>Ob der Knopf in einem Rollbereich liegt und dort nicht ganz zu sehen ist.</summary>
+        private static bool IstWeggerollt(FrameworkElement knopf)
+        {
+            for (var k = VisualTreeHelper.GetParent(knopf); k != null; k = VisualTreeHelper.GetParent(k))
+            {
+                if (k is not ScrollContentPresenter sicht)
+                    continue;
+
+                var lage = knopf.TransformToAncestor(sicht)
+                    .TransformBounds(new Rect(0, 0, knopf.ActualWidth, knopf.ActualHeight));
+
+                if (lage.Top < -1 || lage.Bottom > sicht.ActualHeight + 1)
+                    return true;
+            }
+
+            return false;
+        }
+
+        private static bool IstEingeblendet(DependencyObject? knoten)
+        {
+            for (; knoten != null; knoten = VisualTreeHelper.GetParent(knoten))
+            {
+                if (knoten is UIElement { Visibility: not Visibility.Visible })
+                    return false;
+            }
+
+            return true;
+        }
+
         /// <summary>Was eine Messung ergeben hat.</summary>
         private sealed record Messung(List<string> Funde, List<string> Gefunden, int Mannschaft);
 
@@ -91,9 +129,18 @@ namespace Quizzer.UnitTests.Views.GameViews
         /// Legt ein Spiel mit <paramref name="spieler"/> Mitspielern an, oeffnet das Fragefenster
         /// und meldet jeden Pflichtknopf, der ausserhalb des Fensters landet.
         /// </summary>
-        private async Task<Messung> MessenAsync(int spieler, double hoehe)
+        private async Task<Messung> MessenAsync(
+            int spieler, double hoehe, double breite = Breite, MinigameKind? minispiel = null)
         {
-            world = await TestGameBuilder.CreateAsync(QuestionType.Default, normalStepCount: 3, playerCount: spieler);
+            world = await TestGameBuilder.CreateAsync(
+                minispiel == null ? QuestionType.Default : QuestionType.Minigame,
+                normalStepCount: 3,
+                playerCount: spieler,
+                adjustQuestion: frage =>
+                {
+                    if (minispiel is { } art && frage is MinigameQuestion spiel)
+                        MinigameProfiles.For(art).ApplyDefaults(spiel);
+                });
 
             var vm = new TestableCurrentQuestionViewModel { Coordinate = world.Coordinate };
             await vm.LoadForTestAsync();
@@ -116,15 +163,18 @@ namespace Quizzer.UnitTests.Views.GameViews
                 var fenster = new QuestionMasterView { DataContext = vm };
                 var inhalt = (FrameworkElement)fenster.Content;
 
-                inhalt.Measure(new Size(Breite, hoehe));
-                inhalt.Arrange(new Rect(0, 0, Breite, hoehe));
+                inhalt.Measure(new Size(breite, hoehe));
+                inhalt.Arrange(new Rect(0, 0, breite, hoehe));
                 inhalt.UpdateLayout();
 
                 foreach (var knopf in Descendants<Button>(inhalt))
                 {
                     var beschriftung = knopf.Content?.ToString() ?? string.Empty;
 
-                    var passt = Pflichtknoepfe.FirstOrDefault(
+                    if (!IstEingeblendet(knopf))
+                        continue;
+
+                    var passt = Pflichtknoepfe.Append("Runde starten").FirstOrDefault(
                         p => beschriftung.Contains(p, StringComparison.OrdinalIgnoreCase));
 
                     if (passt == null)
@@ -138,7 +188,10 @@ namespace Quizzer.UnitTests.Views.GameViews
                     if (unten > hoehe + 1)
                         funde.Add($"\"{beschriftung}\" endet bei {unten:0} - das Fenster ist {hoehe:0} hoch");
 
-                    if (oben.X + knopf.ActualWidth > Breite + 1)
+                    if (IstWeggerollt(knopf))
+                        funde.Add($"\"{beschriftung}\" ist erst nach dem Rollen zu sehen");
+
+                    if (oben.X + knopf.ActualWidth > breite + 1)
                         funde.Add($"\"{beschriftung}\" endet bei x={oben.X + knopf.ActualWidth:0}");
 
                     if (knopf.ActualHeight <= 0 || knopf.ActualWidth <= 0)
@@ -159,11 +212,36 @@ namespace Quizzer.UnitTests.Views.GameViews
         [DataRow(10)]
         public async Task NoActionButtonLeavesTheWindow(int spieler)
         {
-            var messung = await MessenAsync(spieler, Hoehe);
+            AssertAllesErreichbar(await MessenAsync(spieler, Hoehe), spieler, Pflichtknoepfe);
+        }
 
+        /// <summary>
+        /// Ein Notebook mit 1366x768 und 125 % Skalierung hat rund 1093x580 Punkte fuer den Inhalt.
+        /// </summary>
+        [TestMethod]
+        public async Task ASmallLaptopStillShowsEveryButton()
+        {
+            AssertAllesErreichbar(await MessenAsync(10, 580, breite: 1093), 10, Pflichtknoepfe);
+        }
+
+        /// <summary>
+        /// Beim Minispiel ist "Runde starten" der wichtigste Knopf - er muss ohne Rollen dastehen.
+        /// </summary>
+        [TestMethod]
+        [DataRow(1300d, 800d)]
+        [DataRow(1093d, 580d)]
+        public async Task TheMinigameStartIsVisibleWithoutScrolling(double breite, double hoehe)
+        {
+            var messung = await MessenAsync(10, hoehe, breite, MinigameKind.Reaction);
+
+            AssertAllesErreichbar(messung, 10, [.. Pflichtknoepfe, "Runde starten"]);
+        }
+
+        private static void AssertAllesErreichbar(Messung messung, int spieler, string[] pflichtknoepfe)
+        {
             // Ohne diese Zusicherung waere der Test auch dann gruen, wenn die Knoepfe gar nicht im
             // Baum sind - dann faende die Schleife nichts und meldete nichts.
-            foreach (var pflicht in Pflichtknoepfe)
+            foreach (var pflicht in pflichtknoepfe)
             {
                 Assert.IsTrue(messung.Gefunden.Contains(pflicht),
                     $"Der Knopf \"{pflicht}\" wurde im Fenster gar nicht gefunden.");
@@ -188,10 +266,10 @@ namespace Quizzer.UnitTests.Views.GameViews
         [TestMethod]
         public async Task TheMeasurementActuallyNoticesAButtonOutsideTheWindow()
         {
-            var messung = await MessenAsync(spieler: 6, hoehe: 420);
+            var messung = await MessenAsync(spieler: 6, hoehe: 150);
 
             Assert.AreNotEqual(0, messung.Funde.Count,
-                "In einem 420 Punkte hohen Fenster passen die vier Knoepfe unmoeglich alle hinein. "
+                "In einem 150 Punkte hohen Fenster passt die Bedienleiste unmoeglich hinein. "
                 + "Meldet die Messung hier nichts, misst sie ueberhaupt nichts.");
         }
     }

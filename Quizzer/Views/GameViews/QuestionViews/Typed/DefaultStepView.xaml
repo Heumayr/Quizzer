@@ -14,30 +14,6 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Result -->
-        <StackPanel Grid.Row="0" 
-                    Orientation="Horizontal"
-                    HorizontalAlignment="left"
-                    Visibility="{Binding MasterViewVisibility}"
-                    Margin="4">
-            <Label Content="Result:" />
-            <CheckBox VerticalContentAlignment="Center"
-                      IsEnabled="False"
-                      IsChecked="{Binding Step.IsResult}" />
-        </StackPanel>
-
-        <!-- Finish -->
-        <StackPanel Grid.Row="1" 
-                    Orientation="Horizontal"
-                    HorizontalAlignment="left"
-                    Visibility="{Binding MasterViewVisibility}"
-                    Margin="4">
-            <Label Content="Finish:" />
-            <CheckBox VerticalContentAlignment="Center"
-                      IsEnabled="False"
-                      IsChecked="{Binding Step.IsFinish}" />
-        </StackPanel>
-
         <!-- Main content area -->
         <Grid Grid.Row="2" ClipToBounds="True">
             <Grid.ColumnDefinitions>
