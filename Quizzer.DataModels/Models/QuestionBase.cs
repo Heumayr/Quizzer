@@ -1,6 +1,7 @@
 ﻿using Quizzer.DataModels.Attributes;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.Base;
+using Quizzer.DataModels.Questions;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -246,7 +247,12 @@ namespace Quizzer.DataModels.Models
 
         public void CalculateOrderdSteps()
         {
-            if (Steps == null || !Steps.Any())
+            Steps ??= [];
+
+            // Standard- und Schätzfrage brauchen keinen Schritt: vorgelesen, gebuzzert, beantwortet
+            // (M41, F4). Vorher blieb die Folge auch bei ihnen leer - speichern ließ sich die Frage,
+            // am Abend kam „Diese Frage hat keine Schritte".
+            if (Steps.Count == 0 && !QuestionTypeProfiles.For(Typ).PlayableWithoutSteps)
             {
                 OrderedSteps = [];
                 return;
