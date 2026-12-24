@@ -24,6 +24,9 @@ namespace Quizzer
                 return;
             }
 
+            // F-M36-11: nur die laufende und die vorige Version behalten; im Hintergrund, der Start wartet nicht darauf.
+            _ = Task.Run(() => Server.ClientUpdate.RemoveOldVersions(Server.ClientUpdate.Root, Server.ClientUpdate.RunningVersion));
+
             FensterModusFuerAnmeldungSetzen();
 
             CatchWhatWouldEndTheEvening();
