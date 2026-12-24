@@ -10,7 +10,8 @@ namespace Quizzer.DataModels
     /// Statische Konfigurationsklasse, die beim App-Start einmalig über <see cref="LoadSettings"/>
     /// aus <c>appsettings.json</c> befüllt wird. Stellt den Datenbankverbindungsstring und
     /// alle Pfade zu den benötigten Bild-Assets bereit. Alle Pfad-Properties sind
-    /// berechnete Eigenschaften relativ zu <see cref="FilePathQuizzer"/>.
+    /// berechnete Eigenschaften relativ zu <see cref="FilePathQuizzer"/>; die Grundtexturen
+    /// gehen über <see cref="ResolveGrundtextur"/>.
     /// </summary>
     public static class Settings
     {
@@ -51,41 +52,63 @@ namespace Quizzer.DataModels
         /// <summary>Platzhalterbild für Audio-Ressourcen ohne eigenes Vorschaubild.</summary>
         public static string AudioPlaceholderFile => Path.Combine(FilePathQuizzer, "AudioPlaceholderFile.png");
 
+        /// <summary>
+        /// Der Ordner neben dem Programm mit dem mitgelieferten Design (M44). Nur die
+        /// WPF-Anwendung bringt ihn mit. Für Tests umlenkbar.
+        /// </summary>
+        public static string GrunddesignRoot { get; set; } = Path.Combine(AppContext.BaseDirectory, "Grunddesign");
+
+        /// <summary>
+        /// Wo eine Grundtextur liegt: im Datenordner, sonst im mitgelieferten Design. Gibt es sie
+        /// an keinem der beiden Orte, bleibt es beim Pfad im Datenordner - dorthin gehört eine eigene.
+        /// </summary>
+        public static string ResolveGrundtextur(string dateiname)
+        {
+            var eigen = Path.Combine(FilePathQuizzer, dateiname);
+
+            if (File.Exists(eigen))
+                return eigen;
+
+            var mitgeliefert = Path.Combine(GrunddesignRoot, dateiname);
+
+            return File.Exists(mitgeliefert) ? mitgeliefert : eigen;
+        }
+
         /// <summary>Hintergrundbild des Hauptfensters.</summary>
-        public static string BackgroundImagePath => Path.Combine(FilePathQuizzer, "Background.png");
+        public static string BackgroundImagePath => ResolveGrundtextur("Background.png");
 
         /// <summary>Standard-Profilbild für Spieler ohne eigenes Bild.</summary>
-        public static string PlaceholderPlayerImagePath => Path.Combine(FilePathQuizzer, "PlaceholderPlayer.png");
+        public static string PlaceholderPlayerImagePath => ResolveGrundtextur("PlaceholderPlayer.png");
 
         /// <summary>Hintergrundbild der Spieler-Karte in der Ergebnisansicht.</summary>
-        public static string PlayerCardBackgroundImagePath => Path.Combine(FilePathQuizzer, "PlayerCardBackground.png");
+        public static string PlayerCardBackgroundImagePath => ResolveGrundtextur("PlayerCardBackground.png");
 
         /// <summary>Hintergrundbild der Spieler-Karte für den Gewinner.</summary>
-        public static string PlayerCardBackgroundWinnerImagePath => Path.Combine(FilePathQuizzer, "PlayerCardBackgroundWinner.png");
+        public static string PlayerCardBackgroundWinnerImagePath => ResolveGrundtextur("PlayerCardBackgroundWinner.png");
 
         /// <summary>Hintergrundbild einer normalen Spielfeld-Zelle.</summary>
-        public static string CellBackgroundImagePath => Path.Combine(FilePathQuizzer, "CellBackground.png");
+        public static string CellBackgroundImagePath => ResolveGrundtextur("CellBackground.png");
 
         /// <summary>Hintergrundbild einer Spielfeld-Zelle im Hover-Zustand.</summary>
-        public static string CellBackgroundHoverImagePath => Path.Combine(FilePathQuizzer, "CellBackgroundHover.png");
+        public static string CellBackgroundHoverImagePath => ResolveGrundtextur("CellBackgroundHover.png");
 
         /// <summary>Hintergrundbild einer bereits gespielten Spielfeld-Zelle.</summary>
-        public static string CellBackgroundIsDoneImagePath => Path.Combine(FilePathQuizzer, "CellBackgroundIsDone.png");
+        public static string CellBackgroundIsDoneImagePath => ResolveGrundtextur("CellBackgroundIsDone.png");
 
         /// <summary>Hintergrundbild für Spalten-Header im Grid.</summary>
-        public static string HeaderColumnBackgroundImagePath => Path.Combine(FilePathQuizzer, "HeaderColumnBackground.png");
+        public static string HeaderColumnBackgroundImagePath => ResolveGrundtextur("HeaderColumnBackground.png");
 
         /// <summary>Hintergrundbild für Zeilen-Header im Grid.</summary>
-        public static string HeaderRowBackgroundImagePath => Path.Combine(FilePathQuizzer, "HeaderRowBackground.png");
+        public static string HeaderRowBackgroundImagePath => ResolveGrundtextur("HeaderRowBackground.png");
 
         /// <summary>Hintergrundbild des gesamten Spielfeld-Grids.</summary>
-        public static string GridBackgroundImagePath => Path.Combine(FilePathQuizzer, "GridBackground.png");
+        public static string GridBackgroundImagePath => ResolveGrundtextur("GridBackground.png");
 
         /// <summary>Hintergrundbild des Grids in der Ergebnisansicht.</summary>
-        public static string GridBackgroundResultImagePath => Path.Combine(FilePathQuizzer, "GridBackgroundResult.png");
+        public static string GridBackgroundResultImagePath => ResolveGrundtextur("GridBackgroundResult.png");
 
         /// <summary>Hintergrundbild für horizontale Layouts (z.B. Fragen-Anzeige im Landscape-Modus).</summary>
-        public static string HorizontalBackgroundImagePath => Path.Combine(FilePathQuizzer, "HorizontalBackground.png");
+        public static string HorizontalBackgroundImagePath => ResolveGrundtextur("HorizontalBackground.png");
 
         /// <summary>SQL Server-Verbindungsstring. Aus <c>AppSettings:MsSqlConString</c>.</summary>
         public static string ConnectionString { get; set; } = string.Empty;
