@@ -13,6 +13,9 @@ namespace Quizzer.Base.Beamer
         /// <summary>Um so viel größer muss das Medium untereinander werden - sonst gewinnt nebeneinander, dort hat der Text mehr Platz.</summary>
         private const double Vorsprung = 1.2;
 
+        /// <summary>Weniger bleibt neben dem Medium nicht für den Text - sonst würde die Auflösung in einer schmalen Spalte winzig.</summary>
+        private const double MindestTextbreite = 360;
+
         private const double AnteilNebeneinander = 0.6;
         private const double AnteilUntereinander = 0.7;
 
@@ -51,7 +54,8 @@ namespace Quizzer.Base.Beamer
             var flaecheUnter = Flaeche(medium.DesiredSize);
             medium.Measure(neben);
 
-            untereinander = flaecheUnter > Flaeche(medium.DesiredSize) * Vorsprung;
+            untereinander = flaecheUnter > Flaeche(medium.DesiredSize) * Vorsprung
+                || availableSize.Width - medium.DesiredSize.Width - Abstand < MindestTextbreite;
 
             if (untereinander)
                 medium.Measure(unter);

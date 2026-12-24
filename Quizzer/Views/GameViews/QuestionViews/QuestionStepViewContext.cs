@@ -115,7 +115,7 @@ namespace Quizzer.Views.GameViews.QuestionViews
             get
             {
                 if (SeitenspalteItem != null)
-                    return new GridLength(2, GridUnitType.Star);
+                    return new GridLength(1, GridUnitType.Star);
 
                 return new GridLength(1, GridUnitType.Star);    
             }
@@ -126,7 +126,7 @@ namespace Quizzer.Views.GameViews.QuestionViews
             get
             {
                 if (SeitenspalteItem != null)
-                    return new GridLength(3, GridUnitType.Star);
+                    return new GridLength(1, GridUnitType.Star);
 
                 return new GridLength(0);
             }
