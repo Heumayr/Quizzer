@@ -30,6 +30,11 @@
     overflow-wrap: anywhere;
 }
 
+/* Eine lange Angabe laesst sonst auf einem kleinen Telefon keinen Platz fuer die Namen. */
+.party-lang {
+    font-size: 22px;
+}
+
 .party-text {
     margin: 0;
     font-size: 20px;
@@ -189,6 +194,23 @@
 .maler-taste[aria-pressed="true"] {
     outline: 3px solid var(--text);
     outline-offset: 1px;
+}
+
+/* Kleines Telefon: Blatt und Werkzeug passen zusammen auf den Schirm, der Auftrag weicht. */
+@media (max-height: 640px) {
+    .maler-inhalt:has(.maler-malen:not([hidden])) .baer-hinweis {
+        display: none;
+    }
+
+    .maler-blatt {
+        width: min(100%, 40vh);
+        margin: 0 auto;
+    }
+
+    .maler-taste {
+        grid-column: span 3;
+        font-size: 13px;
+    }
 }
 
 @media (prefers-reduced-motion: no-preference) {

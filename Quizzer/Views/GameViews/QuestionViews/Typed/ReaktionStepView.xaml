@@ -33,8 +33,9 @@
             </Viewbox>
         </Border>
 
-        <Viewbox Grid.Row="1" Stretch="Uniform" StretchDirection="DownOnly" MaxHeight="110" Margin="10,12,10,4">
-            <TextBlock Text="{Binding Reaktion.Kopfzeile}" FontSize="56" FontWeight="Bold"
+        <!-- MaxWidth: eine lange Zeile bricht um, statt zu einem duennen Strich zu schrumpfen (Angabe bei „Wer von uns?“, M53). -->
+        <Viewbox Grid.Row="1" Stretch="Uniform" StretchDirection="DownOnly" MaxHeight="140" Margin="10,12,10,4">
+            <TextBlock Text="{Binding Reaktion.Kopfzeile}" FontSize="56" FontWeight="Bold" MaxWidth="1800" TextWrapping="Wrap"
                        Foreground="WhiteSmoke" TextAlignment="Center" />
         </Viewbox>
 

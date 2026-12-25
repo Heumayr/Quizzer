@@ -4,6 +4,8 @@
 
 import { Namenswahl, Partymodul } from "./partymodul.js";
 
+// Ab so vielen Zeichen wird die Angabe kleiner, damit die Namen auf den Schirm passen.
+const LANG_AB = 60;
 const MAX_ZEICHEN = 120;
 
 // Nach der Runde, aus Sicht dieses Telefons - nie allein ueber Farbe.
@@ -54,7 +56,7 @@ export class WerVonUnsModul extends Partymodul {
         this.stelleUhr(artInfo?.remainingMs, artInfo?.durationSeconds);
         if (this.stufe !== 2) return;
 
-        this.angabe.textContent = artInfo?.statement ? `„${artInfo.statement}“` : "…";
+        this.zeigeAngabe(artInfo?.statement, "…");
         if (artInfo?.isOwn) this.hinweis.textContent = "Das bist du! Tippe zur Tarnung auf irgendjemanden.";
         this.wahl.zeige(artInfo?.candidates, (id) => this.gib({ guess: id }));
     }
@@ -75,7 +77,7 @@ export class WerVonUnsModul extends Partymodul {
             this.hinweis.textContent = "Gleich wird geraten.";
             return;
         }
-        this.angabe.textContent = artInfo?.statement ? `„${artInfo.statement}“` : "";
+        this.zeigeAngabe(artInfo?.statement, "");
         this.hinweis.textContent = ergebnisText(artInfo);
     }
 
@@ -89,4 +91,9 @@ export class WerVonUnsModul extends Partymodul {
         this.angabe.textContent = "";
         this.wahl.leere();
     }
+    zeigeAngabe(text, sonst) {
+        this.angabe.textContent = text ? `„${text}“` : sonst;
+        this.angabe.classList.toggle("party-lang", (text ?? "").length > LANG_AB);
+    }
+
 }
