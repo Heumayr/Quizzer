@@ -311,6 +311,7 @@ namespace Quizzer.Views.BuzzerViews
                 PendingJoins.Clear();
                 OnPropertyChanged(nameof(PendingJoinsVisibility));
                 await EnableJoiningAsync();
+                Zuschauer.Hoere(_server.BuzzerController!.EventBus);
 
                 RecalcServerState();
                 RefreshFirewallHint();

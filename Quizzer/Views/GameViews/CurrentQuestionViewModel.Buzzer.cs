@@ -62,7 +62,7 @@ namespace Quizzer.Views.GameViews
                 return;
 
             // Joker-Runde (M35 C7b): nur ohne Sonderregel und Minispiel - die Frage kommt, wenn sie zu ist.
-            if (await StarteJokerRundeAsync())
+            if (await Joker.StarteRundeAsync())
                 return;
 
             // Teamregel (M37 T5): nach den Jokern die Sprecher - an Hub und Telefone, dazu die Beratungszeit.
@@ -109,6 +109,7 @@ namespace Quizzer.Views.GameViews
                     // (M35 B2) - fest, damit eine umgewandelte Frage keine Mehrfachstimme behaelt.
                     // M37 T7: die Team-Abstimmung zeigt ab diesem Ausspielen Stimme und Stand des eigenen Teams.
                     StarteTeamAbstimmung();
+                    Publikum.Oeffne(Question);
 
                     var erlaubt = Question is MinigameQuestion ? 1
                         : reihenfolge || wahrFalsch ? Math.Max(tasten?.Count ?? 1, 1)
@@ -184,7 +185,7 @@ namespace Quizzer.Views.GameViews
         private async Task ClearBuzzerLayouts()
         {
             // M35 C7b: ohne Wertung gehen die Joker dieser Frage wieder auf - auch ohne laufenden Server.
-            await RaeumeJokerAufAsync();
+            await Joker.RaeumeAufAsync();
 
             if (BuzzerControlsViewModel != null)
             {
@@ -206,6 +207,7 @@ namespace Quizzer.Views.GameViews
                 await RaeumeTeamregelAufAsync();
                 BuzzerControlsViewModel.ClearTeamLock(); // M37 T4: die Team-Sperre gilt nur dieser Frage (F-M37-09)
                 BuzzerControlsViewModel.BeendeTeamAbstimmung(); // M37 T7
+                Publikum.Schliesse(); // E07
                 BuzzerControlsViewModel.SetRoundInfo(null);
 
                 await BuzzerControlsViewModel.ResetRoundAsync(null);

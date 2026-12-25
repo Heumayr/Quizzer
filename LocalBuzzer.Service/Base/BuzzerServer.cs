@@ -1,4 +1,5 @@
 ﻿using LocalBuzzer.Service.Base;
+using LocalBuzzer.Service.Base.Publikum;
 using LocalBuzzer.Service.Base.States;
 using LocalBuzzer.Service.Hubs;
 using LocalBuzzer.Service.Hubs.Accessors;
@@ -67,6 +68,7 @@ namespace LocalBuzzer.Service
                 builder.Services.AddSingleton<BuzzerEventBus>();
                 builder.Services.AddSingleton<GameAccessor>();
                 builder.Services.AddSingleton<PlayerConnectionRegistry>();
+                builder.Services.AddSingleton<SpectatorSender>();
                 builder.Services.AddSingleton(AccessKeys);
 
                 // Keine ausfuehrlichen Fehler an die Telefone: Ausnahmetexte aus dem Inneren des
@@ -92,6 +94,7 @@ namespace LocalBuzzer.Service
                     });
 
                     app.MapHub<BuzzerHub>("/hub");
+                    app.MapHub<SpectatorHub>("/zuschauer");
 
                     JoinRequests = new JoinRequestRegistry();
                     JoinEndpoints.Map(app, JoinRequests, CurrentCandidates, AccessKeys);
@@ -102,7 +105,8 @@ namespace LocalBuzzer.Service
 
                     BuzzerController?.Dispose();
                     BuzzerController = new BuzzerController(eventBus, buzzerHubContext, stateManager,
-                        app.Services.GetRequiredService<PlayerConnectionRegistry>());
+                        app.Services.GetRequiredService<PlayerConnectionRegistry>(),
+                        app.Services.GetRequiredService<SpectatorSender>());
 
                     await app.StartAsync(ct);
 

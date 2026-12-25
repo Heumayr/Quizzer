@@ -10,6 +10,8 @@ export const Texts = Object.freeze({
     guestLabel: "Nicht in der Liste? Als Gast:",
     guestButton: "Als Gast mitspielen",
     guestPlaceholder: "Dein Name",
+    watchLabel: "Ohne mitzuspielen:",
+    watchButton: "Nur zuschauen und mit abstimmen",
     waiting: "Der Spielleiter muss dich noch bestätigen …",
     declined: "Der Spielleiter hat die Anfrage abgelehnt.",
     expired: "Die Anfrage ist abgelaufen.",
@@ -99,6 +101,13 @@ export class JoinFlow {
             if (name.length > 0) this.request({ candidateId: null, guestName: name });
         });
         root.appendChild(guest);
+
+        // E07: Zuschauer brauchen keinen Namen und keine Bestaetigung.
+        root.appendChild(el("p", "join-guest-label", Texts.watchLabel));
+        const watch = el("button", "join-zuschauer", Texts.watchButton);
+        watch.type = "button";
+        watch.addEventListener("click", () => this.navigate("/?zuschauer=1"));
+        root.appendChild(watch);
 
         this.host.appendChild(root);
         return root;

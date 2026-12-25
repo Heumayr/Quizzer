@@ -23,10 +23,10 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
         /// <summary>So viel Zeit bleibt an der Serveruhr, gemessen beim Versand; <c>null</c> ausserhalb der Runde.</summary>
         public int? RemainingMs { get; set; }
 
-        /// <summary>Die laufende Aufgabe dieses Telefons, ab 1; 0 ausserhalb der Runde.</summary>
+        /// <summary>Die laufende Aufgabe dieses Telefons, ab 1; 0 ausserhalb der Runde und im Countdown.</summary>
         public int TaskNumber { get; set; }
 
-        /// <summary>„7 + 5" - nur waehrend der Runde und nur fuer einen Spieler.</summary>
+        /// <summary>„7 + 5" - erst nach dem Countdown, nur waehrend der Runde und nur fuer einen Spieler.</summary>
         public string? TaskText { get; set; }
 
         public int OwnCorrect { get; set; }
@@ -47,9 +47,10 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
     /// <summary>
     /// Das Kopfrechnen am Server (M35 C5): der Startwert der Aufgabenfolge und damit jede Loesung bleibt hier.
     /// Jede Antwort wird an der Serveruhr geprueft und bringt die naechste Aufgabe fuer genau dieses Telefon.
-    /// Die Runde schliesst die Fristwache nach <c>DurationSeconds</c>; davor laeuft der Countdown der Telefone.
+    /// Die Runde schliesst die Fristwache nach <c>DurationSeconds</c>; davor laeuft der Countdown der Telefone, in dem
+    /// noch keine Aufgabe hinausgeht.
     /// </summary>
-    public sealed class MentalArithmeticRules : IMinigameDeadlineRules
+    public sealed class MentalArithmeticRules : IMinigameHiddenStartRules
     {
         private readonly MinigameRulesContext kontext;
         private readonly TimeSpan vorlauf;
@@ -82,6 +83,8 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
         private TimeSpan Laufzeit => kontext.Jetzt() - start;
 
         public bool IsDue => laeuft && Laufzeit >= dauer;
+
+        public bool HasBegun => laeuft && Laufzeit >= TimeSpan.Zero;
 
         public void StartRound(int round)
         {
@@ -156,8 +159,12 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
 
             if (phase == MinigamePhase.Running && laeuft)
             {
-                info.TaskNumber = rechner?.Aufgabe ?? 1;
-                info.TaskText = KopfrechnenAufgaben.Aufgabe(startwert, info.TaskNumber, stufe).Text;
+                if (HasBegun)
+                {
+                    info.TaskNumber = rechner?.Aufgabe ?? 1;
+                    info.TaskText = KopfrechnenAufgaben.Aufgabe(startwert, info.TaskNumber, stufe).Text;
+                }
+
                 info.RemainingMs = (int)Math.Clamp((dauer - Laufzeit).TotalMilliseconds, 0, dauer.TotalMilliseconds);
             }
 

@@ -204,16 +204,16 @@ namespace Quizzer.UnitTests.Views.GameViews
             Assert.IsTrue(await WarteAsync(() => Stand(2) is { ExcludedFromQuestion: true }), "Claras Telefon ist nicht gesperrt.");
             StringAssert.Contains(Stand(2)!.ExcludedReason, Name(1), "Clara liest nicht, wer sie gesperrt hat.");
             Assert.IsFalse(Stand(0)!.ExcludedFromQuestion, "Anna ist gesperrt, obwohl sie niemand gesperrt hat.");
-            Assert.AreEqual(Visibility.Visible, vm.JokerSperreVisibility, "Der Spielleiter kann die Sperre nicht aufheben.");
+            Assert.AreEqual(Visibility.Visible, vm.Joker.SperreVisibility, "Der Spielleiter kann die Sperre nicht aufheben.");
 
             var steuerung = serverVm!.BuzzerControlsViewModel!.BuzzerController!.StateManager;
             await phones[2].InvokeAsync("Buzz");
             await Task.Delay(150);
             Assert.IsNull(steuerung.BuzzerState.Winner, "Die Gesperrte hat gebuzzert.");
 
-            await vm.HebeJokerSperreAufAsync();
+            await vm.Joker.HebeSperreAufAsync();
             Assert.IsTrue(await WarteAsync(() => Stand(2) is { ExcludedFromQuestion: false }), "Nach dem Aufheben ist Clara noch gesperrt.");
-            Assert.AreEqual(Visibility.Collapsed, vm.JokerSperreVisibility);
+            Assert.AreEqual(Visibility.Collapsed, vm.Joker.SperreVisibility);
 
             await phones[2].InvokeAsync("Buzz");
             Assert.IsTrue(await WarteAsync(() => steuerung.BuzzerState.Winner?.Id == world.Players[2].Id), "Nach dem Aufheben kann Clara nicht buzzern.");
@@ -300,7 +300,7 @@ namespace Quizzer.UnitTests.Views.GameViews
         {
             Vergib((0, JokerKind.Double), (1, JokerKind.Block));
             var vm = await OeffneAsync(CellSpecialRule.None);
-            vm.JokerEinloesen = _ => throw new InvalidOperationException("Datenbank weg");
+            vm.Joker.Einloesen = _ => throw new InvalidOperationException("Datenbank weg");
 
             await JokerAsync(0, joker[0].Id);
             await JokerAsync(1, joker[1].Id, world!.Players[2].Id);
@@ -324,10 +324,10 @@ namespace Quizzer.UnitTests.Views.GameViews
         {
             Vergib((0, JokerKind.Double));
             var vm = await OeffneAsync(CellSpecialRule.None);
-            var echt = vm.JokerEinloesen;
+            var echt = vm.Joker.Einloesen;
             var fertig = false;
 
-            vm.JokerEinloesen = async einloesungen =>
+            vm.Joker.Einloesen = async einloesungen =>
             {
                 var neu = await echt(einloesungen);
                 await vm.ClosedForTestAsync();

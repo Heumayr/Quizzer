@@ -30,6 +30,7 @@ namespace Quizzer.TestShared
         public const int FinaleHub = 5471;
         public const int RundenschlussHub = 5493;
         public const int RundenmarkeHub = 5495;
+        public const int PublikumHub = 5501;
 
         // Quizzer.UnitTests
         public const int BuzzerHandshake = 5403;
@@ -56,6 +57,7 @@ namespace Quizzer.TestShared
         public const int RundeZuruecksetzenGewoehnlich = 5491;
         public const int FragefensterSchliessen = 5497;
         public const int AufloesenNachZuruecksetzen = 5499;
+        public const int Publikumsjoker = 5503;
 
         // Quizzer.Server.Tests: keine festen Ports (In-Memory-Server, sonst Port 0).
     }

@@ -62,6 +62,9 @@ namespace Quizzer.DataModels.Models.Buzzer
         /// <summary>Das Team dieses Telefons im Teamspiel (M37 T4); <c>null</c> ohne Teamspiel oder ohne Team.</summary>
         public TeamClientInfo? Team { get; set; }
 
+        /// <summary>Das Publikum fuer einen Spieler mit eingeloestem Publikumsjoker (E07); sonst <c>null</c>.</summary>
+        public AudienceClientInfo? Audience { get; set; }
+
         /// <summary>Der Animationsstil des Designs - das Telefon bewegt sich im selben Stil wie der Beamer.</summary>
         public AnimationScheme AnimationScheme { get; set; }
     }

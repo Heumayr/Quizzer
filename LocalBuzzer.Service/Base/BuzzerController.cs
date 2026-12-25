@@ -1,4 +1,5 @@
-﻿using LocalBuzzer.Service.Base.States;
+﻿using LocalBuzzer.Service.Base.Publikum;
+using LocalBuzzer.Service.Base.States;
 using LocalBuzzer.Service.Base.States.Minispiele;
 using LocalBuzzer.Service.Hubs;
 using Microsoft.AspNetCore.SignalR;
@@ -13,18 +14,24 @@ namespace LocalBuzzer.Service.Base
         public IHubContext<BuzzerHub> HubContext { get; internal set; }
         public PlayerConnectionRegistry Registry { get; internal set; }
 
+        private readonly SpectatorSender spectators;
+
         public BuzzerController(BuzzerEventBus eventBus, IHubContext<BuzzerHub> hubContext, LayoutStateManager stateManager,
-            PlayerConnectionRegistry registry)
+            PlayerConnectionRegistry registry, SpectatorSender spectators)
         {
+            this.spectators = spectators;
             EventBus = eventBus;
             HubContext = hubContext;
             StateManager = stateManager;
             Registry = registry;
         }
 
-        /// <summary>Jedem Telefon seinen Zustand (M35 B3) - vorher ging dasselbe an alle.</summary>
-        private Task SendStateAsync(CancellationToken ct)
-            => ClientStateSender.SendToEachAsync(HubContext.Clients, Registry, StateManager, ct);
+        /// <summary>Jedem Telefon seinen Zustand (M35 B3), auch den Zuschauern (E07).</summary>
+        private async Task SendStateAsync(CancellationToken ct)
+        {
+            await ClientStateSender.SendToEachAsync(HubContext.Clients, Registry, StateManager, ct);
+            await spectators.SendToEachAsync(ct);
+        }
 
         public async Task ResetRoundAsync(int round, BuzzerControlsLayout layout = BuzzerControlsLayout.None, CancellationToken ct = default)
         {

@@ -238,6 +238,7 @@ namespace Quizzer.LogicUnitTests.Logic.Controller.TypedControllers
                 [JokerKind.Double] = 23,
                 [JokerKind.Shield] = 23,
                 [JokerKind.Block] = 23,
+                [JokerKind.Audience] = 36,
             };
 
             var ohne = Enum.GetValues<JokerKind>().Where(k => !seitFormat.ContainsKey(k)).ToList();
