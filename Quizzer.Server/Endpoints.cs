@@ -28,6 +28,9 @@ namespace Quizzer.Server
             "GET /anmelden",
             "POST /anmelden",
             "GET /web/quizzer.css",
+            "GET /einreichen/{code}",
+            "GET /einreichen/{code}/danke",
+            "POST /einreichen/{code}",
         };
 
         /// <summary>
@@ -61,6 +64,7 @@ namespace Quizzer.Server
                 .AllowAnonymous();
 
             Updates.ClientPackageEndpoints.Map(api);
+            Einreichung.EinreichEndpoints.MapApi(api);
             Web.WebSeiten.Map(app);
 
             var auth = api.MapGroup("/auth");
