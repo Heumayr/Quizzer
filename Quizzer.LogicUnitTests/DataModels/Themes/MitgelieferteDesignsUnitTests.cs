@@ -58,6 +58,27 @@ namespace Quizzer.LogicUnitTests.DataModels.Themes
             Assert.AreEqual("eigenes Bild", File.ReadAllText(eigenes), "Ein eigenes Bild wurde überschrieben.");
         }
 
+        /// <summary>
+        /// Ein Design, das vor einem neuen Bild hinzugefügt wurde, hat es nicht im Ordner. Dann gilt das Bild seiner Vorlage,
+        /// nicht das des Grunddesigns - und ein eigenes schlägt beide.
+        /// </summary>
+        [TestMethod]
+        public void ADesignAddedEarlierGetsLaterPicturesFromItsTemplate()
+        {
+            var ordner = MitgelieferteDesigns.Alle[0].Ordner;
+            var datei = ThemeAssets.AudioPlatzhalterDatei;
+
+            Assert.AreEqual(Path.Combine(Settings.DesignsRoot, ordner, datei), ThemeAssets.Resolve(ordner, datei));
+            Assert.IsFalse(ThemeAssets.IsOwn(ordner, datei), "Das Bild der Vorlage ist kein eigenes.");
+            Assert.IsNull(ThemeAssets.BeimDesign("Anderes", datei), "Ein fremdes Design bekommt die Vorlage nicht.");
+
+            var eigenes = Path.Combine(ThemeAssets.FolderOf(ordner), datei);
+            Directory.CreateDirectory(Path.GetDirectoryName(eigenes)!);
+            File.WriteAllText(eigenes, "eigenes Bild");
+
+            Assert.AreEqual(eigenes, ThemeAssets.Resolve(ordner, datei));
+        }
+
         [TestMethod]
         public void ARenamedDesignIsStillRecognizedByItsFolder()
         {

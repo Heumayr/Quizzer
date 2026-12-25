@@ -71,6 +71,12 @@ namespace Quizzer.Views.StaticRessources
         /// <summary>Dasselbe Platzhalterbild als Pfad - die Karten binden ein <c>Image</c>, keinen Pinsel.</summary>
         public string SpielerPlatzhalterPfad => ThemeAssets.Resolve(ordner, "PlaceholderPlayer.png");
 
+        /// <summary>Das Bild einer Frage, während ein Ton läuft.</summary>
+        public string AudioPlatzhalterPfad => ThemeAssets.Resolve(ordner, ThemeAssets.AudioPlatzhalterDatei);
+
+        /// <summary>Das Bild einer Frage, bis das Video startet.</summary>
+        public string VideoPlatzhalterPfad => ThemeAssets.Resolve(ordner, ThemeAssets.VideoPlatzhalterDatei);
+
         /// <summary>Die Wappen je Platz in der Teampalette; <c>null</c>, wo kein Bild liegt.</summary>
         public IReadOnlyList<Brush?> Teamwappen { get; }
 
@@ -126,10 +132,8 @@ namespace Quizzer.Views.StaticRessources
         [return: NotNullIfNotNull(nameof(rueckfall))]
         private Brush? Lade(string dateiname, Stretch stretch, Brush? rueckfall)
         {
-            if (!ThemeAssets.IsOwn(ordner, dateiname))
+            if (ThemeAssets.BeimDesign(ordner, dateiname) is not { } pfad)
                 return rueckfall;
-
-            var pfad = ThemeAssets.Resolve(ordner, dateiname);
 
             return StaticResources.CreateImageBrushOrFallback(pfad, stretch, rueckfall);
         }

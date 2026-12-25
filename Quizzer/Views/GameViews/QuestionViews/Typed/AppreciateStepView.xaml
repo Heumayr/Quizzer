@@ -30,7 +30,8 @@
                     DataContext="{Binding Step}"
                     RootFolder="{Binding DataContext.ResourceRootFolder, RelativeSource={RelativeSource AncestorType=UserControl}}"
                     IsMasterView="{Binding DataContext.IsMasterView, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                    AudioPlaceholderFile="{Binding DataContext.AudioPlaceholderFile, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                    AudioPlaceholderFile="{Binding DataContext.AudioPlaceholderFile, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    VideoPlaceholderFile="{Binding DataContext.VideoPlaceholderFile, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                 </Grid>
                 <Border Style="{StaticResource BeamerSchritttext}" Visibility="{Binding HasStepTextVisibility}">
                     <beamer:PassText Text="{Binding Step.StepText}" Farbe="{Binding TextForgroundBrush}"

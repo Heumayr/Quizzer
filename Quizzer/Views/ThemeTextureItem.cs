@@ -26,8 +26,8 @@ namespace Quizzer.Views
             Dateiname = textur.Dateiname;
             Beschriftung = textur.Beschriftung;
             Erklaerung = textur.Erklaerung;
-            // Ein Wappen ist hochformatig: ganz zeigen statt den Ausschnitt
-            stretch = ThemeAssets.Teamwappen.Contains(textur) ? Stretch.Uniform : Stretch.UniformToFill;
+            // Wappen und Medienplatzhalter stehen auch im Spiel ganz da: keinen Ausschnitt zeigen
+            stretch = ThemeAssets.Teamwappen.Contains(textur) || textur.Schluessel is "AudioPlatzhalter" or "VideoPlatzhalter" ? Stretch.Uniform : Stretch.UniformToFill;
         }
 
         public string Schluessel { get; }

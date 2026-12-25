@@ -25,7 +25,7 @@ namespace Quizzer.Server.Media
 
         /// <summary>Die Grundtexturen, die <c>Settings</c> unter festen Namen sucht.</summary>
         private static readonly HashSet<string> SkinFiles =
-            DataModels.Themes.ThemeAssets.Texturen.Select(t => t.Dateiname).Append("AudioPlaceholderFile.png").ToHashSet(StringComparer.OrdinalIgnoreCase);
+            DataModels.Themes.ThemeAssets.Texturen.Select(t => t.Dateiname).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>Die Pfade, die das Konto abrufen darf (Themes als Ordnerpraefix).</summary>
         public async Task<(HashSet<string> Files, HashSet<string> ThemeFolders)> AllowedAsync(CurrentAccount account, CancellationToken ct)
@@ -120,7 +120,7 @@ namespace Quizzer.Server.Media
         /// <item><c>x</c> (Wurzel): ein Spielerbild eines Mitspielers, den das Konto schreiben
         /// darf; die Grundtexturen nur der Admin.</item>
         /// <item><c>Themes/o/x</c>: nur die bekannten Texturnamen eines bestehenden Designs - je
-        /// Ordner also hoechstens dreizehn Dateien.</item>
+        /// Ordner also hoechstens eine Datei je Textur.</item>
         /// </list>
         /// </summary>
         public async Task<bool> UploadAllowedAsync(CurrentAccount account, string normalized, CancellationToken ct)
