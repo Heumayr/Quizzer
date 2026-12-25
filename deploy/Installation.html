@@ -788,8 +788,8 @@ Wege</strong> (Entscheidung F-M36-03); dieser Rechner selbst bleibt auf <code>ht
     unter TLS <strong>Origin Server Name <code>localhost</code></strong>, <strong>CA Pool <code>/certs/server.crt</code></strong>,
     <strong>No TLS Verify aus</strong>. Optional: Ratenregel für <code>/api/v1/auth/*</code> und die E-Mail-Benachrichtigung bei Tunnelausfall.</li>
   <li><strong>Mit Cloudflare Access davor</strong> (freiwillig, schützt die Seiten im Browser): in der Access-Anwendung unter
-    <em>Destinations → Public path overrides</em> das Muster <code>/api/v1/*</code> eintragen. Ohne diese Ausnahme kommt das
-    WPF nicht mehr durch, denn es kann die Cloudflare-Anmeldung nicht. Einzelheiten: <code>README.md</code>.</li>
+    <em>Destinations → Public path overrides</em> die Muster <code>/api/v1/*</code>, <code>/einreichen/*</code> und <code>/web/*</code> eintragen.
+    Ohne das erste kommt das WPF nicht mehr durch, denn es kann die Cloudflare-Anmeldung nicht. Ohne die beiden anderen kann kein Freund Fragen einreichen. Einzelheiten: <code>README.md</code>.</li>
   <li>Prüfen: <code>./pruefstapel.ps1 absender</code> (echte Absenderadresse) und von einem zweiten Gerät
     <code>https://quizzer.&lt;deine-domain&gt;/api/v1/version</code>.</li>
   <li>Erst wenn die Härtung samt Zwei-Faktor im Betriebsstapel steht: Token und Profil aus <code>.env.pruef</code> nehmen,

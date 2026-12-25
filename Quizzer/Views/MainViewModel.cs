@@ -16,7 +16,7 @@ namespace Quizzer.Views
             //await Loader.ReloadAllAsync();
         }
 
-        protected override Task OnloadAsync() => Task.CompletedTask;
+        protected override Task OnloadAsync() => Einreichungen.LadeAsync();
 
         /// <summary>
         /// Wer angemeldet ist - die Zeile im Startfenster.

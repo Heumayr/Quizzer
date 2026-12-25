@@ -19,6 +19,7 @@ namespace Quizzer.Server.Web
 
             WebAnmeldung.Map(app);
             DownloadSeite.Map(app);
+            Einreichung.EinreichEndpoints.MapSeiten(app);
         }
 
         /// <summary>Die Bremse antwortet sonst mit einer leeren Seite; unter <c>/api/v1</c> bleibt es dabei.</summary>
