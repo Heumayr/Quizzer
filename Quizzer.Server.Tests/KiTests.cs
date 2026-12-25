@@ -62,7 +62,7 @@ namespace Quizzer.Server.Tests
 
         private static KiEinstellungenDto Claude(int limit = 20, string? schluessel = "sk-ant-geheim-123", bool links = true, params Guid[] frei) => new()
         {
-            Anbieter = KiAnbieter.Claude, Modell = "claude-opus-5-5", NeuerSchluessel = schluessel, Tageslimit = limit, LinksAbrufen = links, FreigegebeneKonten = [.. frei],
+            Anbieter = KiAnbieter.Claude, Modell = "claude-opus-5-6", NeuerSchluessel = schluessel, Tageslimit = limit, LinksAbrufen = links, FreigegebeneKonten = [.. frei],
         };
 
         private static async Task SetzeAsync(HttpClient admin, KiEinstellungenDto e)
@@ -116,16 +116,16 @@ namespace Quizzer.Server.Tests
 
             var gelesen = JsonSerializer.Deserialize<KiEinstellungenDto>(roh, KiAuftragsbau.Json)!;
             Assert.IsTrue(gelesen.SchluesselGesetzt);
-            Assert.AreEqual("claude-opus-5-5", gelesen.Modell);
+            Assert.AreEqual("claude-opus-5-6", gelesen.Modell);
 
             foreach (var datei in Directory.GetFiles(ordner))
                 Assert.IsFalse(File.ReadAllText(datei).Contains("geheim"), $"{Path.GetFileName(datei)} enthält den Schlüssel im Klartext.");
 
             // Ohne neuen Schlüssel bleibt der alte; leer löscht ihn.
-            await SetzeAsync(admin, new KiEinstellungenDto { Anbieter = KiAnbieter.Claude, Modell = "claude-opus-5-5" });
+            await SetzeAsync(admin, new KiEinstellungenDto { Anbieter = KiAnbieter.Claude, Modell = "claude-opus-5-6" });
             Assert.IsTrue((await admin.GetFromJsonAsync<KiEinstellungenDto>("/api/v1/ki/einstellungen", KiAuftragsbau.Json))!.SchluesselGesetzt);
 
-            await SetzeAsync(admin, new KiEinstellungenDto { Anbieter = KiAnbieter.Claude, Modell = "claude-opus-5-5", NeuerSchluessel = "" });
+            await SetzeAsync(admin, new KiEinstellungenDto { Anbieter = KiAnbieter.Claude, Modell = "claude-opus-5-6", NeuerSchluessel = "" });
             Assert.IsFalse((await admin.GetFromJsonAsync<KiEinstellungenDto>("/api/v1/ki/einstellungen", KiAuftragsbau.Json))!.SchluesselGesetzt);
         }
 
