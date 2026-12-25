@@ -68,9 +68,7 @@ namespace Quizzer.Logic.Raster
             foreach (var cell in newCells)
                 await ctrlCells.InsertAsync(cell);
 
-            // Der erste Aufruf schreibt alles; der zweite trägt nur noch Id und RowVersion der Köpfe zurück.
             await ctrlCells.SaveChangesAsync();
-            await ctrlHeaders.SaveChangesAsync();
 
             game.Headers.RemoveAll(surplusHeaders.Contains);
             game.GameGridCoordinates.RemoveAll(surplusCells.Contains);
