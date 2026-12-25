@@ -73,8 +73,14 @@ namespace Quizzer.Logic.Demo
             return ergebnis;
         }
 
-        /// <summary>Die fuenf Demo-Personen, der Moderator zuletzt: vorhandene bleiben, nur Fehlende entstehen (V13).</summary>
-        private static async Task<(List<Player> Spieler, int Neu)> CreatePlayersAsync()
+        /// <summary>
+        /// Die fuenf Demo-Personen, der Moderator zuletzt: vorhandene bleiben, nur Fehlende entstehen (V13).
+        /// <para>
+        /// Mit <paramref name="leiterId"/> leitet diese Person statt des Demo-Moderators (M63): im Servermodus darf nur der
+        /// Gamemaster starten, und wer den Knopf drueckt, will selbst spielen. Eine Demo-Person leitet nie - sie fehlte am Spiel.
+        /// </para>
+        /// </summary>
+        private static async Task<(List<Player> Spieler, int Neu)> CreatePlayersAsync(Guid? leiterId = null)
         {
             // Alle duerfen leiten - so ist es seit dem 2026-09-06 voreingestellt, und der
             // Wechsel des Spielleiters laesst sich damit an jeder Person vorfuehren.
@@ -83,10 +89,18 @@ namespace Quizzer.Logic.Demo
             var ergebnis = new List<Player>();
 
             using var ctrl = new PlayersController();
-            var vorhanden = (await ctrl.GetAllAsync()).Where(p => p.Designation.StartsWith(Marke, StringComparison.Ordinal)).ToList();
+            var alle = await ctrl.GetAllAsync();
+            var vorhanden = alle.Where(p => p.Designation.StartsWith(Marke, StringComparison.Ordinal)).ToList();
+            var leiter = alle.FirstOrDefault(p => p.Id == leiterId && !vorhanden.Contains(p));
 
             foreach (var kurz in namen)
             {
+                if (kurz == "Moderator" && leiter != null)
+                {
+                    ergebnis.Add(leiter);
+                    continue;
+                }
+
                 if (vorhanden.FirstOrDefault(p => p.Designation == $"{Marke} {kurz}") is { } da)
                 {
                     ergebnis.Add(da);
@@ -108,14 +122,14 @@ namespace Quizzer.Logic.Demo
 
             await ctrl.SaveChangesAsync();
 
-            return (ergebnis, ergebnis.Count(p => !vorhanden.Contains(p)));
+            return (ergebnis, ergebnis.Count(p => p != leiter && !vorhanden.Contains(p)));
         }
 
         /// <summary>
         /// Schreibt eine Frage samt ihren Schritten. <c>SaveWithStepsAsync</c> ist der einzige
         /// Weg, der die Schritte mitnimmt - <c>UpsertAsync</c> leert sie im Klon.
         /// </summary>
-        private static async Task SaveQuestionAsync(QuestionBase frage)
+        internal static async Task SaveQuestionAsync(QuestionBase frage)
         {
             using var ctrl = new QuestionBasesController();
 
@@ -256,7 +270,7 @@ namespace Quizzer.Logic.Demo
         }
 
         /// <summary>Standardfrage: Startschritt, Hinweise, Abschluss mit der Loesung.</summary>
-        private static QuestionBase Standard(
+        internal static QuestionBase Standard(
             Guid kategorieId, string bezeichnung, string kurz, int punkte, Difficulty stufe,
             string frageText, string[] hinweise, string loesung)
         {
@@ -280,7 +294,7 @@ namespace Quizzer.Logic.Demo
         /// Eigenschaftsfrage: die Hinweise sind die normalen Schritte, und mit jedem sinken die
         /// erreichbaren Punkte.
         /// </summary>
-        private static QuestionBase Eigenschaften(
+        internal static QuestionBase Eigenschaften(
             Guid kategorieId, string bezeichnung, string kurz, int punkte, Difficulty stufe,
             string frageText, string[] hinweise, string loesung)
         {
@@ -309,7 +323,7 @@ namespace Quizzer.Logic.Demo
         /// Loesung und die Frage waere ungueltig.
         /// </para>
         /// </summary>
-        private static QuestionBase MultipleChoice(
+        internal static QuestionBase MultipleChoice(
             Guid kategorieId, string bezeichnung, string kurz, int punkte, Difficulty stufe,
             string frageText, (string Text, bool IstLoesung)[] optionen, string aufloesung)
         {
@@ -333,7 +347,7 @@ namespace Quizzer.Logic.Demo
         }
 
         /// <summary>Schaetzfrage mit Zahlenwert. Vertraegt genau einen Loesungsschritt.</summary>
-        private static QuestionBase Schaetzfrage(
+        internal static QuestionBase Schaetzfrage(
             Guid kategorieId, string bezeichnung, string kurz, int punkte, Difficulty stufe,
             string frageText, double sollwert, AppreciateValueKind art, AppreciateUnit einheit,
             string aufloesung)
@@ -354,7 +368,7 @@ namespace Quizzer.Logic.Demo
         }
 
         /// <summary>Schaetzfrage mit Datum.</summary>
-        private static QuestionBase Schaetzfrage(
+        internal static QuestionBase Schaetzfrage(
             Guid kategorieId, string bezeichnung, string kurz, int punkte, Difficulty stufe,
             string frageText, DateTime solldatum, string aufloesung)
         {

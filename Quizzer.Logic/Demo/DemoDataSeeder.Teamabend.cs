@@ -35,13 +35,16 @@ namespace Quizzer.Logic.Demo
 
         /// <summary>
         /// Legt den Teamabend an. Die Demo-Mitspieler werden wiederverwendet, die beiden fehlenden (Emil, Frieda) einmal
-        /// angelegt; jeder Lauf legt ein weiteres, durchnummeriertes Spiel samt eigener Fragen an.
+        /// angelegt; jeder Lauf legt ein weiteres, durchnummeriertes Spiel samt eigener Fragen an. Ohne beschreibbaren
+        /// Ressourcenordner fehlt die Spalte mit Bild, Ton und Video.
         /// </summary>
-        public static async Task<TeamabendErgebnis> CreateTeamabendAsync()
+        /// <param name="leiterId">Wer leitet und die Fragen besitzt; ohne Angabe der Demo-Moderator.</param>
+        public static async Task<TeamabendErgebnis> CreateTeamabendAsync(Guid? leiterId = null)
         {
+            var mitMedien = DemoBilder.SchreibeAlle();
             var kategorie = await AbendKategorieAsync(TeamabendName);
-            var spieler = await TeamabendSpielerAsync();
-            var spalten = BaueTeamabend(kategorie.Id).ToList();
+            var spieler = await TeamabendSpielerAsync(leiterId);
+            var spalten = BaueTeamabend(kategorie.Id, mitMedien).ToList();
 
             foreach (var zelle in spalten.SelectMany(s => s.Zellen))
             {
@@ -59,9 +62,9 @@ namespace Quizzer.Logic.Demo
         }
 
         /// <summary>Die vier Demo-Mitspieler, dazu Emil und Frieda, der Spielleiter zuletzt - fehlende entstehen einmal (V13).</summary>
-        private static async Task<List<Player>> TeamabendSpielerAsync()
+        private static async Task<List<Player>> TeamabendSpielerAsync(Guid? leiterId)
         {
-            var spieler = await DemoSpielerAsync();
+            var spieler = await DemoSpielerAsync(leiterId);
 
             using var ctrl = new PlayersController();
             var vorhanden = await ctrl.GetAllAsync();
@@ -86,7 +89,7 @@ namespace Quizzer.Logic.Demo
             return spieler;
         }
 
-        private static Player Mitspieler(List<Player> spieler, string name) => spieler.Single(p => p.DisplayName == name);
+        private static Player Mitspieler(List<Player> spieler, string name) => spieler.Single(p => p.Designation == $"{Marke} {name}");
 
         /// <summary>Teams und Zuteilung über denselben Weg wie der Spielaufbau („Teams bearbeiten …"): in einem Zug.</summary>
         private static async Task<TeamAufstellung> TeamabendAufstellungAsync(Guid spielId, List<Player> spieler)

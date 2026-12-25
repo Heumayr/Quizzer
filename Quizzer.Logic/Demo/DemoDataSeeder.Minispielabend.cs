@@ -47,7 +47,7 @@ namespace Quizzer.Logic.Demo
         }
 
         /// <summary>Die Kategorie eines Abends (Minispielabend, Teamabend M37 T12) - je Lauf eine neue, mit der Marke.</summary>
-        private static async Task<Category> AbendKategorieAsync(string name)
+        internal static async Task<Category> AbendKategorieAsync(string name)
         {
             using var ctrl = new CategoriesController();
 
@@ -64,7 +64,7 @@ namespace Quizzer.Logic.Demo
         /// dem Letzten sitzen am Spiel, der Letzte leitet. Mit <paramref name="teamspiel"/> ein Teamspiel (M37 T12) - die Teams
         /// teilt der Aufrufer danach zu.
         /// </summary>
-        private static async Task<Game> AbendSpielAsync(string name, List<AbendSpalte> spalten, List<Player> spieler, bool teamspiel = false)
+        internal static async Task<Game> AbendSpielAsync(string name, List<AbendSpalte> spalten, List<Player> spieler, bool teamspiel = false)
         {
             var zeilen = spalten.Max(s => s.Zellen.Count);
 

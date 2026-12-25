@@ -47,6 +47,6 @@ namespace Quizzer.Logic.Demo
         ];
 
         /// <summary>Zeilen ohne Haken - bei diesen Arten gibt es kein „wahr“.</summary>
-        private static (string Text, bool Wahr)[] Ohne(params string[] zeilen) => [.. zeilen.Select(z => (z, false))];
+        internal static (string Text, bool Wahr)[] Ohne(params string[] zeilen) => [.. zeilen.Select(z => (z, false))];
     }
 }

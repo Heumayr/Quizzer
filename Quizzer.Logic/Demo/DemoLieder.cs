@@ -34,10 +34,11 @@ namespace Quizzer.Logic.Demo
 
         internal static IReadOnlyList<Lied> Alle { get; } = [Entchen, Freude];
 
+        internal static byte[] Wav(Lied lied) => Wav([.. lied.Noten.SelectMany(n => Ton(n.Ton, n.Dauer * lied.Schlag))]);
+
         /// <summary>Mono, 16 Bit.</summary>
-        internal static byte[] Wav(Lied lied)
+        internal static byte[] Wav(short[] werte)
         {
-            var werte = lied.Noten.SelectMany(n => Ton(n.Ton, n.Dauer * lied.Schlag)).ToArray();
             var laenge = werte.Length * sizeof(short);
 
             using var ziel = new MemoryStream();

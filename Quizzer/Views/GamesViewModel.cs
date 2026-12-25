@@ -3,6 +3,7 @@
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.Logic.Controller.TypedControllers;
+using Quizzer.Views.Demospiele;
 using Quizzer.Views.GameViews;
 using System;
 using System.Collections.Generic;
@@ -18,6 +19,8 @@ namespace Quizzer.Views
     public partial class GamesViewModel : ViewModelBase
     {
         public ICollectionView? GamesView { get; set; }
+
+        public DemospieleAnlage Demospiele => field ??= new DemospieleAnlage(OnloadAsync);
 
         public ObservableCollection<Game> Games
         {

@@ -143,7 +143,7 @@ namespace Quizzer.Logic.Demo
         }
 
         /// <summary>Arten mit Inhalt (Blitzrunde, Buchstabensalat, M35 C5; Erklärbär, C6): je Zeile ein Schritt, bei der Blitzrunde heisst der Haken „wahr".</summary>
-        private static QuestionBase MitZeilen(
+        internal static QuestionBase MitZeilen(
             Guid kategorieId, string bezeichnung, string kurz, int punkte, Difficulty stufe, string frageText,
             MinigameKind art, (string Text, bool Wahr)[] zeilen)
         {
@@ -156,7 +156,7 @@ namespace Quizzer.Logic.Demo
         }
 
         /// <summary>Arten im Telefonrahmen (Reaktion B3, Tippsprint und Stoppuhr C1): keine Zeilen, nur Art und Parameter.</summary>
-        private static QuestionBase OhneZeilen(
+        internal static QuestionBase OhneZeilen(
             Guid kategorieId, string bezeichnung, string kurz, int punkte, Difficulty stufe, string frageText,
             MinigameKind art)
         {
@@ -170,7 +170,7 @@ namespace Quizzer.Logic.Demo
         }
 
         /// <summary>Mehrheit: je Option ein Schritt, kein Haken - richtig ist, was die Gruppe waehlt.</summary>
-        private static QuestionBase Mehrheit(
+        internal static QuestionBase Mehrheit(
             Guid kategorieId, string bezeichnung, string kurz, int punkte, Difficulty stufe,
             string frageText, int variante, string[] optionen)
         {
