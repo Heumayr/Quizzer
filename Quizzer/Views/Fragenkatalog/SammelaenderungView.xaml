@@ -8,6 +8,9 @@
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=local:SammelaenderungViewModel}"
         Title="Auswahl ändern" Width="520" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="WennAngehakt" />
+    </Window.Resources>
     <StackPanel Background="{StaticResource AppBgBrush}">
         <StackPanel Margin="16">
             <TextBlock Text="{Binding Ueberschrift}" FontSize="16" FontWeight="Bold" />
@@ -30,28 +33,28 @@
                 <CheckBox Grid.Row="0" Content="Kategorie" IsChecked="{Binding AendertKategorie}" VerticalAlignment="Center"
                           ToolTip="Legt alle ausgewählten Fragen in diese Kategorie." />
                 <ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding Kategorien}" SelectedItem="{Binding Kategorie}"
-                          DisplayMemberPath="Designation" IsEnabled="{Binding AendertKategorie}" VerticalAlignment="Center"
+                          DisplayMemberPath="Designation" Visibility="{Binding AendertKategorie, Converter={StaticResource WennAngehakt}}" VerticalAlignment="Center"
                           AutomationProperties.Name="Neue Kategorie" />
 
                 <CheckBox Grid.Row="1" Content="Punkte" IsChecked="{Binding AendertPunkte}" VerticalAlignment="Center"
                           ToolTip="Grundwert. Schwierigkeit und Spielphase rechnen ihn hoch." />
                 <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Punkte, UpdateSourceTrigger=PropertyChanged}"
-                         IsEnabled="{Binding AendertPunkte}" VerticalAlignment="Center" AutomationProperties.Name="Neue Punkte" />
+                         Visibility="{Binding AendertPunkte, Converter={StaticResource WennAngehakt}}" VerticalAlignment="Center" AutomationProperties.Name="Neue Punkte" />
 
                 <CheckBox Grid.Row="2" Content="Minuspunkte" IsChecked="{Binding AendertMinuspunkte}" VerticalAlignment="Center"
                           ToolTip="Abzug bei einer falschen Antwort. Reihenfolgefragen und Minispiele kennen keinen und bleiben, wie sie sind." />
                 <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Minuspunkte, UpdateSourceTrigger=PropertyChanged}"
-                         IsEnabled="{Binding AendertMinuspunkte}" VerticalAlignment="Center" AutomationProperties.Name="Neue Minuspunkte" />
+                         Visibility="{Binding AendertMinuspunkte, Converter={StaticResource WennAngehakt}}" VerticalAlignment="Center" AutomationProperties.Name="Neue Minuspunkte" />
 
                 <CheckBox Grid.Row="3" Content="Schwierigkeit" IsChecked="{Binding AendertSchwierigkeit}" VerticalAlignment="Center"
                           ToolTip="Stufe 0 bis 15. Fließt in die Punkteberechnung ein." />
                 <ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{Binding Schwierigkeiten}" SelectedItem="{Binding Schwierigkeit}"
-                          IsEnabled="{Binding AendertSchwierigkeit}" VerticalAlignment="Center" AutomationProperties.Name="Neue Schwierigkeit" />
+                          Visibility="{Binding AendertSchwierigkeit, Converter={StaticResource WennAngehakt}}" VerticalAlignment="Center" AutomationProperties.Name="Neue Schwierigkeit" />
 
                 <CheckBox Grid.Row="4" Content="Teilen" IsChecked="{Binding AendertTeilen}" VerticalAlignment="Center"
                           ToolTip="Ob andere Konten am Server die Fragen sehen und in ihre Spiele nehmen können. Ohne Server wirkt es nicht." />
                 <CheckBox Grid.Row="4" Grid.Column="1" Content="mit anderen geteilt" IsChecked="{Binding Geteilt}"
-                          IsEnabled="{Binding AendertTeilen}" VerticalAlignment="Center" />
+                          Visibility="{Binding AendertTeilen, Converter={StaticResource WennAngehakt}}" VerticalAlignment="Center" />
             </Grid>
 
             <TextBlock Text="{Binding Hinweis}" Opacity="0.8" TextWrapping="Wrap" MinHeight="20" Margin="0,8,0,0" />
