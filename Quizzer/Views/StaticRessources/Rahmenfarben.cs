@@ -7,7 +7,7 @@ namespace Quizzer.Views.StaticRessources
 {
     /// <summary>
     /// Die Farben der Markierungen am Beamer, passend zum Design: der Rahmen um die richtige Antwort und Rahmen samt Schild
-    /// des Spielers, der als Nächstes wählt. Bis 2026-12-25 standen dort ein festes Grün und ein festes Hellblau (M60).
+    /// des Spielers, der als Nächstes wählt. Bis 2026-12-25 standen dort ein festes Grün und ein festes Hellblau (M62).
     /// <para>
     /// Sie hängen am Animationsstil, weil der schon sagt, welche Farben die Effekte eines Designs tragen - so bekommt auch ein
     /// eigenes Design passende Rahmen. <see cref="Waehler"/> trägt die dunkle Schrift „wählt" und muss sich vom Gold der
