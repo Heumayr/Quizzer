@@ -14,6 +14,13 @@ namespace Quizzer.Views.GameViews
         /// <summary>Die Joker an dieser Frage: Runde davor, Wirkung, Sperre aufheben.</summary>
         public JokerSteuerung Joker => joker ??= new JokerSteuerung(this);
 
+        private PublikumSteuerung? publikum;
+
+        /// <summary>Die Abstimmung der Zuschauer an dieser Frage (E07).</summary>
+        internal PublikumSteuerung Publikum => publikum ??= new PublikumSteuerung(() => BuzzerControlsViewModel);
+
+        PublikumSteuerung IJokerFenster.Publikum => Publikum;
+
         IEnumerable<PlayerResultContext> IJokerFenster.Karten => Karten;
 
         bool IJokerFenster.IstTeamregel => Teamregel?.Profil.IstTeamregel == true;

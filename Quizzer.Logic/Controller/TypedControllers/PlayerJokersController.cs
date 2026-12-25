@@ -74,7 +74,8 @@ namespace Quizzer.Logic.Controller.TypedControllers
         /// <summary>
         /// Löst einen Joker für eine Zelle ein (M35 C7b) - der zweite Riegel hinter der Joker-Runde am Server, er prüft
         /// selbst: eigener, offener Joker dieses Spiels, Zelle dieses Spiels, höchstens einer je Spieler und Zelle, und
-        /// bei der Sperre ein Ziel, das Mitspieler und nicht man selbst ist, im Teamspiel ein Gegner. Schreibt nicht selbst.
+        /// bei der Sperre ein Ziel, das Mitspieler und nicht man selbst ist, im Teamspiel ein Gegner; Publikum nur an einer
+        /// Frage mit Auswahl (E07). Schreibt nicht selbst.
         /// </summary>
         public async Task<JokerRedeemOutcome> RedeemAsync(JokerRedemption einloesung, DateTimeOffset now)
         {
@@ -108,6 +109,10 @@ namespace Quizzer.Logic.Controller.TypedControllers
 
             if (await EntitySet.AnyAsync(j => j.PlayerId == einloesung.PlayerId && j.GameGridCoordinateId == einloesung.CellId))
                 return JokerRedeemOutcome.SecondJokerForCell;
+
+            if (joker.Kind == JokerKind.Audience && !await CurrentContext.GameGridCoordinates.AnyAsync(
+                    c => c.Id == einloesung.CellId && c.QuestionBase != null && c.QuestionBase.Typ == QuestionType.MultipleChoice))
+                return JokerRedeemOutcome.NoChoiceToVoteOn;
 
             if (!await ZielPasstAsync(joker.Kind, einloesung))
                 return JokerRedeemOutcome.TargetInvalid;

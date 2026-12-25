@@ -6,6 +6,7 @@ export const dom = {
     status: document.getElementById("status"),
     error: document.getElementById("error_display"),
     team: document.getElementById("team"),
+    publikum: document.getElementById("publikum"),
     host: document.getElementById("layout_host")
 };
 

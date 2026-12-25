@@ -89,7 +89,7 @@ namespace Quizzer.Views.GameViews.Sonderregeln
 
             try
             {
-                var ablauf = new JokerAblauf(await Laden(zelle.GameId), zelle.Id, namen);
+                var ablauf = new JokerAblauf(await Laden(zelle.GameId), zelle.Id, namen, fenster.Publikum.KannGefragtWerden(fenster.Question));
                 return ablauf.HatRunde || ablauf.HatEingeloeste ? ablauf : null;
             }
             catch (Exception ex)
@@ -178,6 +178,7 @@ namespace Quizzer.Views.GameViews.Sonderregeln
                 return;
 
             Zeige();
+            fenster.Publikum.LasseAnsehen(ablauf.Publikumsfrager);
 
             foreach (var karte in fenster.Karten)
                 karte.SonderregelGeaendert();

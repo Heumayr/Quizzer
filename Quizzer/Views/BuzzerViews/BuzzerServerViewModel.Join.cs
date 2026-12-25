@@ -25,6 +25,9 @@ namespace Quizzer.Views.BuzzerViews
 
         public ObservableCollection<JoinItem> PendingJoins { get; } = new();
 
+        /// <summary>Wer ohne Spielerplatz verbunden ist (E07).</summary>
+        public ZuschauerAnzeige Zuschauer { get; } = new();
+
         public Visibility PendingJoinsVisibility => PendingJoins.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
 
         /// <summary>Ein neuer Mitspieler ist im laufenden Spiel - das Spielleiter-Fenster zieht nach.</summary>

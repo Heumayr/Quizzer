@@ -78,8 +78,10 @@ namespace Quizzer.DataModels.Transfer.Sync
         ///    der Designs still auf Party zurueck.
         /// 35: Animationsstile Schattenriss und Sternenkathedrale - neue Werte AnimationScheme; ein altes WPF zeigte das
         ///    Design im Stil Party und haette im Design-Fenster keinen Eintrag dafuer.
+        /// 36: Publikumsjoker (E07) - neuer Wert JokerKind.Audience; ein altes WPF zeigte ihn als unbekannten Joker, der nichts
+        ///    bewirkt, und ein alter Server wies die Zeile ab.
         /// </summary>
-        public const int CurrentFormatVersion = 35;
+        public const int CurrentFormatVersion = 36;
 
         public int FormatVersion { get; set; } = CurrentFormatVersion;
 

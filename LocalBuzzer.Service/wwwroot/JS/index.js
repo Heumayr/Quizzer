@@ -6,9 +6,11 @@ import { BuzzerLayout } from "./layouts/buzzerLayout.js";
 import { KeySelectLayout } from "./layouts/keySelectLayout.js";
 import { InputLayout } from "./layouts/inputLayout.js";
 import { MinigameLayout } from "./minispiele/rahmen.js";
+import { PublikumsKarte } from "./publikum.js";
 import { zeigeTeam } from "./team.js";
 import { setzeStil, setzeStimmung, stimmungFuer } from "./bewegung.js";
 import { wachHalten } from "./wachbleiben.js";
+import { istZuschauer, starteZuschauer } from "./zuschauer.js";
 
 const WAITING_FOR_HOST = "Verbunden – warte auf den Spielleiter";
 
@@ -31,6 +33,7 @@ const state = {
 };
 
 const layoutManager = new LayoutManager(state);
+const publikum = new PublikumsKarte(dom.publikum, () => invokeOrReport("PublikumAnsehen", state.resetCount));
 let ersterStand = true;
 
 function buildContext() {
@@ -107,6 +110,7 @@ function applyServerState(serverState) {
     dom.name.textContent = state.playerName || "—";
     dom.status.textContent = buildStatusText();
     zeigeTeam(dom.team, serverState.team ?? null);
+    publikum.zeige(serverState.audience ?? null);
     setzeStil(serverState.animationScheme);
     setzeStimmung(stimmungFuer({
         winner: state.winner,
@@ -252,6 +256,12 @@ function registerConnectionEvents(conn) {
 
 async function start() {
     dom.status.textContent = "Verbinde…";
+
+    // E07: ohne Spielerplatz - eigene Verbindung, eigene Ansicht.
+    if (istZuschauer(location.search)) {
+        await starteZuschauer();
+        return;
+    }
 
     if (new URLSearchParams(location.search).get("join") === "1") {
         clearPlayerCookie();

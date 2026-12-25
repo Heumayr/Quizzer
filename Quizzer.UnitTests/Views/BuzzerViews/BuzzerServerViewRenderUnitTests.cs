@@ -167,6 +167,7 @@ namespace Quizzer.UnitTests.Views.BuzzerViews
                 var texte = Texts(content).ToList();
 
                 CollectionAssert.Contains(texte, "Server nicht gestartet");
+                CollectionAssert.Contains(texte, "Niemand schaut zu", "Die Zahl der Zuschauer (E07) steht nicht im Fenster.");
 
                 Assert.IsFalse(texte.Contains("None"), "Der rohe Enum-Name steht noch im Fenster.");
             });

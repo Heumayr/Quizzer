@@ -79,6 +79,13 @@ namespace LocalBuzzer.Service.Base.States
             TrueFalse = Infos.TrueFalse
         };
 
+        /// <summary>Die Tasten samt Beschriftung, wenn hier gerade diese Frage liegt (E07); als Kopie, in der Sperre von <see cref="ClearAndLock"/>.</summary>
+        public IReadOnlyDictionary<string, string>? OptionsOf(Guid questionId)
+        {
+            lock (this)
+                return Infos.QuestionId == questionId && Infos.KeysAndDesignations.Count > 0 ? new Dictionary<string, string>(Infos.KeysAndDesignations) : null;
+        }
+
         /// <summary>
         /// Nimmt die Wahl eines Spielers an, solange die Runde offen ist; verworfen trägt sie <c>CommittedResult = false</c>.
         /// </summary>

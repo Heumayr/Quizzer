@@ -21,6 +21,9 @@ namespace Quizzer.Views.GameViews.Sonderregeln
         /// <summary>Der Bereich „Sonderregel" bzw. „Joker" an Beamer und Spielleiterfenster.</summary>
         SonderregelAnzeige Sonderregel { get; }
 
+        /// <summary>Die Abstimmung der Zuschauer an dieser Frage (E07).</summary>
+        PublikumSteuerung Publikum { get; }
+
         /// <summary>Ob an der Zelle eine Teamregel steht - sie vertraegt eine Joker-Runde davor, eine Sonderregel nicht.</summary>
         bool IstTeamregel { get; }
 

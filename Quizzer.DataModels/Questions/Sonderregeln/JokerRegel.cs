@@ -7,7 +7,7 @@ namespace Quizzer.DataModels.Questions.Sonderregeln
     /// <summary>
     /// Was ein eingelöster Joker aus der eigenen Bewertung macht (M35 C7b, E1: nur ein Vorschlag auf der Karte).
     /// Doppelt verdoppelt Plus wie Minus, auch einen Teilwert, gekappt nach E2; Schutz macht ein Minus zu 0 und
-    /// lässt das Plus stehen. Die Sperre ändert den eigenen Wert nicht - sie wirkt über die Antwortsperre.
+    /// lässt das Plus stehen. Sperre und Publikum ändern den eigenen Wert nicht - sie wirken an den Telefonen.
     /// </summary>
     public static class JokerRegel
     {
@@ -15,7 +15,7 @@ namespace Quizzer.DataModels.Questions.Sonderregeln
 
         public static string SchutzGrund => $"Joker: {JokerTexte.Name(JokerKind.Shield)} – kein Minus";
 
-        /// <summary>Der Vorschlag; <c>null</c>, wenn der Joker nicht greift (nicht bewertet, Plus beim Schutz, Sperre).</summary>
+        /// <summary>Der Vorschlag; <c>null</c>, wenn der Joker nicht greift (nicht bewertet, Plus beim Schutz, Sperre, Publikum).</summary>
         public static Punktevorschlag? Werte(JokerKind art, SonderregelEingang eingang)
         {
             ArgumentNullException.ThrowIfNull(eingang);

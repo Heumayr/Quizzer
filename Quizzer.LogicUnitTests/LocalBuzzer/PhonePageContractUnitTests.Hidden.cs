@@ -17,6 +17,7 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
         private static readonly Dictionary<(string Datei, string Name), string> BekannteZiele = new()
         {
             [("abstimmung.js", "ziel")] = "team-abstimmung", // team.js reicht den Teil "team-abstimmung" herein
+            [("publikum.js", "ziel")] = "publikum",           // index.js: dom.publikum, index.html class="publikum"
             [("team.js", "ziel")] = "team-banner",            // index.js: dom.team, index.html class="team-banner"
             [("team.js", "sprecher")] = "team-sprecher",      // teile(ziel) liefert den Teil "team-sprecher"
         };

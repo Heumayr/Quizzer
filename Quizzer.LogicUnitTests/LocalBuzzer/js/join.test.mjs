@@ -126,6 +126,20 @@ const sofort = async () => { };
     pruefe(ziel === "/?key=z-7", "und danach verbunden");
 }
 
+// 6. Nur zuschauen (E07): ohne Namen, ohne Anfrage an den Spielleiter - auch wenn gerade kein Name zur Wahl steht.
+{
+    const s = server();
+    let ziel = null;
+    const h = host();
+    const flow = new JoinFlow({ host: h, fetchImpl: s.fetchImpl, navigate: u => { ziel = u; }, storage: speicher(), wait: sofort });
+
+    await flow.start();
+    h.querySelector(".join-zuschauer").click();
+
+    pruefe(ziel === "/?zuschauer=1", "der Knopf fuehrt zur Zuschaueransicht, war: " + ziel);
+    pruefe(!s.aufrufe.some(a => a.url === "/join/request"), "Zuschauen fragt den Spielleiter");
+}
+
 if (fehler > 0) {
     console.error(`${fehler} Pruefung(en) rot.`);
     process.exit(1);
