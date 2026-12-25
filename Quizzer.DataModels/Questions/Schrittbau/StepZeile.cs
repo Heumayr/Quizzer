@@ -26,7 +26,11 @@ namespace Quizzer.DataModels.Questions.Schrittbau
         public StepZeile(QuestionStepResource schritt)
         {
             Schritt = schritt ?? throw new ArgumentNullException(nameof(schritt));
+            Ausschnitt = new Ausschnittfelder(schritt, () => Melde(nameof(Ausschnitt)));
         }
+
+        /// <summary>Anfang und Ende von Ton oder Video (M52).</summary>
+        public Ausschnittfelder Ausschnitt { get; }
 
         /// <summary>
         /// Der Schritt selbst. <b>Dieselbe Instanz wie in <c>Question.Steps</c></b> - wer hier
@@ -303,6 +307,7 @@ namespace Quizzer.DataModels.Questions.Schrittbau
             Melde(nameof(Medienzeile));
             Melde(nameof(Kurzform));
             Melde(nameof(Partner));
+            Ausschnitt.MeldeAlles();
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;

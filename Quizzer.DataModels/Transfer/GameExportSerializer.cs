@@ -161,6 +161,25 @@ namespace Quizzer.DataModels.Transfer
             PruefeTeams(dokument);
             PruefePunkte(dokument);
             PruefeRaster(dokument.Spiel);
+            PruefeZeiten(dokument);
+        }
+
+        /// <summary>Antwortzeiten und Medienausschnitte (M52) nach denselben Grenzen wie am Server.</summary>
+        private static void PruefeZeiten(GameExportDocument dokument)
+        {
+            if (Antwortzeit.Problem(dokument.Spiel.AnswerSeconds) is { } spiel)
+                throw new InvalidDataException($"Spiel: {spiel}");
+
+            for (var i = 0; i < dokument.Fragen.Count; i++)
+            {
+                var frage = dokument.Fragen[i];
+                var problem = Antwortzeit.Problem(frage.AnswerSeconds)
+                    ?? frage.Schritte.Select(s => Medienausschnitt.Problem(s.MediaStartMs ?? 0) ?? Medienausschnitt.Problem(s.MediaEndMs ?? 0))
+                        .FirstOrDefault(p => p != null);
+
+                if (problem != null)
+                    throw new InvalidDataException($"Frage {i + 1}: {problem}");
+            }
         }
 
         /// <summary>P5-4: Raster und Phasen nie negativ, höchstens 30 Zeilen und Spalten (F-M37-30) - nach <see cref="Rastergrenzen"/>, wie am Server und in der Maske.</summary>

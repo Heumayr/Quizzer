@@ -80,8 +80,10 @@ namespace Quizzer.DataModels.Transfer.Sync
         ///    Design im Stil Party und haette im Design-Fenster keinen Eintrag dafuer.
         /// 36: Publikumsjoker (E07) - neuer Wert JokerKind.Audience; ein altes WPF zeigte ihn als unbekannten Joker, der nichts
         ///    bewirkt, und ein alter Server wies die Zeile ab.
+        /// 37: Antwortzeit und Medienausschnitt (M52) - Spalten Game.AnswerSeconds, QuestionBase.AnswerSeconds,
+        ///    QuestionStepResource.MediaStartMs und MediaEndMs; ein altes WPF setzte beim Push still 0 und null ein.
         /// </summary>
-        public const int CurrentFormatVersion = 36;
+        public const int CurrentFormatVersion = 37;
 
         public int FormatVersion { get; set; } = CurrentFormatVersion;
 

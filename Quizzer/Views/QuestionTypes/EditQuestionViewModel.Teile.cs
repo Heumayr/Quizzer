@@ -12,6 +12,7 @@ namespace Quizzer.Views.QuestionTypes
         private Schaetzwertmaske? schaetzwert;
         private Punktekurvenmaske? punktekurve;
         private Aufdeckmaske? aufdecken;
+        private Antwortzeitmaske? antwortzeit;
         private TypwerteReparatur? typwerte;
         private KiHilfe? ki;
 
@@ -22,6 +23,9 @@ namespace Quizzer.Views.QuestionTypes
 
         /// <summary>Wie die Punkte je Hinweis sinken.</summary>
         public Punktekurvenmaske Punktekurve => punktekurve ??= new(this);
+
+        /// <summary>Die eigene Antwortzeit dieser Frage.</summary>
+        public Antwortzeitmaske Antwortzeit => antwortzeit ??= new(this);
 
         /// <summary>Bild, Flächen und Unschärfe der Aufdeckfrage.</summary>
         public Aufdeckmaske Aufdecken => aufdecken ??= new(this);

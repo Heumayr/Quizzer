@@ -1,5 +1,6 @@
 ﻿using Quizzer.Base;
 using Quizzer.DataModels.Enumerations;
+using Quizzer.DataModels.Questions;
 using System;
 using System.Windows;
 using System.Windows.Input;
@@ -19,9 +20,16 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed.Media
         public ResourceType ResourceType { get; }
         public bool IsControlWindow { get; }
 
+        /// <summary>Der Teil des Videos, der läuft (M52).</summary>
+        public Medienausschnitt Ausschnitt { get; init; }
+
+        private readonly Ausschnittspieler spieler;
+
         public MediaPreviewWindow(Guid groupId, string filePath, ResourceType resourceType, bool isControlWindow)
         {
             InitializeComponent();
+            spieler = new(new MediaElementLaufwerk(VideoViewer), () => { });
+            VideoViewer.MediaOpened += (_, _) => spieler.Geoeffnet();
 
             GroupId = groupId;
             FilePath = filePath;
@@ -63,7 +71,8 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed.Media
                     {
                         VideoViewer.Source = new Uri(FilePath, UriKind.Absolute);
                         VideoViewer.Visibility = Visibility.Visible;
-                        VideoViewer.Play();
+                        spieler.Lade(Ausschnitt);
+                        spieler.Starte();
                         break;
                     }
             }
@@ -76,7 +85,7 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed.Media
         {
             try
             {
-                VideoViewer.Stop();
+                spieler.Halte();
                 VideoViewer.Source = null;
             }
             catch
@@ -111,13 +120,13 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed.Media
         public void StartPlayback()
         {
             if (ResourceType == ResourceType.Video)
-                VideoViewer.Play();
+                spieler.Starte();
         }
 
         public void StopPlayback()
         {
             if (ResourceType == ResourceType.Video)
-                VideoViewer.Stop();
+                spieler.Halte();
         }
 
         private void StartAll_Click(object sender, RoutedEventArgs e)

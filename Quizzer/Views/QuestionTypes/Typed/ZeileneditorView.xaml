@@ -215,6 +215,7 @@
                                                           RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                 CommandParameter="{Binding}" />
                                     </StackPanel>
+                                    <local:UcMedienausschnittView Margin="0,8,0,0" />
                                 </StackPanel>
                             </Border>
                         </StackPanel>
@@ -259,6 +260,7 @@
                                               RelativeSource={RelativeSource AncestorType=UserControl}}"
                             CommandParameter="{Binding}" />
                 </StackPanel>
+                <local:UcMedienausschnittView Margin="0,8,0,0" />
             </StackPanel>
             <TextBlock Text="Steht am Ende der Frage auf dem Beamer." Opacity="0.75"
                        Margin="5,0,5,6" TextWrapping="Wrap" />

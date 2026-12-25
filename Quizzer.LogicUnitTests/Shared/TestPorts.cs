@@ -58,6 +58,7 @@ namespace Quizzer.TestShared
         public const int FragefensterSchliessen = 5497;
         public const int AufloesenNachZuruecksetzen = 5499;
         public const int Publikumsjoker = 5503;
+        public const int Antwortzeit = 5505;
 
         // Quizzer.Server.Tests: keine festen Ports (In-Memory-Server, sonst Port 0).
     }

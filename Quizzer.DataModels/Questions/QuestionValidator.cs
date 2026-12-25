@@ -27,6 +27,7 @@ namespace Quizzer.DataModels.Questions
         public const string KeySelectOutOfRange = "key-select-out-of-range";
         public const string ResourceWithoutType = "resource-without-type";
         public const string ResourceTypeWithoutFile = "resource-type-without-file";
+        public const string MediaEndBeforeStart = "media-end-before-start";
         public const string MultipleStartSteps = "multiple-start-steps";
         public const string MultipleFinishSteps = "multiple-finish-steps";
 
@@ -144,6 +145,10 @@ namespace Quizzer.DataModels.Questions
                     issues.Add(new(ResourceTypeWithoutFile, ValidationSeverity.Error,
                         $"Schritt {Describe(step)}: ein Medientyp ist gesetzt, aber keine Datei.",
                         nameof(step.ResourceFileName)));
+
+                if (step.Ausschnitt.IstVerdreht)
+                    issues.Add(new(MediaEndBeforeStart, ValidationSeverity.Error,
+                        $"Schritt {Describe(step)}: das Ende des Mediums liegt nicht hinter dem Anfang.", nameof(step.MediaEndMs)));
 
                 if (!step.IsStart && !step.IsFinish
                     && string.IsNullOrWhiteSpace(step.StepText)
