@@ -83,6 +83,7 @@ namespace Quizzer.Views.GameViews.Fragefenster
                 var winners = AppreciateOutcome.Guesses
                     .Where(g => g.IsWinner)
                     .Select(g => karten()?.DisplayNameOf(g.PlayerId) ?? "?")
+                    .Order()
                     .ToList();
 
                 var satz = frage() is FreeTextQuestion ? $"Passt: {string.Join(", ", winners)}."

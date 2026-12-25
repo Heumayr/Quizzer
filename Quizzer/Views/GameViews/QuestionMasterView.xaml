@@ -132,7 +132,8 @@
                                             Content="{Binding CurrentStepContext}"
                                             ContentTemplateSelector="{StaticResource QuestionStepTemplateSelector}" />
                             <TextBlock Style="{StaticResource LeitungHinweis}" Text="{Binding Leiste.EmptyPreviewText}" FontSize="18"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding Leiste.EmptyPreviewVisibility}" />
+                                       HorizontalAlignment="Center" VerticalAlignment="{Binding Leiste.EmptyPreviewAlignment}" Padding="12,4"
+                                       Background="{Binding Background, RelativeSource={RelativeSource AncestorType=Border}}" Visibility="{Binding Leiste.EmptyPreviewVisibility}" />
                         </Grid>
                     </DockPanel>
                 </Border>
