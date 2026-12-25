@@ -53,7 +53,7 @@
                                     <StackPanel Orientation="Horizontal" Margin="0,0,16,0">
                                         <TextBlock Text="{Binding PlayerName}" Foreground="Wheat" FontWeight="Bold" />
                                         <TextBlock Text="{Binding AnzeigePunkte}" Foreground="WhiteSmoke" Margin="6,0,0,0" />
-                                        <Border Visibility="{Binding ChoosingVisibility}" Background="#4FC3F7" CornerRadius="4"
+                                        <Border Visibility="{Binding ChoosingVisibility}" Background="{Binding WaehlerBrush}" CornerRadius="4"
                                                 Padding="5,0" Margin="6,0,0,0" VerticalAlignment="Center">
                                             <TextBlock Text="wählt" FontWeight="Bold" Foreground="#111111" />
                                         </Border>
