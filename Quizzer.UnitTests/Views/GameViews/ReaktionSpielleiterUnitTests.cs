@@ -52,6 +52,7 @@ namespace Quizzer.UnitTests.Views.GameViews
         public async Task TearDown()
         {
             Klang.Mitschnitt = null;
+            ViewCommonBase.UiInvokerOverride = () => new InlineUiInvoker();
 
             foreach (var phone in phones)
             {
