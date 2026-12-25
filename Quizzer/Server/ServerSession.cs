@@ -61,13 +61,16 @@ namespace Quizzer.Server
         /// <summary>Nur fuer Tests: ein Client gegen einen Ersatzserver statt aus den Einstellungen.</summary>
         internal static void UseApiForTests(QuizzerApiClient? api) => Api = api;
 
+        /// <summary>Nur fuer Tests: baut den Client in <see cref="CreateApi"/> ohne Netz und ohne DPAPI-Ablage.</summary>
+        internal static Func<Uri, QuizzerApiClient>? ApiFactoryForTests { get; set; }
+
         /// <summary>Baut den Client aus den Einstellungen. Wirft bei einer ungueltigen Adresse.</summary>
         public static QuizzerApiClient CreateApi()
         {
             var werte = UserSettings.Load();
             var url = NormalizeUrl(werte.ServerUrl);
             Api?.Dispose();
-            Api = new QuizzerApiClient(url, new DpapiTokenStore(url), werte.ServerCertificateSha256)
+            Api = ApiFactoryForTests?.Invoke(url) ?? new QuizzerApiClient(url, new DpapiTokenStore(url), werte.ServerCertificateSha256)
             {
                 ServiceToken = ServerPreset.ServiceTokenFor(url),
             };
