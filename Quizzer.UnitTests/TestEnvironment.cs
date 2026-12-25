@@ -42,6 +42,7 @@ namespace Quizzer.UnitTests
         public static void Initialize(TestContext _)
         {
             Settings.ConnectionString = ConnectionString;
+            Quizzer.Logic.Context.DataContext.ThrowOnUnsplitCollections = true; // AP1: eine Abfrage, die Sammlungen vervielfacht, wird rot
             Settings.FilePathQuizzer = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "QuizzerTestAssets");
             System.IO.Directory.CreateDirectory(Settings.FilePathQuizzer);
 

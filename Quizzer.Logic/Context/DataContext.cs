@@ -1,5 +1,6 @@
 ﻿using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Logging;
 using Quizzer.DataModels;
 using Quizzer.DataModels.Exceptions;
@@ -19,6 +20,13 @@ namespace Quizzer.Logic.Context
                 Settings.LoadSettings();
             }
         }
+
+        /// <summary>
+        /// Macht aus der EF-Warnung „mehrere Sammlungen in einer Abfrage" eine Ausnahme (AP1). Die Testprojekte schalten es
+        /// ein: so faellt eine neue Abfrage auf, die ihre Sammlungen miteinander vervielfacht, statt <c>AsSplitQuery()</c>
+        /// zu nennen. Im Programm bleibt es aus - dort waere ein Abbruch schlimmer als eine langsame Abfrage.
+        /// </summary>
+        internal static bool ThrowOnUnsplitCollections { get; set; }
 
         private readonly string? connectionStringOverride;
 
@@ -47,6 +55,9 @@ namespace Quizzer.Logic.Context
             }
 
             optionsBuilder.UseSqlServer(connectionString);
+
+            if (ThrowOnUnsplitCollections)
+                optionsBuilder.ConfigureWarnings(w => w.Throw(RelationalEventId.MultipleCollectionIncludeWarning));
 
             base.OnConfiguring(optionsBuilder);
         }
