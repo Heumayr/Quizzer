@@ -275,8 +275,7 @@ namespace Quizzer.Views
             try
             {
                 var url = Quizzer.Server.ServerSession.NormalizeUrl(ServerUrl);
-                using var api = new Client.QuizzerApiClient(url, new Client.MemoryTokenStore(),
-                    Client.QuizzerApiClient.NormalizeThumbprint(ServerFingerprint));
+                using var api = Quizzer.Server.ServerSession.CreateProbe(url, ServerFingerprint);
 
                 var version = await api.GetVersionAsync();
 

@@ -1,3 +1,4 @@
+using Quizzer.Client;
 using Quizzer.DataModels;
 using System.IO;
 using System.Text.Json;
@@ -5,9 +6,10 @@ using System.Text.Json;
 namespace Quizzer.Server
 {
     /// <summary>
-    /// Die Serveradresse, die ein Paket mitbringt (M38): <c>server-vorgabe.json</c> neben Quizzer.exe,
-    /// geschrieben von <c>wpf-paket.ps1 -ServerUrl</c>. So startet ein weitergegebenes Paket gleich im
-    /// Servermodus, und die Domain steht trotzdem nicht im Repo (F-M36-01).
+    /// Was ein Paket mitbringt: <c>server-vorgabe.json</c> neben Quizzer.exe, geschrieben von
+    /// <c>wpf-paket.ps1 -ServerUrl</c>. Die Serveradresse (M38) - so startet ein weitergegebenes Paket gleich
+    /// im Servermodus, und die Domain steht trotzdem nicht im Repo (F-M36-01) - und, wenn Cloudflare Access
+    /// davor liegt, der Zugangsschlüssel dafür (M56).
     /// </summary>
     public static class ServerPreset
     {
@@ -16,7 +18,7 @@ namespace Quizzer.Server
         /// <summary>Wo die Datei gesucht wird (der Programmordner); Tests setzen einen eigenen.</summary>
         internal static string Folder { get; set; } = AppContext.BaseDirectory;
 
-        private sealed record Inhalt(string? ServerUrl);
+        private sealed record Inhalt(string? ServerUrl, string? AccessClientId = null, string? AccessClientSecret = null);
 
         /// <summary>
         /// Übernimmt die Vorgabe in die Einstellungen, solange dort keine Serveradresse steht - eine
@@ -24,7 +26,7 @@ namespace Quizzer.Server
         /// </summary>
         public static bool ApplyIfUnset()
         {
-            var url = Read();
+            var url = Read()?.ServerUrl;
             if (url == null || !string.IsNullOrWhiteSpace(UserSettings.Load().ServerUrl))
                 return false;
 
@@ -32,8 +34,22 @@ namespace Quizzer.Server
             return true;
         }
 
-        /// <summary>Die Adresse aus der Datei, oder <c>null</c>, wenn es keine brauchbare gibt.</summary>
-        private static string? Read()
+        /// <summary>
+        /// Der Zugangsschlüssel aus dem Paket - nur für den Server, den das Paket nennt. Jede andere Adresse
+        /// bekäme sonst ein Geheimnis, das nicht für sie gedacht ist.
+        /// </summary>
+        public static AccessServiceToken? ServiceTokenFor(Uri server)
+        {
+            if (Read() is not { ServerUrl: { } eigene } vorgabe)
+                return null;
+
+            var gleicherServer = Uri.Compare(ServerSession.NormalizeUrl(eigene), server,
+                UriComponents.SchemeAndServer, UriFormat.Unescaped, StringComparison.OrdinalIgnoreCase) == 0;
+            return gleicherServer ? AccessServiceToken.From(vorgabe.AccessClientId, vorgabe.AccessClientSecret) : null;
+        }
+
+        /// <summary>Die Vorgabe mit geprüfter Adresse, oder <c>null</c>, wenn es keine brauchbare gibt.</summary>
+        private static Inhalt? Read()
         {
             var pfad = Path.Combine(Folder, FileName);
             if (!File.Exists(pfad))
@@ -41,12 +57,12 @@ namespace Quizzer.Server
 
             try
             {
-                var url = JsonSerializer.Deserialize<Inhalt>(File.ReadAllText(pfad))?.ServerUrl;
-                if (string.IsNullOrWhiteSpace(url))
+                var inhalt = JsonSerializer.Deserialize<Inhalt>(File.ReadAllText(pfad));
+                if (inhalt is null || string.IsNullOrWhiteSpace(inhalt.ServerUrl))
                     return null;
 
-                ServerSession.NormalizeUrl(url);
-                return url.Trim();
+                ServerSession.NormalizeUrl(inhalt.ServerUrl);
+                return inhalt with { ServerUrl = inhalt.ServerUrl.Trim() };
             }
             catch (Exception ex) when (ex is JsonException or ArgumentException or IOException)
             {

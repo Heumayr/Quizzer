@@ -61,9 +61,16 @@ namespace Quizzer.Server
             var werte = UserSettings.Load();
             var url = NormalizeUrl(werte.ServerUrl);
             Api?.Dispose();
-            Api = new QuizzerApiClient(url, new DpapiTokenStore(url), werte.ServerCertificateSha256);
+            Api = new QuizzerApiClient(url, new DpapiTokenStore(url), werte.ServerCertificateSha256)
+            {
+                ServiceToken = ServerPreset.ServiceTokenFor(url),
+            };
             return Api;
         }
+
+        /// <summary>Ein Client nur zum Nachfragen (Einstellungen): ohne gespeicherten Ausweis, die Sitzung bleibt unberuehrt.</summary>
+        public static QuizzerApiClient CreateProbe(Uri url, string? fingerprint)
+            => new(url, new MemoryTokenStore(), QuizzerApiClient.NormalizeThumbprint(fingerprint)) { ServiceToken = ServerPreset.ServiceTokenFor(url) };
 
         /// <summary>Aus „https://server:8443" wird „https://server:8443/api/v1/".</summary>
         public static Uri NormalizeUrl(string? text)

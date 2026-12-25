@@ -68,6 +68,9 @@ namespace Quizzer.Client
                 PooledConnectionLifetime = TimeSpan.FromMinutes(5),
                 ConnectTimeout = TimeSpan.FromSeconds(15),
                 AutomaticDecompression = DecompressionMethods.All, // AP17: der Server komprimiert den Snapshot nur auf Bitte
+                // Der Server leitet unter /api/v1 nie um. Einer Umleitung zu folgen truege den Zugangsschluessel
+                // zu einer fremden Adresse, und die Anmeldeseite von Cloudflare Access kaeme als Antwort an (M56).
+                AllowAutoRedirect = false,
             };
 
             handler.SslOptions.RemoteCertificateValidationCallback = (_, certificate, _, errors) =>
@@ -411,6 +414,12 @@ namespace Quizzer.Client
         {
             if (response.IsSuccessStatusCode)
                 return;
+
+            if (IsAccessResponse(response))
+            {
+                throw new ServerUnreachableException(AccessBlocked,
+                    new HttpRequestException($"HTTP {(int)response.StatusCode}", null, response.StatusCode));
+            }
 
             string message;
             string? code = null;
