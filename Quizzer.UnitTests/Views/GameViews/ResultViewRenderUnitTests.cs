@@ -99,6 +99,36 @@ namespace Quizzer.UnitTests.Views.GameViews
             });
         }
 
+        /// <summary>Ein Minispiel hat keine Tasten: sein Ergebnissatz muss trotzdem dastehen, ohne die Überschrift „Tastenwahl“.</summary>
+        [TestMethod]
+        public void ThePlayerTileShowsTheSentenceOfAMinigameWithoutKeys()
+        {
+            OnUiThread(() =>
+            {
+                var player = new Player { Id = Guid.NewGuid(), Designation = "Anna" };
+                var context = new PlayerResultContext
+                {
+                    Player = player,
+                    Result = new QuestionResult { Id = Guid.NewGuid(), PlayerId = player.Id },
+                };
+                var view = new UcPlayerResultView { DataContext = context };
+                Build(view);
+                CollectionAssert.DoesNotContain(SichtbareTexte(view).ToList(), "Tastenwahl");
+
+                context.Minispiel.UebernimmVorschlag(null, "2 Siege – gewonnen");
+                Build(view);
+
+                var texte = SichtbareTexte(view).ToList();
+                CollectionAssert.Contains(texte, "2 Siege – gewonnen", "Der Satz fehlt auf der Karte. Sichtbar ist: " + string.Join(" | ", texte));
+                CollectionAssert.DoesNotContain(texte, "Tastenwahl");
+
+                // Eine zurückgenommene Tastenabgabe darf keinen alten Satz stehen lassen.
+                context.Antworten.Werte(null);
+                Build(view);
+                CollectionAssert.DoesNotContain(SichtbareTexte(view).ToList(), "2 Siege – gewonnen");
+            });
+        }
+
         private static IEnumerable<string> SichtbareTexte(DependencyObject element)
         {
             if (element is UIElement { Visibility: not Visibility.Visible })

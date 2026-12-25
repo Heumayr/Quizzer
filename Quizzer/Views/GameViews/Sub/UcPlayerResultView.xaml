@@ -98,22 +98,24 @@
                 </StackPanel>
             </Grid>
 
-            <StackPanel Grid.Row="4" Visibility="{Binding Antworten.Sichtbarkeit}">
+            <StackPanel Grid.Row="4">
 
                 <TextBlock Text="Tastenwahl"
+               Visibility="{Binding Antworten.Sichtbarkeit}"
                Margin="6,6,6,2"
                FontSize="16"
                FontWeight="Bold"
                Foreground="White" />
 
-                <!-- Reihenfolgefrage: die Wertung in einem Satz, die Plaetze darunter -->
+                <!-- Die Wertung in einem Satz, die Tasten darunter. Ein Minispiel hat nur den Satz. -->
                 <TextBlock Text="{Binding Antworten.Satz}"
                            Visibility="{Binding Antworten.SatzVisibility}"
                            Margin="6,0,6,2"
                            FontSize="14"
+                           TextWrapping="Wrap"
                            Foreground="White" />
 
-                <ItemsControl ItemsSource="{Binding Antworten.Tasten}">
+                <ItemsControl ItemsSource="{Binding Antworten.Tasten}" Visibility="{Binding Antworten.Sichtbarkeit}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <WrapPanel />
