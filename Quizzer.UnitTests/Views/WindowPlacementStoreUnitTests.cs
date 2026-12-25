@@ -31,13 +31,38 @@ namespace Quizzer.UnitTests.Views
                 "Die Testfenster schreiben nicht in den Wegwerf-Ordner des Testlaufs.");
         }
 
+        /// <summary>
+        /// P13-1: ein Fenster, das ohne Anzeige geschlossen wird, hat keinen Platz (NaN). Kam er in die Ablage, scheiterte danach
+        /// still jedes Speichern - für den Rest der Sitzung merkte sich kein Fenster mehr seinen Platz.
+        /// </summary>
+        [TestMethod]
+        public void AWindowClosedWithoutBeingShownDoesNotBlockTheOthers()
+        {
+            var ordner = Path.Combine(TestEnvironment.FensterplatzOrdner, "nan-" + Guid.NewGuid().ToString("N"));
+
+            try
+            {
+                WindowPlacementStore.UseFolderForTests(ordner);
+
+                UiTestHost.Run(() => new WindowBase { Width = 300, Height = 200 }.Close());
+                WindowPlacementStore.Shared.Set("Anderes", new WindowPlacement { Left = 10, Top = 20, Width = 300, Height = 200 });
+
+                WindowPlacementStore.UseFolderForTests(ordner);
+                Assert.IsTrue(WindowPlacementStore.Shared.TryGet("Anderes", out var platz), "Nach dem nie gezeigten Fenster wird kein Platz mehr gespeichert.");
+                Assert.AreEqual(20, platz!.Top);
+            }
+            finally
+            {
+                WindowPlacementStore.UseFolderForTests(TestEnvironment.FensterplatzOrdner);
+            }
+        }
+
         [TestMethod]
         public void AWindowShownAndClosedInATestLeavesTheUsersFileAlone()
         {
             var vorher = Stand(EchteDatei);
 
-            // Eine frische Ablage: in der des Laufs kann ein nie gezeigtes Fenster einen NaN-Platz hinterlassen haben - solange er
-            // darin steht, scheitert jedes Speichern still (gemessen), und dieser Test wäre grün, ohne etwas zu messen.
+            // Eine frische Ablage - die des Laufs teilen sich alle Testfenster.
             var ordner = Path.Combine(TestEnvironment.FensterplatzOrdner, "probe-" + Guid.NewGuid().ToString("N"));
 
             try
