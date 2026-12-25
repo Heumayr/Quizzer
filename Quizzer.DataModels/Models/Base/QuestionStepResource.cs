@@ -1,5 +1,6 @@
 ﻿using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.QuestionTypes;
+using Quizzer.DataModels.Questions;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -66,6 +67,16 @@ namespace Quizzer.DataModels.Models.Base
 
         /// <summary>Typ der verknüpften Ressource; bestimmt den zu verwendenden Media-Player.</summary>
         public ResourceType ResourceTyp { get; set; } = ResourceType.None;
+
+        /// <summary>Wo Ton oder Video beginnt, in Millisekunden (M52); 0 heißt am Anfang.</summary>
+        public int MediaStartMs { get; set; }
+
+        /// <summary>Wo Ton oder Video aufhört, in Millisekunden (M52); 0 heißt am Schluss der Datei.</summary>
+        public int MediaEndMs { get; set; }
+
+        /// <summary>Der Teil der Datei, der gespielt wird.</summary>
+        [NotMapped]
+        public Medienausschnitt Ausschnitt => new(MediaStartMs, MediaEndMs);
 
         /// <summary>Gibt <c>true</c> zurück, wenn dem Schritt eine Mediendatei beigefügt ist.</summary>
         [NotMapped]
@@ -143,6 +154,8 @@ namespace Quizzer.DataModels.Models.Base
                 StepText = StepText,
                 ResourceFileName = ResourceFileName,
                 ResourceTyp = ResourceTyp,
+                MediaStartMs = MediaStartMs,
+                MediaEndMs = MediaEndMs,
                 QuestionViewKey = QuestionViewKey,
                 IsStart = IsStart
             };

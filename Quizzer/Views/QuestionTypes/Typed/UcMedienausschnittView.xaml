@@ -1,0 +1,23 @@
+<UserControl x:Class="Quizzer.Views.QuestionTypes.Typed.UcMedienausschnittView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="WennMoeglich" />
+    </UserControl.Resources>
+    <StackPanel Visibility="{Binding Ausschnitt.IstMoeglich, Converter={StaticResource WennMoeglich}, FallbackValue=Collapsed}">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="Abspielen von" VerticalAlignment="Center" Margin="0,0,6,0" />
+            <TextBox MinWidth="70" VerticalContentAlignment="Center" AutomationProperties.Name="Anfang der Wiedergabe"
+                     Text="{Binding Ausschnitt.Von, UpdateSourceTrigger=LostFocus}"
+                     ToolTip="Wo Ton oder Video beginnt, zum Beispiel 1:23 oder 1:23,5. Leer heißt: am Anfang der Datei." />
+            <TextBlock Text="bis" VerticalAlignment="Center" Margin="6,0" />
+            <TextBox MinWidth="70" VerticalContentAlignment="Center" AutomationProperties.Name="Ende der Wiedergabe"
+                     Text="{Binding Ausschnitt.Bis, UpdateSourceTrigger=LostFocus}"
+                     ToolTip="Wo Ton oder Video aufhört, zum Beispiel 1:43. Leer heißt: am Schluss der Datei." />
+            <Button x:Name="Probe" Content="Anhören" Click="Probe_Click" Padding="10,4" Margin="8,0,0,0"
+                    ToolTip="Spielt den gewählten Teil hier im Editor. Die Zeit daneben hilft beim Finden von Anfang und Ende." />
+            <TextBlock x:Name="Stelle" VerticalAlignment="Center" Margin="8,0,0,0" Opacity="0.8" />
+        </StackPanel>
+        <ContentControl x:Name="Bild" HorizontalAlignment="Left" MaxHeight="180" Margin="0,6,0,0" Focusable="False" />
+    </StackPanel>
+</UserControl>

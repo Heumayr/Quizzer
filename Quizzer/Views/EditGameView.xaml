@@ -117,6 +117,14 @@
                         </TextBox.Text>
                     </TextBox>
                 </StackPanel>
+                <!-- M52: der Countdown, der bei jeder Frage von selbst startet. -->
+                <StackPanel Orientation="Horizontal" Margin="5">
+                    <Label MinWidth="210" Content="Antwortzeit je Frage (s):" Target="{Binding ElementName=AntwortzeitBox}" VerticalAlignment="Center"
+                           ToolTip="Wie lange die Mitspieler je Frage haben, 0 bis 600 Sekunden. Der Countdown startet von selbst, sobald die Frage am Beamer steht, und mit jedem neuen Schritt von vorn. 0 heißt: ohne Countdown. Eine Frage kann eine eigene Zeit haben." />
+                    <TextBox x:Name="AntwortzeitBox" VerticalContentAlignment="Center" MinWidth="50" Margin="5,8,5,8"
+                             Text="{Binding AnswerSeconds, UpdateSourceTrigger=LostFocus}" />
+                    <TextBlock Text="0 heißt ohne Countdown" Opacity="0.75" VerticalAlignment="Center" />
+                </StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="5">
                     <CheckBox Content="Kontostand darf unter 0 fallen" VerticalAlignment="Center"
                               IsChecked="{Binding AllowNegativeScore}"

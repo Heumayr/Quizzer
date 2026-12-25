@@ -178,6 +178,7 @@ namespace Quizzer.LogicUnitTests.DataModels
 
             var frage = new AppreciateQestion { Id = Guid.NewGuid() };
             Fuelle(frage, ref streuung);
+            frage.AnswerSeconds = 40; // M52: die Pruefung laesst 0 bis 600 s durch
             frage.CategoryId = kategorie.Id;
 
             var schritt = new QuestionStepResource { Id = Guid.NewGuid() };
@@ -189,6 +190,7 @@ namespace Quizzer.LogicUnitTests.DataModels
 
             // Die Pruefung laesst 0 bis 600 s und Farben 0 bis 7 durch (M37 T1) - abweichend von der Vorgabe bleiben sie.
             spiel.TeamCouncilSeconds = 45;
+            spiel.AnswerSeconds = 20;
 
             // Hoechstens 30 Zeilen und Spalten (F-M37-30) - verschieden und abweichend von der Vorgabe.
             spiel.Height = 17;
@@ -260,6 +262,7 @@ namespace Quizzer.LogicUnitTests.DataModels
 
             var frage = new MinigameQuestion { Id = Guid.NewGuid() };
             Fuelle(frage, ref streuung);
+            frage.AnswerSeconds = 40; // M52: die Pruefung laesst 0 bis 600 s durch
             frage.CategoryId = kategorie.Id;
 
             var spiel = new Game { Id = Guid.NewGuid(), Designation = "Probe" };

@@ -27,6 +27,7 @@ namespace Quizzer.Views.GameViews
                 Leiste.RaiseStepFlow();
                 Kopf.MeldePunkte();
                 Regeln.Beratungszeit.StarteWennLesbar(); // R5-5
+                Antwortzeit.SchrittGewechselt();
             }
         }
 
@@ -224,6 +225,7 @@ namespace Quizzer.Views.GameViews
         private async Task SaveIsDoneFinishStateAsync(object? commandParameter)
         {
             IsDone = true;
+            Antwortzeit.Beende();
 
             await VMSaveAsync();
 

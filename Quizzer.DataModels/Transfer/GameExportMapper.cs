@@ -61,6 +61,7 @@ namespace Quizzer.DataModels.Transfer
                     IsTeamGame = spiel.IsTeamGame,
                     TeamMinigameScoring = spiel.TeamMinigameScoring,
                     TeamCouncilSeconds = spiel.TeamCouncilSeconds,
+                    AnswerSeconds = spiel.AnswerSeconds,
                 },
 
                 // Ohne Mitglieder und ohne Sprecherstand - wer in welchem Team sitzt, entscheidet der Abend (M37 T1).
@@ -142,6 +143,7 @@ namespace Quizzer.DataModels.Transfer
                 Points = frage.Points,
                 MinusPoints = frage.MinusPoints,
                 Difficulty = frage.Difficulty,
+                AnswerSeconds = frage.AnswerSeconds,
                 UseProportionalScoreReductionOnStep = frage.UseProportionalScoreReductionOnStep,
                 ScoreReductionMode = frage.ScoreReductionMode,
                 ScoreReductionFactor = frage.ScoreReductionFactor,
@@ -210,6 +212,8 @@ namespace Quizzer.DataModels.Transfer
                     MedienSchluessel = string.IsNullOrWhiteSpace(schritt.ResourceFileName)
                         ? null
                         : medium(schritt.ResourceFileName),
+                    MediaStartMs = schritt.MediaStartMs == 0 ? null : schritt.MediaStartMs,
+                    MediaEndMs = schritt.MediaEndMs == 0 ? null : schritt.MediaEndMs,
                 });
             }
 
@@ -267,6 +271,7 @@ namespace Quizzer.DataModels.Transfer
                 IsTeamGame = dokument.Spiel.IsTeamGame,
                 TeamMinigameScoring = dokument.Spiel.TeamMinigameScoring,
                 TeamCouncilSeconds = dokument.Spiel.TeamCouncilSeconds,
+                AnswerSeconds = dokument.Spiel.AnswerSeconds,
 
                 // Ein importiertes Spiel beginnt am Anfang, nicht dort, wo das andere aufhoerte.
                 State = GameState.Building,
@@ -340,6 +345,7 @@ namespace Quizzer.DataModels.Transfer
             frage.Points = daten.Points;
             frage.MinusPoints = daten.MinusPoints;
             frage.Difficulty = daten.Difficulty;
+            frage.AnswerSeconds = daten.AnswerSeconds;
             frage.UseProportionalScoreReductionOnStep = daten.UseProportionalScoreReductionOnStep;
 
             // Ein Buendel von vor dem 2026-09-09 kennt die beiden Felder nicht - dann bleibt es
@@ -401,6 +407,8 @@ namespace Quizzer.DataModels.Transfer
                     ResourceFileName = schritt.MedienSchluessel == null
                         ? string.Empty
                         : medienDatei(schritt.MedienSchluessel) ?? string.Empty,
+                    MediaStartMs = schritt.MediaStartMs ?? 0,
+                    MediaEndMs = schritt.MediaEndMs ?? 0,
                 });
             }
 

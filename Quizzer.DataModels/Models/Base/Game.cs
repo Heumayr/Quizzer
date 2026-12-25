@@ -70,6 +70,9 @@ namespace Quizzer.DataModels.Models.Base
         /// <summary>Beratungszeit der Teamberatung in Sekunden, 0 bis <c>TeamGrenzen.MaxCouncilSeconds</c>; 0 heißt ohne Countdown.</summary>
         public int TeamCouncilSeconds { get; set; } = 30;
 
+        /// <summary>Antwortzeit je Frage in Sekunden (M52), 0 bis <c>Antwortzeit.MaxSeconds</c>; 0 heißt ohne Countdown.</summary>
+        public int AnswerSeconds { get; set; }
+
         [NotMapped]
         public List<int> PhaseTrashholds { get; set; } = new();
 
@@ -210,6 +213,7 @@ namespace Quizzer.DataModels.Models.Base
                 IsTeamGame = IsTeamGame,
                 TeamMinigameScoring = TeamMinigameScoring,
                 TeamCouncilSeconds = TeamCouncilSeconds,
+                AnswerSeconds = AnswerSeconds,
                 Headers = new List<Header>(),
                 GameGridCoordinates = new List<GameGridCoordinate>(),
                 PlayerXGames = new List<PlayerXGame>(),
