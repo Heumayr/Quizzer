@@ -23,6 +23,10 @@ namespace Quizzer.DataModels.Questions.Schrittbau
             new ZuordnungComposer(),
             new WahrFalschComposer(),
             new MinispielComposer(),
+            new OrtComposer(),
+            new LiedComposer(),
+            new Top10Composer(),
+            new FreitextComposer(),
         ];
 
         /// <summary>Liefert den Übersetzer zu einem Fragetyp.</summary>

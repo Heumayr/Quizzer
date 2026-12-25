@@ -57,5 +57,17 @@ namespace Quizzer.DataModels.Enumerations
         /// Welches, sagt <see cref="MinigameKind"/>; gedeutet ueber <c>MinigameProfiles</c>.
         /// </summary>
         Minigame = 8,
+
+        /// <summary>„Wo ist das?" (M54): alle tippen am Telefon auf eine Stelle im Bild; der nächste Tipp gewinnt.</summary>
+        Location = 9,
+
+        /// <summary>„Lied erkennen" (M54): dieselbe Tondatei in immer längeren Ausschnitten; wer früh buzzert, bekommt mehr.</summary>
+        Song = 10,
+
+        /// <summary>„Top 10" (M54): reihum nennt jeder einen Begriff der Liste; wer danebenliegt, scheidet aus.</summary>
+        TopList = 11,
+
+        /// <summary>„Freitext für alle" (M54): alle tippen, das Spiel schlägt die richtigen vor und verzeiht Tippfehler.</summary>
+        FreeText = 12,
     }
 }

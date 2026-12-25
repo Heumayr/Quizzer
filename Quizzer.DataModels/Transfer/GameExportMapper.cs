@@ -196,6 +196,8 @@ namespace Quizzer.DataModels.Transfer
                 };
             }
 
+            daten.Typeigen ??= NeueTypenBuendel.Schreib(frage, medium);
+
             foreach (var schritt in frage.Steps.OrderBy(s => s.SequenceNumber))
             {
                 daten.Schritte.Add(new GameExportDocument.StepData
@@ -390,6 +392,8 @@ namespace Quizzer.DataModels.Transfer
                 minispiel.Share = daten.Typeigen.Share ?? minispiel.Share;
                 minispiel.Variant = daten.Typeigen.Variant ?? minispiel.Variant;
             }
+
+            NeueTypenBuendel.Lies(frage, daten.Typeigen, medienDatei);
 
             foreach (var schritt in daten.Schritte.OrderBy(s => s.SequenceNumber))
             {

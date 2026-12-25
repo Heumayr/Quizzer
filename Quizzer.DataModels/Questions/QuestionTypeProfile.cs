@@ -67,6 +67,12 @@ namespace Quizzer.DataModels.Questions
         public bool ShowRevealImage { get; init; }
 
         /// <summary>
+        /// Ob der Typ einen eigenen Ablauf ohne gewöhnliche Antwortrunde hat (Minispiel, Top 10): dann spielen weder Sonderregeln
+        /// noch Joker noch Teamregeln mit - sie setzen eine Runde voraus, in der alle zugleich antworten.
+        /// </summary>
+        public bool HasOwnFlow { get; init; }
+
+        /// <summary>
         /// Ob der Abschlussbildschirm die Lösung von selbst zeigt - bei der Aufdeckfrage das ganz
         /// aufgedeckte Bild (M41). Dann ist ein eigener Abschlusstext Zugabe, keine Pflicht.
         /// </summary>

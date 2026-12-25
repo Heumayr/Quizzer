@@ -398,6 +398,7 @@ namespace Quizzer.Client
                     case nameof(QuestionStepResource):
                         AddIfSet(paths, row, nameof(QuestionStepResource.ResourceFileName), MediaPaths.ForResource);
                         break;
+                    case nameof(LocationQuestion):
                     case nameof(RevealQuestion):
                         AddIfSet(paths, row, nameof(RevealQuestion.ImageFileName), MediaPaths.ForResource);
                         break;

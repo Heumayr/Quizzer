@@ -15,7 +15,7 @@ namespace Quizzer.DataModels.Questions
 
         /// <summary>Die Sekunden für diese Frage in diesem Spiel; 0 heißt ohne Countdown. Minispiele haben eine eigene Uhr.</summary>
         public static int Fuer(Game? spiel, QuestionBase? frage)
-            => frage is null or { Typ: QuestionType.Minigame }
+            => frage is null || QuestionTypeProfiles.For(frage.Typ).HasOwnFlow
                 ? 0
                 : Math.Clamp(frage.AnswerSeconds ?? spiel?.AnswerSeconds ?? 0, 0, MaxSeconds);
 

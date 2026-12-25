@@ -27,6 +27,10 @@ namespace Quizzer.LogicUnitTests.DataModels.Questions
         [DataRow(QuestionType.MultipleChoice)]
         [DataRow(QuestionType.Properties)]
         [DataRow(QuestionType.Appreciate)]
+        [DataRow(QuestionType.Location)]
+        [DataRow(QuestionType.Song)]
+        [DataRow(QuestionType.TopList)]
+        [DataRow(QuestionType.FreeText)]
         public void NewQuestion_MatchesItsProfile(QuestionType typ)
         {
             var question = Factory.CreateNewQuestion(typ);

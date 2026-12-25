@@ -82,8 +82,10 @@ namespace Quizzer.DataModels.Transfer.Sync
         ///    bewirkt, und ein alter Server wies die Zeile ab.
         /// 37: Antwortzeit und Medienausschnitt (M52) - Spalten Game.AnswerSeconds, QuestionBase.AnswerSeconds,
         ///    QuestionStepResource.MediaStartMs und MediaEndMs; ein altes WPF setzte beim Push still 0 und null ein.
+        /// 38: Fragetypen Wo ist das?, Lied erkennen, Top 10 und Freitext fuer alle (M54) - Zeilentypen LocationQuestion,
+        ///    SongQuestion, TopListQuestion und FreeTextQuestion; ein altes WPF kennt sie nicht.
         /// </summary>
-        public const int CurrentFormatVersion = 37;
+        public const int CurrentFormatVersion = 38;
 
         public int FormatVersion { get; set; } = CurrentFormatVersion;
 

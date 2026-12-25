@@ -25,7 +25,7 @@ namespace Quizzer.DataModels.Questions.Sonderregeln
         /// geladene Frage ist der Typ unbekannt - dann nicht (fail-closed).
         /// </summary>
         public static bool Erlaubt(GameGridCoordinate zelle)
-            => zelle.QuestionBase is { } frage && frage.Typ != QuestionType.Minigame && !zelle.IsDone;
+            => zelle.QuestionBase is { } frage && !QuestionTypeProfiles.For(frage.Typ).HasOwnFlow && !zelle.IsDone;
 
         /// <summary>Wie viele Zellen schon eine Regel tragen.</summary>
         public static int Belegt(IEnumerable<GameGridCoordinate> zellen)
@@ -38,7 +38,7 @@ namespace Quizzer.DataModels.Questions.Sonderregeln
         public static bool Bereinige(GameGridCoordinate zelle)
         {
             if (zelle.SpecialRule == CellSpecialRule.None
-                || (zelle.HatFrage && zelle.QuestionBase?.Typ != QuestionType.Minigame))
+                || (zelle.HatFrage && (zelle.QuestionBase is not { } frage || !QuestionTypeProfiles.For(frage.Typ).HasOwnFlow)))
                 return false;
 
             Leere(zelle);
@@ -134,9 +134,9 @@ namespace Quizzer.DataModels.Questions.Sonderregeln
                 return new(UnknownRuleCode, ValidationSeverity.Warning,
                     $"{wo}: unbekannte Sonderregel ({(int)zelle.SpecialRule}) – vermutlich aus einer neueren Fassung, sie wird nicht gespielt.");
 
-            if (frage.Typ == QuestionType.Minigame)
+            if (QuestionTypeProfiles.For(frage.Typ).HasOwnFlow)
                 return new(MinigameRuleCode, ValidationSeverity.Warning,
-                    $"{wo}: Sonderregel „{regel.DisplayName}“ auf einem Minispiel – sie wird nicht gespielt.");
+                    $"{wo}: Sonderregel „{regel.DisplayName}“ auf {(frage.Typ == QuestionType.Minigame ? "einem Minispiel" : $"„{QuestionTypeProfiles.For(frage.Typ).DisplayName}“")} – sie wird nicht gespielt.");
 
             // M37 T7: passt die Regel zum Spiel, liegt es an der Frage - die Team-Abstimmung braucht Tasten.
             if (regel.PasstZu(teamspiel))

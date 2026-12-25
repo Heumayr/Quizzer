@@ -24,6 +24,10 @@ namespace Quizzer.LogicUnitTests.DataModels.Questions
         [DataRow(QuestionType.MultipleChoice)]
         [DataRow(QuestionType.Properties)]
         [DataRow(QuestionType.Appreciate)]
+        [DataRow(QuestionType.Location)]
+        [DataRow(QuestionType.Song)]
+        [DataRow(QuestionType.TopList)]
+        [DataRow(QuestionType.FreeText)]
         public void EveryTypeShowsItsProfileName(QuestionType typ)
         {
             var frage = Factory.CreateNewQuestion(typ);
@@ -41,6 +45,10 @@ namespace Quizzer.LogicUnitTests.DataModels.Questions
         [DataRow(QuestionType.MultipleChoice)]
         [DataRow(QuestionType.Properties)]
         [DataRow(QuestionType.Appreciate)]
+        [DataRow(QuestionType.Location)]
+        [DataRow(QuestionType.Song)]
+        [DataRow(QuestionType.TopList)]
+        [DataRow(QuestionType.FreeText)]
         public void NoTypeShowsItsInternalIdentifier(QuestionType typ)
         {
             var frage = Factory.CreateNewQuestion(typ);

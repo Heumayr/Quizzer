@@ -43,8 +43,10 @@ namespace Quizzer.Server.Media
             }
 
             foreach (var name in await context.RevealQuestions
-                         .Where(q => questions.Contains(q.Id) && q.ImageFileName != "")
-                         .Select(q => q.ImageFileName).ToListAsync(ct))
+                         .Where(q => questions.Contains(q.Id) && q.ImageFileName != "").Select(q => q.ImageFileName)
+                         .Concat(context.LocationQuestions
+                             .Where(q => questions.Contains(q.Id) && q.ImageFileName != "").Select(q => q.ImageFileName))
+                         .ToListAsync(ct))
             {
                 files.Add(MediaPaths.ForResource(name));
             }
@@ -141,8 +143,11 @@ namespace Quizzer.Server.Media
                         var schritt = await context.QuestionStepResources.AnyAsync(s => s.ResourceFileName == name
                             && context.QuestionBases.Any(q => q.Id == s.QuestionBaseId && (q.OwnerPlayerId == null || q.OwnerPlayerId == me)), ct);
 
-                        return schritt || await context.RevealQuestions.AnyAsync(q => q.ImageFileName == name
-                            && (q.OwnerPlayerId == null || q.OwnerPlayerId == me), ct);
+                        return schritt
+                            || await context.RevealQuestions.AnyAsync(q => q.ImageFileName == name
+                                && (q.OwnerPlayerId == null || q.OwnerPlayerId == me), ct)
+                            || await context.LocationQuestions.AnyAsync(q => q.ImageFileName == name
+                                && (q.OwnerPlayerId == null || q.OwnerPlayerId == me), ct);
                     }
 
                 case 1:

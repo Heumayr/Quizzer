@@ -191,6 +191,7 @@ namespace Quizzer.DataModels.Questions
 
         private static readonly QuestionTypeProfile Minigame = new()
         {
+            HasOwnFlow = true,
             Typ = QuestionType.Minigame,
             DisplayName = "Minispiel",
             HelpText = "Statt einer Frage ein kleines Spiel für alle am Telefon. Die Art wählen Sie "
@@ -213,9 +214,90 @@ namespace Quizzer.DataModels.Questions
             AllowsMultipleResultSteps = true,
         };
 
+        private static readonly QuestionTypeProfile Location = new()
+        {
+            Typ = QuestionType.Location,
+            DisplayName = "Wo ist das?",
+            HelpText = "Alle sehen am Telefon dasselbe Bild - eine Landkarte, ein Foto, einen Plan - und tippen "
+                     + "auf die gesuchte Stelle. Wer am nächsten dran liegt, gewinnt; am Ende zeigt der "
+                     + "Beamer alle Punkte und das Ziel.",
+            TableName = nameof(LocationQuestion),
+            BuzzerControlsLayout = BuzzerControlsLayout.Input,
+            StepDisplayLayoutMode = StepDisplayLayoutMode.Vertical,
+            QuestionViewKeyType = QuestionViewKeyType.Numerical,
+            UseRandomSequenceOnNoneFinishSteps = false,
+            UseProportionalScoreReductionOnStep = false,
+            FinishShowsSolution = true,
+            PlayableWithoutSteps = true,
+            MinNormalSteps = 0,
+            RequiresResultStep = false,
+            AllowsMultipleResultSteps = false,
+        };
+
+        private static readonly QuestionTypeProfile Song = new()
+        {
+            Typ = QuestionType.Song,
+            DisplayName = "Lied erkennen",
+            HelpText = "Erst eine Sekunde Musik, dann drei, dann zehn: jede Stufe spielt mehr vom selben Lied, und mit "
+                     + "jeder sinken die Punkte. Wer zuerst buzzert, darf raten.",
+            TableName = nameof(SongQuestion),
+            BuzzerControlsLayout = BuzzerControlsLayout.Buzzer,
+            StepDisplayLayoutMode = StepDisplayLayoutMode.Vertical,
+            QuestionViewKeyType = QuestionViewKeyType.Numerical,
+            UseRandomSequenceOnNoneFinishSteps = false,
+
+            // Wer frueh erkennt, bekommt mehr - das ist der Sinn der Sache und keine Einstellung.
+            UseProportionalScoreReductionOnStep = true,
+            FinishShowsMedium = true,
+            MinNormalSteps = 1,
+            RequiresResultStep = false,
+            AllowsMultipleResultSteps = false,
+        };
+
+        private static readonly QuestionTypeProfile TopList = new()
+        {
+            Typ = QuestionType.TopList,
+            DisplayName = "Top 10",
+            HelpText = "Reihum nennt jeder einen Begriff der Liste. Steht er darauf, wird er am Beamer aufgedeckt; wer "
+                     + "danebenliegt, scheidet aus. Es gewinnt, wer als Letzter übrig bleibt.",
+            TableName = nameof(TopListQuestion),
+            BuzzerControlsLayout = BuzzerControlsLayout.Input,
+            StepDisplayLayoutMode = StepDisplayLayoutMode.Vertical,
+            QuestionViewKeyType = QuestionViewKeyType.Numerical,
+            UseRandomSequenceOnNoneFinishSteps = false,
+            UseProportionalScoreReductionOnStep = false,
+            HasOwnFlow = true,
+            FinishShowsSolution = true,
+            PlayableWithoutSteps = true,
+            MinNormalSteps = 0,
+            RequiresResultStep = false,
+            AllowsMultipleResultSteps = false,
+        };
+
+        private static readonly QuestionTypeProfile FreeText = new()
+        {
+            Typ = QuestionType.FreeText,
+            DisplayName = "Freitext für alle",
+            HelpText = "Alle tippen ihre Antwort am Telefon. Das Spiel vergleicht mit den hinterlegten Antworten, verzeiht "
+                     + "kleine Tippfehler und schlägt vor, wer richtig liegt - Sie bestätigen.",
+            TableName = nameof(FreeTextQuestion),
+            BuzzerControlsLayout = BuzzerControlsLayout.Input,
+            StepDisplayLayoutMode = StepDisplayLayoutMode.Vertical,
+            QuestionViewKeyType = QuestionViewKeyType.Numerical,
+            UseRandomSequenceOnNoneFinishSteps = false,
+            UseProportionalScoreReductionOnStep = false,
+            FinishShowsSolution = true,
+            FinishShowsMedium = true,
+            PlayableWithoutSteps = true,
+            MinNormalSteps = 0,
+            RequiresResultStep = false,
+            AllowsMultipleResultSteps = false,
+        };
+
         /// <summary>Alle Profile in der Reihenfolge, in der sie angeboten werden.</summary>
         public static IReadOnlyList<QuestionTypeProfile> All { get; } =
-            [Default, MultipleChoice, Properties, Appreciate, Reveal, Ordering, Matching, TrueFalse, Minigame];
+            [Default, MultipleChoice, Properties, Appreciate, Reveal, Ordering, Matching, TrueFalse, Minigame,
+             Location, Song, TopList, FreeText];
 
         /// <summary>Liefert das Profil zu einem Fragetyp.</summary>
         /// <exception cref="ArgumentOutOfRangeException">Bei einem unbekannten Typ.</exception>

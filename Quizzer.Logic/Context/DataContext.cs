@@ -165,6 +165,10 @@ namespace Quizzer.Logic.Context
         public DbSet<TrueFalseQuestion> TrueFalseQuestions { get; set; }
 
         public DbSet<MinigameQuestion> MinigameQuestions { get; set; }
+        public DbSet<LocationQuestion> LocationQuestions { get; set; }
+        public DbSet<SongQuestion> SongQuestions { get; set; }
+        public DbSet<TopListQuestion> TopListQuestions { get; set; }
+        public DbSet<FreeTextQuestion> FreeTextQuestions { get; set; }
 
         public DbSet<Account> Accounts { get; set; }
         public DbSet<RefreshToken> RefreshTokens { get; set; }
