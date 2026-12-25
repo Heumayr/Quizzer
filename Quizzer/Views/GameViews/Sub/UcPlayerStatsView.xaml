@@ -39,7 +39,7 @@
 
             <!-- designation: links und rechts Platz fuer die Platzziffer, lange Namen werden kleiner statt abgeschnitten;
                  dunkler Grund, weil auf der Siegerkarte genau hier das helle Licht liegt -->
-            <Border Grid.Row="0" Margin="32,0" Background="#8C000000" CornerRadius="6" Padding="6,1"
+            <Border Grid.Row="0" Margin="40,0" Background="#8C000000" CornerRadius="6" Padding="6,1"
                     HorizontalAlignment="Center" VerticalAlignment="Center">
                 <Viewbox StretchDirection="DownOnly">
                     <TextBlock Text="{Binding Player.Designation}"
