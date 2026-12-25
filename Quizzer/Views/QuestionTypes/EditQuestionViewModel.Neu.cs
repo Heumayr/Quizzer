@@ -35,7 +35,7 @@ namespace Quizzer.Views.QuestionTypes
                 if (value == null || Question == null || !IstNeu || value.Typ == Question.Typ)
                     return;
 
-                WechsleTyp(value.Typ);
+                Aenderung.KeepClean(() => WechsleTyp(value.Typ));
             }
         }
 
@@ -241,6 +241,11 @@ namespace Quizzer.Views.QuestionTypes
                 ? "KI-Entwurf - Fakten bitte prüfen, dann speichern." + (warteschlange.Count > 0 ? $" Danach noch {warteschlange.Count}." : string.Empty)
                 : string.Empty;
             Revalidate();
+
+            // Ein KI-Entwurf bleibt „ungespeichert", eine leere naechste Frage hat noch nichts zu verlieren.
+            if (!ausKi)
+                Aenderung.MarkSaved();
+
             NaechsteGeladen?.Invoke(this, EventArgs.Empty);
         }, _ => CanSave && !EineFrage);
     }
