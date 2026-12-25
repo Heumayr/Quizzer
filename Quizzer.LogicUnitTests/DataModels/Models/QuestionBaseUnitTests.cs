@@ -37,7 +37,6 @@ namespace Quizzer.LogicUnitTests.DataModels.Models
         [TestMethod]
         [DataRow(QuestionType.MultipleChoice)]
         [DataRow(QuestionType.Properties)]
-        [DataRow(QuestionType.Minigame)]
         public void CalculateOrderdSteps_WithoutSteps_YieldsNothing(QuestionType typ)
         {
             var question = Factory.CreateNewQuestion(typ);
@@ -64,6 +63,25 @@ namespace Quizzer.LogicUnitTests.DataModels.Models
                 new[] { "Start", "Frage", "Abschluss" },
                 question.OrderedSteps
                     .Select(s => s.IsStart ? "Start" : s.IsQuestionOnly ? "Frage" : s.IsFinish ? "Abschluss" : "?")
+                    .ToArray());
+            Assert.AreEqual(0, question.Steps.Count, "Ergaenzte Bildschirme wuerden mitgespeichert.");
+        }
+
+        /// <summary>
+        /// M63: ein Minispiel ohne Zeilen (Reaktion) blieb am Beamer leer, auch sein Name. Zwischen Frage und Abschluss steht
+        /// die Tafel.
+        /// </summary>
+        [TestMethod]
+        public void CalculateOrderdSteps_AMinigameWithoutLines_ShowsNameQuestionBoardAndFinish()
+        {
+            var question = Factory.CreateNewQuestion(QuestionType.Minigame);
+
+            question.CalculateOrderdSteps();
+
+            CollectionAssert.AreEqual(
+                new[] { "Start", "Frage", "Tafel", "Abschluss" },
+                question.OrderedSteps
+                    .Select(s => s.IsStart ? "Start" : s.IsQuestionOnly ? "Frage" : s.IsFinish ? "Abschluss" : "Tafel")
                     .ToArray());
             Assert.AreEqual(0, question.Steps.Count, "Ergaenzte Bildschirme wuerden mitgespeichert.");
         }

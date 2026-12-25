@@ -12,7 +12,7 @@ namespace Quizzer.UnitTests.Views.GameViews
     /// </summary>
     public partial class TeamberatungUnitTests
     {
-        /// <summary>Teamberatung mit Beratungszeit, Spielfenster samt Countdown; die Frage ist offen, der Beamer zeigt noch nichts.</summary>
+        /// <summary>Teamberatung mit Beratungszeit, Spielfenster samt Countdown; die Frage ist offen, der Beamer zeigt nur die Fragenart.</summary>
         private async Task<TestableCurrentQuestionViewModel> OeffneMitBeratungszeitAsync(int sekunden)
         {
             beratungszeit = sekunden;
@@ -25,14 +25,13 @@ namespace Quizzer.UnitTests.Views.GameViews
             return await OeffneTeamberatungAsync();
         }
 
-        /// <summary>Zwei Schritte weiter: erst der Startbildschirm (nur die Fragenart), dann der Fragebildschirm.</summary>
+        /// <summary>Nach dem Öffnen steht der Startbildschirm (nur die Fragenart), ein Schritt weiter der Fragebildschirm.</summary>
         private static async Task ZurFrageAsync(TestableCurrentQuestionViewModel vm)
         {
-            await vm.NextStepCommnad!.ExecuteAsync(null);
             Assert.IsTrue(vm.CurrentStep?.IsStart == true, "Der erste Schritt ist nicht der Startbildschirm - dann misst der Test nichts.");
             Assert.IsFalse(vm.Countdown!.Laeuft, "Die Beratungszeit läuft, während der Beamer nur die Fragenart zeigt.");
 
-            await vm.NextStepCommnad.ExecuteAsync(null);
+            await vm.NextStepCommnad!.ExecuteAsync(null);
         }
 
         [TestMethod]
