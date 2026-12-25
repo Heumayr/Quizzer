@@ -120,7 +120,7 @@ namespace Quizzer.UnitTests.Bildschirmfotos
             Assert.IsTrue(nummer >= zellen.Count * 3, $"Nur {nummer} Bilder fuer {zellen.Count} Fragen.");
             Assert.AreEqual(0, leer.Count, "Diese Bilder sind einfarbig - dort ist nichts zu sehen: " + string.Join(", ", leer));
             Assert.AreEqual(0, ohneRichtigRahmen.Count,
-                "Bei dieser Multiple-Choice-Aufloesung ist die richtige Antwort nicht gruen umrahmt: " + string.Join(", ", ohneRichtigRahmen));
+                "Bei dieser Multiple-Choice-Aufloesung ist die richtige Antwort nicht umrahmt: " + string.Join(", ", ohneRichtigRahmen));
         }
 
         /// <summary>Jedes Fenster der Anwendung, so wie es ohne Daten aufgeht.</summary>
@@ -150,7 +150,7 @@ namespace Quizzer.UnitTests.Bildschirmfotos
 
                 // Die Gegenprobe zum ersten Fotolauf (2026-10-22): dort war die Aufloesung von
                 // der Frage davor nicht zu unterscheiden.
-                if (vm.Question?.Typ == QuestionType.MultipleChoice && vm.CurrentStep?.IsFinish == true && !HatRichtigGruen(bild))
+                if (vm.Question?.Typ == QuestionType.MultipleChoice && vm.CurrentStep?.IsFinish == true && !HatRichtigRahmen(bild))
                     ohneRichtigRahmen.Add($"{frage}-{schritt:00}");
             });
         }
@@ -219,19 +219,20 @@ namespace Quizzer.UnitTests.Bildschirmfotos
             return bild;
         }
 
-        /// <summary>Ob irgendwo der Rahmen der richtigen Antwort (#4CD964) zu sehen ist.</summary>
-        private static bool HatRichtigGruen(BitmapSource bild)
+        /// <summary>Ob irgendwo der Rahmen der richtigen Antwort zu sehen ist.</summary>
+        private static bool HatRichtigRahmen(BitmapSource bild)
         {
             var schritt = bild.PixelWidth * 4;
             var punkte = new byte[schritt * bild.PixelHeight];
             bild.CopyPixels(punkte, schritt, 0);
 
+            var farbe = Quizzer.Views.StaticRessources.Rahmenfarben.Current.Richtig.Color;
             var treffer = 0;
 
             for (var i = 0; i < punkte.Length; i += 4)
             {
                 // Pbgra32: Blau, Gruen, Rot, Deckkraft.
-                if (Math.Abs(punkte[i] - 0x64) < 12 && Math.Abs(punkte[i + 1] - 0xD9) < 12 && Math.Abs(punkte[i + 2] - 0x4C) < 12 && ++treffer > 200)
+                if (Math.Abs(punkte[i] - farbe.B) < 12 && Math.Abs(punkte[i + 1] - farbe.G) < 12 && Math.Abs(punkte[i + 2] - farbe.R) < 12 && ++treffer > 200)
                     return true;
             }
 
