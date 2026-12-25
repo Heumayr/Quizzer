@@ -169,6 +169,8 @@ namespace Quizzer.Views.GameViews.Sub
                 }
             }
 
+            Siegerehrungsablauf.Verteile(orderedStats, k => k.Placement, (k, versatz) => k.AuftrittVersatz = versatz);
+
             int bestScore = orderedStats.First().ActualScore;
 
             Winners = orderedStats

@@ -29,7 +29,7 @@
             dieselbe Schriftgroesse, solange der Text passt, und keine schneidet ab.
         -->
         <DataTemplate x:Key="StepItemTemplate">
-            <Border base:Bewegung.EinblendenWenn="{Binding IstNeu}" base:Bewegung.Stil="Zoomen"
+            <Border base:Bewegung.EinblendenWenn="{Binding IstNeu}" base:Bewegung.Stil="Springen"
                     Margin="8"
                     Padding="14"
                     CornerRadius="12"

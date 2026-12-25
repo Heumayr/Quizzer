@@ -36,16 +36,17 @@
                        Panel.ZIndex="100"
                        Margin="0,0,4,0" />
 
-            <!-- designation -->
-            <TextBlock Grid.Row="0"
-                    Text="{Binding Player.Designation}"
-                    FontSize="24"
-                    Foreground="{Binding DesignationBrush}"
-                    FontWeight="DemiBold"
-                    TextAlignment="Center"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    TextWrapping="Wrap" />
+            <!-- designation: links und rechts Platz fuer die Platzziffer, lange Namen werden kleiner statt abgeschnitten;
+                 dunkler Grund, weil auf der Siegerkarte genau hier das helle Licht liegt -->
+            <Border Grid.Row="0" Margin="32,0" Background="#8C000000" CornerRadius="6" Padding="6,1"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Viewbox StretchDirection="DownOnly">
+                    <TextBlock Text="{Binding Player.Designation}"
+                               FontSize="22"
+                               Foreground="{Binding DesignationBrush}"
+                               FontWeight="DemiBold" />
+                </Viewbox>
+            </Border>
 
             <!-- display name -->
 
@@ -80,27 +81,25 @@
             </Border>
 
             <!-- score -->
-            <StackPanel Visibility="{Binding NotAlternativTextVisibility}" Grid.Row="4"
-                        Orientation="Horizontal"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Margin="0,0,0,0">
-                <TextBlock Foreground="AntiqueWhite"
-                           FontWeight="ExtraBold"
-                           FontSize="24"
-                           Text="Punkte: " />
-                <TextBlock Foreground="AntiqueWhite"
-                           FontWeight="ExtraBold"
-                           FontSize="24"
-                           Text="{Binding ActualScore}" />
-            </StackPanel>
+            <Viewbox Grid.Row="4" StretchDirection="DownOnly" Visibility="{Binding NotAlternativTextVisibility}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Foreground="AntiqueWhite"
+                               FontWeight="ExtraBold"
+                               FontSize="24"
+                               Text="Punkte: " />
+                    <TextBlock Foreground="AntiqueWhite"
+                               FontWeight="ExtraBold"
+                               FontSize="24"
+                               Text="{Binding ActualScore}" />
+                </StackPanel>
+            </Viewbox>
 
-            <TextBlock Grid.Row="4" Visibility="{Binding AlternativTextVisibility}" Foreground="AntiqueWhite"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Center"
-                   FontWeight="ExtraBold"
-                   FontSize="24"
-                   Text="{Binding AlternativText}" />
+            <Viewbox Grid.Row="4" StretchDirection="DownOnly" Visibility="{Binding AlternativTextVisibility}">
+                <TextBlock Foreground="AntiqueWhite"
+                           FontWeight="ExtraBold"
+                           FontSize="24"
+                           Text="{Binding AlternativText}" />
+            </Viewbox>
         </Grid>
     </Border>
 </UserControl>

@@ -1,4 +1,5 @@
 using Quizzer.Base;
+using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Themes;
 using Quizzer.Logic.Controller.TypedControllers;
@@ -60,6 +61,10 @@ namespace Quizzer.Views
             }
         }
 
+        /// <summary>Die wählbaren Animationsstile, in der Reihenfolge der Enum.</summary>
+        public IReadOnlyList<AnimationSchemeOption> AnimationSchemes { get; } =
+            Enum.GetValues<AnimationScheme>().Select(s => new AnimationSchemeOption(s)).ToList();
+
         public bool HasSelection => SelectedTheme != null;
 
         public System.Windows.Visibility SelectionVisibility =>
@@ -83,7 +88,7 @@ namespace Quizzer.Views
 
         private ObservableCollection<ThemeTextureItem> texturen = new();
 
-        /// <summary>Die zwölf austauschbaren Texturen des gewählten Designs.</summary>
+        /// <summary>Die austauschbaren Texturen des gewählten Designs.</summary>
         public ObservableCollection<ThemeTextureItem> Textures
         {
             get => texturen;

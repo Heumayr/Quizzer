@@ -23,6 +23,7 @@ namespace Quizzer.LogicUnitTests.Logic.Sync
         private static readonly Dictionary<int, string> FingerabdruckJeFormat = new()
         {
             [33] = "63810437ED535505",
+            [34] = "B2E41637C6C9866D",
         };
 
         /// <summary>Eine Zeile je Spalte: Typ, Spalte, Spaltentyp, bei Enums alle Werte - geordnet, damit nur Inhalt zählt.</summary>

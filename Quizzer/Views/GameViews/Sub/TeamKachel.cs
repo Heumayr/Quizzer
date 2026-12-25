@@ -2,15 +2,17 @@ using Quizzer.Base;
 using Quizzer.DataModels.Anzeige;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Questions.Teams;
+using Quizzer.Views.StaticRessources;
 using Quizzer.Views.Teams;
 using System.ComponentModel;
+using System.Windows;
 using System.Windows.Media;
 using System.Windows.Threading;
 
 namespace Quizzer.Views.GameViews.Sub
 {
     /// <summary>
-    /// Ein Team am Beamer (M37 T3): Fläche, Symbol und Name über die Vorlage <c>TeamAnzeige</c>, die Summe groß
+    /// Ein Team am Beamer (M37 T3): Fläche, Symbol und Name als Wappen (<c>UcTeamWappen</c>), die Summe groß
     /// (<see cref="Game.Teamstand"/>, über den Stempel) und darunter die heutigen Mitglieder klein - deren Punkte bleiben am
     /// Spieler (F-M37-01). Ohne <see cref="Team"/> ist es die Gruppe „Ohne Team": wer etwa am Telefon beigetreten ist (M10)
     /// und noch nicht zugeteilt wurde - deren Punkte zählen für kein Team.
@@ -25,6 +27,7 @@ namespace Quizzer.Views.GameViews.Sub
         private static readonly Brush MinusBrush = Gefroren(Color.FromRgb(0xC6, 0x28, 0x28));
 
         private readonly Game spiel;
+        private readonly int? platzInPalette;
         private int? gezeigt;
         private DispatcherTimer? ausblender;
 
@@ -37,6 +40,7 @@ namespace Quizzer.Views.GameViews.Sub
             var farbe = FarbeVon(team);
             Symbol = farbe?.Symbol ?? "–";
             Pinsel = PinselVon(farbe);
+            platzInPalette = farbe?.Index;
         }
 
         /// <summary>Die Palettenfarbe eines Teams; <c>null</c> ohne Team oder bei einem Platz außerhalb der Palette (A10).</summary>
@@ -54,7 +58,18 @@ namespace Quizzer.Views.GameViews.Sub
 
         public string Symbol { get; }
 
+        /// <summary>Das Symbol neben dem Namen - es steht auch auf den Telefonen und verbindet sie mit dem Wappen.</summary>
+        public string SymbolVorName => IstOhneTeam ? string.Empty : Symbol;
+
         public Brush Pinsel { get; }
+
+        /// <summary>Das Wappenbild aus dem Design; <c>null</c> ohne Team oder ohne Bild, dann bleibt das gezeichnete Schild.</summary>
+        public Brush? Wappen => platzInPalette is { } platz ? ThemeBrushes.Current.Teamwappen[platz] : null;
+
+        public Visibility SchildVisibility => Wappen == null ? Visibility.Visible : Visibility.Collapsed;
+
+        /// <summary>Der Grund der Karte in der Siegerehrung - dieselben Texturen des Designs wie bei den Spielern.</summary>
+        public Brush KartenGrund => Platz == 1 ? ThemeBrushes.Current.SpielerkarteSieger : ThemeBrushes.Current.Spielerkarte;
 
         public IReadOnlyList<PlayerStatsContext> Mitglieder { get; }
 
@@ -65,6 +80,9 @@ namespace Quizzer.Views.GameViews.Sub
 
         /// <summary>Der Platz in der Siegerehrung; 0 während des Spiels und für „Ohne Team".</summary>
         public int Platz { get; private set; }
+
+        /// <summary>Wartezeit vor dem Auftritt in der Siegerehrung, in Millisekunden (<see cref="Siegerehrungsablauf"/>).</summary>
+        public int AuftrittVersatz { get; internal set; }
 
         public string PlatzText => Platz == 0 ? string.Empty : $"{Platz}.";
 
@@ -81,6 +99,9 @@ namespace Quizzer.Views.GameViews.Sub
             Platz = IstOhneTeam ? 0 : platz;
             OnPropertyChanged(nameof(Platz));
             OnPropertyChanged(nameof(PlatzText));
+            OnPropertyChanged(nameof(KartenGrund));
+            OnPropertyChanged(nameof(Wappen));
+            OnPropertyChanged(nameof(SchildVisibility));
             OnPropertyChanged(nameof(Summe));
             OnPropertyChanged(nameof(SummeText));
 

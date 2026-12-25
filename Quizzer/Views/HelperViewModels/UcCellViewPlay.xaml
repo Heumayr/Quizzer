@@ -23,13 +23,6 @@
                 </Trigger>
             </Style.Triggers>
         </Style>
-
-        <Style x:Key="CenteredLabelStyle" TargetType="Label">
-            <Setter Property="Padding" Value="3" />
-            <Setter Property="Margin" Value="0" />
-            <Setter Property="HorizontalContentAlignment" Value="Center" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-        </Style>
     </UserControl.Resources>
 
     <!-- Gerade abgeschlossen: ein kurzer Puls, damit der Blick die Zelle findet - beim Laden eines
@@ -47,26 +40,29 @@
                 Background="Transparent">
             <Grid>
                 <!-- Default content while not done -->
-                <StackPanel HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            Visibility="{Binding ShowDefaultContent, Converter={StaticResource BoolToVisibilityConverter}}">
-                    <Label Style="{StaticResource CenteredLabelStyle}"
-                           FontSize="18"
-                           Foreground="{Binding IsDoneTextBrush}"
-                           Content="{Binding DisplayCoordsFull}" />
+                <Grid HorizontalAlignment="Center"
+                      VerticalAlignment="Center"
+                      Visibility="{Binding ShowDefaultContent, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
 
-                    <Label Style="{StaticResource CenteredLabelStyle}"
-                           FontSize="12"
-                           Foreground="{Binding IsDoneTextBrush}"
-                           Content="{Binding PointsDisplay}"
-                           base:AutoFitLabel.IsEnabled="True"
-                           base:AutoFitLabel.MinFontSize="6"
-                           base:AutoFitLabel.MaxFontSize="22"
-                           base:AutoFitLabel.WrapText="False" />
+                    <!-- Die Zellgroesse stellt der Nutzer ein: lange Kategorien brechen um und werden
+                         kleiner, bis sie in den Rest neben Punkten und Regel passen - abgeschnitten wird nichts -->
+                    <Viewbox StretchDirection="DownOnly" Margin="0,2">
+                        <TextBlock MaxWidth="260" FontSize="18" Foreground="{Binding IsDoneTextBrush}"
+                                   Text="{Binding DisplayCoordsFull}" TextWrapping="Wrap" TextAlignment="Center" />
+                    </Viewbox>
+
+                    <Viewbox Grid.Row="1" StretchDirection="DownOnly" Margin="0,2">
+                        <TextBlock FontSize="16" Foreground="{Binding IsDoneTextBrush}" Text="{Binding PointsDisplay}" />
+                    </Viewbox>
 
                     <!-- M35 C3: Sonderregel mit Symbol und Text, nie nur Farbe. Am Beamer nur angekuendigte;
                          verdeckte sieht nur das Spielleiter-Raster (ZeigtVerdeckteRegeln). -->
-                    <TextBlock x:Name="SonderregelMarke" HorizontalAlignment="Center" TextAlignment="Center"
+                    <TextBlock x:Name="SonderregelMarke" Grid.Row="2" HorizontalAlignment="Center" TextAlignment="Center"
                                FontSize="12" FontWeight="Bold" Foreground="Gold" TextWrapping="Wrap">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
@@ -81,7 +77,7 @@
                             </Style>
                         </TextBlock.Style>
                     </TextBlock>
-                </StackPanel>
+                </Grid>
 
                 <!-- Winners -->
                 <ItemsControl ItemsSource="{Binding WinnerEntries}"

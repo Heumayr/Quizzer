@@ -388,11 +388,14 @@ namespace Quizzer.Views.GameViews
 
                     var content = new UcPlayerStatsView
                     {
-                        DataContext = statsVm
+                        DataContext = statsVm,
+
+                        // Der Sprung schwingt ueber die volle Groesse hinaus - ohne Rand schnitte das Fenster ihn ab.
+                        Margin = new Thickness(24),
                     };
 
                     // Wer gebuzzert hat, springt kurz heran - der Moment, auf den alle schauen.
-                    Quizzer.Base.Bewegung.SetStil(content, Quizzer.Base.BewegungsStil.Zoomen);
+                    Quizzer.Base.Bewegung.SetStil(content, Quizzer.Base.BewegungsStil.Springen);
                     Quizzer.Base.Bewegung.SetEinblenden(content, true);
 
                     var popup = new Window

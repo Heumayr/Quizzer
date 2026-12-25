@@ -198,7 +198,8 @@ namespace LocalBuzzer.Service.Base
                 AllLocked = AllLocked,
                 LayoutInfo = CurrentState?.InfoFor(player),
                 Winner = BuzzerState.Winner?.CalculatedDisplayName,
-                Team = TeamFor(player)
+                Team = TeamFor(player),
+                AnimationScheme = _gameAccessor.GetGame?.Invoke()?.GameTheme?.AnimationScheme ?? GameTheme.ShippedAnimationScheme
             };
         }
 

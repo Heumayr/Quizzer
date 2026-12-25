@@ -1,4 +1,6 @@
-﻿export class BuzzerLayout {
+﻿import { konfetti, welle } from "../bewegung.js";
+
+export class BuzzerLayout {
     constructor(actions) {
         this.actions = actions;
         this.root = null;
@@ -23,6 +25,8 @@
 
         this.root = root;
         this.btn = btn;
+        // Dasselbe Objekt rendert bei jeder Frage neu - der Gewinner der letzten gehoert nicht dazu.
+        this.context = null;
         // pointerdown statt click: der Buzzer reagiert beim Druecken, nicht erst beim Loslassen.
         btn.addEventListener("pointerdown", this.onPointerDown);
         btn.addEventListener("keydown", this.onKeyDown);
@@ -31,8 +35,12 @@
     }
 
     update(context) {
+        const vorher = this.context;
         this.context = context ?? this.context;
         this.refreshLabel();
+
+        // Gefeiert wird nur der Wechsel - wer mit feststehendem Gewinner wieder verbindet, bekommt kein Konfetti.
+        if (vorher && !vorher.winner && this.zustand() === "dran") konfetti(this.btn);
     }
 
     setLocked(locked) {
@@ -46,6 +54,14 @@
     refreshLabel() {
         if (!this.btn) return;
         this.btn.textContent = this.buildLabel();
+        this.btn.dataset.zustand = this.zustand();
+    }
+
+    // Fuer die CSS (styles/bewegung.css) - die Beschriftung sagt dasselbe in Worten.
+    zustand() {
+        const winner = this.context?.winner ?? null;
+        if (winner) return winner === this.context?.playerName ? "dran" : "vorbei";
+        return this.locked ? "gesperrt" : "bereit";
     }
 
     buildLabel() {
@@ -60,7 +76,7 @@
 
     onPointerDown(e) {
         if (e.button > 0) return;
-        this.press();
+        this.press(e);
     }
 
     onKeyDown(e) {
@@ -70,12 +86,13 @@
         this.press();
     }
 
-    async press() {
+    async press(ereignis) {
         if (!this.btn || this.btn.disabled) return;
 
         // Lokale Sperre sofort, bevor der Aufruf rausgeht - ein zweiter Druck darf nichts mehr senden.
         this.btn.disabled = true;
         navigator.vibrate?.(40);
+        welle(ereignis, { gross: true });
 
         try {
             await this.actions.buzz();

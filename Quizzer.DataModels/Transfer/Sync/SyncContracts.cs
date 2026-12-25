@@ -74,8 +74,10 @@ namespace Quizzer.DataModels.Transfer.Sync
         /// 31: Minispiel-Art Tauziehen (M37 T9) - derselbe Grund wie bei 4.
         /// 32: Minispiel-Art Stellvertreter-Duell (M37 T10) - derselbe Grund wie bei 4.
         /// 33: Minispiel-Art Staffel (M37 T11) - derselbe Grund wie bei 4.
+        /// 34: Animationsstil am Design - neue Spalte GameTheme.AnimationScheme; ein altes WPF setzte ihn beim Speichern
+        ///    der Designs still auf Party zurueck.
         /// </summary>
-        public const int CurrentFormatVersion = 33;
+        public const int CurrentFormatVersion = 34;
 
         public int FormatVersion { get; set; } = CurrentFormatVersion;
 

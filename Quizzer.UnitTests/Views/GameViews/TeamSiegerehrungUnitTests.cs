@@ -88,7 +88,7 @@ namespace Quizzer.UnitTests.Views.GameViews
                 Assert.AreEqual("Gleichauf vorn", stats.SiegerTeamsTitel);
                 CollectionAssert.AreEqual(new[] { 3 }, stats.UebrigeTeams.Select(k => k.Platz).ToArray(), "Gelb steht nicht auf Platz 3 - der Gleichstand teilt den Platz nicht.");
 
-                var teamkarten = TeamBeamerUnitTests.Descendants<UcTeamScoreTile>(ansicht).Where(TeamBeamerUnitTests.Sichtbar).ToList();
+                var teamkarten = TeamBeamerUnitTests.Descendants<UcTeamKarte>(ansicht).Where(TeamBeamerUnitTests.Sichtbar).ToList();
                 Assert.AreEqual(3, teamkarten.Count, "Nicht alle Teams stehen in der Siegerehrung.");
                 Assert.IsFalse(Spielerkarten(ansicht), "Siegerteam und Spielerkarten stehen übereinander.");
                 Assert.AreEqual(0, wache.Errors.Count, string.Join(" || ", wache.Errors));
@@ -107,7 +107,7 @@ namespace Quizzer.UnitTests.Views.GameViews
 
                 CollectionAssert.AreEqual(new[] { "Blau" }, stats.SiegerTeams.Select(k => k.Name).ToArray(), "Das leere Team Grün ist Siegerteam.");
                 CollectionAssert.AreEqual(new[] { ("Rot", 2), ("Gelb", 3) }, stats.UebrigeTeams.Select(k => (k.Name, k.Platz)).ToArray());
-                Assert.AreEqual(3, TeamBeamerUnitTests.Descendants<UcTeamScoreTile>(ansicht).Count(TeamBeamerUnitTests.Sichtbar),
+                Assert.AreEqual(3, TeamBeamerUnitTests.Descendants<UcTeamKarte>(ansicht).Count(TeamBeamerUnitTests.Sichtbar),
                     "Das leere Team steht in der Siegerehrung.");
             });
         }
@@ -128,7 +128,7 @@ namespace Quizzer.UnitTests.Views.GameViews
                 var ansicht = Beamer(stats);
 
                 Assert.IsTrue(Spielerkarten(ansicht), "Die Einzelwertung zeigt keine Spielerkarten.");
-                Assert.IsFalse(TeamBeamerUnitTests.Descendants<UcTeamScoreTile>(ansicht).Any(TeamBeamerUnitTests.Sichtbar), "In der Einzelwertung stehen noch die Teams.");
+                Assert.IsFalse(TeamBeamerUnitTests.Descendants<UcTeamKarte>(ansicht).Any(TeamBeamerUnitTests.Sichtbar), "In der Einzelwertung stehen noch die Teams.");
                 Assert.AreEqual("Sieger zeigen", stats.NaechsteTafelText);
             });
         }
@@ -173,7 +173,7 @@ namespace Quizzer.UnitTests.Views.GameViews
                 CollectionAssert.AreEqual(new[] { SiegerehrungTafel.Sieger }, stats.Tafeln.ToArray());
                 Assert.AreEqual("Rückblick zeigen", stats.NaechsteTafelText);
                 Assert.IsTrue(Spielerkarten(ansicht));
-                Assert.IsFalse(TeamBeamerUnitTests.Descendants<UcTeamScoreTile>(ansicht).Any(TeamBeamerUnitTests.Sichtbar));
+                Assert.IsFalse(TeamBeamerUnitTests.Descendants<UcTeamKarte>(ansicht).Any(TeamBeamerUnitTests.Sichtbar));
             });
         }
     }

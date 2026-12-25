@@ -1,0 +1,38 @@
+<UserControl x:Class="Quizzer.Views.GameViews.Sub.UcTeamWappen"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False">
+    <Grid>
+        <!-- Das Wappen aus dem Design (Fenster „Designs"), im Seitenverhaeltnis der mitgelieferten Bilder -->
+        <Viewbox Stretch="Uniform">
+            <Rectangle Width="100" Height="116" Fill="{Binding Wappen}" RenderOptions.BitmapScalingMode="HighQuality" />
+        </Viewbox>
+
+        <!-- Ohne Bild: ein Schild in der Teamfarbe mit dem Teamsymbol, damit die Farbe nie allein steht -->
+        <Viewbox Stretch="Uniform" Visibility="{Binding SchildVisibility}">
+            <Grid Width="100" Height="116">
+                <Path Data="M50,3 C36,12 20,15 6,15 L6,58 C6,86 26,104 50,113 C74,104 94,86 94,58 L94,15 C80,15 64,12 50,3 Z"
+                      Fill="{Binding Pinsel}" />
+                <Path Data="M50,3 C36,12 20,15 6,15 L6,58 C6,86 26,104 50,113 C74,104 94,86 94,58 L94,15 C80,15 64,12 50,3 Z"
+                      StrokeThickness="5" StrokeLineJoin="Round">
+                    <Path.Fill>
+                        <RadialGradientBrush Center="0.5,0.32" GradientOrigin="0.5,0.25" RadiusX="0.75" RadiusY="0.8">
+                            <GradientStop Offset="0" Color="#22000000" />
+                            <GradientStop Offset="1" Color="#C8000000" />
+                        </RadialGradientBrush>
+                    </Path.Fill>
+                    <Path.Stroke>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0.4,1">
+                            <GradientStop Offset="0" Color="#F0D590" />
+                            <GradientStop Offset="0.5" Color="#A97F3C" />
+                            <GradientStop Offset="1" Color="#5E421C" />
+                        </LinearGradientBrush>
+                    </Path.Stroke>
+                </Path>
+                <Viewbox Width="50" Height="50" Margin="0,0,0,8">
+                    <TextBlock Text="{Binding Symbol}" Foreground="#FFF6E3" FontWeight="Bold" />
+                </Viewbox>
+            </Grid>
+        </Viewbox>
+    </Grid>
+</UserControl>

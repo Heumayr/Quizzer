@@ -111,6 +111,7 @@ export class KartoffelModul {
         this.warte(false);
         this.nummer = artInfo?.isHolder ? (artInfo?.statementNumber ?? 0) : 0;
         this.halter.textContent = halterText(artInfo);
+        this.inhalt.dataset.haelt = artInfo?.isHolder ? "ja" : "nein";
         this.ziele.innerHTML = "";
         this.zielTasten = [];
         this.tasten.hidden = true;
@@ -206,6 +207,7 @@ export class KartoffelModul {
 
     halte() {
         this.senden = null;
+        this.inhalt.dataset.haelt = "nein";
         this.nummer = 0;
         this.warte(false);
         this.tasten.hidden = true;

@@ -1,7 +1,10 @@
 ﻿using Quizzer.DataModels;
+using Quizzer.DataModels.Themes;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -21,7 +24,8 @@ namespace Quizzer.Views.StaticRessources
         /// Auslieferungsstand zurueck statt auf Schwarz.
         /// </para>
         /// </summary>
-        internal static Brush CreateImageBrushOrFallback(string? path, Stretch stretch, Brush fallback)
+        [return: NotNullIfNotNull(nameof(fallback))]
+        internal static Brush? CreateImageBrushOrFallback(string? path, Stretch stretch, Brush? fallback)
         {
             if (string.IsNullOrWhiteSpace(path))
                 return fallback;
@@ -116,6 +120,10 @@ namespace Quizzer.Views.StaticRessources
 
         public static readonly Brush PlayerCardWinnerImageBrush =
             CreateImageBrushOrFallback(Settings.PlayerCardBackgroundWinnerImagePath, Stretch.Fill, Ersatz.SpielerkarteSieger);
+
+        /// <summary>Die Wappen je Teamfarbe; <c>null</c>, wo keines liegt - dann zeichnet <c>UcTeamWappen</c> sein Schild.</summary>
+        public static readonly IReadOnlyList<Brush?> TeamCrestBrushes =
+            ThemeAssets.Teamwappen.Select(t => CreateImageBrushOrFallback(Settings.ResolveGrundtextur(t.Dateiname), Stretch.Uniform, null)).ToList();
 
         public static readonly Brush PlayGroundBackGround =
             CreateImageBrushOrBlack(Settings.BackgroundImagePath, Stretch.UniformToFill);

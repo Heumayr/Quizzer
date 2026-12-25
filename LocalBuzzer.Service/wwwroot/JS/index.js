@@ -7,6 +7,7 @@ import { KeySelectLayout } from "./layouts/keySelectLayout.js";
 import { InputLayout } from "./layouts/inputLayout.js";
 import { MinigameLayout } from "./minispiele/rahmen.js";
 import { zeigeTeam } from "./team.js";
+import { setzeStil, setzeStimmung, stimmungFuer } from "./bewegung.js";
 import { wachHalten } from "./wachbleiben.js";
 
 const WAITING_FOR_HOST = "Verbunden – warte auf den Spielleiter";
@@ -30,6 +31,7 @@ const state = {
 };
 
 const layoutManager = new LayoutManager(state);
+let ersterStand = true;
 
 function buildContext() {
     return {
@@ -105,10 +107,19 @@ function applyServerState(serverState) {
     dom.name.textContent = state.playerName || "—";
     dom.status.textContent = buildStatusText();
     zeigeTeam(dom.team, serverState.team ?? null);
+    setzeStil(serverState.animationScheme);
+    setzeStimmung(stimmungFuer({
+        winner: state.winner,
+        playerName: state.playerName,
+        gesperrt: state.currentLayoutLocked || state.allLocked || state.excluded,
+        spielt: state.currentLayout !== Layouts.None
+    }));
 
     const context = buildContext();
 
-    if (previousLayout !== state.currentLayout) {
+    // Auch der erste Stand baut auf: ohne Frage bliebe die Seite sonst leer statt "Warten auf die nächste Frage" zu zeigen.
+    if (ersterStand || previousLayout !== state.currentLayout) {
+        ersterStand = false;
         layoutManager.switchTo(state.currentLayout, context);
     } else {
         layoutManager.update(context);

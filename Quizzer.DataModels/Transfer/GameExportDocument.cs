@@ -254,6 +254,9 @@ namespace Quizzer.DataModels.Transfer
             public string CellTextColor { get; set; } = string.Empty;
             public string HeaderTextColor { get; set; } = string.Empty;
 
+            /// <summary>Fehlt in älteren Bündeln - dann gilt der Auslieferungsstand.</summary>
+            public AnimationScheme AnimationScheme { get; set; }
+
             /// <summary>
             /// Je eigene Textur: der Dateiname im Design (etwa <c>CellBackground.png</c>) und der
             /// Schlüssel in <see cref="Medien"/>.

@@ -1,3 +1,5 @@
+import { welle } from "../bewegung.js";
+
 // Minispiel Tippsprint (M35 C1): nach dem Countdown so oft tippen wie moeglich, bis die Zeit um ist.
 // Gezaehlt wird HIER; etwa alle 0,5 s geht der Zwischenstand an den Server (Rennen am Beamer), am
 // Schluss der Endstand. Ueber der Grenze des Servers zaehlt das Telefon gar nicht erst - sonst
@@ -82,7 +84,11 @@ export class TippsprintModul {
 
     onPointerDown(e) {
         if (e?.button > 0) return;
+
+        const vorher = this.tipps;
         this.tippe();
+        // Nur ein gezaehlter Tipp schlaegt eine Welle - so sieht man, wenn man ueber der Grenze tippt.
+        if (this.tipps > vorher) welle(e);
     }
 
     tippe() {

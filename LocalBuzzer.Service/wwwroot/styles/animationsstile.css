@@ -1,0 +1,474 @@
+/* Die Animationsstile der Designs (Nutzerwunsch 2026-12-24: "das animationsschema muss zum design passen").
+   Gewaehlt im Design-Fenster am PC, gesetzt von setzeStil in JS/bewegung.js als data-stil an html. "party" ist der
+   Auslieferungsstand und steht in bewegung.css; hier steht je Stil nur, was abweicht: die Namen der Bewegungen, Farben
+   und Flaechen. Die Schrift bleibt ueberall bei mindestens 4,5:1. */
+
+/* ==================== Dark Fantasy: Glut, Stein und Schatten - langsam und schwer ==================== */
+html[data-stil="fantasy"] {
+    --bg: #0c0807;
+    --panel: rgba(255, 190, 130, 0.05);
+    --primary: #8f2a0c;
+    --secondary: #2a1c17;
+    --disabled: #241a17;
+    --border-soft: rgba(255, 150, 70, 0.28);
+    --border-input: rgba(255, 150, 70, 0.35);
+    --auftritt-layout: aus-dem-schatten;
+    --auftritt-layout-dauer: 0.6s;
+    --auftritt-taste: stein-hebt-sich;
+    --auftritt-taste-dauer: 0.5s;
+    --auftritt-kurve: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --gewaehlt: rune-entflammt;
+    --gewinner: flamme-lodert;
+    --gewinner-dauer: 0.9s;
+    --verloren: verglimmen;
+    --warten: rune-atmet;
+    --warten-dauer: 4.5s;
+}
+
+    html[data-stil="fantasy"] body {
+        font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+        --licht-a: #7a1f08;
+        --licht-b: #3b0a12;
+    }
+
+        html[data-stil="fantasy"] body[data-stimmung="bereit"] {
+            --licht-a: #c2410c;
+            --licht-b: #7a1f08;
+        }
+
+        html[data-stil="fantasy"] body[data-stimmung="dran"] {
+            --licht-a: #ff8c1a;
+            --licht-b: #c1121f;
+        }
+
+        html[data-stil="fantasy"] body[data-stimmung="vorbei"] {
+            --licht-a: #2b211e;
+            --licht-b: #1c1416;
+        }
+
+    html[data-stil="fantasy"] button {
+        font-family: inherit;
+    }
+
+    /* Glutfunken steigen im Hintergrund: ein Kachelmuster, das genau um seine Hoehe wandert - die Schleife hat keine Naht. */
+    html[data-stil="fantasy"]::before {
+        content: "";
+        position: fixed;
+        z-index: -1;
+        inset: 0 0 -420px 0;
+        pointer-events: none;
+        opacity: 0.75;
+        background-image:
+            radial-gradient(circle at 40px 60px, #ff9a3c 0 1.6px, transparent 3px),
+            radial-gradient(circle at 190px 150px, #ff6a1a 0 2.2px, transparent 4px),
+            radial-gradient(circle at 110px 270px, #ffc37a 0 1.3px, transparent 2.6px),
+            radial-gradient(circle at 250px 350px, #ff7a1a 0 1.8px, transparent 3.4px);
+        background-size: 300px 420px;
+        animation: glut-steigen 14s linear infinite;
+    }
+
+    html[data-stil="fantasy"] .key-btn,
+    html[data-stil="fantasy"] .memory-verdeckt,
+    html[data-stil="fantasy"] .spielerwahl-taste,
+    html[data-stil="fantasy"] .blitzrunde-falsch,
+    html[data-stil="fantasy"] .kartoffel-falsch {
+        background: linear-gradient(160deg, #3a2821, #1d1310);
+        box-shadow: inset 0 0 0 1px rgba(255, 150, 70, 0.3), inset 0 2px 8px rgba(0, 0, 0, 0.7);
+        color: #f6e3cf;
+    }
+
+        html[data-stil="fantasy"] .key-btn.selected,
+        html[data-stil="fantasy"] .key-btn.selected:disabled {
+            background: radial-gradient(circle at 50% 60%, #b8420f, #5e1706);
+            outline-color: #ffb347;
+            box-shadow: 0 0 26px rgba(255, 110, 30, 0.55);
+        }
+
+    html[data-stil="fantasy"] .commit-btn:not(:disabled) {
+        background: linear-gradient(180deg, #96400f, #6b2207);
+        box-shadow: 0 0 20px rgba(255, 110, 30, 0.35);
+    }
+
+    html[data-stil="fantasy"] .layout-empty::before {
+        border-radius: 50%;
+        color: #ffb347;
+        background: radial-gradient(circle, #4a1808 0%, #160c09 70%);
+        box-shadow: inset 0 0 0 3px #a14a16, 0 0 44px rgba(255, 110, 30, 0.45);
+    }
+
+    html[data-stil="fantasy"] .layout-buzzer .buzz-btn {
+        background: radial-gradient(circle at 50% 50%, #8a2b0a 0%, #3b1409 45%, #150c0a 100%);
+        box-shadow: inset 0 0 0 3px #8a4216, inset 0 0 60px rgba(0, 0, 0, 0.8), 0 0 34px rgba(255, 100, 20, 0.35);
+        color: #ffe2bd;
+    }
+
+        html[data-stil="fantasy"] .layout-buzzer .buzz-btn[data-zustand="bereit"] {
+            text-shadow: 0 0 26px #ff6a1a, 0 0 6px #ffb347;
+        }
+
+            /* Statt Wellen nach aussen: zwei Runenkreise, die gegeneinander drehen. */
+            html[data-stil="fantasy"] .layout-buzzer .buzz-btn[data-zustand="bereit"]::before,
+            html[data-stil="fantasy"] .layout-buzzer .buzz-btn[data-zustand="bereit"]::after {
+                width: 84vmin;
+                height: 84vmin;
+                margin: -42vmin 0 0 -42vmin;
+                border: 4px dashed #ff8c3a;
+                opacity: 0.75;
+                animation: rad-drehen 26s linear infinite;
+            }
+
+            html[data-stil="fantasy"] .layout-buzzer .buzz-btn[data-zustand="bereit"]::after {
+                width: 70vmin;
+                height: 70vmin;
+                margin: -35vmin 0 0 -35vmin;
+                border: 9px double #a14a16;
+                border-top-color: #ffb347;
+                border-bottom-color: #ffb347;
+                animation: rad-drehen 15s linear infinite reverse;
+            }
+
+        html[data-stil="fantasy"] .layout-buzzer .buzz-btn[data-zustand="gesperrt"]:disabled,
+        html[data-stil="fantasy"] .layout-buzzer .buzz-btn[data-zustand="vorbei"]:disabled {
+            background: radial-gradient(circle, #241815, #120c0b);
+            box-shadow: inset 0 0 0 2px #3d2a22;
+            opacity: 0.85;
+        }
+
+        html[data-stil="fantasy"] .layout-buzzer .buzz-btn[data-zustand="dran"],
+        html[data-stil="fantasy"] .layout-buzzer .buzz-btn[data-zustand="dran"]:disabled {
+            color: #1a0700;
+            background: radial-gradient(circle at 50% 70%, #ffe3a3 0%, #ff9d2e 45%, #d9480f 100%);
+            box-shadow: 0 0 70px rgba(255, 120, 20, 0.8);
+        }
+
+    html[data-stil="fantasy"] .effekt-welle {
+        border-color: #ff8c3a;
+        background: radial-gradient(circle, rgba(255, 180, 80, 0.55), rgba(255, 80, 10, 0.12) 70%);
+    }
+
+    html[data-stil="fantasy"] .effekt-konfetti {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        box-shadow: 0 0 12px 3px currentColor;
+    }
+
+    html[data-stil="fantasy"] .effekt-zahl {
+        color: #ffe2bd;
+        text-shadow: 0 0 18px #ff8c3a, 0 0 60px #ff4d0a;
+    }
+
+@keyframes glut-steigen {
+    to { transform: translateY(-420px); }
+}
+
+@keyframes aus-dem-schatten {
+    from { opacity: 0; transform: scale(1.08); }
+    to   { opacity: 1; transform: none; }
+}
+
+@keyframes stein-hebt-sich {
+    from { opacity: 0; transform: translateY(40px); }
+    to   { opacity: 1; transform: none; }
+}
+
+@keyframes rune-entflammt {
+    0%   { transform: none; filter: brightness(1); }
+    35%  { transform: scale(1.03); filter: brightness(1.9); }
+    100% { transform: none; filter: brightness(1); }
+}
+
+@keyframes flamme-lodert {
+    0%   { transform: scale(0.94); filter: brightness(0.3); }
+    45%  { transform: scale(1.02); filter: brightness(1.35); }
+    65%  { filter: brightness(0.9); }
+    100% { transform: none; filter: brightness(1); }
+}
+
+@keyframes verglimmen {
+    from { filter: brightness(2.2); }
+    to   { filter: brightness(1); }
+}
+
+@keyframes rune-atmet {
+    0%, 100% { transform: scale(0.95); opacity: 0.75; }
+    50%      { transform: scale(1.05); opacity: 1; }
+}
+
+/* ==================== Neon: Leuchtroehren auf Schwarz - schnell, mit Bildstoerung ==================== */
+html[data-stil="neon"] {
+    --bg: #05060d;
+    --panel: rgba(0, 240, 255, 0.05);
+    --primary: #0b5f80;
+    --secondary: #0c1022;
+    --disabled: #11152a;
+    --border-soft: rgba(0, 240, 255, 0.35);
+    --border-input: rgba(0, 240, 255, 0.45);
+    --radius-sm: 3px;
+    --radius-md: 4px;
+    --radius-lg: 5px;
+    --radius-xl: 6px;
+    --auftritt-layout: einschalten;
+    --auftritt-layout-dauer: 0.32s;
+    --auftritt-taste: stoerung;
+    --auftritt-taste-dauer: 0.24s;
+    --auftritt-kurve: linear;
+    --gewaehlt: aufblitzen;
+    --gewinner: flackern;
+    --verloren: stoerung;
+    --warten: flackern;
+    --warten-dauer: 3.2s;
+}
+
+    html[data-stil="neon"] body {
+        --licht-a: #0891b2;
+        --licht-b: #a21caf;
+    }
+
+        html[data-stil="neon"] body[data-stimmung="bereit"] {
+            --licht-a: #00c8ff;
+            --licht-b: #65a30d;
+        }
+
+        html[data-stil="neon"] body[data-stimmung="dran"] {
+            --licht-a: #ff2bd6;
+            --licht-b: #00f0ff;
+        }
+
+    html[data-stil="neon"]::before {
+        content: "";
+        position: fixed;
+        z-index: -1;
+        inset: 0;
+        pointer-events: none;
+        background-image:
+            linear-gradient(rgba(0, 240, 255, 0.1) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(0, 240, 255, 0.1) 1px, transparent 1px);
+        background-size: 34px 34px;
+    }
+
+    html[data-stil="neon"] .key-btn,
+    html[data-stil="neon"] .memory-verdeckt {
+        box-shadow: inset 0 0 0 2px #00b8d4, 0 0 14px rgba(0, 240, 255, 0.25);
+        color: #d9fbff;
+    }
+
+        html[data-stil="neon"] .key-btn.selected,
+        html[data-stil="neon"] .key-btn.selected:disabled {
+            background: #7a0f68;
+            outline-color: #ff2bd6;
+            box-shadow: 0 0 28px rgba(255, 43, 214, 0.7);
+        }
+
+    html[data-stil="neon"] .commit-btn:not(:disabled) {
+        color: #0a1200;
+        background: #b6ff00;
+        box-shadow: 0 0 22px rgba(182, 255, 0, 0.5);
+    }
+
+    html[data-stil="neon"] .layout-empty::before {
+        border-radius: 6px;
+        color: #00f0ff;
+        background: #070a18;
+        box-shadow: inset 0 0 0 3px #00f0ff, 0 0 40px rgba(0, 240, 255, 0.5);
+        text-shadow: 0 0 18px #00f0ff;
+    }
+
+    html[data-stil="neon"] .layout-buzzer .buzz-btn {
+        background: radial-gradient(circle, #0a2036 0%, #060814 75%);
+        box-shadow: inset 0 0 0 4px #00f0ff, inset 0 0 60px rgba(0, 240, 255, 0.25), 0 0 34px rgba(0, 240, 255, 0.45);
+        color: #e6fdff;
+        text-shadow: 0 0 22px #00f0ff;
+    }
+
+        html[data-stil="neon"] .layout-buzzer .buzz-btn[data-zustand="bereit"]::before,
+        html[data-stil="neon"] .layout-buzzer .buzz-btn[data-zustand="bereit"]::after {
+            border-radius: 6px;
+            border-color: #ff2bd6;
+            animation-duration: 1.1s;
+            animation-timing-function: linear;
+        }
+
+        html[data-stil="neon"] .layout-buzzer .buzz-btn[data-zustand="bereit"]::after {
+            border-color: #00f0ff;
+            animation-delay: 0.55s;
+        }
+
+        html[data-stil="neon"] .layout-buzzer .buzz-btn[data-zustand="gesperrt"]:disabled,
+        html[data-stil="neon"] .layout-buzzer .buzz-btn[data-zustand="vorbei"]:disabled {
+            background: #080a14;
+            box-shadow: inset 0 0 0 2px #2a3350;
+            text-shadow: none;
+        }
+
+        html[data-stil="neon"] .layout-buzzer .buzz-btn[data-zustand="dran"],
+        html[data-stil="neon"] .layout-buzzer .buzz-btn[data-zustand="dran"]:disabled {
+            color: #ffffff;
+            text-shadow: 0 0 12px #ff2bd6, 0 0 40px #ff2bd6;
+            background: radial-gradient(circle, #5b0d4f 0%, #14041a 80%);
+            box-shadow: inset 0 0 0 5px #ff2bd6, 0 0 70px rgba(255, 43, 214, 0.8);
+        }
+
+    html[data-stil="neon"] .effekt-welle {
+        border-radius: 6px;
+        border-color: #00f0ff;
+        background: rgba(255, 43, 214, 0.16);
+    }
+
+    html[data-stil="neon"] .effekt-konfetti {
+        width: 26px;
+        height: 4px;
+        border-radius: 0;
+        transform-origin: left center;
+        box-shadow: 0 0 10px currentColor;
+    }
+
+    html[data-stil="neon"] .effekt-zahl {
+        text-shadow: 5px 0 0 rgba(255, 43, 214, 0.8), -5px 0 0 rgba(0, 240, 255, 0.8), 0 0 50px #00f0ff;
+    }
+
+@keyframes einschalten {
+    0%   { opacity: 0; transform: scale(1, 0.01); }
+    45%  { opacity: 1; transform: scale(1, 0.02); }
+    100% { opacity: 1; transform: none; }
+}
+
+@keyframes stoerung {
+    0%   { opacity: 0; transform: translateX(-16px) skewX(12deg); }
+    30%  { opacity: 1; transform: translateX(10px) skewX(-8deg); }
+    55%  { opacity: 0.4; transform: translateX(-5px); }
+    100% { opacity: 1; transform: none; }
+}
+
+@keyframes aufblitzen {
+    0%   { filter: brightness(3); }
+    100% { filter: brightness(1); }
+}
+
+/* Hoechstens drei Wechsel je Sekunde - schnelleres Flackern kann Anfaelle ausloesen. */
+@keyframes flackern {
+    0%, 60%, 100% { opacity: 1; }
+    30%           { opacity: 0.55; }
+}
+
+/* ==================== Elegant: Gold auf Nachtblau - alles blendet, nichts huepft ==================== */
+html[data-stil="elegant"] {
+    --bg: #0d1220;
+    --panel: rgba(232, 200, 122, 0.06);
+    --primary: #6b5320;
+    --secondary: #1a2236;
+    --disabled: #1a2030;
+    --border-soft: rgba(232, 200, 122, 0.3);
+    --border-input: rgba(232, 200, 122, 0.4);
+    --auftritt-layout: sanft;
+    --auftritt-layout-dauer: 0.5s;
+    --auftritt-taste: sanft;
+    --auftritt-taste-dauer: 0.45s;
+    --auftritt-kurve: ease-out;
+    --gewaehlt: sanft-leuchten;
+    --gewinner: sanft;
+    --gewinner-dauer: 0.9s;
+    --verloren: sanft;
+    --warten: schweben;
+    --warten-dauer: 5s;
+}
+
+    html[data-stil="elegant"] body {
+        --licht-a: #3b3a5c;
+        --licht-b: #5a4720;
+    }
+
+        html[data-stil="elegant"] body[data-stimmung="dran"] {
+            --licht-a: #b88a2e;
+            --licht-b: #6b5320;
+        }
+
+    html[data-stil="elegant"] .key-btn,
+    html[data-stil="elegant"] .memory-verdeckt {
+        box-shadow: inset 0 0 0 1px rgba(232, 200, 122, 0.45);
+        color: #f6edd8;
+    }
+
+        html[data-stil="elegant"] .key-btn.selected {
+            outline-color: #e8c87a;
+        }
+
+    html[data-stil="elegant"] .commit-btn:not(:disabled) {
+        color: #1d1503;
+        background: linear-gradient(180deg, #f0d48c, #cfa64a);
+    }
+
+    html[data-stil="elegant"] .layout-empty::before {
+        border-radius: 50%;
+        font-weight: 400;
+        color: #e8c87a;
+        background: #131a2c;
+        box-shadow: inset 0 0 0 1px #e8c87a;
+    }
+
+    html[data-stil="elegant"] .layout-buzzer .buzz-btn {
+        font-weight: 600;
+        color: #f3dca6;
+        background: radial-gradient(circle at 50% 35%, #263250 0%, #131a2c 80%);
+        box-shadow: inset 0 0 0 2px #c9a24b, inset 0 0 0 9px #131a2c, inset 0 0 0 10px rgba(232, 200, 122, 0.45);
+    }
+
+        html[data-stil="elegant"] .layout-buzzer .buzz-btn[data-zustand="bereit"] {
+            letter-spacing: 0.12em;
+            text-shadow: none;
+            font-size: clamp(56px, 18vw, 120px);
+        }
+
+            html[data-stil="elegant"] .layout-buzzer .buzz-btn[data-zustand="bereit"]::before,
+            html[data-stil="elegant"] .layout-buzzer .buzz-btn[data-zustand="bereit"]::after {
+                border: 1px solid #e8c87a;
+                animation-duration: 5s;
+            }
+
+            html[data-stil="elegant"] .layout-buzzer .buzz-btn[data-zustand="bereit"]::after {
+                animation-delay: 2.5s;
+            }
+
+        html[data-stil="elegant"] .layout-buzzer .buzz-btn[data-zustand="dran"],
+        html[data-stil="elegant"] .layout-buzzer .buzz-btn[data-zustand="dran"]:disabled {
+            color: #1d1503;
+            background: linear-gradient(160deg, #f8e6b4 0%, #dcb65c 60%, #b88a2e 100%);
+            box-shadow: none;
+        }
+
+    html[data-stil="elegant"] .effekt-welle {
+        border: 1px solid #e8c87a;
+        background: rgba(232, 200, 122, 0.12);
+    }
+
+    html[data-stil="elegant"] .effekt-konfetti {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        box-shadow: 0 0 8px currentColor;
+    }
+
+    html[data-stil="elegant"] .effekt-zahl {
+        font-weight: 300;
+        color: #f3dca6;
+    }
+
+    /* Die Kartoffel zappelt hier nicht, das passte nicht zum Rest - der Satz sagt, wer sie haelt. */
+    html[data-stil="elegant"] .kartoffel-inhalt[data-haelt="ja"] .kartoffel-halter {
+        animation: schweben 3s ease-in-out infinite;
+    }
+
+@keyframes sanft {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: none; }
+}
+
+@keyframes sanft-leuchten {
+    from { filter: brightness(1.5); }
+    to   { filter: brightness(1); }
+}
+
+@keyframes schweben {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-7px); }
+}
