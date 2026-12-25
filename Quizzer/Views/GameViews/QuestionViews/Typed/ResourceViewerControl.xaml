@@ -62,7 +62,18 @@
                     <!-- Was hier spielt, solange kein Videobild steht: Note oder Filmrolle, darunter die Pegel. Ohne diese Karte
                          war ein Tonschritt am Beamer eine leere Flaeche. -->
                     <Viewbox x:Name="MedienKarte" Stretch="Uniform" StretchDirection="DownOnly">
-                        <Border Style="{StaticResource BeamerKarte}" Width="520" Height="400" Padding="32">
+                        <Border Width="560" Padding="32">
+                            <!-- Ein eigenes Bild fuer Ton (Audio-Platzhalter) bekommt mehr Platz als die Note. -->
+                            <Border.Style>
+                                <Style TargetType="Border" BasedOn="{StaticResource BeamerKarte}">
+                                    <Setter Property="Height" Value="400" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Visibility, ElementName=AudioPlaceholder}" Value="Visible">
+                                            <Setter Property="Height" Value="640" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
                             <DockPanel>
                                 <local:Pegelanzeige x:Name="Pegel" DockPanel.Dock="Bottom" Height="90" Margin="60,24,60,0" />
 
