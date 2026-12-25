@@ -51,7 +51,7 @@ namespace Quizzer.Client
                     state.Rejections.Remove(key);
                 }
 
-                // Ohne DataEpoch: nach einem Zuruecksetzen bliebe sonst Offenes von vorher sendbar (M64).
+                // Ohne DataEpoch: nach einem Zuruecksetzen bliebe sonst Offenes von vorher sendbar (M70).
                 state.Manifest = plan.Manifest;
                 state.LastPullAt = DateTimeOffset.UtcNow;
                 stateStore.Save(state);

@@ -24,7 +24,7 @@ namespace Quizzer.Server.Sync
     {
         public sealed class PushFailedException(string message, Exception inner) : Exception(message, inner);
 
-        /// <summary>Der Client baut auf einem Stand von vor dem Zuruecksetzen auf (M64).</summary>
+        /// <summary>Der Client baut auf einem Stand von vor dem Zuruecksetzen auf (M70).</summary>
         public sealed class DataResetException(bool clientTooOld) : Exception(clientTooOld ? ProgramTooOld : DataReset)
         {
             public bool ClientTooOld { get; } = clientTooOld;

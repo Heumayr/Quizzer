@@ -85,7 +85,7 @@ namespace Quizzer.DataModels.Transfer.Server
         /// <summary>Admin ohne eingerichtete Zwei-Faktor-Anmeldung: erst einrichten (403).</summary>
         public const string TotpSetupRequired = "totp_setup_required";
 
-        /// <summary>Der Server wurde zurueckgesetzt, der Push beruht auf dem alten Datenstand (410, M64).</summary>
+        /// <summary>Der Server wurde zurueckgesetzt, der Push beruht auf dem alten Datenstand (410, M70).</summary>
         public const string DataReset = "data_reset";
     }
 
@@ -100,7 +100,7 @@ namespace Quizzer.DataModels.Transfer.Server
     public sealed record TotpDisableRequest(string Password, string Code);
 
     /// <summary>
-    /// Alle Daten des Servers loeschen (M64), nur fuer den Admin und nur mit Kennwort und frischem Code.
+    /// Alle Daten des Servers loeschen (M70), nur fuer den Admin und nur mit Kennwort und frischem Code.
     /// <see cref="RemoveOtherAccounts"/>: auch alle Konten ausser dem eigenen.
     /// </summary>
     public sealed record ResetDataRequest(string Password, string Code, bool RemoveOtherAccounts);

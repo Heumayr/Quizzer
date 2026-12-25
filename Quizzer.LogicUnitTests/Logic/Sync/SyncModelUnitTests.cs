@@ -20,7 +20,7 @@ namespace Quizzer.LogicUnitTests.Logic.Sync
             [typeof(Account)] = "Konten verwaltet der Server selbst",
             [typeof(RefreshToken)] = "Anmeldung, gehört in keine Antwort",
             [typeof(AccountRecoveryCode)] = "Anmeldung, gehört in keine Antwort",
-            [typeof(ServerDataState)] = "Datenstand des Servers, reist als Feld im Snapshot (M64)",
+            [typeof(ServerDataState)] = "Datenstand des Servers, reist als Feld im Snapshot (M70)",
         };
 
         private static IEnumerable<Microsoft.EntityFrameworkCore.Metadata.IEntityType> Tabellen()

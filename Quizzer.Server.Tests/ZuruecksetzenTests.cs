@@ -13,7 +13,7 @@ using System.Net.Http.Json;
 namespace Quizzer.Server.Tests
 {
     /// <summary>
-    /// „Alle Daten löschen" (M64): nur der Admin, nur mit Kennwort und frischem Code - und was weg ist, kommt über den
+    /// „Alle Daten löschen" (M70): nur der Admin, nur mit Kennwort und frischem Code - und was weg ist, kommt über den
     /// Abgleich eines anderen Rechners nicht zurück.
     /// </summary>
     [TestClass]
@@ -209,7 +209,7 @@ namespace Quizzer.Server.Tests
             Assert.IsFalse(await context.Games.AnyAsync(g => g.Id == set.Game.Id));
         }
 
-        /// <summary>Ein WPF von vor M64 nennt keinen Datenstand: vor dem Zuruecksetzen wie immer, danach „bitte aktualisieren".</summary>
+        /// <summary>Ein WPF von vor M70 nennt keinen Datenstand: vor dem Zuruecksetzen wie immer, danach „bitte aktualisieren".</summary>
         [TestMethod]
         public async Task AnOlderProgramIsToldToUpdateOnlyAfterAReset()
         {

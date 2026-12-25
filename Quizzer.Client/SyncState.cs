@@ -13,7 +13,7 @@ namespace Quizzer.Client
     {
         public Guid AccountId { get; set; }
 
-        /// <summary>Der Datenstand des Servers beim letzten Abholen (M64); leer, solange er nie zurueckgesetzt wurde.</summary>
+        /// <summary>Der Datenstand des Servers beim letzten Abholen (M70); leer, solange er nie zurueckgesetzt wurde.</summary>
         public string DataEpoch { get; set; } = string.Empty;
 
         public DateTimeOffset? LastPullAt { get; set; }

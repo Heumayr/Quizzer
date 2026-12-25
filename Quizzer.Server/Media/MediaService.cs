@@ -95,7 +95,7 @@ namespace Quizzer.Server.Media
             return result;
         }
 
-        /// <summary>Loescht Mediendateien, auf die keine Zeile mehr zeigt (M64). Ordner mit Punkt und das WPF-Paket sind keine Medienpfade.</summary>
+        /// <summary>Loescht Mediendateien, auf die keine Zeile mehr zeigt (M70). Ordner mit Punkt und das WPF-Paket sind keine Medienpfade.</summary>
         public async Task<int> DeleteUnusedAsync(CurrentAccount admin, CancellationToken ct)
         {
             if (!Directory.Exists(Root))
