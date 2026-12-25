@@ -236,7 +236,7 @@ namespace Quizzer.Views.QuestionTypes
             Revalidate();
 
             // Ein KI-Entwurf bleibt „ungespeichert", eine leere naechste Frage hat noch nichts zu verlieren.
-            if (!ausKi)
+            if (entwurf == null)
                 Aenderung.MarkSaved();
 
             NaechsteGeladen?.Invoke(this, EventArgs.Empty);

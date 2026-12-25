@@ -71,6 +71,9 @@ namespace Quizzer.UnitTests.Views
             typeof(Quizzer.Views.HelperViewModels.PromptView),
             typeof(Quizzer.Server.KiEinstellungenView),
             typeof(Quizzer.Views.QuestionTypes.KiEntwurfView),
+            typeof(Quizzer.Views.Spielaufbau.KiLueckenView),
+            typeof(Quizzer.Views.Spielaufbau.NewGameWizardView),
+            typeof(Quizzer.Views.Spielaufbau.DuplicateGameView),
         ];
 
         private static IEnumerable<DependencyObject> Alle(DependencyObject wurzel)

@@ -10,7 +10,7 @@
         xmlns:aufbau="clr-namespace:Quizzer.Views.Spielaufbau"
         xmlns:helper="clr-namespace:Quizzer.Views.HelperViewModels"
         mc:Ignorable="d"
-        Title="Spiel bearbeiten" Height="450" Width="800">
+        Title="Spiel bearbeiten" Height="760" Width="1200">
     <base:WindowBase.DataContext>
         <local:EditGameViewModel />
     </base:WindowBase.DataContext>
@@ -44,7 +44,9 @@
                     ToolTip="Gibt einen laufenden Abend wieder zum Ändern frei. Vorsicht: der Punktestand hängt am Aufbau." Command="{Binding SetToBuildingModeCommand}" />
         </StackPanel>
 
-        <StackPanel IsEnabled="{Binding IsBuilding}" Grid.Column="1">
+        <!-- Rollbar: auf einem kleinen Bildschirm sind die Einstellungen hoeher als das Fenster. -->
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel IsEnabled="{Binding IsBuilding}">
             <StackPanel Orientation="Horizontal" Margin="5">
                 <Label MinWidth="210" Content="Beim Start zurücksetzen:" VerticalAlignment="Center" />
                 <CheckBox VerticalContentAlignment="Center" IsChecked="{Binding Restart}" MinWidth="200" Margin="5,0,0,0" />
@@ -282,6 +284,7 @@
                 </TextBox>
             </StackPanel>
         </StackPanel>
+        </ScrollViewer>
         <!-- M51, Nummer 4: was vor dem Abend noch fehlt. Unter dem Spielfeld, damit beides zugleich zu sehen ist. -->
         <DockPanel Grid.Column="2">
         <aufbau:UcPruefliste DockPanel.Dock="Bottom" DataContext="{Binding Pruefliste}" Margin="5,0,5,5" />

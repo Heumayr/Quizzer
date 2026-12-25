@@ -7,7 +7,7 @@ namespace Quizzer.Views.QuestionTypes
     {
         private Frageaenderung Aenderung => field ??= new Frageaenderung(
             () => Question == null ? null : Zeileneditor?.Vorschau(Question) ?? Question,
-            () => warteschlange.Count);
+            () => Ki.Wartend);
 
         public bool HasUnsavedChanges => Aenderung.HasChanges;
 
