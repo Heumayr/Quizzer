@@ -177,6 +177,22 @@ namespace Quizzer.LogicUnitTests.DataModels
             Assert.IsFalse(UserSettings.Load().Animationen, "Das Abschalten wurde nicht gemerkt.");
         }
 
+        /// <summary>M65: eine ältere Datei kennt den Zoom nicht - dann gilt Originalgröße. Das Merken lässt den Rest stehen.</summary>
+        [TestMethod]
+        public void TheZoomIsOriginalSizeInAnOlderFileAndIsRememberedAlone()
+        {
+            Directory.CreateDirectory(UserSettings.Folder);
+            File.WriteAllText(UserSettings.FilePath, "{\"FilePathQuizzer\":\"D:\\\\Quiz\",\"MsSqlConString\":null}");
+
+            Assert.AreEqual(1, UserSettings.Load().Zoom);
+
+            UserSettings.SaveZoom(1.5);
+            UserSettings.SaveToene(false);
+
+            Assert.AreEqual(1.5, UserSettings.Load().Zoom);
+            Assert.AreEqual(@"D:\Quiz", UserSettings.Load().FilePathQuizzer);
+        }
+
         /// <summary>V5: Töne sind in einer älteren Datei an, und das Abschalten lässt den Rest stehen.</summary>
         [TestMethod]
         public void TonesAreOnInAnOlderFileAndSwitchOffAlone()

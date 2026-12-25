@@ -1,4 +1,5 @@
-﻿using Quizzer.Views.Base;
+﻿using Quizzer.Base.Zoom;
+using Quizzer.Views.Base;
 using System;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -156,6 +157,23 @@ namespace Quizzer.Base
         /// </summary>
         public virtual bool CloseOnEscape => true;
 
+        /// <summary>Ob das Fenster mitzoomt (M65). Die Fenster des laufenden Spiels tun es nicht.</summary>
+        public virtual bool Zoombar => true;
+
+        private Fensterzoom? zoom;
+
+        protected override void OnInitialized(EventArgs e)
+        {
+            base.OnInitialized(e);
+            zoom ??= Fensterzoom.Anschliessen(this);
+        }
+
+        public override void OnApplyTemplate()
+        {
+            base.OnApplyTemplate();
+            zoom?.WendeAn();
+        }
+
         private void DefaultKeyDown(object? sender, KeyEventArgs e)
         {
             if (e.Key == Key.Escape && CloseOnEscape)
@@ -225,6 +243,8 @@ namespace Quizzer.Base
             return false;
         }
 
+        private const int WM_GETMINMAXINFO = 0x0024;
+
         protected override void OnSourceInitialized(EventArgs e)
         {
             base.OnSourceInitialized(e);
@@ -245,38 +265,11 @@ namespace Quizzer.Base
         {
             if (msg == WM_GETMINMAXINFO && FullscreenOverTaskbar)
             {
-                ApplyFullscreenMaxBounds(hwnd, lParam);
+                Bildschirm.MaximiereUeberTaskleiste(hwnd, lParam);
                 handled = true;
             }
 
             return IntPtr.Zero;
-        }
-
-        private static void ApplyFullscreenMaxBounds(IntPtr hwnd, IntPtr lParam)
-        {
-            var mmi = Marshal.PtrToStructure<MINMAXINFO>(lParam);
-
-            IntPtr monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
-            if (monitor != IntPtr.Zero)
-            {
-                var monitorInfo = new MONITORINFO();
-                monitorInfo.cbSize = Marshal.SizeOf<MONITORINFO>();
-
-                if (GetMonitorInfo(monitor, ref monitorInfo))
-                {
-                    RECT rcMonitor = monitorInfo.rcMonitor;
-
-                    // use full monitor area, not work area -> covers taskbar
-                    mmi.ptMaxPosition.x = 0;
-                    mmi.ptMaxPosition.y = 0;
-                    mmi.ptMaxSize.x = rcMonitor.right - rcMonitor.left;
-                    mmi.ptMaxSize.y = rcMonitor.bottom - rcMonitor.top;
-                    mmi.ptMaxTrackSize.x = mmi.ptMaxSize.x;
-                    mmi.ptMaxTrackSize.y = mmi.ptMaxSize.y;
-                }
-            }
-
-            Marshal.StructureToPtr(mmi, lParam, true);
         }
 
         private void WindowBase_DataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
@@ -361,6 +354,7 @@ namespace Quizzer.Base
 
             if (p.Width > 100) Width = p.Width;
             if (p.Height > 100) Height = p.Height;
+            zoom?.Uebernimm(p.Width, p.Height);
 
             Left = p.Left;
             Top = p.Top;
@@ -384,12 +378,14 @@ namespace Quizzer.Base
             if (bounds.Width < 100 || bounds.Height < 100)
                 return;
 
+            var groesse = zoom?.ZuMerken(bounds.Size) ?? bounds.Size;
+
             PlacementStore.Set(GetKey(), new WindowPlacement
             {
                 Left = bounds.Left,
                 Top = bounds.Top,
-                Width = bounds.Width,
-                Height = bounds.Height,
+                Width = groesse.Width,
+                Height = groesse.Height,
                 WindowState = (int)(WindowState == WindowState.Minimized ? WindowState.Normal : WindowState)
             });
         }
@@ -506,53 +502,5 @@ namespace Quizzer.Base
             int cbAttribute);
 
         #endregion DWM Interop
-
-        #region Fullscreen / Monitor Interop
-
-        private const int WM_GETMINMAXINFO = 0x0024;
-        private const int MONITOR_DEFAULTTONEAREST = 0x00000002;
-
-        [DllImport("user32.dll")]
-        private static extern IntPtr MonitorFromWindow(IntPtr hwnd, int dwFlags);
-
-        [DllImport("user32.dll", CharSet = CharSet.Auto)]
-        private static extern bool GetMonitorInfo(IntPtr hMonitor, ref MONITORINFO lpmi);
-
-        [StructLayout(LayoutKind.Sequential)]
-        private struct POINT
-        {
-            public int x;
-            public int y;
-        }
-
-        [StructLayout(LayoutKind.Sequential)]
-        private struct MINMAXINFO
-        {
-            public POINT ptReserved;
-            public POINT ptMaxSize;
-            public POINT ptMaxPosition;
-            public POINT ptMinTrackSize;
-            public POINT ptMaxTrackSize;
-        }
-
-        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
-        private struct MONITORINFO
-        {
-            public int cbSize;
-            public RECT rcMonitor;
-            public RECT rcWork;
-            public int dwFlags;
-        }
-
-        [StructLayout(LayoutKind.Sequential)]
-        private struct RECT
-        {
-            public int left;
-            public int top;
-            public int right;
-            public int bottom;
-        }
-
-        #endregion Fullscreen / Monitor Interop
     }
 }

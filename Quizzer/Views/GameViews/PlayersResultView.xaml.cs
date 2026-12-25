@@ -18,6 +18,9 @@ namespace Quizzer.Views.GameViews
     /// </summary>
     public partial class PlayersResultView : WindowBase
     {
+        /// <summary>Gehört zum laufenden Spiel und bleibt in Originalgröße (M65).</summary>
+        public override bool Zoombar => false;
+
         public PlayersResultView()
         {
             InitializeComponent();
