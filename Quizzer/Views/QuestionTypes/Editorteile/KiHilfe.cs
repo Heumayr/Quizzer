@@ -8,7 +8,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Input;
 
-namespace Quizzer.Views.QuestionTypes
+namespace Quizzer.Views.QuestionTypes.Editorteile
 {
     /// <summary>
     /// Entwürfe von der KI des Servers (M31, 2026-10-23). Der Dialog liefert Entwürfe, der
@@ -18,10 +18,16 @@ namespace Quizzer.Views.QuestionTypes
     /// Nur für eine neue Frage: eine bestehende zu überschreiben wäre ein stiller Verlust.
     /// </para>
     /// </summary>
-    public partial class EditQuestionViewModel
+    public sealed class KiHilfe : UcViewModelBase
     {
+        private readonly IKiEditor editor;
+
+        internal KiHilfe(IKiEditor editor) => this.editor = editor;
+
+        private QuestionBase? Question => editor.Question;
+
         public Visibility KiVisibility
-            => IstNeu && ServerSession.IsActive && !ServerSession.IsOffline ? Visibility.Visible : Visibility.Collapsed;
+            => editor.IstNeu && ServerSession.IsActive && !ServerSession.IsOffline ? Visibility.Visible : Visibility.Collapsed;
 
         private bool kiPruefungSichtbar;
 
@@ -42,7 +48,7 @@ namespace Quizzer.Views.QuestionTypes
         }
 
         /// <summary>Beim Laden einer Frage: der Haken bleibt sichtbar, auch nachdem er gesetzt wurde.</summary>
-        private void MeldeKiPruefung()
+        internal void MeldeKiPruefung()
         {
             kiPruefungSichtbar = Question?.KiUngeprueft == true;
             OnPropertyChanged(nameof(KiPruefungVisibility));
@@ -81,10 +87,10 @@ namespace Quizzer.Views.QuestionTypes
         /// </summary>
         public ICommand AblenkerCommand => ablenkerCommand ??= new AsyncRelayCommand(async _ =>
         {
-            if (Question == null || Zeileneditor is not { } editor || ServerSession.Api is not { } api)
+            if (Question == null || editor.Zeileneditor is not { } maske || ServerSession.Api is not { } api)
                 return;
 
-            var belegt = editor.Zeilen.Where(z => !string.IsNullOrWhiteSpace(z.Text)).ToList();
+            var belegt = maske.Zeilen.Where(z => !string.IsNullOrWhiteSpace(z.Text)).ToList();
             var richtige = belegt.Where(z => z.IstRichtig).Select(z => z.Text.Trim()).ToList();
             var falsche = belegt.Where(z => !z.IstRichtig).Select(z => z.Text.Trim()).ToList();
 
@@ -111,11 +117,11 @@ namespace Quizzer.Views.QuestionTypes
 
                 foreach (var text in vorschlaege)
                 {
-                    var frei = editor.Zeilen.FirstOrDefault(z => string.IsNullOrWhiteSpace(z.Text));
+                    var frei = maske.Zeilen.FirstOrDefault(z => string.IsNullOrWhiteSpace(z.Text));
                     if (frei == null)
                     {
-                        editor.AddRowCommand.Execute(null);
-                        frei = editor.Zeilen[^1];
+                        maske.AddRowCommand.Execute(null);
+                        frei = maske.Zeilen[^1];
                     }
 
                     frei.Text = text;
@@ -126,7 +132,7 @@ namespace Quizzer.Views.QuestionTypes
                 Question.KiUngeprueft = true;
                 MeldeKiPruefung();
                 KiHinweis = $"{vorschlaege.Count} falsche Antwort(en) von der KI ergänzt - bitte prüfen, dass keine davon doch stimmt. Heute noch {antwort.VerbleibendHeute} Aufrufe.";
-                Revalidate();
+                editor.Revalidate();
             }
             catch (Exception e) when (e is Client.ApiException or Client.ServerUnreachableException)
             {
@@ -141,7 +147,7 @@ namespace Quizzer.Views.QuestionTypes
         /// <summary>Die Anfrage für Ablenker - eigene Methode, damit sie ohne Server prüfbar ist.</summary>
         internal static KiEntwurfAnfrage AblenkerAnfrage(string fragetext, IReadOnlyList<string> richtige, IReadOnlyList<string> falsche, int anzahl) => new()
         {
-            Thema = Kuerze(fragetext, 200),
+            Thema = Bezeichnung.AusFragetext(fragetext, 200),
             Typ = DataModels.Enumerations.QuestionType.MultipleChoice,
             Anzahl = 1,
             Text = $"Frage: {fragetext}\nRichtige Antwort(en): {string.Join("; ", richtige)}"
@@ -163,18 +169,39 @@ namespace Quizzer.Views.QuestionTypes
                 .ToList();
         }
 
+        /// <summary>KI-Entwürfe, die nach der aktuellen Frage drankommen.</summary>
+        private readonly Queue<QuestionBase> warteschlange = new();
+
+        internal int Wartend => warteschlange.Count;
+
+        /// <summary>Der nächste wartende Entwurf; <c>null</c> ohne.</summary>
+        internal QuestionBase? Naechster() => warteschlange.TryDequeue(out var frage) ? frage : null;
+
+        /// <summary>Der Kopf nach „Speichern und nächste" - bei einem Entwurf mit der Bitte zu prüfen, sonst leer.</summary>
+        internal void MeldeNaechste(bool ausKi) => KiHinweis = ausKi
+            ? "KI-Entwurf - Fakten bitte prüfen, dann speichern." + (Wartend > 0 ? $" Danach noch {Wartend}." : string.Empty)
+            : string.Empty;
+
+        /// <summary>Eine andere Frage steht im Editor: welche Knöpfe gelten und ob der Haken dasteht.</summary>
+        internal void MeldeFrage()
+        {
+            OnPropertyChanged(nameof(KiVisibility));
+            OnPropertyChanged(nameof(AblenkerVisibility));
+            MeldeKiPruefung();
+        }
+
         private AsyncRelayCommand? kiCommand;
 
         public ICommand KiCommand => kiCommand ??= new AsyncRelayCommand(_ =>
         {
-            if (Question == null || !IstNeu)
+            if (Question == null || !editor.IstNeu)
                 return Task.CompletedTask;
 
-            var fenster = new KiEntwurfView { Owner = Window };
+            var fenster = new KiEntwurfView { Owner = editor.Window };
 
             if (fenster.ViewModel is { } dialog)
             {
-                dialog.Vorgabe(Question.Typ, SelectedCategory, Categories, Question.Difficulty);
+                dialog.Vorgabe(Question.Typ, editor.SelectedCategory, editor.Categories, Question.Difficulty);
                 fenster.ShowDialog();
 
                 if (dialog.Gewaehlt.Count > 0)
@@ -201,7 +228,7 @@ namespace Quizzer.Views.QuestionTypes
             foreach (var entwurf in entwuerfe)
             {
                 var ergebnis = KiEntwurfUebersetzer.Baue(entwurf, kategorie, Bild, DateTime.Today);
-                var name = Kuerze(entwurf.Fragetext, 40);
+                var name = Bezeichnung.AusFragetext(entwurf.Fragetext, 40);
 
                 hinweise.AddRange(ergebnis.Hinweise.Select(h => $"„{name}“: {h}"));
 
@@ -217,21 +244,19 @@ namespace Quizzer.Views.QuestionTypes
 
             warteschlange.Clear();
 
-            if (EineFrage && fragen.Count > 1)
+            if (editor.EineFrage && fragen.Count > 1)
                 hinweise.Insert(0, $"Für die Kachel zählt nur der erste Entwurf - die übrigen {fragen.Count - 1} bitte über die Fragenliste anlegen.");
             else
                 foreach (var frage in fragen.Skip(1))
                     warteschlange.Enqueue(frage);
 
-            Question = fragen[0];
-            LoeseKategorie();
-            Revalidate();
+            editor.ZeigeEntwurf(fragen[0]);
 
             KiHinweis = "KI-Entwurf - Fakten bitte prüfen, dann speichern."
                 + (warteschlange.Count > 0 ? $" Noch {warteschlange.Count} weitere: „Speichern und nächste“." : string.Empty)
                 + (hinweise.Count > 0 ? "\n" + string.Join("\n", hinweise.Take(6)) : string.Empty);
 
-            OnPropertyChanged(nameof(NaechsteText));
+            editor.WarteschlangeGeaendert();
         }
 
         /// <summary>

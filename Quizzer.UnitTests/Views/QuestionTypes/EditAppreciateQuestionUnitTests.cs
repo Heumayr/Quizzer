@@ -29,7 +29,7 @@ namespace Quizzer.UnitTests.Views.QuestionTypes
             var vm = Editor();
 
             Assert.AreEqual(Visibility.Visible, vm.ExpectedValueVisibility);
-            Assert.IsNotNull(vm.Appreciate);
+            Assert.IsNotNull(vm.Schaetzwert.Appreciate);
         }
 
         [TestMethod]
@@ -37,9 +37,9 @@ namespace Quizzer.UnitTests.Views.QuestionTypes
         {
             var vm = Editor();
 
-            Assert.AreEqual(AppreciateValueKind.Number, vm.AppreciateValueKind);
-            Assert.AreEqual(Visibility.Visible, vm.ExpectedNumberVisibility);
-            Assert.AreEqual(Visibility.Collapsed, vm.ExpectedDateVisibility);
+            Assert.AreEqual(AppreciateValueKind.Number, vm.Schaetzwert.AppreciateValueKind);
+            Assert.AreEqual(Visibility.Visible, vm.Schaetzwert.ExpectedNumberVisibility);
+            Assert.AreEqual(Visibility.Collapsed, vm.Schaetzwert.ExpectedDateVisibility);
         }
 
         [TestMethod]
@@ -47,11 +47,11 @@ namespace Quizzer.UnitTests.Views.QuestionTypes
         {
             var vm = Editor();
 
-            vm.AppreciateValueKind = AppreciateValueKind.Date;
+            vm.Schaetzwert.AppreciateValueKind = AppreciateValueKind.Date;
 
-            Assert.IsTrue(vm.ExpectedValueIsDate);
-            Assert.AreEqual(Visibility.Collapsed, vm.ExpectedNumberVisibility);
-            Assert.AreEqual(Visibility.Visible, vm.ExpectedDateVisibility);
+            Assert.IsTrue(vm.Schaetzwert.ExpectedValueIsDate);
+            Assert.AreEqual(Visibility.Collapsed, vm.Schaetzwert.ExpectedNumberVisibility);
+            Assert.AreEqual(Visibility.Visible, vm.Schaetzwert.ExpectedDateVisibility);
         }
 
         [TestMethod]
@@ -59,9 +59,9 @@ namespace Quizzer.UnitTests.Views.QuestionTypes
         {
             var vm = Editor();
 
-            vm.AppreciateValueKind = AppreciateValueKind.Length;
+            vm.Schaetzwert.AppreciateValueKind = AppreciateValueKind.Length;
 
-            var offered = vm.AppreciateUnitsForKind.Select(u => u.Unit).ToArray();
+            var offered = vm.Schaetzwert.AppreciateUnitsForKind.Select(u => u.Unit).ToArray();
 
             CollectionAssert.AreEqual(
                 AppreciateUnits.For(AppreciateValueKind.Length).Select(u => u.Unit).ToArray(),
@@ -92,10 +92,10 @@ namespace Quizzer.UnitTests.Views.QuestionTypes
         {
             var vm = Editor();
 
-            vm.AppreciateValueKind = kind;
+            vm.Schaetzwert.AppreciateValueKind = kind;
 
-            Assert.AreEqual(expected, vm.Appreciate!.Unit);
-            Assert.AreEqual(expected, vm.AppreciateUnitsForKind[0].Unit,
+            Assert.AreEqual(expected, vm.Schaetzwert.Appreciate!.Unit);
+            Assert.AreEqual(expected, vm.Schaetzwert.AppreciateUnitsForKind[0].Unit,
                 "Die Vorauswahl muss der ersten Zeile der Auswahlliste entsprechen.");
         }
 
@@ -107,26 +107,26 @@ namespace Quizzer.UnitTests.Views.QuestionTypes
         public void SwitchingTheKind_DiscardsAHandPickedUnit()
         {
             var vm = Editor();
-            vm.AppreciateValueKind = AppreciateValueKind.Length;
-            vm.AppreciateUnit = AppreciateUnits.Info(AppreciateUnit.Lichtjahr);
-            Assert.AreEqual(AppreciateUnit.Lichtjahr, vm.Appreciate!.Unit);
+            vm.Schaetzwert.AppreciateValueKind = AppreciateValueKind.Length;
+            vm.Schaetzwert.AppreciateUnit = AppreciateUnits.Info(AppreciateUnit.Lichtjahr);
+            Assert.AreEqual(AppreciateUnit.Lichtjahr, vm.Schaetzwert.Appreciate!.Unit);
 
-            vm.AppreciateValueKind = AppreciateValueKind.Mass;
+            vm.Schaetzwert.AppreciateValueKind = AppreciateValueKind.Mass;
 
-            Assert.AreEqual(AppreciateUnit.Kilogramm, vm.Appreciate.Unit);
+            Assert.AreEqual(AppreciateUnit.Kilogramm, vm.Schaetzwert.Appreciate.Unit);
         }
 
         [TestMethod]
         public void SwitchingBackAndForth_LandsOnTheFirstUnitAgain()
         {
             var vm = Editor();
-            vm.AppreciateValueKind = AppreciateValueKind.Length;
-            vm.AppreciateUnit = AppreciateUnits.Info(AppreciateUnit.Zoll);
+            vm.Schaetzwert.AppreciateValueKind = AppreciateValueKind.Length;
+            vm.Schaetzwert.AppreciateUnit = AppreciateUnits.Info(AppreciateUnit.Zoll);
 
-            vm.AppreciateValueKind = AppreciateValueKind.Volume;
-            vm.AppreciateValueKind = AppreciateValueKind.Length;
+            vm.Schaetzwert.AppreciateValueKind = AppreciateValueKind.Volume;
+            vm.Schaetzwert.AppreciateValueKind = AppreciateValueKind.Length;
 
-            Assert.AreEqual(AppreciateUnit.Meter, vm.Appreciate!.Unit,
+            Assert.AreEqual(AppreciateUnit.Meter, vm.Schaetzwert.Appreciate!.Unit,
                 "Zurueck heisst nicht: die zuletzt gewaehlte Einheit wieder herstellen.");
         }
 
@@ -135,19 +135,19 @@ namespace Quizzer.UnitTests.Views.QuestionTypes
         {
             var vm = Editor();
 
-            vm.AppreciateValueKind = AppreciateValueKind.Temperature;
+            vm.Schaetzwert.AppreciateValueKind = AppreciateValueKind.Temperature;
 
             CollectionAssert.AreEqual(
                 new[] { AppreciateUnit.GradCelsius, AppreciateUnit.Kelvin, AppreciateUnit.GradFahrenheit },
-                vm.AppreciateUnitsForKind.Select(u => u.Unit).ToArray());
+                vm.Schaetzwert.AppreciateUnitsForKind.Select(u => u.Unit).ToArray());
         }
 
         [TestMethod]
         public void ADateQuestionWithoutADate_CannotBeSaved()
         {
             var vm = Editor();
-            vm.AppreciateValueKind = AppreciateValueKind.Date;
-            vm.ExpectedDate = null;
+            vm.Schaetzwert.AppreciateValueKind = AppreciateValueKind.Date;
+            vm.Schaetzwert.ExpectedDate = null;
             vm.Revalidate();
 
             Assert.IsFalse(vm.CanSave);
@@ -158,8 +158,8 @@ namespace Quizzer.UnitTests.Views.QuestionTypes
         public void ADateQuestionWithADate_CanBeSaved()
         {
             var vm = Editor();
-            vm.AppreciateValueKind = AppreciateValueKind.Date;
-            vm.ExpectedDate = new DateTime(1969, 7, 20);
+            vm.Schaetzwert.AppreciateValueKind = AppreciateValueKind.Date;
+            vm.Schaetzwert.ExpectedDate = new DateTime(1969, 7, 20);
             vm.Revalidate();
 
             Assert.IsTrue(vm.CanSave,
@@ -170,7 +170,7 @@ namespace Quizzer.UnitTests.Views.QuestionTypes
         public void AnExpectedValueOfZero_IsOnlyAWarning()
         {
             var vm = Editor();
-            vm.ExpectedValue = 0;
+            vm.Schaetzwert.ExpectedValue = 0;
             vm.Revalidate();
 
             Assert.IsTrue(vm.Issues.Any(i => i.Code == QuestionValidator.ExpectedValueMissing
@@ -182,12 +182,12 @@ namespace Quizzer.UnitTests.Views.QuestionTypes
         public void TheHintExplainsWhatThePlayersSeeAndHowItIsScored()
         {
             var vm = Editor();
-            vm.AppreciateValueKind = AppreciateValueKind.Length;
-            vm.AppreciateUnit = AppreciateUnits.Info(AppreciateUnit.Meter);
-            vm.ExpectedValue = 3798;
+            vm.Schaetzwert.AppreciateValueKind = AppreciateValueKind.Length;
+            vm.Schaetzwert.AppreciateUnit = AppreciateUnits.Info(AppreciateUnit.Meter);
+            vm.Schaetzwert.ExpectedValue = 3798;
 
-            StringAssert.Contains(vm.AppreciateHintText, "3798");
-            StringAssert.Contains(vm.AppreciateHintText, "nächsten");
+            StringAssert.Contains(vm.Schaetzwert.AppreciateHintText, "3798");
+            StringAssert.Contains(vm.Schaetzwert.AppreciateHintText, "nächsten");
         }
 
         [TestMethod]
@@ -197,9 +197,9 @@ namespace Quizzer.UnitTests.Views.QuestionTypes
             question.CategoryId = Guid.NewGuid();
             var vm = new EditQuestionViewModel { Question = question };
 
-            Assert.IsNull(vm.Appreciate);
+            Assert.IsNull(vm.Schaetzwert.Appreciate);
             Assert.AreEqual(Visibility.Collapsed, vm.ExpectedValueVisibility);
-            Assert.AreEqual(Visibility.Collapsed, vm.ExpectedNumberVisibility);
+            Assert.AreEqual(Visibility.Collapsed, vm.Schaetzwert.ExpectedNumberVisibility);
         }
     }
 }
