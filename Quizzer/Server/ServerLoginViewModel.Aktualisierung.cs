@@ -51,7 +51,7 @@ namespace Quizzer.Server
 
         private AsyncRelayCommand? updateCommand;
 
-        public ICommand UpdateCommand => updateCommand ??= new AsyncRelayCommand(async _ =>
+        public ICommand UpdateCommand => updateCommand ??= new AsyncRelayCommand(_ => RunInTurnAsync(async () =>
         {
             if (offeredUpdate is not { } package || ServerSession.Api is not { } api)
                 return;
@@ -77,7 +77,7 @@ namespace Quizzer.Server
                 Error = "Die Aktualisierung ist gescheitert: " + ex.Message;
                 Busy = string.Empty;
             }
-        });
+        }));
 
         /// <summary>
         /// Meldet nur bei neuem Prozentwert, und zwar sofort: <see cref="Progress{T}"/> stellte die Meldung
