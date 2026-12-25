@@ -118,6 +118,7 @@ namespace Quizzer.Views.GameViews
             OnPropertyChanged(nameof(CurrentMinusPoints));
 
             OnPropertyChanged(nameof(QuestionOrderedSteps));
+            RaiseStepFlow();
 
             OnPropertyChanged(nameof(CurrentStep));
             OnPropertyChanged(nameof(FinishStep));
@@ -211,21 +212,7 @@ namespace Quizzer.Views.GameViews
             {
                 Coordinate?.SetDone(value, DateTimeOffset.Now);
                 OnPropertyChanged();
-                OnPropertyChanged(nameof(IsDoneBrush));
                 OnPropertyChanged(nameof(DoneStateText));
-            }
-        }
-
-        public Brush IsDoneBrush
-        {
-            get
-            {
-                if (IsDone)
-                {
-                    return Brushes.DarkRed;
-                }
-
-                return Brushes.Black;
             }
         }
 
