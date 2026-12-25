@@ -1,15 +1,11 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Hosting.Server;
-using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.Extensions.DependencyInjection;
 using Quizzer.Client;
 using Quizzer.DataModels.Transfer.Server;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using System.Security.Cryptography;
-using System.Security.Cryptography.X509Certificates;
 
 namespace Quizzer.Server.Tests
 {
@@ -65,23 +61,12 @@ namespace Quizzer.Server.Tests
         [TestMethod]
         public async Task TheClientAsksForItAndUnpacksIt()
         {
-            using var schluessel = ECDsa.Create(ECCurve.NamedCurves.nistP256);
-            using var selbst = new CertificateRequest("CN=127.0.0.1", schluessel, HashAlgorithmName.SHA256)
-                .CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1));
-            // Windows verlangt fuer TLS einen Schluessel aus einer PFX, keinen fluechtigen.
-            using var zertifikat = X509CertificateLoader.LoadPkcs12(selbst.Export(X509ContentType.Pfx), null);
-
             await using var factory = ServerTestHost.CreateFactory();
             var (_, tokens) = await ServerTestHost.NewMemberAsync(factory, "Leitung");
 
             var mitschrift = new Mitschrift();
-            await using var echt = ServerTestHost.CreateFactory(services: s => s.AddSingleton<IStartupFilter>(mitschrift));
-            echt.UseKestrel(k => k.Listen(IPAddress.Loopback, 0, l => l.UseHttps(zertifikat)));
-            echt.StartServer();
-            var adresse = echt.Services.GetRequiredService<IServer>()
-                .Features.Get<IServerAddressesFeature>()!.Addresses.Single();
-
-            using var api = new QuizzerApiClient(new Uri(adresse + "/api/v1/"), new MemoryTokenStore(), QuizzerApiClient.Thumbprint(zertifikat));
+            await using var echt = new HttpsTestServer(s => s.AddSingleton<IStartupFilter>(mitschrift));
+            using var api = new QuizzerApiClient(echt.Adresse, new MemoryTokenStore(), echt.Fingerabdruck);
             await api.LoginAsync(tokens.Account.UserName, "Mitglieds-Kennwort-123");
 
             var snapshot = await api.GetSnapshotAsync();
