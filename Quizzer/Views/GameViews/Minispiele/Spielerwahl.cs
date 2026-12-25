@@ -74,6 +74,7 @@ namespace Quizzer.Views.GameViews.Minispiele
             OnPropertyChanged(nameof(MinispielPaarVisibility));
             Geaendert();
             minispiel.Erklaerbaer.Geaendert();
+            minispiel.Hochstapler.Geaendert();
         }
 
         /// <summary>Ein Gegenueber waehlt der Spielleiter nur, wo die Art eines hat - beim Erklaerbaer nicht.</summary>

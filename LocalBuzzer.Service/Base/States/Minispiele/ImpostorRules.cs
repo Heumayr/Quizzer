@@ -92,9 +92,12 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
 
         public bool IsDue => laeuft && Laufzeit >= dauer;
 
-        /// <summary>Erst nach der Wahl: wer es war und wer wen verdaechtigt hat - auch der Spielleiter erfaehrt es nicht frueher.</summary>
+        /// <summary>Erst nach der Wahl: wer es war und wer wen verdaechtigt hat.</summary>
         public HochstaplerRunde? Auswertung
             => aufgeloest && hochstapler is { } h ? new(h, begriff ?? "?", new Dictionary<Guid, Guid>(stimmen)) : null;
+
+        /// <summary>Ab dem Start, nur fuer das Fenster des Spielleiters (F-M53-1) - nie in <see cref="InfoFor"/>.</summary>
+        public (Guid Hochstapler, string Begriff)? Geheimnis => hochstapler is { } h ? (h, begriff ?? "?") : null;
 
         public void StartRound(int round)
         {

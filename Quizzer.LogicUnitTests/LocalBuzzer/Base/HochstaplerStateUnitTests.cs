@@ -43,7 +43,8 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer.Base
                 Assert.IsFalse(p.Alles(s).Contains(p.Bert.Id.ToString()) || p.Alles(s).Contains("Bert"), "Ein fremdes Telefon erfaehrt vom Hochstapler.");
             }
 
-            Assert.IsNull(((ImpostorRules)p.Spiel.Rules!).Auswertung, "Der Spielleiter koennte es vor der Wahl sehen.");
+            Assert.IsNull(((ImpostorRules)p.Spiel.Rules!).Auswertung, "Der Beamer koennte es vor der Wahl sehen.");
+            Assert.AreEqual((p.Bert.Id, "Leuchtturm"), ((ImpostorRules)p.Spiel.Rules!).Geheimnis);
         }
 
         [TestMethod]

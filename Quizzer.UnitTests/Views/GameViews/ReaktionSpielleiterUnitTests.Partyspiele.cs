@@ -3,6 +3,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Questions.Minispiele;
 using Quizzer.UnitTests.PlayThrough;
+using Quizzer.Views.GameViews.Minispiele;
 using Quizzer.Views.GameViews.Sub;
 using System.Windows;
 using static Quizzer.Views.GameViews.Sub.PlayerResultContext;
@@ -64,11 +65,21 @@ namespace Quizzer.UnitTests.Views.GameViews
             var vm = await OeffneMinispielAsync(MinigameKind.Impostor, f => f.DurationSeconds = 60, spielerzahl: 3);
             var (spiel, uhr) = MitUhr();
             var spieler = world!.Players;
+            var gemeldet = new List<string>();
+            vm.Minispielsteuerung.Hochstapler.PropertyChanged += (_, e) => gemeldet.Add(e.PropertyName!);
+            StringAssert.Contains(vm.Minispielsteuerung.Hochstapler.HochstaplerText, "erscheint hier");
 
             await vm.Minispielsteuerung.StartMinispielRundeAsync();
+            CollectionAssert.Contains(gemeldet, nameof(HochstaplerHilfe.HochstaplerText), "Das Fenster liest den Text nach dem Start nicht neu.");
             uhr.Vor(NachDemCountdown);
             var h = spieler.FindIndex(p => ((ImpostorClientInfo)((MinigameClientInfo)spiel.InfoFor(p)).KindInfo!).IsImpostor);
             var name = spieler[h].CalculatedDisplayName;
+            var hilfe = vm.Minispielsteuerung.Hochstapler;
+
+            Assert.AreEqual(Visibility.Visible, hilfe.HochstaplerVisibility);
+            StringAssert.Contains(hilfe.HochstaplerText, $"{name} ist der Hochstapler", "Der Spielleiter erfaehrt es nicht gleich.");
+            StringAssert.Contains(hilfe.HochstaplerText, "Hinweis 1");
+            Assert.IsFalse(Beamer(vm).Contains("Hinweis") || vm.Reaktion.Kopfzeile.Contains(name), "Am Beamer steht das Geheimnis.");
 
             for (var i = 0; i < 3; i++)
                 await AbgebenAsync(i, new { ready = true }, MinigameKind.Impostor);
