@@ -46,40 +46,50 @@ namespace Quizzer.Views.GameViews.Fragefenster
         }
 
         /// <summary>
-        /// Wertet die Tipps aus. Ohne Schaetzfrage gibt es nichts zu rechnen - dann bleibt es
+        /// Wertet die Tipps aus. Wertet der Typ keine Eingaben, gibt es nichts zu rechnen - dann bleibt es
         /// bei einer leeren Auswertung, statt irgendetwas zu erfinden.
         /// </summary>
         internal AppreciateOutcome? EvaluateGuesses(ConcurrentDictionary<Guid, InputResult> inputs)
         {
-            if (AppreciateQuestion == null)
-                return null;
-
             var guesses = inputs.ToDictionary(pair => pair.Key, pair => (string?)pair.Value.Value);
+            var seitenverhaeltnis = frage() is LocationQuestion ort ? Ortsbild.BreiteZuHoehe(ort) : 1;
 
-            return AppreciateEvaluator.Evaluate(AppreciateQuestion, guesses);
+            return Eingabewertung.Werte(frage(), guesses, seitenverhaeltnis);
         }
+
+        /// <summary>„Wo ist das?" (M54): jeder gesetzte Punkt mit Namen - fuer den Beamer am Ende.</summary>
+        public IReadOnlyList<Ortstipp> Ortstipps
+            => frage() is not LocationQuestion || AppreciateOutcome == null ? []
+            : [.. from tipp in AppreciateOutcome.Guesses
+                  let punkt = Bildpunkt.Lies(tipp.RawInput)
+                  where punkt != null
+                  select new Ortstipp(karten()?.DisplayNameOf(tipp.PlayerId) ?? "?", punkt.Value, tipp.IsWinner)];
 
         /// <summary>Kurzfassung fuer den Spielleiter: Sollwert und wer ihn am besten getroffen hat.</summary>
         public string AppreciateSummary
         {
             get
             {
-                if (AppreciateQuestion == null)
+                if (Eingabewertung.Aufforderung(frage()).Length == 0)
                     return string.Empty;
 
-                var expected = AppreciateEvaluator.DescribeExpected(AppreciateQuestion);
+                // „Wo ist das?" hat keine Lösung in Worten - das Ziel steht im Bild.
+                var loesung = Eingabewertung.Loesung(frage());
+                var kopf = loesung.Length > 0 ? $"Richtig wäre: {loesung}" : string.Empty;
 
                 if (AppreciateOutcome is not { HasWinner: true })
-                    return $"Richtig wäre: {expected}";
+                    return kopf;
 
                 var winners = AppreciateOutcome.Guesses
                     .Where(g => g.IsWinner)
                     .Select(g => karten()?.DisplayNameOf(g.PlayerId) ?? "?")
                     .ToList();
 
-                return winners.Count == 1
-                    ? $"Richtig wäre: {expected}. Am nächsten dran: {winners[0]}."
-                    : $"Richtig wäre: {expected}. Gleichauf: {string.Join(", ", winners)}.";
+                var satz = frage() is FreeTextQuestion ? $"Passt: {string.Join(", ", winners)}."
+                    : winners.Count == 1 ? $"Am nächsten dran: {winners[0]}."
+                    : $"Gleichauf: {string.Join(", ", winners)}.";
+
+                return kopf.Length > 0 ? $"{kopf}. {satz}" : satz;
             }
         }
 

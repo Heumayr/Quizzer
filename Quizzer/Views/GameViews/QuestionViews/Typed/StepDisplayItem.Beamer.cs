@@ -19,8 +19,11 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed
         /// <summary>Nur Text beginnt links neben der Taste, mit Medium steht beides mittig in der Kachel.</summary>
         public HorizontalAlignment InhaltAusrichtung => HasResource ? HorizontalAlignment.Center : HorizontalAlignment.Left;
 
-        /// <summary>Klein neben dem Hinweis - außer beim neuesten, der steht groß in der Seitenspalte.</summary>
-        public Visibility VorschaubildVisibility => Sichtbar(HasResource && !IstNeu);
+        /// <summary>
+        /// Klein neben dem Hinweis - außer beim neuesten, der steht groß in der Seitenspalte. Beim Lied (M54) nie: jede Stufe ist
+        /// dieselbe Datei, und zwei Spieler liefen übereinander.
+        /// </summary>
+        public Visibility VorschaubildVisibility => Sichtbar(HasResource && !IstNeu && owner.QuestionType != QuestionType.Song);
 
         /// <summary>Text in der Seitenspalte nur bei der Auflösung; der Text eines Hinweises steht schon links.</summary>
         public Visibility SeitentextVisibility => Sichtbar(HasText && Step.IsFinish);

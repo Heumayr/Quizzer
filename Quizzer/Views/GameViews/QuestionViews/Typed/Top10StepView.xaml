@@ -1,0 +1,64 @@
+<local:UserControlStepViewBase x:Class="Quizzer.Views.GameViews.QuestionViews.Typed.Top10StepView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:beamer="clr-namespace:Quizzer.Base.Beamer"
+             xmlns:local="clr-namespace:Quizzer.Views.GameViews.QuestionViews.Typed">
+    <!-- „Top 10" (M54): wer an der Reihe ist, darunter die Plätze. Verdeckt steht nur die Nummer da; wer getroffen hat,
+         steht als Name daneben, nie nur als Farbe. -->
+    <UserControl.Resources>
+        <DataTemplate x:Key="Platz">
+            <Border Width="700" Height="84" Margin="10,6" Padding="20,0" CornerRadius="14" Background="#D9101010"
+                    BorderBrush="#55FFFFFF" BorderThickness="2" Opacity="{Binding Deckkraft}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="76" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Nummer, StringFormat={}{0}.}" FontSize="42" FontWeight="Bold" Foreground="Wheat"
+                               VerticalAlignment="Center" />
+                    <Viewbox Grid.Column="1" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" MaxHeight="64">
+                        <TextBlock Text="{Binding Name}" FontSize="42" FontWeight="SemiBold" Foreground="WhiteSmoke" />
+                    </Viewbox>
+                    <TextBlock Grid.Column="2" Text="{Binding Von}" FontSize="26" Foreground="Wheat" MaxWidth="200" Margin="16,0,0,0"
+                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+        </DataTemplate>
+        <DataTemplate x:Key="Spalte">
+            <ItemsControl ItemsSource="{Binding}" ItemTemplate="{StaticResource Platz}" VerticalAlignment="Top" />
+        </DataTemplate>
+        <ItemsPanelTemplate x:Key="Nebeneinander">
+            <StackPanel Orientation="Horizontal" />
+        </ItemsPanelTemplate>
+    </UserControl.Resources>
+
+    <beamer:Buehne Aktiv="{Binding IsMasterView}">
+        <Grid Margin="36,20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <beamer:PassText Text="{Binding Top10.Kopfzeile}" Farbe="Wheat" Staerke="Bold" MaxSchrift="56" MaxHeight="90" MaxBreite="1500" />
+            <beamer:PassText Grid.Row="1" Text="{Binding Top10.Meldung}" MaxSchrift="34" MaxHeight="60" MaxBreite="1500" />
+
+            <Viewbox Grid.Row="2" Stretch="Uniform" StretchDirection="DownOnly" Margin="0,12">
+                <Grid>
+                    <ItemsControl ItemsSource="{Binding Top10.Tafel}" ItemTemplate="{StaticResource Spalte}"
+                                  ItemsPanel="{StaticResource Nebeneinander}" Visibility="{Binding TafelVisibility}" />
+                    <ItemsControl ItemsSource="{Binding Top10.Loesungstafel}" ItemTemplate="{StaticResource Spalte}"
+                                  ItemsPanel="{StaticResource Nebeneinander}" Visibility="{Binding LoesungstafelVisibility}" />
+                </Grid>
+            </Viewbox>
+
+            <StackPanel Grid.Row="3">
+                <beamer:PassText Text="{Binding Step.StepText}" Farbe="{Binding TextForgroundBrush}" MaxSchrift="36" MaxHeight="90"
+                                 MaxBreite="1500" Visibility="{Binding HasStepTextVisibility}" />
+                <beamer:PassText Text="{Binding Top10.Teilnehmerzeile}" MaxSchrift="30" MaxHeight="80" MaxBreite="1500" />
+            </StackPanel>
+        </Grid>
+    </beamer:Buehne>
+</local:UserControlStepViewBase>

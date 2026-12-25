@@ -5,8 +5,8 @@ using System.Windows;
 namespace Quizzer.Views.GameViews.QuestionViews
 {
     /// <summary>
-    /// Schaetzfrage-Teil der Schrittanzeige: was geschaetzt wird und - zum Schluss - welcher
-    /// Wert richtig gewesen waere.
+    /// Eingabe-Teil der Schrittanzeige (Schaetzfrage, Freitext): was zu tun ist und - zum Schluss - was richtig
+    /// gewesen waere.
     /// </summary>
     public partial class QuestionStepViewContext
     {
@@ -14,43 +14,24 @@ namespace Quizzer.Views.GameViews.QuestionViews
         public AppreciateQestion? AppreciateQuestion => Question as AppreciateQestion;
 
         /// <summary>
-        /// Der Sollwert im Klartext. Wird erst am Abschlussschritt fuer alle sichtbar - vorher
-        /// nur in der Spielleiteransicht, sonst stuende die Antwort auf dem Beamer.
+        /// Die Lösung im Klartext. Wird erst am Abschlussschritt fuer alle sichtbar - vorher nur in der Spielleiteransicht,
+        /// sonst stuende die Antwort auf dem Beamer. Leer, wo es keine in Worten gibt.
         /// </summary>
-        public string AppreciateExpectedText
-            => AppreciateQuestion == null
-                ? string.Empty
-                : AppreciateEvaluator.DescribeExpected(AppreciateQuestion);
+        public string AppreciateExpectedText => Eingabewertung.Loesung(Question);
 
-        /// <summary>Was die Spieler eintippen sollen, im Klartext.</summary>
-        public string AppreciateAskText
-        {
-            get
-            {
-                if (AppreciateQuestion == null)
-                    return string.Empty;
-
-                var placeholder = AppreciateEvaluator.PlaceholderFor(
-                    AppreciateQuestion.ValueKind, AppreciateQuestion.Unit);
-
-                return $"Schätzt am Telefon: {placeholder}";
-            }
-        }
+        /// <summary>Was die Spieler am Telefon tun sollen, im Klartext.</summary>
+        public string AppreciateAskText => Eingabewertung.Aufforderung(Question);
 
         /// <summary>
-        /// Ob der Sollwert angezeigt werden darf: in der Spielleiteransicht immer, auf dem
-        /// Spielerbildschirm erst beim Abschlussschritt.
+        /// Ob die Lösung angezeigt werden darf: in der Spielleiteransicht immer, auf dem Spielerbildschirm erst beim
+        /// Abschlussschritt.
         /// </summary>
         public Visibility AppreciateExpectedVisibility
-            => AppreciateQuestion != null && (IsMasterView || (Step?.IsFinish ?? false))
-                ? Visibility.Visible
-                : Visibility.Collapsed;
+            => AppreciateExpectedText.Length > 0 && ZeigtLoesung ? Visibility.Visible : Visibility.Collapsed;
 
-        /// <summary>Die Aufforderung zum Schaetzen - solange die Aufloesung noch aussteht.</summary>
+        /// <summary>Die Aufforderung - solange die Aufloesung noch aussteht.</summary>
         public Visibility AppreciateAskVisibility
-            => AppreciateQuestion != null && !(Step?.IsFinish ?? false)
-                ? Visibility.Visible
-                : Visibility.Collapsed;
+            => AppreciateAskText.Length > 0 && !(Step?.IsFinish ?? false) ? Visibility.Visible : Visibility.Collapsed;
 
         /// <summary>
         /// Meldet die abgeleiteten Werte als geaendert. Wird aus den Settern von Step und
@@ -63,6 +44,8 @@ namespace Quizzer.Views.GameViews.QuestionViews
             OnPropertyChanged(nameof(AppreciateAskText));
             OnPropertyChanged(nameof(AppreciateExpectedVisibility));
             OnPropertyChanged(nameof(AppreciateAskVisibility));
+            OnPropertyChanged(nameof(TafelVisibility));
+            OnPropertyChanged(nameof(LoesungstafelVisibility));
         }
     }
 }

@@ -1,6 +1,7 @@
 using LocalBuzzer.Service.Base.States;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.QuestionTypes;
+using Quizzer.Views.BuzzerViews;
 using Quizzer.Views.GameViews.Fragefenster;
 using Quizzer.Views.GameViews.Sonderregeln;
 using System.Collections.Concurrent;
@@ -29,6 +30,10 @@ namespace Quizzer.Views.GameViews
 
             // Joker-Runde (M35 C7b): nur ohne Sonderregel und Minispiel - die Frage kommt, wenn sie zu ist.
             if (await Joker.StarteRundeAsync())
+                return;
+
+            // „Top 10" (M54): reihum, jeder Zug eine eigene Runde - ohne Joker und Regeln.
+            if (await Top10.StarteAsync())
                 return;
 
             // Teamregel (M37 T5): nach den Jokern die Sprecher - an Hub und Telefone, dazu die Beratungszeit.
@@ -77,13 +82,7 @@ namespace Quizzer.Views.GameViews
                     break;
 
                 case BuzzerControlsLayout.Input:
-                    if (Question is AppreciateQestion appreciate)
-                    {
-                        await BuzzerControlsViewModel.SetInputInfo(
-                            appreciate.ValueKind, appreciate.Unit, appreciate.Id);
-                    }
-                    else if (Regeln.Team.Regel != null || Regeln.Finale.Runde != null)
-                        BuzzerControlsViewModel.SetTextInputInfo(Regeln.Team.Regel?.Eingabehinweis ?? FinaleAufloesung.FinaleEingabe, Question?.Id);
+                    await BereiteEingabeVorAsync(BuzzerControlsViewModel);
 
                     // M37 E4: im Finale gibt jeder genau einmal ab.
                     Regeln.Finale.BereiteAntwortenVor();
@@ -114,6 +113,24 @@ namespace Quizzer.Views.GameViews
             // V22: erst nach dem Ausspielen - das setzt selbst zurueck.
             MeldeAntwortRundeAn(layout);
             Antwortzeit.FrageAusgespielt();
+        }
+
+        /// <summary>Was auf den Telefonen steht: ein Feld fuer Zahl, Datum oder Text - oder das Bild, auf das getippt wird.</summary>
+        private async Task BereiteEingabeVorAsync(BuzzerControlsViewModel steuerung)
+        {
+            if (Question is AppreciateQestion appreciate)
+                await steuerung.SetInputInfo(appreciate.ValueKind, appreciate.Unit, appreciate.Id);
+            else if (Question is LocationQuestion ort)
+            {
+                if (Ortsbild.FuerTelefone(ort) is { } bild)
+                    steuerung.SetImageInputInfo(bild, "Tippe auf die richtige Stelle", ort.Id);
+                else
+                    steuerung.SetTextInputInfo("Das Bild fehlt – beschreibe die Stelle", ort.Id);
+            }
+            else if (Regeln.Team.Regel != null || Regeln.Finale.Runde != null)
+                steuerung.SetTextInputInfo(Regeln.Team.Regel?.Eingabehinweis ?? FinaleAufloesung.FinaleEingabe, Question?.Id);
+            else
+                steuerung.SetTextInputInfo("Deine Antwort", Question?.Id);
         }
 
         private async Task OnAllPlayersSelectedKeys(ConcurrentDictionary<Guid, BuzzerKeySelector.SelectionResult> dictionary)
@@ -179,6 +196,7 @@ namespace Quizzer.Views.GameViews
                 BuzzerControlsViewModel.AllPlayersSubmittedInput = null;
                 BuzzerControlsViewModel.AnswerRoundReset = null; // V22: vor dem Zuruecksetzen unten - das Schliessen leert keine Karten
                 Schaetzung.Leere();
+                Top10.Raeume();
                 Minispielsteuerung.ClearMinigame();
                 Regeln.Raeume();
                 await Regeln.Team.RaeumeAufAsync();

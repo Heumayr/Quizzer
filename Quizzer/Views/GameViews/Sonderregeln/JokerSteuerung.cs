@@ -2,6 +2,7 @@ using LocalBuzzer.Service.Base.States.Minispiele;
 using Quizzer.Base;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.Base;
+using Quizzer.DataModels.Questions;
 using Quizzer.Logic.Controller.TypedControllers;
 using Quizzer.Views.StaticRessources;
 using System.Diagnostics;
@@ -48,7 +49,7 @@ namespace Quizzer.Views.GameViews.Sonderregeln
         internal async Task<bool> StarteRundeAsync()
         {
             if (rundeGespielt || fenster.Coordinate is not { IsDone: false } zelle || fenster.Question is not { } frage
-                || frage.Typ == QuestionType.Minigame
+                || QuestionTypeProfiles.For(frage.Typ).HasOwnFlow
                 || (zelle.SpecialRule != CellSpecialRule.None && !fenster.IstTeamregel) // M37 E4: das Finale im Teamspiel nicht
                 || fenster.BuzzerControlsViewModel is not { MinigameState: not null } steuerung)
                 return false;

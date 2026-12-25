@@ -1,6 +1,7 @@
 using Quizzer.Base;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.Base;
+using Quizzer.DataModels.Questions;
 using Quizzer.Views.GameViews.QuestionViews;
 using System.Windows.Input;
 
@@ -229,7 +230,8 @@ namespace Quizzer.Views.GameViews
 
             await VMSaveAsync();
 
-            if (HasSomethingToShow(finishStep))
+            if (HasSomethingToShow(finishStep)
+                || (finishStep != null && Question != null && QuestionTypeProfiles.For(Question.Typ).FinishShowsSolution))
                 CurrentStep = finishStep;
 
             NextStep = null;

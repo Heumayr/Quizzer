@@ -37,7 +37,7 @@ namespace Quizzer.Views.GameViews.QuestionViews
                 return SchrittwechselArt.Blaettern;
 
             // Beides nimmt den Kacheln Platz weg: sie stuenden sonst mit einem Ruck woanders.
-            var platzAendertSich = neu.QuestionType == QuestionType.Properties
+            var platzAendertSich = neu.QuestionType is QuestionType.Properties or QuestionType.Song
                 ? alt.SeitenspalteItem != null || neu.SeitenspalteItem != null
                 : alt.AbschlussBannerVisibility != neu.AbschlussBannerVisibility;
 
@@ -51,7 +51,7 @@ namespace Quizzer.Views.GameViews.QuestionViews
         /// stehen, was schon da ist, und nur das Neue bewegt sich.
         /// </summary>
         public static bool BautAuf(QuestionStepViewContext kontext)
-            => kontext.QuestionType is not (QuestionType.Default or QuestionType.Appreciate);
+            => kontext.QuestionType is not (QuestionType.Default or QuestionType.Appreciate or QuestionType.FreeText);
 
         /// <summary>1 vorwärts, -1 zurück.</summary>
         public static int Richtung(QuestionStepViewContext alt, QuestionStepViewContext neu)

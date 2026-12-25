@@ -90,6 +90,21 @@ namespace Quizzer.DataModels.Questions
         /// </summary>
         public bool PlayableWithoutSteps { get; init; }
 
+        /// <summary>
+        /// Ob zwischen Frage und Abschluss immer ein Bildschirm steht, auch ohne hinterlegten Hinweis: das Bild bei „Wo ist
+        /// das?", die Tafel bei „Top 10". Ohne ihn käme nach der Frage gleich die Lösung.
+        /// </summary>
+        public bool NeedsContentStep { get; init; }
+
+        /// <summary>Ob eine falsche Antwort hier etwas kosten kann. Wo nur der Beste gewinnt, liegt niemand „falsch".</summary>
+        public bool KnowsMinusPoints { get; init; } = true;
+
+        /// <summary>
+        /// Ob die KI solche Fragen entwerfen kann. Ein Minispiel hat keinen Auftrag, „Wo ist das?" braucht ein Ziel im Bild, ein
+        /// Lied eine Tondatei - beides kommt von der Spielleitung.
+        /// </summary>
+        public bool KiCanDraft { get; init; } = true;
+
         // --- Regeln fuer das Schrittmodell, gelesen von der Pruefung ---
 
         /// <summary>Wie viele normale Schritte dieser Typ mindestens braucht.</summary>

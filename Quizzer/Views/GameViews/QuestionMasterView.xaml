@@ -8,6 +8,7 @@
         xmlns:questions="clr-namespace:Quizzer.Views.GameViews.QuestionViews"
         xmlns:buzzerServer="clr-namespace:Quizzer.Views.BuzzerViews"
         xmlns:typed="clr-namespace:Quizzer.Views.GameViews.QuestionViews.Typed"
+        xmlns:top10="clr-namespace:Quizzer.Views.GameViews.Top10"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=local:CurrentQuestionViewModel}"
         Title="{Binding Kopf.WindowTitle}" Height="800" Width="1300" MinWidth="1000" MinHeight="560">
@@ -48,6 +49,14 @@
 
         <DataTemplate x:Key="RevealStepTemplate">
             <typed:RevealStepView IsMasterView="True" />
+        </DataTemplate>
+
+        <DataTemplate x:Key="OrtStepTemplate">
+            <typed:OrtStepView IsMasterView="True" />
+        </DataTemplate>
+
+        <DataTemplate x:Key="Top10StepTemplate">
+            <typed:Top10StepView IsMasterView="True" />
         </DataTemplate>
         </ResourceDictionary>
     </Window.Resources>
@@ -236,6 +245,8 @@
                                        TextWrapping="Wrap" Opacity="0.8" Margin="0,4,0,0" />
                         </StackPanel>
                     </StackPanel></Border>
+
+                    <top10:Top10View DataContext="{Binding Top10}" />
 
                     <!-- M35 C3: Sonderregel der Zelle - erst die Vorphase am Telefon, dann die Frage. -->
                     <Border Style="{StaticResource LeitungKarteStil}" BorderBrush="{StaticResource LeitungAkzent}" Margin="0,0,0,8" Visibility="{Binding Sonderregel.SpielleiterVisibility}"><StackPanel>

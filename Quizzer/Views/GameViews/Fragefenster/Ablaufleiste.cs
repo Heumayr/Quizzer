@@ -1,5 +1,7 @@
 using Quizzer.Base;
+using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.Base;
+using Quizzer.DataModels.Questions;
 using System.Windows;
 using System.Windows.Media;
 
@@ -50,10 +52,13 @@ namespace Quizzer.Views.GameViews.Fragefenster
         /// Fragebildschirm tragen keinen eigenen Inhalt. Ein Minispiel zeigt dort seine Regeln.
         /// </summary>
         public string EmptyPreviewText =>
-            CurrentStep == null || fenster.Question?.Typ == DataModels.Enumerations.QuestionType.Minigame ? string.Empty
+            CurrentStep == null || ZeigtImmerEtwas ? string.Empty
             : CurrentStep.IsQuestionOnly ? "Die Mitspieler sehen jetzt die Frage."
             : CurrentStep.IsStart && !CurrentQuestionViewModel.HasSomethingToShow(CurrentStep) ? "Die Mitspieler sehen nur die Fragenart – jetzt vorlesen."
             : string.Empty;
+
+        private bool ZeigtImmerEtwas => fenster.Question is { } frage
+            && (frage.Typ == QuestionType.Minigame || QuestionTypeProfiles.For(frage.Typ).NeedsContentStep);
 
         public Visibility EmptyPreviewVisibility =>
             EmptyPreviewText.Length == 0 ? Visibility.Collapsed : Visibility.Visible;

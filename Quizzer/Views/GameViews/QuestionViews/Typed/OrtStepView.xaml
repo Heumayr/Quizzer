@@ -1,0 +1,34 @@
+<local:UserControlStepViewBase x:Class="Quizzer.Views.GameViews.QuestionViews.Typed.OrtStepView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:beamer="clr-namespace:Quizzer.Base.Beamer"
+             xmlns:local="clr-namespace:Quizzer.Views.GameViews.QuestionViews.Typed">
+    <!-- „Wo ist das?" (M54): das Bild, am Ende mit dem Ziel und allen Punkten. Gezeichnet wird im Code-Behind, weil die
+         Punkte an der ausgelegten Bildgröße hängen. -->
+    <beamer:Buehne Aktiv="{Binding IsMasterView}">
+        <Grid Margin="36,20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid x:Name="Flaeche" ClipToBounds="True">
+                <Image x:Name="Bild" Stretch="Uniform" />
+                <Canvas x:Name="Punkte" IsHitTestVisible="False" />
+            </Grid>
+
+            <Border Grid.Row="1" Style="{StaticResource BeamerSchritttext}" Padding="40,12" Margin="0,14,0,0"
+                    Visibility="{Binding HasStepTextVisibility}">
+                <beamer:PassText Text="{Binding Step.StepText}" Farbe="{Binding TextForgroundBrush}" MaxSchrift="48" MaxHeight="120"
+                                 MaxBreite="1500" />
+            </Border>
+
+            <StackPanel Grid.Row="2" Margin="0,10,0,0">
+                <beamer:PassText Text="{Binding AppreciateAskText}" MaxSchrift="34" MaxHeight="60" MaxBreite="1500"
+                                 Visibility="{Binding AppreciateAskVisibility}" />
+                <beamer:PassText x:Name="Hinweis" MaxSchrift="32" MaxHeight="90" MaxBreite="1500" />
+            </StackPanel>
+        </Grid>
+    </beamer:Buehne>
+</local:UserControlStepViewBase>
