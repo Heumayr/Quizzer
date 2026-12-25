@@ -143,6 +143,8 @@
       gap: 0.5rem;
     }
 
+    main ul { margin: 0.5rem 0 1rem 1.5rem; line-height: 1.8; font-size: 0.95rem; }
+
     h3 {
       font-size: 1.1rem;
       color: var(--accent2);
@@ -320,7 +322,10 @@
     /* ── Responsive ── */
     @media (max-width: 768px) {
       nav { display: none; }
-      main { margin-left: 0; padding: 1.5rem; }
+      main { margin-left: 0; padding: 1.5rem; min-width: 0; }
+      table { display: block; overflow-x: auto; }
+      .layout-grid { grid-template-columns: 1fr 1fr; }
+      .formula, pre { overflow-x: auto; }
     }
   </style>
 </head>
@@ -330,7 +335,7 @@
 <nav>
   <div class="nav-logo">
     <h1>🎯 Quizzer</h1>
-    <p>Benutzerhandbuch v1.0</p>
+    <p>Benutzerhandbuch</p>
   </div>
   <ul>
     <li class="nav-section">Einführung</li>
@@ -351,13 +356,22 @@
     <li><a href="#phasen">Phasen & Schwierigkeit</a></li>
     <li><a href="#punkte">Punktesystem</a></li>
 
+    <li class="nav-section">Mehr als Fragen</li>
+    <li><a href="#minispiele">Minispiele</a></li>
+    <li><a href="#sonderregeln">Sonderregeln</a></li>
+    <li><a href="#joker">Joker</a></li>
+    <li><a href="#teams">Teams</a></li>
+    <li><a href="#ende">Siegerehrung & Bestenliste</a></li>
+    <li><a href="#ki">Fragen mit KI entwerfen</a></li>
+
     <li class="nav-section">Spieler</li>
     <li><a href="#spieler-verbinden">Verbinden & Buzzen</a></li>
-    <li><a href="#buzzer-layouts">Buzzer-Layouts</a></li>
+    <li><a href="#buzzer-layouts">Was am Handy erscheint</a></li>
+    <li><a href="#zuschauer">Nur zuschauen</a></li>
 
     <li class="nav-section">Referenz</li>
-    <li><a href="#konfiguration">Konfiguration</a></li>
-    <li><a href="#assets">Bild-Assets</a></li>
+    <li><a href="#konfiguration">Einstellungen</a></li>
+    <li><a href="#assets">Designs & Bilder</a></li>
     <li><a href="#faq">FAQ</a></li>
   </ul>
 </nav>
@@ -373,7 +387,9 @@
       <span class="badge">.NET 10 / WPF</span>
       <span class="badge">SignalR Buzzer</span>
       <span class="badge">SQL Server</span>
-      <span class="badge">4 Fragetypen</span>
+      <span class="badge">9 Fragetypen</span>
+      <span class="badge">19 Minispiele</span>
+      <span class="badge">Teamspiel</span>
     </div>
   </div>
 
@@ -410,53 +426,56 @@
   <section id="voraussetzungen">
     <h2>⚙️ Voraussetzungen</h2>
     <table>
-      <tr><th>Komponente</th><th>Anforderung</th></tr>
-      <tr><td>Betriebssystem</td><td>Windows 10 / 11 (64-bit)</td></tr>
-      <tr><td>Laufzeit</td><td>.NET 10 Runtime (Windows Desktop)</td></tr>
-      <tr><td>Datenbank</td><td>SQL Server LocalDB (wird mit Visual Studio / SQL Server Express installiert)</td></tr>
-      <tr><td>Netzwerk</td><td>WLAN-Netzwerk, dem alle Spieler-Smartphones beitreten können</td></tr>
-      <tr><td>Spieler-Gerät</td><td>Jeder moderne Browser (Chrome, Safari, Firefox)</td></tr>
+      <tr><th>Was</th><th>Anforderung</th></tr>
+      <tr><td>Betriebssystem</td><td>Windows 10 / 11 (64-Bit)</td></tr>
+      <tr><td>Datenbank</td><td>SQL Server LocalDB – auch dann, wenn du mit einem Quizzer-Server arbeitest</td></tr>
+      <tr><td>Netzwerk</td><td>Ein WLAN, in dem der Rechner des Spielleiters und alle Handys sind</td></tr>
+      <tr><td>Mitspieler</td><td>Ein Handy mit aktuellem Browser. Installieren müssen sie nichts.</td></tr>
+      <tr><td>Beamer oder TV</td><td>Optional, als zweiter Bildschirm für die Spieleransicht</td></tr>
     </table>
-
     <div class="warning">
       <span class="info-icon">⚠️</span>
-      <div>Der Buzzer-Server verwendet einen lokalen Port (Standard: 5000). Stelle sicher, dass die Windows-Firewall eingehende Verbindungen auf diesem Port erlaubt, damit Smartphones sich verbinden können.</div>
+      <div>Die Handys verbinden sich über Port 5000 mit deinem Rechner. Sperrt die Windows-Firewall den Port, sagt es das Fenster <strong>Buzzer-Server</strong> und bietet <strong>Freigeben</strong> an (braucht Administratorrechte).</div>
     </div>
   </section>
 
   <!-- ── Erste Schritte ── -->
   <section id="erste-schritte">
     <h2>🚀 Erste Schritte</h2>
-
-    <h3>1. Asset-Ordner anlegen</h3>
-    <p>Quizzer benötigt einen Ordner mit Hintergrundbildern. Lege den Ordner an und befülle ihn mit den benötigten Bilddateien:</p>
-    <pre>E:\QuizzerData\
-  ├── Background.png
-  ├── CellBackground.png
-  ├── CellBackgroundHover.png
-  ├── CellBackgroundIsDone.png
-  ├── GridBackground.png
-  ├── GridBackgroundResult.png
-  ├── HorizontalBackground.png
-  ├── HeaderColumnBackground.png
-  ├── HeaderRowBackground.png
-  ├── PlaceholderPlayer.png
-  ├── PlayerCardBackground.png
-  ├── PlayerCardBackgroundWinner.png
-  ├── AudioPlaceholderFile.png
-  └── Resources\          ← Fragen-Medien (Bilder, Videos, Audio)</pre>
-
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h4>Programm starten</h4>
+          <p>Starte <code>Quizzer.exe</code>. Den Datenordner <code>%ProgramData%\Quizzer\Daten</code> legt das Programm selbst an. Fehlt die Datenbank, fragt es, ob es sie anlegen soll.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h4>Als Spielleiter anmelden</h4>
+          <p>Wähle dich in der Liste aus. Beim allerersten Start ist sie leer: Dann arbeitest du ohne Anmeldung weiter und legst dich unter <strong>Mitspieler</strong> an. Im Servermodus meldest du dich stattdessen mit deinem Konto an.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h4>Vorbereiten</h4>
+          <p>Lege unter <strong>Verwaltung</strong> Kategorien, Fragen und Mitspieler an.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h4>Spiel bauen und starten</h4>
+          <p>Unter <strong>Spielabend → Spiele</strong> baust du das Spielfeld und startest den Abend.</p>
+        </div>
+      </div>
+    </div>
     <div class="info">
       <span class="info-icon">ℹ️</span>
-      <div>Der Pfad zum Asset-Ordner wird in <code>appsettings.json</code> unter <code>AppSettings:FilePathQuizzer</code> konfiguriert. Der Standardpfad ist <code>E:\QuizzerData</code>.</div>
+      <div>Bilder für die Oberfläche musst du nicht mitbringen: Das Design „Dark Fantasy“ ist dabei. Mehr dazu unter <a href="#assets">Designs &amp; Bilder</a>.</div>
     </div>
-
-    <h3>2. Datenbank initialisieren</h3>
-    <p>Beim ersten Start legt Quizzer die Datenbank automatisch an. Falls du die Migrationen manuell ausführen möchtest:</p>
-    <pre>dotnet ef database update --project Quizzer.Logic --startup-project Quizzer.EF</pre>
-
-    <h3>3. Anwendung starten</h3>
-    <p>Starte <code>Quizzer.exe</code> oder über Visual Studio mit <kbd>F5</kbd>. Die Hauptansicht zeigt eine Liste aller gespeicherten Spiele.</p>
   </section>
 
   <!-- ══════════════════════════════ SPIELLEITER ══════════════════════════════ -->
@@ -508,128 +527,120 @@
   <!-- ── Kategorien ── -->
   <section id="kategorien">
     <h2>🏷️ Kategorien</h2>
-    <p>Kategorien sind die thematischen Gruppen, denen Fragen zugeordnet werden. Sie erscheinen als Spalten-Überschriften im Spielfeld.</p>
-
+    <p>Kategorien sind die Themen, denen Fragen zugeordnet werden. Sie stehen als Überschrift über den Spalten des Spielfelds.</p>
     <div class="steps">
       <div class="step">
         <div class="step-num">1</div>
         <div class="step-body">
-          <h4>Kategorienverwaltung öffnen</h4>
-          <p>Navigiere über das Hauptmenü zu <strong>Kategorien</strong>.</p>
+          <h4>Verwaltung öffnen</h4>
+          <p>Klicke im Startfenster unter <strong>Verwaltung</strong> auf <strong>Kategorien</strong>.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-num">2</div>
         <div class="step-body">
-          <h4>Neue Kategorie anlegen</h4>
-          <p>Klicke auf <strong>Neu</strong> und vergib einen Namen, z.B. "Geschichte", "Sport" oder "Wissenschaft".</p>
+          <h4>Anlegen oder umbenennen</h4>
+          <p>Tippe eine neue Kategorie in die letzte, leere Zeile. Umbenennen geht direkt in der Zeile.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-num">3</div>
         <div class="step-body">
-          <h4>Im Spiel zuweisen</h4>
-          <p>Beim Aufbau des Spielfelds wählst du für jede Spalte eine Kategorie als Header aus.</p>
+          <h4>Speichern</h4>
+          <p>Klicke auf <strong>Speichern</strong>.</p>
         </div>
       </div>
     </div>
-
     <div class="tip">
       <span class="info-icon">💡</span>
-      <div>Kategorien sind spielübergreifend — du kannst dieselbe Kategorie in mehreren Spielen verwenden.</div>
+      <div>Dieselbe Kategorie kann in beliebig vielen Spielen vorkommen.</div>
     </div>
   </section>
 
   <!-- ── Fragen anlegen ── -->
   <section id="fragen">
     <h2>❓ Fragen anlegen</h2>
-    <p>Jede Frage besteht aus einem oder mehreren <strong>Schritten</strong> (QuestionStepResources). Schritte können Text, Bilder, Videos oder Audio enthalten und werden nacheinander aufgedeckt.</p>
-
-    <h3>Grundfelder einer Frage</h3>
+    <p>Öffne <strong>Verwaltung → Fragen</strong> und klicke auf <strong>Neue Frage</strong>. Der Editor zeigt je Fragetyp genau die Felder, die dieser Typ braucht. Pflichtfelder tragen einen Stern.</p>
+    <h3>Die wichtigsten Felder</h3>
     <table>
       <tr><th>Feld</th><th>Bedeutung</th></tr>
-      <tr><td><strong>Designation</strong></td><td>Vollständiger Name der Frage (intern)</td></tr>
-      <tr><td><strong>DesignationShort</strong></td><td>Kurz-Bezeichnung, die im Spielfeld-Grid angezeigt wird</td></tr>
-      <tr><td><strong>QuestionText</strong></td><td>Optionaler Fragetext (alternativ kann der Text im ersten Schritt stehen)</td></tr>
-      <tr><td><strong>Kategorie</strong></td><td>Thematische Zuordnung</td></tr>
-      <tr><td><strong>Punkte</strong></td><td>Basis-Punktewert (wird durch Multiplikatoren skaliert)</td></tr>
-      <tr><td><strong>MinusPunkte</strong></td><td>Abzug bei falscher Antwort</td></tr>
-      <tr><td><strong>Schwierigkeit</strong></td><td>Level 0–15 (fließt in die Punkteberechnung ein)</td></tr>
-      <tr><td><strong>Notizen</strong></td><td>Interne Anmerkungen des Spielleiters (für Spieler nicht sichtbar)</td></tr>
+      <tr><td><strong>Frage</strong></td><td>Der Text, den alle auf dem Beamer sehen</td></tr>
+      <tr><td><strong>Kategorie</strong></td><td>Das Thema, nach dem das Spielfeld gefüllt wird</td></tr>
+      <tr><td><strong>Punkte</strong></td><td>Grundwert. Schwierigkeit und Phase rechnet das Spiel dazu</td></tr>
+      <tr><td><strong>Schwierigkeit</strong></td><td>Stufe 0 bis 15</td></tr>
+      <tr><td><strong>Bezeichnung</strong></td><td>Name im Fragenkatalog, unter „Weitere Einstellungen“</td></tr>
+      <tr><td><strong>Minuspunkte</strong></td><td>Abzug bei einer falschen Antwort</td></tr>
+      <tr><td><strong>Punktekurve</strong></td><td>Wie schnell die Punkte mit jedem Hinweis sinken</td></tr>
+      <tr><td><strong>Mit anderen teilen</strong></td><td>Im Servermodus sehen auch andere Spielleiter die Frage</td></tr>
+      <tr><td><strong>Notizen</strong></td><td>Nur für dich</td></tr>
     </table>
-
-    <h3>Schritte einer Frage</h3>
-    <p>Die Schritte werden in dieser Reihenfolge abgespielt:</p>
+    <h3>So läuft eine Frage am Beamer ab</h3>
     <div class="steps">
       <div class="step">
-        <div class="step-num">→</div>
+        <div class="step-num">1</div>
         <div class="step-body">
-          <h4>Start-Schritt</h4>
-          <p>Optionales Intro der Frage. Im Schritt-Dialog über <em>Ist Startschritt</em> gesetzt, höchstens einer je Frage, ohne Anzeige-Schlüssel. Ohne Intro beginnt die Frage direkt mit dem ersten Hinweis.</p>
+          <h4>Nur die Fragenart</h4>
+          <p>Du liest die Frage vor. Lesen kann sie noch niemand, damit keiner vorzeitig buzzert.</p>
         </div>
       </div>
       <div class="step">
-        <div class="step-num">A</div>
+        <div class="step-num">2</div>
         <div class="step-body">
-          <h4>Normale Schritte</h4>
-          <p>Hinweise, Antwort-Optionen oder Teilfragen. Werden alphabetisch (A, B, C…) oder numerisch (1, 2, 3…) beschriftet. Reihenfolge kann zufällig gemischt werden.</p>
+          <h4>Der Fragetext</h4>
+          <p>Er steht groß in der Mitte.</p>
         </div>
       </div>
       <div class="step">
-        <div class="step-num">✓</div>
+        <div class="step-num">3</div>
         <div class="step-body">
-          <h4>Finish-Schritt</h4>
-          <p>Zeigt die Auflösung und läuft immer zuletzt. Je Frage ist höchstens ein Abschluss-Schritt erlaubt.</p>
+          <h4>Die Schritte</h4>
+          <p>Hinweise oder Antworten, einer nach dem anderen. Jeder Schritt kann Text und ein Medium tragen.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h4>Die Auflösung</h4>
+          <p>Sie kommt immer zuletzt. Ab hier gibt es keine Punkte mehr.</p>
         </div>
       </div>
     </div>
-
-    <h3>Ressourcen zu Schritten hinzufügen</h3>
-    <p>Jedem Schritt kann eine Mediendatei beigefügt werden. Dateien werden im Ordner <code>E:\QuizzerData\Resources\</code> abgelegt. Unterstützte Typen:</p>
-    <div class="card-grid">
-      <div class="card"><div class="icon">🖼️</div><h4>Bild</h4><p>PNG, JPG, …</p></div>
-      <div class="card"><div class="icon">🎬</div><h4>Video</h4><p>MP4, …</p></div>
-      <div class="card"><div class="icon">🎵</div><h4>Audio</h4><p>MP3, WAV, …</p></div>
-      <div class="card"><div class="icon">📄</div><h4>Dokument</h4><p>PDF, …</p></div>
+    <h3>Bilder, Töne und Videos</h3>
+    <table>
+      <tr><th>Art</th><th>Dateitypen</th></tr>
+      <tr><td>🖼️ Bild</td><td>JPG, PNG, BMP, GIF, WebP</td></tr>
+      <tr><td>🎬 Video</td><td>MP4, AVI, MOV, WMV, MKV, WebM, M4V</td></tr>
+      <tr><td>🎵 Ton</td><td>MP3, WAV, OGG, FLAC, M4A, AAC</td></tr>
+    </table>
+    <div class="tip">
+      <span class="info-icon">💡</span>
+      <div><strong>Vorschau …</strong> im Editor zeigt die Frage so, wie sie am Beamer erscheint. An der Frage ändert das nichts.</div>
+    </div>
+    <div class="info">
+      <span class="info-icon">ℹ️</span>
+      <div><strong>Frage duplizieren</strong> legt eine Kopie samt Schritten an. Eine Frage, die in einem Spielfeld liegt, lässt sich nicht löschen; das Programm nennt dir die betroffenen Spiele.</div>
     </div>
   </section>
 
   <!-- ── Fragetypen ── -->
   <section id="fragetypen">
     <h2>🃏 Fragetypen</h2>
-    <p>Quizzer unterstützt vier Fragetypen, die jeweils unterschiedliche Spielmechaniken und Buzzer-Layouts verwenden:</p>
-
+    <p>Der Typ bestimmt, wie die Mitspieler antworten. Den passenden Bildschirm am Handy wählt das Spiel selbst.</p>
     <table>
-      <tr>
-        <th>Typ</th>
-        <th>Buzzer-Layout</th>
-        <th>Besonderheit</th>
-      </tr>
-      <tr>
-        <td><span class="qtype qt-default">Standard</span></td>
-        <td>Buzzer</td>
-        <td>Klassisch: erster Spieler der buzzt, darf antworten. Schritte in fixer Reihenfolge.</td>
-      </tr>
-      <tr>
-        <td><span class="qtype qt-mc">Multiple Choice</span></td>
-        <td>KeySelect</td>
-        <td>Spieler wählen eine Antwort-Taste. Optionen werden zufällig gemischt, im Grid angezeigt.</td>
-      </tr>
-      <tr>
-        <td><span class="qtype qt-props">Eigenschaften</span></td>
-        <td>Buzzer</td>
-        <td>Hinweise werden schrittweise aufgedeckt. Punkte sinken proportional mit jedem Schritt.</td>
-      </tr>
-      <tr>
-        <td><span class="qtype qt-apprec">Schätzfrage</span></td>
-        <td>Texteingabe</td>
-        <td>Der Autor legt fest, was geschätzt wird (Zahl, Prozent, Länge, Masse, Volumen, Dauer, Datum, Geldbetrag) und in welcher Einheit. Die Spieler tippen einen Wert; wer am nächsten dran liegt, wird automatisch als Gewinner vorgeschlagen. Bei Gleichstand gewinnen alle Gleichauf-Spieler. Der Spielleiter kann jede Bewertung ändern.</td>
-      </tr>
+      <tr><th>Typ</th><th>Am Handy</th><th>So läuft es</th></tr>
+      <tr><td><strong>Standardfrage</strong></td><td>Buzzer</td><td>Du liest vor, der erste Buzzer darf antworten. Hinweise kommen in fester Reihenfolge.</td></tr>
+      <tr><td><strong>Multiple Choice</strong></td><td>Antworttasten</td><td>Die Antworten werden bei jedem Spielen neu gemischt. Mindestens eine ist als richtig angehakt.</td></tr>
+      <tr><td><strong>Eigenschaftsfrage</strong></td><td>Buzzer</td><td>Hinweise werden nacheinander aufgedeckt, mit jedem sinken die Punkte.</td></tr>
+      <tr><td><strong>Schätzfrage</strong></td><td>Eingabefeld</td><td>Zahl, Prozent, Länge, Masse, Volumen, Dauer, Datum oder Geldbetrag. Wer am nächsten liegt, wird vorgeschlagen, bei Gleichstand alle.</td></tr>
+      <tr><td><strong>Aufdeckfrage</strong></td><td>Buzzer</td><td>Ein Bild wird Schritt für Schritt sichtbar: Flächen fallen weg, oder es wird schärfer. Wer früh rät, bekommt mehr.</td></tr>
+      <tr><td><strong>Reihenfolge</strong></td><td>Antworttasten</td><td>Elemente in der richtigen Reihenfolge antippen. Jeder richtige Platz bringt seinen Anteil.</td></tr>
+      <tr><td><strong>Zuordnung</strong></td><td>Antworttasten</td><td>Zu jedem Begriff das passende Gegenstück antippen. Jedes richtige Paar bringt seinen Anteil.</td></tr>
+      <tr><td><strong>Wahr oder falsch</strong></td><td>Wahr/falsch je Aussage</td><td>Jede richtig beurteilte Aussage bringt ihren Anteil.</td></tr>
+      <tr><td><strong>Minispiel</strong></td><td>Je nach Spiel</td><td>Ein kleines Spiel statt einer Frage, siehe <a href="#minispiele">Minispiele</a>.</td></tr>
     </table>
-
-    <div class="tip">
-      <span class="info-icon">💡</span>
-      <div>Der Fragetyp bestimmt automatisch das passende Buzzer-Layout, den Anzeigemodus und andere Standardwerte — du musst diese nicht manuell setzen.</div>
+    <div class="info">
+      <span class="info-icon">ℹ️</span>
+      <div>Den Typ einer vorhandenen Frage änderst du im Editor mit <strong>In anderen Typ umwandeln</strong>. Die Spielhistorie bleibt dabei erhalten.</div>
     </div>
   </section>
 
@@ -671,39 +682,46 @@
   <!-- ── Spieler verwalten ── -->
   <section id="spieler">
     <h2>👥 Spieler verwalten</h2>
-    <p>Spieler werden einmalig angelegt und können danach in beliebig vielen Spielen verwendet werden.</p>
-
-    <h3>Spieler anlegen</h3>
+    <p>Mitspieler legst du einmal an und verwendest sie in beliebig vielen Spielen.</p>
     <div class="steps">
       <div class="step">
         <div class="step-num">1</div>
         <div class="step-body">
-          <h4>Spielerverwaltung öffnen</h4>
-          <p>Navigiere zu <strong>Spieler</strong> im Hauptmenü.</p>
+          <h4>Mitspieler anlegen</h4>
+          <p>Startfenster → <strong>Verwaltung → Mitspieler</strong> → <strong>Mitspieler anlegen</strong>.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-num">2</div>
         <div class="step-body">
-          <h4>Neuen Spieler anlegen</h4>
-          <p>Klicke auf <strong>Neu</strong>. Vergib einen internen Namen (<em>Designation</em>) und einen optionalen Anzeigenamen (<em>DisplayName</em>). Wenn <em>DisplayName</em> leer ist, wird <em>Designation</em> angezeigt.</p>
+          <h4>Namen vergeben</h4>
+          <p>Die <strong>Bezeichnung</strong> ist Pflicht. Ist ein <strong>Anzeigename</strong> eingetragen, steht er am Beamer und am Handy.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-num">3</div>
         <div class="step-body">
-          <h4>Profilbild zuweisen (optional)</h4>
-          <p>Lege ein Profilbild im Asset-Ordner ab und trage den Dateinamen beim Spieler ein.</p>
+          <h4>Bild wählen (optional)</h4>
+          <p>Mit <strong>Auswählen</strong> suchst du ein Bild vom Rechner aus.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h4>Darf leiten</h4>
+          <p>Mit dem Haken <strong>Kann das Quiz leiten</strong> steht die Person im Anmeldefenster zur Wahl.</p>
         </div>
       </div>
     </div>
-
-    <h3>Spieler zum Spiel hinzufügen</h3>
-    <p>Öffne das Spiel in der Bearbeitungsansicht und füge Spieler über den Bereich <strong>Spieler</strong> hinzu. Vergiss nicht, einen Spieler als <strong>Moderator</strong> zu definieren — der Moderator ist Pflicht, damit das Spiel gestartet werden kann.</p>
-
+    <h3>Wer spielt heute mit?</h3>
+    <p>Das fragt das Programm bei jedem Start eines Spiels: Hake im Fenster <strong>Wer spielt mit?</strong> die Leute an. Mit <strong>Gast hinzufügen</strong> nimmst du jemanden auf, der noch nicht in der Liste steht.</p>
     <div class="warning">
       <span class="info-icon">⚠️</span>
-      <div>Ein Spiel kann nicht gestartet werden, wenn kein Moderator festgelegt ist oder wenn keine Spieler hinzugefügt wurden.</div>
+      <div>Mindestens ein Mitspieler und mindestens eine Frage im Spielfeld müssen da sein, sonst startet das Spiel nicht. Wer das Spiel startet, leitet es.</div>
+    </div>
+    <div class="warning">
+      <span class="info-icon">⚠️</span>
+      <div>Wer einen Mitspieler löscht, löscht auch dessen Ergebnisse aus allen Spielen. Das Programm nennt vorher die Zahl.</div>
     </div>
   </section>
 
@@ -751,7 +769,7 @@
   <!-- ── Buzzer-Server ── -->
   <section id="buzzer">
     <h2>📡 Buzzer-Server</h2>
-    <p>Der eingebaute Kestrel/SignalR-Server ermöglicht es Spielern, sich per Smartphone zu verbinden und in Echtzeit zu buzzen.</p>
+    <p>Der Buzzer-Server läuft in deinem Programm. Zu ihm verbinden sich die Handys der Mitspieler.</p>
 
     <h3>Server starten</h3>
     <div class="steps">
@@ -759,7 +777,7 @@
         <div class="step-num">1</div>
         <div class="step-body">
           <h4>Buzzer-Server öffnen</h4>
-          <p>Klicke während des laufenden Spiels auf <strong>Buzzer-Server</strong>. Ein Fenster öffnet sich mit Server-Status und QR-Code.</p>
+          <p>Klicke im Spielleiterfenster auf <strong>Buzzer-Server öffnen</strong>.</p>
         </div>
       </div>
       <div class="step">
@@ -780,94 +798,111 @@
         <div class="step-num">4</div>
         <div class="step-body">
           <h4>Verbindungen prüfen</h4>
-          <p>Das Buzzer-Server-Fenster zeigt an, welche Spieler verbunden sind (grün) und welche nicht (grau).</p>
+          <p>Die Liste <strong>Mitspieler</strong> zeigt je Person, ob ihr Handy verbunden ist.</p>
         </div>
       </div>
     </div>
 
     <div class="info">
       <span class="info-icon">ℹ️</span>
-      <div>Spieler-IDs sind GUIDs — jeder Spieler hat eine feste ID und kann sich bei Verbindungsverlust einfach neu verbinden, ohne seinen Fortschritt zu verlieren.</div>
+      <div>Bricht eine Verbindung ab, lädt der Mitspieler die Seite neu und ist wieder drin. Scannt jemand seinen Code mit einem zweiten Handy, löst es das erste ab.</div>
     </div>
 
     <div class="warning">
       <span class="info-icon">⚠️</span>
-      <div>Spielleiter-PC und Spieler-Smartphones müssen sich im selben WLAN-Netzwerk befinden.</div>
+      <div>Dein Rechner und alle Handys müssen im selben WLAN sein.</div>
+    </div>
+
+    <div class="tip">
+      <span class="info-icon">💡</span>
+      <div>Zum Ausprobieren ohne Handys: <strong>Probetelefone öffnen</strong> zeigt je Mitspieler ein Browserfenster am Rechner.</div>
     </div>
   </section>
 
   <!-- ── Spiel spielen ── -->
   <section id="spiel-starten">
     <h2>▶️ Spiel spielen</h2>
-
-    <h3>Spiel starten</h3>
     <div class="steps">
       <div class="step">
         <div class="step-num">1</div>
         <div class="step-body">
-          <h4>Spiel auswählen & starten</h4>
-          <p>Wähle das Spiel in der Liste und klicke auf <strong>Spielen</strong>. Das Spiel wechselt in den Status <em>InProgress</em>.</p>
+          <h4>Spiel starten</h4>
+          <p>Wähle das Spiel unter <strong>Spiele</strong> und klicke auf <strong>Spiel starten</strong>. Fällt an einer Frage etwas auf, sagt es das Programm vorher. Danach hakst du an, wer mitspielt.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-num">2</div>
         <div class="step-body">
-          <h4>Spieler-Ansicht öffnen (optional)</h4>
-          <p>Klicke auf <strong>Spieler-Ansicht öffnen</strong>, um einen zweiten Monitor für das Publikum zu aktivieren.</p>
+          <h4>Beamer und Handys verbinden</h4>
+          <p><strong>Spieleransicht öffnen</strong> zeigt das Fenster für den Beamer, <strong>Buzzer-Server öffnen</strong> die QR-Codes.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-num">3</div>
         <div class="step-body">
-          <h4>Frage auswählen</h4>
-          <p>Der aktuelle Auswahl-Spieler (<em>ChoosingPlayer</em>) wählt eine Zelle aus dem Grid. Klicke im Spielleiter-Fenster auf die gewünschte Zelle.</p>
+          <h4>Zelle wählen</h4>
+          <p>Links steht unter <strong>Wer wählt aus</strong>, wer dran ist. Klicke auf die gewünschte Zelle.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-num">4</div>
         <div class="step-body">
           <h4>Frage spielen</h4>
-          <p>Das Fragen-Fenster öffnet sich. Klicke auf <strong>Weiter</strong>, um Schritt für Schritt die Hinweise aufzudecken. Spieler buzzen über ihr Smartphone.</p>
+          <p><strong>Weiter</strong> (Enter) deckt den nächsten Schritt auf, <strong>Zurück</strong> (Rücktaste) nimmt ihn zurück. Der Beamer folgt.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-num">5</div>
         <div class="step-body">
-          <h4>Antwort bewerten</h4>
-          <p>Nach dem Buzzen bewertest du die Antwort als <strong>Richtig</strong> oder <strong>Falsch</strong>. Punkte werden automatisch vergeben oder abgezogen.</p>
+          <h4>Bewerten</h4>
+          <p><strong>Bewerten …</strong> öffnet die Spielerkarten. Das Spiel schlägt Punkte vor; gebucht wird, was du speicherst.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-num">6</div>
         <div class="step-body">
-          <h4>Nächste Frage</h4>
-          <p>Die gespielte Zelle wird als <em>Erledigt</em> markiert. Der nächste Auswahl-Spieler wird automatisch bestimmt (Gewinner oder Round-Robin).</p>
+          <h4>Abschließen</h4>
+          <p><strong>Abschließen</strong> markiert die Zelle als gespielt und zeigt die Auflösung.</p>
         </div>
       </div>
     </div>
-
-    <h3>Vollbild-Modus</h3>
-    <p>Klicke auf <strong>Vollbild</strong>, um alle geöffneten Spielfenster in den Vollbild-Modus zu schalten. Ideal für die Präsentation auf einem Beamer oder TV.</p>
+    <h3>Im Fragefenster</h3>
+    <ul>
+      <li><strong>10 s / 30 s / 60 s</strong> startet einen Countdown am Beamer. Wer buzzert, hält ihn an. Nach Ablauf nehmen die Handys nichts mehr an; <strong>Eingaben wieder erlauben</strong> gibt sie frei.</li>
+      <li><strong>Runde jetzt schließen</strong> wertet mit den bisherigen Antworten aus, etwa wenn ein Handy ausfällt.</li>
+      <li><strong>Runde zurücksetzen</strong> schickt die Runde neu auf die Handys.</li>
+    </ul>
+    <h3>Tasten im Bewertungsfenster</h3>
+    <table>
+      <tr><th>Taste</th><th>Wirkung</th></tr>
+      <tr><td><kbd>Strg</kbd>+<kbd>1</kbd> … <kbd>9</kbd></td><td>Karte auswählen</td></tr>
+      <tr><td><kbd>Strg</kbd>+<kbd>R</kbd></td><td>Richtig</td></tr>
+      <tr><td><kbd>Strg</kbd>+<kbd>F</kbd></td><td>Falsch</td></tr>
+      <tr><td><kbd>Strg</kbd>+<kbd>0</kbd></td><td>Ohne Wertung</td></tr>
+      <tr><td><kbd>Strg</kbd>+<kbd>S</kbd></td><td>Speichern</td></tr>
+      <tr><td><kbd>Strg</kbd>+<kbd>Enter</kbd></td><td>Speichern und Zelle abschließen</td></tr>
+    </table>
+    <div class="tip">
+      <span class="info-icon">💡</span>
+      <div>Falsch gewertet? <strong>Letzte Wertung zurücknehmen</strong> im Spielleiterfenster macht die letzte Buchung rückgängig.</div>
+    </div>
   </section>
 
   <!-- ── Phasen & Schwierigkeit ── -->
   <section id="phasen">
     <h2>⚡ Phasen &amp; Schwierigkeit</h2>
-
-    <h3>Spielphasen</h3>
-    <p>Ein Spiel kann in mehrere Phasen unterteilt werden. In späteren Phasen sind die Punkte höher (durch den Phase-Multiplikator). Beim Erreichen eines Schwellenwerts (<em>PhaseTrashholds</em>) fragt das Spiel automatisch, ob zur nächsten Phase gewechselt werden soll.</p>
-
+    <p>Der Abend lässt sich in Phasen teilen, in denen die Punkte steigen. Nach jedem Block fragt das Spiel, ob die nächste Phase beginnen soll. Von Hand geht es mit <strong>Phase +</strong> und <strong>Phase −</strong> im Spielleiterfenster.</p>
     <table>
-      <tr><th>Einstellung</th><th>Bedeutung</th></tr>
-      <tr><td>SuggestedPhases</td><td>Empfohlene Anzahl an Phasen (bestimmt die Schwellenwerte)</td></tr>
-      <tr><td>PhaseMultiplier</td><td>Multiplikator pro Phase (Standard: 1 = keine Erhöhung)</td></tr>
-      <tr><td>PhaseAddition</td><td>Fixer Additionswert pro Phase</td></tr>
+      <tr><th>Feld im Spielaufbau</th><th>Bedeutung</th></tr>
+      <tr><td>Phasen im Abend</td><td>In wie viele gleich große Blöcke der Abend geteilt wird. 1 heißt: keine Steigerung.</td></tr>
+      <tr><td>Phase Faktor / Zuschlag</td><td>Wie stark Plus- und Minuspunkte je Phase steigen</td></tr>
+      <tr><td>Schwierigkeit Faktor / Zuschlag</td><td>Wie stark die Schwierigkeit (Stufe 0 bis 15) die Punkte erhöht</td></tr>
+      <tr><td>Minuspunkte Faktor / Zuschlag</td><td>Dieselbe Rechnung für die Minuspunkte</td></tr>
     </table>
-
-    <p>Du kannst die Phase auch manuell mit den Schaltflächen <strong>Phase +</strong> und <strong>Phase −</strong> im Spielleiter-Fenster ändern.</p>
-
-    <h3>Schwierigkeitsgrade</h3>
-    <p>Jede Frage hat einen Schwierigkeitsgrad (Level 0–15), der die Punkte skaliert.</p>
+    <div class="info">
+      <span class="info-icon">ℹ️</span>
+      <div>Eine gespielte Zelle behält ihre Punkte. Ein Phasenwechsel ändert nur die offenen.</div>
+    </div>
   </section>
 
   <!-- ── Punktesystem ── -->
@@ -876,26 +911,227 @@
     <p>Die Punkte einer Spielfeld-Zelle werden nach folgender Formel berechnet:</p>
 
     <div class="formula">
-      Punkte = ( QuestionBase.Points × (<span>DifficultyMultiplier</span> × (int)Difficulty + 1)<br>
-      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; + <span>DifficultyAddition</span> × (int)Difficulty )<br>
-      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; × ( <span>PhaseMultiplier</span> × Phase ) + <span>PhaseAddition</span> × Phase
+      Zwischenwert = Punkte × (<span>Faktor Schwierigkeit</span> × Stufe + 1) + <span>Zuschlag Schwierigkeit</span> × Stufe<br>
+      Punkte der Zelle = Zwischenwert × (<span>Faktor Phase</span> × Phase) + <span>Zuschlag Phase</span> × Phase
     </div>
 
-    <h3>Ergebnis eines Spielers</h3>
+    <h3>Wertung auf der Spielerkarte</h3>
     <table>
-      <tr><th>Wert</th><th>Berechnung</th></tr>
-      <tr><td>Score</td><td>Summe aller erzielten Punkte</td></tr>
-      <tr><td>MinusScore</td><td>Summe aller Minuspunkte (Falschantworten)</td></tr>
-      <tr><td>Correction</td><td>Manuelle Korrektur durch den Spielleiter</td></tr>
-      <tr><td><strong>FinalScore</strong></td><td><strong>Score + Correction − MinusScore</strong></td></tr>
+      <tr><th>Wertung</th><th>Punkte</th></tr>
+      <tr><td>Richtig</td><td>Punkte der Zelle, bei Hinweisfragen abzüglich der schon gezeigten Hinweise</td></tr>
+      <tr><td>Falsch</td><td>Minuspunkte der Zelle. Sie sinken mit den Hinweisen nicht.</td></tr>
+      <tr><td>Eigener Wert</td><td>Trägst du selbst ein. Teilweise richtige Antworten schlägt das Spiel so vor.</td></tr>
     </table>
+    <p>Ob ein Kontostand unter 0 fallen darf, legst du am Spiel fest: <strong>Kontostand darf unter 0 fallen</strong>. Ist der Haken aus, nimmt kein Vorschlag jemandem mehr, als er hat. Ein eigener Wert von dir bleibt frei.</p>
 
-    <h3>Auswahl-Spieler</h3>
-    <p>Nach jeder Frage wird der nächste Auswahl-Spieler bestimmt:</p>
-    <ul style="margin-left:1.5rem; line-height:2;">
-      <li>Wenn ein Spieler die Frage richtig beantwortet hat → dieser Spieler darf als nächstes wählen.</li>
-      <li>Wenn niemand richtig lag → Round-Robin, der nächste Spieler in der Liste.</li>
+    <h3>Wer wählt als Nächstes?</h3>
+    <ul>
+      <li>Hat genau einer richtig geantwortet, wählt er.</li>
+      <li>Lagen mehrere richtig, bleibt der bisherige dran, wenn er dabei war. Sonst lost das Spiel unter ihnen.</li>
+      <li>Lag niemand richtig, kommt der Nächste in der Reihenfolge.</li>
     </ul>
+  </section>
+
+  <!-- ══════════════════════════════ MEHR ALS FRAGEN ══════════════════════════════ -->
+
+  <section id="minispiele">
+    <h2>🎲 Minispiele</h2>
+    <p>Ein Minispiel liegt wie eine Frage in einer Zelle, aber alle spielen gleichzeitig am Handy. Du legst es im Frageneditor mit dem Typ <strong>Minispiel</strong> an und wählst Art und Spielweise.</p>
+    <div class="tip">
+      <span class="info-icon">💡</span>
+      <div>Ohne Vorbereitung geht es mit <strong>Minispiel-Vorrat anlegen</strong> im Fragenkatalog: Das legt je Minispiel, das keinen eigenen Inhalt braucht, eine fertige Frage an.</div>
+    </div>
+    <h3>Schnelligkeit und Gefühl</h3>
+    <table>
+      <tr><th>Minispiel</th><th>Worum es geht</th></tr>
+      <tr><td><strong>Reaktion</strong></td><td>Auf Grün warten, dann tippen. Die beste Einzelzeit gewinnt, zu früh tippen kostet die Runde.</td></tr>
+      <tr><td><strong>Tippsprint</strong></td><td>So oft wie möglich tippen, bis die Zeit um ist.</td></tr>
+      <tr><td><strong>Stoppuhr</strong></td><td>Nach genau der Zielzeit stoppen. Nach drei Sekunden verschwindet die Uhr.</td></tr>
+      <tr><td><strong>Zocker</strong></td><td>Der Multiplikator steigt, bis er abstürzt. Wer vorher aussteigt, bekommt die Feldpunkte mal seinem Multiplikator. Auf Wunsch mit Einsatz.</td></tr>
+    </table>
+    <h3>Köpfchen</h3>
+    <table>
+      <tr><th>Minispiel</th><th>Worum es geht</th></tr>
+      <tr><td><strong>Kopfrechnen</strong></td><td>Möglichst viele Aufgaben in der Zeit lösen, in drei Schwierigkeiten.</td></tr>
+      <tr><td><strong>Memory</strong></td><td>Jeder sucht auf seinem Handy alle Paare. Wer zuerst fertig ist, gewinnt.</td></tr>
+      <tr><td><strong>Blitzrunde</strong></td><td>Aussagen im Schnelldurchlauf: wahr oder falsch? Richtig zählt +1, falsch −1.</td></tr>
+      <tr><td><strong>Buchstabensalat</strong></td><td>Verwürfelte Begriffe entwirren. Wer einen zuerst löst, bekommt ihn.</td></tr>
+      <tr><td><strong>Erklärbär</strong></td><td>Einer erklärt einen Begriff, die anderen raten am Handy. Sagt er das Wort selbst, klickst du auf <strong>Verraten</strong>.</td></tr>
+    </table>
+    <h3>Taktik und Bosheit</h3>
+    <table>
+      <tr><th>Minispiel</th><th>Worum es geht</th></tr>
+      <tr><td><strong>Mehrheit</strong></td><td>Geheim wählen; die größte Gruppe gewinnt. Als zweite Spielweise gewinnt die kleinste.</td></tr>
+      <tr><td><strong>Bluff</strong></td><td>Jeder erfindet eine falsche Antwort, dann suchen alle die echte. Punkte gibt es fürs Finden und fürs Hereinlegen.</td></tr>
+      <tr><td><strong>Duell</strong></td><td>Wer das Feld aufgedeckt hat, fordert jemanden heraus: Schere, Stein, Papier oder Reaktion.</td></tr>
+      <tr><td><strong>Räuber und Wächter</strong></td><td>Jeder bestiehlt geheim einen Mitspieler oder hebt das Schild.</td></tr>
+      <tr><td><strong>Teilen oder Nehmen</strong></td><td>Zwei entscheiden geheim. Teilen beide, bekommt jeder die Hälfte; nehmen beide, geht jeder leer aus.</td></tr>
+      <tr><td><strong>Glücksrad</strong></td><td>Verdoppeln, Klauen, Verschenken, Pech oder Robin Hood.</td></tr>
+      <tr><td><strong>Heiße Kartoffel</strong></td><td>Aussagen richtig beantworten und die Kartoffel weitergeben, bevor sie platzt.</td></tr>
+    </table>
+    <h3>Nur im Teamspiel</h3>
+    <table>
+      <tr><th>Minispiel</th><th>Worum es geht</th></tr>
+      <tr><td><strong>Tauziehen</strong></td><td>Jeder Tipp zieht das Seil zum eigenen Team.</td></tr>
+      <tr><td><strong>Stellvertreter-Duell</strong></td><td>Jedes Team schickt einen Stellvertreter ins Duell.</td></tr>
+      <tr><td><strong>Staffel</strong></td><td>Die Mitglieder tippen der Reihe nach je den nächsten Teil einer Lösung.</td></tr>
+    </table>
+    <h3>Als Spielleiter</h3>
+    <ul>
+      <li><strong>Runde starten</strong> beginnt das Minispiel, <strong>Runde wiederholen</strong> spielt es neu, <strong>Minispiel abbrechen</strong> beendet es.</li>
+      <li>Fehlt der Mitspieler, der ein Gegenüber wählen soll, legst du das Paar im Fragefenster fest.</li>
+      <li>Die Punkte sind immer Vorschläge auf den Spielerkarten. Gebucht wird erst, wenn du speicherst.</li>
+    </ul>
+  </section>
+
+  <section id="sonderregeln">
+    <h2>⚑ Sonderregeln</h2>
+    <p>Eine Sonderregel liegt auf einer Zelle und verändert, wie die gewöhnliche Frage darin gespielt wird. Auf Minispielen gibt es keine.</p>
+
+    <h3>Verteilen</h3>
+    <ul>
+      <li><strong>Einzeln:</strong> im Spielaufbau die Zelle öffnen und die Regel wählen.</li>
+      <li><strong>Zufällig:</strong> Anzahl eintragen und <strong>Sonderregeln zufällig verteilen</strong> klicken.</li>
+      <li><strong>angekündigt</strong> heißt: Die Regel steht schon am Beamer im Spielfeld. Ohne den Haken bleibt sie verdeckt, bis die Zelle aufgedeckt wird.</li>
+    </ul>
+    <h3>Für jedes Spiel</h3>
+    <table>
+      <tr><th>Regel</th><th>Was passiert</th></tr>
+      <tr><td><strong>Einsatz</strong></td><td>Jeder setzt vor der Frage Punkte. Richtig gewinnt den Einsatz, falsch verliert ihn.</td></tr>
+      <tr><td><strong>Risiko</strong></td><td>Jeder entscheidet vorher, ob er doppelt spielt, im Plus wie im Minus.</td></tr>
+      <tr><td><strong>Finale</strong></td><td>Jeder setzt geheim und antwortet am Handy. Der Beamer löst vom Letzten zum Ersten auf (<strong>Nächsten auflösen</strong>). Einmal je Spiel, wird nie zufällig verteilt.</td></tr>
+    </table>
+    <h3>Nur ohne Teams</h3>
+    <table>
+      <tr><th>Regel</th><th>Was passiert</th></tr>
+      <tr><td><strong>Auktion</strong></td><td>Geheime Gebote. Nur der Höchstbietende antwortet: richtig bringt doppelte Punkte, falsch kostet nur den Preis.</td></tr>
+      <tr><td><strong>Wette</strong></td><td>Jeder wettet darauf, wer richtig antwortet. Je weiter hinten der Gewählte liegt, desto höher der Gewinn.</td></tr>
+      <tr><td><strong>Experte</strong></td><td>Alle wählen, wer für sie antwortet. Ist er richtig, bekommen seine Wähler einen Anteil.</td></tr>
+      <tr><td><strong>Allianz</strong></td><td>Wer das Feld aufgedeckt hat, wählt einen Partner. Nur wenn beide richtig liegen, gibt es Plus.</td></tr>
+      <tr><td><strong>Kopfgeld</strong></td><td>Wer richtig antwortet, während der Führende es nicht tut, nimmt ihm einen Anteil ab.</td></tr>
+    </table>
+    <h3>Nur im Teamspiel</h3>
+    <table>
+      <tr><th>Regel</th><th>Was passiert</th></tr>
+      <tr><td><strong>Teamberatung</strong></td><td>Das Team berät sich, der Sprecher antwortet für alle.</td></tr>
+      <tr><td><strong>Gleich gedacht</strong></td><td>Jeder schreibt ohne Absprache. Punkte bringt, was im Team übereinstimmt.</td></tr>
+      <tr><td><strong>Alle oder keiner</strong></td><td>Jeder antwortet selbst. Nur wenn alle richtig liegen, gibt es Plus.</td></tr>
+      <tr><td><strong>Team-Abstimmung</strong></td><td>Die Mehrheit im Team ist die Antwort. Nur bei Multiple Choice.</td></tr>
+    </table>
+    <div class="info">
+      <span class="info-icon">ℹ️</span>
+      <div>Viele Regeln beginnen mit einer Vorphase am Handy. Fehlt jemand, geht es mit <strong>Vorphase schließen</strong> weiter; für ihn gilt die Regel dann nicht.</div>
+    </div>
+  </section>
+
+  <section id="joker">
+    <h2>🃏 Joker</h2>
+    <p>Joker vergibst du von Hand, zum Beispiel als Trostpreis. Klicke im Spielleiterfenster auf <strong>Joker vergeben …</strong>, wähle Mitspieler und Art und trage einen Grund ein.</p>
+    <table>
+      <tr><th>Joker</th><th>Wirkung</th></tr>
+      <tr><td><strong>Doppelt</strong></td><td>Das eigene Ergebnis dieser Frage zählt doppelt, Plus wie Minus.</td></tr>
+      <tr><td><strong>Schutz</strong></td><td>Das eigene Minus dieser Frage entfällt.</td></tr>
+      <tr><td><strong>Sperre</strong></td><td>Ein gewählter Mitspieler darf diese Frage nicht beantworten.</td></tr>
+      <tr><td><strong>Publikum</strong></td><td>Zeigt einmal, wie die <a href="#zuschauer">Zuschauer</a> abstimmen. Nur bei Multiple Choice und nur, wenn jemand zuschaut.</td></tr>
+    </table>
+    <ul>
+      <li>Vor einer passenden Frage fragt das Handy jeden, der einen Joker hat, ob er ihn einsetzen will.</li>
+      <li>Bei Minispielen und auf Zellen mit Sonderregel lässt sich kein Joker einsetzen. Ausnahme sind die Regeln, die es nur im Teamspiel gibt.</li>
+      <li>Einen offenen Joker kannst du zurücknehmen, einen eingelösten nicht.</li>
+      <li>Eine Sperre hebst du im Notfall mit <strong>Joker-Sperre aufheben</strong> im Fragefenster auf.</li>
+    </ul>
+  </section>
+
+  <section id="teams">
+    <h2>🤝 Teams</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h4>Teamspiel einschalten</h4>
+          <p>Setze im Spielaufbau den Haken <strong>Teamspiel</strong>.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h4>Teams anlegen</h4>
+          <p><strong>Teams bearbeiten …</strong>: bis zu acht Teams mit Name, Farbe und Symbol.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h4>Zuteilen</h4>
+          <p>Teile die Mitspieler von Hand zu oder klicke auf <strong>Teams auslosen</strong>. Der Spielleiter ist nie im Los.</p>
+        </div>
+      </div>
+    </div>
+    <h3>So wird gezählt</h3>
+    <ul>
+      <li>Die Punkte bleiben beim Spieler, das Team zählt die Summe seiner Mitglieder.</li>
+      <li>Bei Minispielen wählst du am Spiel, ob das Team den <strong>Durchschnitt</strong> oder die <strong>Summe</strong> der Einzelergebnisse bekommt. Beim Durchschnitt hat ein großes Team keinen Vorteil.</li>
+      <li>Wechselt jemand mitten im Abend das Team, bleiben bisherige Punkte beim alten Team.</li>
+    </ul>
+    <h3>Buzzern und Sprecher</h3>
+    <ul>
+      <li>Hat ein Team bei einer Frage gebuzzert, ist es danach gesperrt. Nach einem Versehen hilft <strong>Team wieder freigeben</strong>.</li>
+      <li>Bei Regeln mit Sprecher ist nach jeder gewerteten Frage der Nächste im Team dran. Von Hand geht es mit <strong>Sprecher weiter</strong> und <strong>Sprecher zurück</strong>.</li>
+      <li>Die <strong>Beratungszeit</strong> stellst du im Spielaufbau ein, 0 heißt ohne Countdown.</li>
+    </ul>
+  </section>
+
+  <section id="ende">
+    <h2>🏆 Siegerehrung &amp; Bestenliste</h2>
+    <p>Nach der letzten Frage erscheint am Beamer die Siegerehrung. Im Spielleiterfenster blätterst du weiter: Sieger, Rückblick auf den Abend, Punkteverlauf. Im Teamspiel folgt auf das Siegerteam die Einzelwertung.</p>
+    <p>Die <strong>Bestenliste</strong> im Startfenster zeigt die besten Werte aus den Minispielen über alle Abende. Fällt am Abend ein Rekord, sagt es der Beamer sofort.</p>
+  </section>
+
+  <section id="ki">
+    <h2>🤖 Fragen mit KI entwerfen</h2>
+    <p>Die KI schreibt Entwürfe, du prüfst und speicherst sie. Das gibt es nur im <strong>Servermodus</strong> und nur mit Verbindung zum Server.</p>
+
+    <h3>Entwürfe holen</h3>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h4>Neue Frage öffnen</h4>
+          <p>Klicke im Editor auf <strong>Mit KI entwerfen …</strong>. Bei einer schon gespeicherten Frage fehlt der Knopf, damit nichts überschrieben wird.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h4>Beschreiben</h4>
+          <p>Gib ein Thema an, dazu bei Bedarf Fragetyp, Anzahl, Kategorie, Links, eigenen Text oder Bilder.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h4>Übernehmen</h4>
+          <p>Klicke auf <strong>Entwürfe erzeugen</strong>, dann auf <strong>Übernehmen</strong>. Die Entwürfe stehen ungespeichert im Editor, einer nach dem anderen.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h4>Fakten prüfen</h4>
+          <p>Setze den Haken <strong>Fakten geprüft</strong>, sobald Frage und Lösung stimmen. Ungeprüfte Entwürfe legt „Leere Zellen füllen“ nicht ins Spielfeld.</p>
+        </div>
+      </div>
+    </div>
+    <div class="tip">
+      <span class="info-icon">💡</span>
+      <div>Bei Multiple Choice ergänzt <strong>Falsche Antworten vorschlagen</strong> nur die falschen Antworten. Frage und richtige Antwort bleiben, wie sie sind.</div>
+    </div>
+    <h3>Einrichten (nur Admin)</h3>
+    <p>Startfenster → <strong>KI einrichten</strong>: Anbieter (Claude oder eine OpenAI-kompatible Schnittstelle, auch lokal mit Ollama), Modell, API-Schlüssel, Tageslimit je Konto und wer die KI benutzen darf. <strong>Speichern und testen</strong> prüft die Verbindung.</p>
+    <div class="warning">
+      <span class="info-icon">⚠️</span>
+      <div>Bei einem externen Anbieter gehen Thema, Text, der Inhalt der Links und die Bilder an ihn. Eine KI im eigenen Netz behält alles im Haus.</div>
+    </div>
   </section>
 
   <!-- ══════════════════════════════ SPIELER ══════════════════════════════ -->
@@ -937,99 +1173,113 @@
 
     <div class="tip">
       <span class="info-icon">💡</span>
-      <div>Falls die Verbindung abbricht, lade die Seite neu — dein Spieler-Link bleibt gültig und du wirst automatisch wieder verbunden.</div>
+      <div>Bricht die Verbindung ab, lade die Seite neu. Du bist dann wieder als derselbe Mitspieler dabei.</div>
     </div>
   </section>
 
   <!-- ── Buzzer-Layouts ── -->
   <section id="buzzer-layouts">
-    <h2>🎛️ Buzzer-Layouts</h2>
-    <p>Je nach Fragetyp siehst du als Spieler unterschiedliche Eingabe-Oberflächen im Browser:</p>
-
+    <h2>🎛️ Was am Handy erscheint</h2>
+    <p>Der Bildschirm wechselt von selbst, je nachdem, was gerade gespielt wird:</p>
     <div class="layout-grid">
       <div class="layout-card">
         <div class="big">🔴</div>
         <h4>Buzzer</h4>
-        <p>Großer Buzzer-Button. Erster Spieler gewinnt den Zug.</p>
+        <p>Eine große Taste. Wer zuerst drückt, darf antworten.</p>
       </div>
       <div class="layout-card">
         <div class="big">🔡</div>
-        <h4>Key Select</h4>
-        <p>Mehrere Antwort-Tasten (A, B, C…). Auswahl bestätigen.</p>
+        <h4>Antworttasten</h4>
+        <p>Antwort antippen und abschicken, bei Reihenfolge und Zuordnung der Reihe nach.</p>
       </div>
       <div class="layout-card">
         <div class="big">⌨️</div>
-        <h4>Texteingabe</h4>
-        <p>Eingabefeld für Schätzfragen. Ob ein Zahlen- oder ein Datumsfeld erscheint und welche Einheit im Platzhalter steht, ergibt sich aus der Frage.</p>
+        <h4>Eingabefeld</h4>
+        <p>Zahl, Datum oder Text eintippen.</p>
+      </div>
+      <div class="layout-card">
+        <div class="big">🎲</div>
+        <h4>Minispiel</h4>
+        <p>Jedes Minispiel bringt seinen eigenen Bildschirm mit, die Regel steht dabei.</p>
+      </div>
+      <div class="layout-card">
+        <div class="big">⚑</div>
+        <h4>Sonderregel</h4>
+        <p>Vor der Frage: setzen, bieten, wetten oder jemanden wählen.</p>
+      </div>
+      <div class="layout-card">
+        <div class="big">🃏</div>
+        <h4>Joker</h4>
+        <p>Vor der Frage: Joker einsetzen oder aufheben.</p>
       </div>
     </div>
+  </section>
+
+  <section id="zuschauer">
+    <h2>👀 Nur zuschauen</h2>
+    <p>Wer nicht mitspielt, scannt den <strong>QR zum Selbst-Anmelden</strong> und tippt auf <strong>Nur zuschauen und mit abstimmen</strong>. Ein Name oder eine Bestätigung ist nicht nötig.</p>
+    <p>Bei Multiple Choice stimmen die Zuschauer mit ab. Das Ergebnis sieht, wer den Joker <strong>Publikum</strong> einsetzt.</p>
   </section>
 
   <!-- ══════════════════════════════ REFERENZ ══════════════════════════════ -->
 
   <!-- ── Konfiguration ── -->
   <section id="konfiguration">
-    <h2>⚙️ Konfiguration</h2>
-    <p>Die Konfiguration befindet sich in <code>Quizzer/appsettings.json</code> (im Ausgabe-Verzeichnis der App):</p>
-
-    <pre>{
-  "AppSettings": {
-    "FilePathQuizzer": "E:\\QuizzerData",
-    "MsSqlConString": "Data Source=(localdb)\\MSSQLLocalDB;Database=Quizzer;Integrated Security=True"
-  }
-}</pre>
-
+    <h2>⚙️ Einstellungen</h2>
+    <p>Startfenster → <strong>Verwaltung → Einstellungen</strong>. Bearbeiten musst du keine Datei von Hand.</p>
     <table>
-      <tr><th>Schlüssel</th><th>Bedeutung</th></tr>
-      <tr><td>FilePathQuizzer</td><td>Pfad zum Ordner mit Bild-Assets und Fragen-Ressourcen</td></tr>
-      <tr><td>MsSqlConString</td><td>SQL Server Verbindungsstring (Standard: LocalDB)</td></tr>
+      <tr><th>Bereich</th><th>Wofür</th></tr>
+      <tr><td>Datenordner</td><td>Bilder, Töne, Videos und Designs. Vorgabe: <code>%ProgramData%\Quizzer\Daten</code></td></tr>
+      <tr><td>Datenbank</td><td>Verbindung im Einzelbetrieb. Vorgabe: LocalDB. <strong>Verbindung prüfen</strong> sagt, ob sie steht.</td></tr>
+      <tr><td>Server</td><td><strong>Mit Konto am Quizzer-Server arbeiten</strong>: Fragen und Spiele liegen dann am Server und lassen sich auf mehreren Rechnern bearbeiten.</td></tr>
+      <tr><td>Darstellung</td><td>Animationen und Töne ein- oder ausschalten</td></tr>
+      <tr><td>Daten auf diesem Rechner</td><td>Entfernt die Daten von diesem Rechner, zum Beispiel vor dem Weitergeben</td></tr>
     </table>
+    <h3>Mit Server arbeiten</h3>
+    <ul>
+      <li>Gespeichertes geht im Hintergrund an den Server. Am Spielabend läuft alles auf deinem Rechner, auch ohne Internet.</li>
+      <li><strong>Vom Server neu laden</strong> holt den Stand, den du an einem anderen Rechner vorbereitet hast.</li>
+      <li><strong>Warum nicht übertragen?</strong> zeigt abgewiesene Änderungen und was dagegen hilft.</li>
+      <li>Admins brauchen die <strong>Zwei-Faktor-Anmeldung</strong> mit einer Authenticator-App, für alle anderen ist sie freiwillig.</li>
+    </ul>
+    <div class="info">
+      <span class="info-icon">ℹ️</span>
+      <div>Wie man den Server aufsetzt, steht in <code>deploy/Installation.html</code>.</div>
+    </div>
   </section>
 
   <!-- ── Assets ── -->
   <section id="assets">
-    <h2>🖼️ Bild-Assets</h2>
-    <p>Alle Bilddateien werden aus dem Ordner <code>FilePathQuizzer</code> geladen. Fehlende Dateien führen zu schwarzen Flächen in der UI.</p>
-
-    <table>
-      <tr><th>Datei</th><th>Verwendet für</th></tr>
-      <tr><td>Background.png</td><td>Hauptfenster-Hintergrund</td></tr>
-      <tr><td>CellBackground.png</td><td>Normale Spielfeld-Zelle</td></tr>
-      <tr><td>CellBackgroundHover.png</td><td>Spielfeld-Zelle beim Hover</td></tr>
-      <tr><td>CellBackgroundIsDone.png</td><td>Bereits gespielte Zelle</td></tr>
-      <tr><td>GridBackground.png</td><td>Hintergrund des gesamten Spielfelds</td></tr>
-      <tr><td>GridBackgroundResult.png</td><td>Spielfeld in der Ergebnisansicht</td></tr>
-      <tr><td>HorizontalBackground.png</td><td>Horizontales Layout (Fragen-Anzeige)</td></tr>
-      <tr><td>HeaderColumnBackground.png</td><td>Spalten-Überschriften</td></tr>
-      <tr><td>HeaderRowBackground.png</td><td>Zeilen-Überschriften</td></tr>
-      <tr><td>PlaceholderPlayer.png</td><td>Spieler ohne Profilbild</td></tr>
-      <tr><td>PlayerCardBackground.png</td><td>Spieler-Karte in Ergebnisansicht</td></tr>
-      <tr><td>PlayerCardBackgroundWinner.png</td><td>Spieler-Karte des Gewinners</td></tr>
-      <tr><td>AudioPlaceholderFile.png</td><td>Vorschaubild für Audio-Ressourcen</td></tr>
-    </table>
+    <h2>🖼️ Designs &amp; Bilder</h2>
+    <p>Jedes Spiel kann ein eigenes Design haben. Du wählst es im Spielaufbau unter <strong>Design</strong>. Ohne Wahl gilt „Dark Fantasy“.</p>
+    <ul>
+      <li><strong>Designs bearbeiten</strong> im Spielaufbau öffnet die Verwaltung.</li>
+      <li><strong>Fertige Designs hinzufügen</strong> bringt „Schattenriss“ und „Sternenkathedrale“ dazu.</li>
+      <li><strong>Design anlegen</strong> macht ein eigenes: Mit <strong>Bild wählen</strong> tauschst du einzelne Texturen. Was du nicht austauschst, kommt aus dem mitgelieferten Design.</li>
+      <li>Zu jedem Design gehört ein Animationsstil.</li>
+    </ul>
   </section>
 
   <!-- ── FAQ ── -->
   <section id="faq">
     <h2>🙋 FAQ</h2>
+    <h3>Mitspieler können sich nicht verbinden</h3>
+    <p>Prüfe, ob alle Geräte im selben WLAN sind, und achte auf den Hinweis im Fenster <strong>Buzzer-Server</strong>. <strong>Freigeben</strong> legt die Firewallregel für den Port an. In manchen Gäste-WLANs dürfen sich Geräte untereinander nicht erreichen; dann hilft ein anderes WLAN oder der Hotspot eines Handys.</p>
 
-    <h3>Spieler können sich nicht verbinden</h3>
-    <p>Stelle sicher, dass sich alle Geräte im gleichen WLAN befinden und die Windows-Firewall eingehende Verbindungen auf dem Buzzer-Port (Standard: 5000) erlaubt. Füge ggf. eine Firewall-Ausnahme für <code>Quizzer.exe</code> hinzu.</p>
+    <h3>Das Programm findet die Datenbank nicht</h3>
+    <p>Installiere SQL Server LocalDB oder trage unter <strong>Einstellungen → Datenbank</strong> eine andere Verbindung ein.</p>
 
-    <h3>Die App startet nicht / stürzt sofort ab</h3>
-    <p>Überprüfe ob der Asset-Ordner (<code>E:\QuizzerData</code>) existiert und ob <code>appsettings.json</code> die korrekten Pfade enthält. Fehlt die Datenbank, führe die EF-Migrationen aus.</p>
+    <h3>Kann ich ein gespieltes Spiel noch einmal spielen?</h3>
+    <p>Ja. Setze im Spielaufbau den Haken <strong>Beim Start zurücksetzen</strong>. Beim nächsten Start sind Punkte und gespielte Zellen gelöscht, die Fragen bleiben liegen.</p>
 
-    <h3>Ich möchte ein abgeschlossenes Spiel nochmals spielen</h3>
-    <p>Setze in der Spiel-Bearbeitungsansicht das Flag <strong>Restart</strong> auf <em>true</em> und starte das Spiel. Beim nächsten Start werden alle Ergebnisse zurückgesetzt.</p>
+    <h3>Kann ich eine Frage in mehreren Spielen verwenden?</h3>
+    <p>Ja, beliebig oft.</p>
 
-    <h3>Kann ich Fragen aus einem Spiel in einem anderen verwenden?</h3>
-    <p>Ja. Fragen sind unabhängig von Spielen gespeichert und können jederzeit in mehreren Spielen dem Grid zugewiesen werden.</p>
+    <h3>Wie gebe ich ein Spiel weiter?</h3>
+    <p>Unter <strong>Spiele</strong> mit <strong>Exportieren …</strong>. Die Datei enthält Fragen und Medien, aber keine Punkte. Der andere holt sie mit <strong>Importieren …</strong> herein.</p>
 
-    <h3>Wie viele Spieler sind möglich?</h3>
-    <p>Es gibt keine feste Obergrenze. Das System ist auf typische Quiz-Gruppen ausgelegt (3–10 Spieler). Bei sehr vielen Spielern kann die Anzeige auf dem Spielleiter-Bildschirm enger werden.</p>
-
-    <h3>Kann ich das Spiel pausieren?</h3>
-    <p>Es gibt keine explizite Pausieren-Funktion. Du kannst das Fragen-Fenster einfach offenlassen und zu einem beliebigen Zeitpunkt weitermachen.</p>
+    <h3>Kann ich unterbrechen?</h3>
+    <p>Ja. Gespeicherte Wertungen bleiben erhalten. Starte das Spiel später wieder, dann geht es mit den offenen Zellen weiter.</p>
   </section>
 
 </main>
