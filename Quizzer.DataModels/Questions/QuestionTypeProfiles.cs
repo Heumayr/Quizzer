@@ -215,7 +215,10 @@ namespace Quizzer.DataModels.Questions
 
             KnowsMinusPoints = false,
             KiCanDraft = false,
-            // Was die Art braucht, prueft MinigameChecks je Art - eine Reaktion hat gar keine Zeilen.
+            // Was die Art braucht, prueft MinigameChecks je Art - eine Reaktion hat gar keine Zeilen. Name, Frage und Tafel
+            // zeigt der Beamer trotzdem (M63).
+            NeedsContentStep = true,
+            PlayableWithoutSteps = true,
             MinNormalSteps = 0,
             RequiresResultStep = false,
             AllowsMultipleResultSteps = true,

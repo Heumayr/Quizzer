@@ -1,4 +1,6 @@
+using Quizzer.Views.StaticRessources;
 using System.Windows;
+using System.Windows.Media;
 
 namespace Quizzer.Views.GameViews
 {
@@ -15,12 +17,16 @@ namespace Quizzer.Views.GameViews
 
         public Visibility WaehlerHinweisVisibility => string.IsNullOrEmpty(WaehlerName) ? Visibility.Collapsed : Visibility.Visible;
 
+        /// <summary>Der Rand des Hinweises in der Farbe des Designs.</summary>
+        public Brush WaehlerBrush => Rahmenfarben.Current.Waehler;
+
         /// <summary>Vom Spielleiter nach jedem Wechsel des Wählers gerufen.</summary>
         internal void WaehlerGeaendert()
         {
             OnPropertyChanged(nameof(WaehlerName));
             OnPropertyChanged(nameof(WaehlerHinweis));
             OnPropertyChanged(nameof(WaehlerHinweisVisibility));
+            OnPropertyChanged(nameof(WaehlerBrush));
         }
     }
 }

@@ -26,6 +26,7 @@ namespace Quizzer.Views.GameViews
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(CurrentStepContext));
                 Leiste.RaiseStepFlow();
+                Vorlesen.Melde();
                 Kopf.MeldePunkte();
                 DeckeAntwortenAuf();
                 Regeln.Beratungszeit.StarteWennLesbar(); // R5-5

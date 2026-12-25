@@ -21,6 +21,7 @@ namespace Quizzer.Views.GameViews
         private SonderregelSteuerung? regeln;
         private Schaetzauswertung? schaetzung;
         private Ablaufleiste? leiste;
+        private Vorlesetext? vorlesen;
         private Fragenkopf? kopf;
         private Buzzerhinweis? buzzerhinweis;
         private AntwortzeitSteuerung? antwortzeit;
@@ -44,6 +45,9 @@ namespace Quizzer.Views.GameViews
 
         /// <summary>Wo die Frage steht und was der nächste Schritt zeigt.</summary>
         public Ablaufleiste Leiste => leiste ??= new Ablaufleiste(this);
+
+        /// <summary>Was jetzt vorzulesen ist und was die Mitspieler dabei sehen.</summary>
+        public Vorlesetext Vorlesen => vorlesen ??= new Vorlesetext(this);
 
         /// <summary>Titel, Kategorie, Notiz und Punkte der Frage.</summary>
         public Fragenkopf Kopf => kopf ??= new Fragenkopf(() => Coordinate, () => PointsNowRight);

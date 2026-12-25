@@ -97,7 +97,7 @@ namespace Quizzer.DataModels.Questions
 
         /// <summary>
         /// Ob zwischen Frage und Abschluss immer ein Bildschirm steht, auch ohne hinterlegten Hinweis: das Bild bei „Wo ist
-        /// das?", die Tafel bei „Top 10". Ohne ihn käme nach der Frage gleich die Lösung.
+        /// das?", die Tafel bei „Top 10" und den Minispielen. Ohne ihn käme nach der Frage gleich die Lösung.
         /// </summary>
         public bool NeedsContentStep { get; init; }
 
