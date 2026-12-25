@@ -308,7 +308,7 @@ namespace Quizzer.DataModels.Transfer
                 HeaderTextColor = dokument.Design.HeaderTextColor,
 
                 // Eine Zahl aus fremder Hand oder einer neueren Fassung: lieber der Auslieferungsstand als ein Wert ohne Namen.
-                AnimationScheme = Enum.IsDefined(dokument.Design.AnimationScheme) ? dokument.Design.AnimationScheme : GameTheme.ShippedAnimationScheme,
+                AnimationScheme = GameTheme.KnownOrShipped(dokument.Design.AnimationScheme),
             };
 
             // Die Teams haengen am Spiel; der Importeur legt sie mit neuen Ids an. Der Sprecher beginnt beim ersten.

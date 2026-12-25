@@ -23,6 +23,20 @@ namespace Quizzer.DataModels.Themes
         /// <param name="Erklaerung">Wo die Textur im Spiel auftaucht.</param>
         public sealed record Textur(string Schluessel, string Dateiname, string Beschriftung, string Erklaerung);
 
+        // Jeder Dateiname steht genau hier (AP9). Settings, ThemeBrushes und die Liste unten nennen die Konstante -
+        // bis 2026-12-25 stand derselbe Name an drei Stellen als Zeichenkette.
+        public const string HintergrundDatei = "Background.png";
+        public const string ZelleDatei = "CellBackground.png";
+        public const string ZelleHoverDatei = "CellBackgroundHover.png";
+        public const string ZelleGespieltDatei = "CellBackgroundIsDone.png";
+        public const string SpaltenKopfDatei = "HeaderColumnBackground.png";
+        public const string ZeilenKopfDatei = "HeaderRowBackground.png";
+        public const string AuswahlfeldDatei = "GridBackground.png";
+        public const string AuswahlfeldRichtigDatei = "GridBackgroundResult.png";
+        public const string SchrittleisteDatei = "HorizontalBackground.png";
+        public const string SpielerkarteDatei = "PlayerCardBackground.png";
+        public const string SpielerkarteSiegerDatei = "PlayerCardBackgroundWinner.png";
+        public const string SpielerPlatzhalterDatei = "PlaceholderPlayer.png";
         public const string AudioPlatzhalterDatei = "AudioPlaceholderFile.png";
         public const string VideoPlatzhalterDatei = "VideoPlaceholderFile.png";
 
@@ -45,29 +59,29 @@ namespace Quizzer.DataModels.Themes
         /// <summary>Alle austauschbaren Texturen, in der Reihenfolge des Editors.</summary>
         public static IReadOnlyList<Textur> Texturen { get; } =
         [
-            new("Hintergrund", "Background.png", "Hintergrund",
+            new("Hintergrund", HintergrundDatei, "Hintergrund",
                 "Der Grund hinter dem Spielfeld, auf dem Beamer und beim Spielleiter."),
-            new("Zelle", "CellBackground.png", "Zelle",
+            new("Zelle", ZelleDatei, "Zelle",
                 "Eine offene Zelle im Spielfeld."),
-            new("ZelleHover", "CellBackgroundHover.png", "Zelle unter dem Zeiger",
+            new("ZelleHover", ZelleHoverDatei, "Zelle unter dem Zeiger",
                 "Die Zelle, über der die Maus steht."),
-            new("ZelleGespielt", "CellBackgroundIsDone.png", "Zelle gespielt",
+            new("ZelleGespielt", ZelleGespieltDatei, "Zelle gespielt",
                 "Eine Zelle, die schon abgeschlossen ist."),
-            new("SpaltenKopf", "HeaderColumnBackground.png", "Spaltenkopf",
+            new("SpaltenKopf", SpaltenKopfDatei, "Spaltenkopf",
                 "Die Kategorienzeile über dem Spielfeld."),
-            new("ZeilenKopf", "HeaderRowBackground.png", "Zeilenkopf",
+            new("ZeilenKopf", ZeilenKopfDatei, "Zeilenkopf",
                 "Die Punktespalte links vom Spielfeld."),
-            new("Auswahlfeld", "GridBackground.png", "Antwortfeld",
+            new("Auswahlfeld", AuswahlfeldDatei, "Antwortfeld",
                 "Eine Antwortmöglichkeit bei einer Multiple-Choice-Frage."),
-            new("AuswahlfeldRichtig", "GridBackgroundResult.png", "Antwortfeld als Lösung",
+            new("AuswahlfeldRichtig", AuswahlfeldRichtigDatei, "Antwortfeld als Lösung",
                 "Die aufgedeckte richtige Antwort."),
-            new("Schrittleiste", "HorizontalBackground.png", "Schrittleiste",
+            new("Schrittleiste", SchrittleisteDatei, "Schrittleiste",
                 "Der Grund hinter den Hinweisen. Ohne eigene Textur stehen sie auf dem Antwortfeld."),
-            new("Spielerkarte", "PlayerCardBackground.png", "Spielerkarte",
+            new("Spielerkarte", SpielerkarteDatei, "Spielerkarte",
                 "Die Karte eines Mitspielers im Punktestand."),
-            new("SpielerkarteSieger", "PlayerCardBackgroundWinner.png", "Spielerkarte des Siegers",
+            new("SpielerkarteSieger", SpielerkarteSiegerDatei, "Spielerkarte des Siegers",
                 "Die Karte dessen, der die Runde gewonnen hat."),
-            new("SpielerPlatzhalter", "PlaceholderPlayer.png", "Platzhalter Mitspieler",
+            new("SpielerPlatzhalter", SpielerPlatzhalterDatei, "Platzhalter Mitspieler",
                 "Steht für einen Mitspieler ohne eigenes Bild."),
             new("AudioPlatzhalter", AudioPlatzhalterDatei, "Platzhalter Ton",
                 "Steht in einer Frage, während ein Ton läuft. Am besten quadratisch."),
@@ -116,8 +130,8 @@ namespace Quizzer.DataModels.Themes
         /// eigene Textur das Antwortfeld des Designs, denn die mitgelieferte Leiste ist fast schwarz (M45).
         /// </summary>
         public static string ResolveShown(string? folderName, string dateiname)
-            => Resolve(folderName, dateiname == "HorizontalBackground.png" && BeimDesign(folderName, dateiname) == null
-                ? "GridBackground.png"
+            => Resolve(folderName, dateiname == SchrittleisteDatei && BeimDesign(folderName, dateiname) == null
+                ? AuswahlfeldDatei
                 : dateiname);
 
         /// <summary>
