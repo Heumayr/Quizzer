@@ -9,7 +9,7 @@
     <ProjectReference Include="..\Quizzer.DataModels\Quizzer.DataModels.csproj" />
   </ItemGroup>
 
-  <!-- M63: erzeugt von tools/Demovideos -->
+  <!-- M66: erzeugt von tools/Demovideos -->
   <ItemGroup>
     <EmbeddedResource Include="Demo\Medien\*.mp4" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>

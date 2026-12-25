@@ -76,7 +76,7 @@ namespace Quizzer.Logic.Demo
         /// <summary>
         /// Die fuenf Demo-Personen, der Moderator zuletzt: vorhandene bleiben, nur Fehlende entstehen (V13).
         /// <para>
-        /// Mit <paramref name="leiterId"/> leitet diese Person statt des Demo-Moderators (M63): im Servermodus darf nur der
+        /// Mit <paramref name="leiterId"/> leitet diese Person statt des Demo-Moderators (M66): im Servermodus darf nur der
         /// Gamemaster starten, und wer den Knopf drueckt, will selbst spielen. Eine Demo-Person leitet nie - sie fehlte am Spiel.
         /// </para>
         /// </summary>
@@ -84,7 +84,7 @@ namespace Quizzer.Logic.Demo
         {
             // Alle duerfen leiten - so ist es seit dem 2026-09-06 voreingestellt, und der
             // Wechsel des Spielleiters laesst sich damit an jeder Person vorfuehren.
-            var namen = new[] { "Anna", "Bert", "Clara", "Dennis", "Moderator" };
+            var namen = DemoMannschaft.Personen.Where(p => !p.NurTeams).Select(p => p.Name).Append("Moderator");
 
             var ergebnis = new List<Player>();
 

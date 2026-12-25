@@ -1,7 +1,7 @@
 namespace Quizzer.Logic.Demo
 {
     /// <summary>
-    /// Die Videos der Demospiele (M63): gezeichnet von <c>tools/Demovideos/erzeugen.py</c>, eingebettet in diese Assembly, weil
+    /// Die Videos der Demospiele (M66): gezeichnet von <c>tools/Demovideos/erzeugen.py</c>, eingebettet in diese Assembly, weil
     /// sich ein Video nicht wie Bild und Ton zur Laufzeit rechnen lässt. Die Dateinamen verraten die Lösung nicht.
     /// </summary>
     internal static class DemoVideos

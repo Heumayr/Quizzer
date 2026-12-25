@@ -13,7 +13,7 @@ using Quizzer.Logic.Demo;
 namespace Quizzer.LogicUnitTests.Logic
 {
     /// <summary>
-    /// Der Rundgang „Alles einmal" (M63): jeder Fragetyp, jede Minispiel-Art und jede Sonderregel außerhalb des Teamspiels, dazu
+    /// Der Rundgang „Alles einmal" (M66): jeder Fragetyp, jede Minispiel-Art und jede Sonderregel außerhalb des Teamspiels, dazu
     /// Bild, Ton und Video - spielbar ohne Rückfrage beim Start, geleitet von dem, der ihn anlegt.
     /// </summary>
     [TestClass]

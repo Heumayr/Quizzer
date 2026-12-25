@@ -14,7 +14,7 @@ namespace Quizzer.Logic.Demo
     public static partial class DemoDataSeeder
     {
         /// <summary>Die Spalten, links beginnend; je Zeile 100 Punkte mehr. Das Finale steht unten rechts - es kommt zuletzt.</summary>
-        private static IEnumerable<AbendSpalte> BaueTeamabend(Guid kat, bool mitMedien)
+        internal static IEnumerable<AbendSpalte> BaueTeamabend(Guid kat, bool mitMedien)
         {
             yield return new("Aufwärmen", TeamAufwaermen(kat));
 
@@ -51,7 +51,7 @@ namespace Quizzer.Logic.Demo
                 CellSpecialRule.Stake, Angekuendigt: true),
         ];
 
-        /// <summary>Gewöhnliche Fragen mit je einem Medium (M63): dieselben Regeln wie beim Aufwärmen.</summary>
+        /// <summary>Gewöhnliche Fragen mit je einem Medium (M66): dieselben Regeln wie beim Aufwärmen.</summary>
         private static List<AbendZelle> TeamMedien(Guid kat) =>
         [
             new(MitMedium(Standard(kat, Teamabend("Bildfrage"), "Bildfrage", 100, Difficulty.Level0,

@@ -6,8 +6,9 @@ using System.Windows.Input;
 namespace Quizzer.Views.Demospiele
 {
     /// <summary>
-    /// Der Knopf „Demospiele anlegen …" in der Spieleliste (M63): „Alles einmal" und der Teamabend, geleitet von der
-    /// angemeldeten Person. Nur auf Knopfdruck, nie von selbst - nach dem Zurücksetzen soll die Datenbank leer bleiben.
+    /// Der Knopf „Demospiele anlegen …" in der Spieleliste (M66): „Alles einmal" und der Teamabend, geleitet von der
+    /// angemeldeten Person. Beim ersten Lauf entstehen sie von selbst (<see cref="Demospielstart"/>); der Knopf legt weitere,
+    /// frische an - auch nach dem Zurücksetzen oder wenn sie jemand gelöscht hat.
     /// </summary>
     /// <param name="neuLaden">Lädt die Spieleliste danach neu.</param>
     public sealed class DemospieleAnlage(Func<Task> neuLaden) : UcViewModelBase
@@ -19,7 +20,7 @@ namespace Quizzer.Views.Demospiele
         private async Task AnlegenAsync()
         {
             if (!UserPrompt.Confirm(
-                    $"Zwei Spiele zum Durchprobieren anlegen?{Environment.NewLine}{Environment.NewLine}"
+                    $"Zwei frische Spiele zum Durchprobieren anlegen?{Environment.NewLine}{Environment.NewLine}"
                     + $"„{DemoRundgang.Name}“ zeigt jeden Fragetyp, jedes Minispiel und jede Sonderregel, dazu Bild, Ton und Video. "
                     + $"Der „{DemoDataSeeder.TeamabendName}“ zeigt alles, was es nur mit Teams gibt. Mit den Spielen entstehen ihre Fragen "
                     + $"und bis zu sechs Mitspieler. Alles trägt „{DemoDataSeeder.Marke}“ im Namen.", Titel))

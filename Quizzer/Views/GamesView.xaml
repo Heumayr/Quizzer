@@ -38,7 +38,7 @@
             <TextBlock Text="Ausprobieren" Style="{StaticResource SectionHeader}" Margin="0,20,0,4" />
 
             <Button Content="Demospiele anlegen …" Command="{Binding Demospiele.AnlegenCommand}"
-                    ToolTip="Legt zwei fertige Spiele an: eines mit jedem Fragetyp, jedem Minispiel, Bild, Ton und Video, eines für Teams." />
+                    ToolTip="Legt zwei frische, fertige Spiele an: eines mit jedem Fragetyp, jedem Minispiel, Bild, Ton und Video, eines für Teams." />
         </StackPanel>
 
         <DataGrid Grid.Column="1" ItemsSource="{Binding GamesView}" AutoGenerateColumns="False" Margin="5" CanUserAddRows="False" IsReadOnly="True"

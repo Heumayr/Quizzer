@@ -87,6 +87,9 @@ namespace Quizzer
 
             MainWindow = window;
             window.Show();
+
+            // M66: erst jetzt - das Anlegen dauert ein paar Sekunden, und der Start wartet nicht darauf.
+            _ = mainVm.Demospiele.PflegeAsync();
         }
 
         /// <summary>
@@ -205,6 +208,7 @@ namespace Quizzer
                 return false;
 
             Logic.Context.DatabaseInitializer.EnsureMigrated();
+            UserSettings.SaveDemostand(Views.Demospiele.Demospielstart.Datenbank, 0);
 
             Base.UserPrompt.Inform(
                 "Die Datenbank wurde angelegt:" + Environment.NewLine + ziel,

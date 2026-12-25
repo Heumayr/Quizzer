@@ -6,8 +6,8 @@ using Quizzer.Logic.Demo;
 namespace Quizzer.Server.Tests
 {
     /// <summary>
-    /// Die Demospiele im Servermodus (M63): ein gewöhnliches Konto drückt „Demospiele anlegen …", der Server weist nichts ab, und
-    /// auf dem zweiten Rechner kommen beide Spiele samt Bild, Ton und Video an.
+    /// Die Demospiele im Servermodus (M66): beim ersten Lauf entstehen sie auf einem Rechner, der Server weist nichts ab, auf
+    /// dem zweiten kommen sie samt Bild, Ton und Video an - und der legt keine eigenen dazu.
     /// </summary>
     [TestClass]
     public sealed class DemospieleTests
@@ -28,7 +28,7 @@ namespace Quizzer.Server.Tests
 
             var ich = tokens.Account.PlayerId;
             var (verbindung, ordner) = (Settings.ConnectionString, Settings.FilePathQuizzer);
-            Guid[] spiele;
+            var auftrag = new Demospielpflege.Auftrag(ich, DarfAnlegen: true);
 
             try
             {
@@ -36,7 +36,7 @@ namespace Quizzer.Server.Tests
                 Settings.ConnectionString = pc.ConnectionString;
                 Settings.FilePathQuizzer = pc.MediaRoot;
 
-                spiele = [(await DemoRundgang.CreateAsync(ich))!.Spiel.Id, (await DemoDataSeeder.CreateTeamabendAsync(ich)).Spiel.Id];
+                Assert.AreEqual(2, (await Demospielpflege.PflegeAsync(auftrag)).Neu.Count);
             }
             finally
             {
@@ -48,11 +48,22 @@ namespace Quizzer.Server.Tests
 
             await laptop.Sync.PullAsync();
 
+            try
+            {
+                Settings.ConnectionString = laptop.ConnectionString;
+                Settings.FilePathQuizzer = laptop.MediaRoot;
+
+                Assert.AreEqual(0, (await Demospielpflege.PflegeAsync(auftrag)).Neu.Count, "Der zweite Rechner legt noch einmal an.");
+            }
+            finally
+            {
+                (Settings.ConnectionString, Settings.FilePathQuizzer) = (verbindung, ordner);
+            }
+
             await using var lokal = laptop.Local();
-            var angekommen = await lokal.Games.Include(g => g.GameGridCoordinates).Where(g => spiele.Contains(g.Id)).ToListAsync();
+            var angekommen = await lokal.Games.Include(g => g.GameGridCoordinates).Where(g => g.ModeratorPlayerId == ich).ToListAsync();
 
             Assert.AreEqual(2, angekommen.Count, "Nicht beide Demospiele sind angekommen.");
-            Assert.IsTrue(angekommen.All(g => g.ModeratorPlayerId == ich), "Ein Demospiel leitet jemand anderes.");
 
             var fragen = angekommen.SelectMany(g => g.GameGridCoordinates).Select(z => z.QuestionBaseId).ToList();
             var dateien = await lokal.QuestionStepResources

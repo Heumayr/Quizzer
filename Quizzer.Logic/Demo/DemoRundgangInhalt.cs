@@ -5,7 +5,7 @@ using static Quizzer.Logic.Demo.DemoDataSeeder;
 namespace Quizzer.Logic.Demo
 {
     /// <summary>
-    /// Der Inhalt des Rundgangs (M63): neun Spalten zu je fünf Zellen, links die Fragetypen, dann die Minispiele, rechts die
+    /// Der Inhalt des Rundgangs (M66): neun Spalten zu je fünf Zellen, links die Fragetypen, dann die Minispiele, rechts die
     /// Sonderregeln.
     /// <para>
     /// Ein neuer Fragetyp, eine neue Minispiel-Art und eine neue Sonderregel gehören hier hinein - <c>DemoRundgangUnitTests</c>

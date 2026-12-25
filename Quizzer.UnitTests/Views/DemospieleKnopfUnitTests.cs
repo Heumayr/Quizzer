@@ -5,7 +5,7 @@ using Quizzer.Views;
 
 namespace Quizzer.UnitTests.Views
 {
-    /// <summary>Der Knopf „Demospiele anlegen …" in der Spieleliste (M63): erst fragen, dann beide Spiele anlegen und zeigen.</summary>
+    /// <summary>Der Knopf „Demospiele anlegen …" in der Spieleliste (M66): erst fragen, dann beide Spiele anlegen und zeigen.</summary>
     [TestClass]
     public class DemospieleKnopfUnitTests
     {

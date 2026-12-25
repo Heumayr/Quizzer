@@ -4,7 +4,7 @@ using static Quizzer.Logic.Demo.DemoDataSeeder;
 namespace Quizzer.Logic.Demo
 {
     /// <summary>
-    /// Der Rundgang (M63, <c>demo-alles</c>): ein einziges Spiel, in dem jeder Fragetyp, jede Minispiel-Art und jede Sonderregel
+    /// Der Rundgang (M66, <c>demo-alles</c>): ein einziges Spiel, in dem jeder Fragetyp, jede Minispiel-Art und jede Sonderregel
     /// außerhalb des Teamspiels vorkommt, dazu je eine Frage mit Bild, Ton und Video. Was Teams braucht, steht im Teamabend.
     /// Inhalt: <see cref="DemoRundgangInhalt"/>.
     /// </summary>
@@ -28,18 +28,9 @@ namespace Quizzer.Logic.Demo
             if (!DemoBilder.SchreibeAlle())
                 return null;
 
-            var kategorie = await AbendKategorieAsync(Name);
-            var spieler = await DemoSpielerAsync(leiterId);
-            var spalten = DemoRundgangInhalt.Baue(kategorie.Id).ToList();
-            var zellen = spalten.SelectMany(s => s.Zellen).ToList();
+            var spiel = await AbendAnlegenAsync(Name, DemoRundgangInhalt.Baue, await DemoSpielerAsync(leiterId));
 
-            foreach (var zelle in zellen)
-            {
-                zelle.Frage.OwnerPlayerId = spieler[^1].Id;
-                await SaveQuestionAsync(zelle.Frage);
-            }
-
-            return new Ergebnis(await AbendSpielAsync(Name, spalten, spieler), zellen.Count);
+            return new Ergebnis(spiel, spiel.GameGridCoordinates.Count(z => z.HatFrage));
         }
     }
 }
