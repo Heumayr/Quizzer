@@ -68,7 +68,7 @@ namespace Quizzer.UnitTests.Views.GameViews
 
             var regel = new FolgtAnnaRegel(anna.Player.Id, bert.Player.Id, carla.Player.Id);
             regel.Schliesse(new Dictionary<Guid, object>());
-            vm.SetzeSonderregel(regel);
+            vm.Regeln.SetzeSonderregel(regel);
 
             // --- Bert falsch, Anna noch nicht bewertet: die Regel greift nicht ---
             bert.Suggestion = ScoreSuggestion.Wrong;
@@ -111,7 +111,7 @@ namespace Quizzer.UnitTests.Views.GameViews
 
             var regel = new FolgtAnnaRegel(anna.Player.Id, bert.Player.Id, carla.Player.Id);
             regel.Schliesse(new Dictionary<Guid, object>());
-            vm.SetzeSonderregel(regel);
+            vm.Regeln.SetzeSonderregel(regel);
 
             bert.Suggestion = ScoreSuggestion.Wrong;
             anna.Suggestion = ScoreSuggestion.Right;

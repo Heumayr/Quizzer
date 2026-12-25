@@ -28,7 +28,7 @@ namespace Quizzer.UnitTests.Views.GameViews
         {
             var vm = await OeffneReaktionAsync(runden: 1);
 
-            await vm.StartMinispielRundeAsync();
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
             await AbgebenAsync(0, new { falseStart = false, milliseconds = 300 });
             await AbgebenAsync(1, new { falseStart = false, milliseconds = 250 });
 
@@ -93,7 +93,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             var vm = await OeffneMinispielAsync(MinigameKind.RobberAndGuard, f => f.Share = 50, spielerzahl: 3);
             var (bert, carl) = (world!.Players[1], world.Players[2]);
 
-            await vm.StartMinispielRundeAsync();
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
             await AbgebenAsync(0, new { shield = false, victim = bert.Id }, MinigameKind.RobberAndGuard);
             await AbgebenAsync(1, new { shield = false, victim = carl.Id }, MinigameKind.RobberAndGuard);
             await AbgebenAsync(2, new { shield = true }, MinigameKind.RobberAndGuard);

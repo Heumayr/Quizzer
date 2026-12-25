@@ -12,7 +12,7 @@ namespace Quizzer.Views.GameViews.Sub
     public partial class PlayerResultContext
     {
         /// <summary>Was dieser Spieler in der Vorphase abgegeben hat, etwa „Einsatz: 200"; leer ohne Regel.</summary>
-        public string SonderregelText => Player == null ? string.Empty : CurrentQuestionViewModel?.SonderregelAbgabe(Player.Id) ?? string.Empty;
+        public string SonderregelText => Player == null ? string.Empty : CurrentQuestionViewModel?.Regeln.SonderregelAbgabe(Player.Id) ?? string.Empty;
 
         public Visibility SonderregelVisibility => SonderregelText.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
 
@@ -87,7 +87,7 @@ namespace Quizzer.Views.GameViews.Sub
             regelVorschlag = null;
 
             if (!bucht)
-                CurrentQuestionViewModel?.WerteSonderregel();
+                CurrentQuestionViewModel?.Regeln.WerteSonderregel();
         }
 
         /// <summary>Der Vorschlag der Regel fuer diese Karte; <c>null</c>: die Regel greift nicht, es gilt die Bewertung.</summary>
@@ -98,7 +98,7 @@ namespace Quizzer.Views.GameViews.Sub
 
             regelVorschlag = vorschlag;
 
-            if (ohneWertungVonHand && suggestion == ScoreSuggestion.None && CurrentQuestionViewModel?.TeamregelGespielt == true)
+            if (ohneWertungVonHand && suggestion == ScoreSuggestion.None && CurrentQuestionViewModel?.Regeln.Team.Vorbereitet == true)
                 return;
 
             // Ein eigener Wert von Hand bleibt, wie der Spielleiter ihn eintraegt (E1).

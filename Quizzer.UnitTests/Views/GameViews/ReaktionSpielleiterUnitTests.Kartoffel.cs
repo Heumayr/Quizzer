@@ -33,11 +33,11 @@ namespace Quizzer.UnitTests.Views.GameViews
             bool BeamerNennt(string text) => vm.Reaktion.Kopfzeile.Contains(text) || vm.Reaktion.Zeilen.Any(z => z.Name.Contains(text) || z.Zeit.Contains(text));
             var betrag = Punkteanteil.Von(Feldpunkte(vm), 50);
 
-            Assert.AreEqual(Visibility.Visible, vm.MinispielPaarVisibility, "Wer zuerst haelt, ist nicht waehlbar.");
-            Assert.AreEqual(Visibility.Collapsed, vm.PaarPartnerVisibility, "Die Kartoffel fragt nach einem Gegenueber.");
-            Assert.AreEqual("Spieler festlegen", vm.PaarKnopfBeschriftung, "Der Knopf spricht bei der Kartoffel von einem Paar.");
+            Assert.AreEqual(Visibility.Visible, vm.Minispielsteuerung.Spielerwahl.MinispielPaarVisibility, "Wer zuerst haelt, ist nicht waehlbar.");
+            Assert.AreEqual(Visibility.Collapsed, vm.Minispielsteuerung.Spielerwahl.PaarPartnerVisibility, "Die Kartoffel fragt nach einem Gegenueber.");
+            Assert.AreEqual("Spieler festlegen", vm.Minispielsteuerung.Spielerwahl.PaarKnopfBeschriftung, "Der Knopf spricht bei der Kartoffel von einem Paar.");
 
-            await vm.StartMinispielRundeAsync();
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
             StringAssert.Contains(vm.Reaktion.Kopfzeile, $"{anna.CalculatedDisplayName} hält sie");
             Assert.AreEqual("hält die Kartoffel!", vm.Reaktion.Zeilen.Single(z => z.Name == anna.CalculatedDisplayName).Zeit);
 

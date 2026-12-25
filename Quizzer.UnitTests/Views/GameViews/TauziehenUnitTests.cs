@@ -54,7 +54,7 @@ namespace Quizzer.UnitTests.Views.GameViews
         /// <summary>Startet und stellt die Serveruhr eine Sekunde hinter den Countdown.</summary>
         private async Task StarteAsync(TestableCurrentQuestionViewModel vm)
         {
-            await vm.StartMinispielRundeAsync();
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
             uhr.Vor(TimeSpan.FromSeconds(4));
         }
 
@@ -118,7 +118,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             Assert.IsTrue(await WarteAsync(() => vm.ShowResultWindowCalls > 0), "Nach dem Ende geht das Bewertungsfenster nicht auf.");
 
             // Wiederholen: die gewertete Runde zählt nicht mehr.
-            await vm.WiederholeMinispielRundeAsync();
+            await vm.Minispielsteuerung.WiederholeMinispielRundeAsync();
             Assert.AreEqual(ScoreSuggestion.None, Karte(vm, 0).Suggestion, "Nach dem Wiederholen bleibt der Vorschlag stehen.");
             StringAssert.Contains(vm.Reaktion.Kopfzeile, "Tauziehen läuft");
         }
@@ -156,7 +156,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             if (art == MinigameKind.TugOfWar)
                 await StarteAsync(vm);
             else
-                await vm.StartMinispielRundeAsync();
+                await vm.Minispielsteuerung.StartMinispielRundeAsync();
 
             for (var telefon = 0; telefon < 4; telefon++)
             {
@@ -170,8 +170,8 @@ namespace Quizzer.UnitTests.Views.GameViews
             Assert.IsTrue(Karte(vm, 0).CurrentScoreManipulation > 0, "Rot bekommt keinen Vorschlag - der Test misst nichts.");
             Assert.IsTrue(await vm.PlayersResultViewModel!.TrySaveAsync(), "Speichern scheiterte.");
 
-            Assert.IsFalse(vm.RepeatMinigameRoundCommand.CanExecute(null), "Nach der Buchung ist „Runde wiederholen“ nicht gesperrt.");
-            await vm.WiederholeMinispielRundeAsync();
+            Assert.IsFalse(vm.Minispielsteuerung.RepeatMinigameRoundCommand.CanExecute(null), "Nach der Buchung ist „Runde wiederholen“ nicht gesperrt.");
+            await vm.Minispielsteuerung.WiederholeMinispielRundeAsync();
             StringAssert.StartsWith(vm.Reaktion.Kopfzeile, "Ergebnis", "Die gebuchte Runde wurde wiederholt.");
         }
 

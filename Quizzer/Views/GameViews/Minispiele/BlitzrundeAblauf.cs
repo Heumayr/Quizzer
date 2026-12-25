@@ -17,8 +17,8 @@ namespace Quizzer.Views.GameViews.Minispiele
         /// <summary>Die Wertung der gezaehlten Runde; ein Abbruch danach behaelt sie.</summary>
         private BlitzrundeErgebnis? ergebnis;
 
-        public BlitzrundeAblauf(CurrentQuestionViewModel fenster)
-            : base(fenster, MinigameKind.LightningRound)
+        public BlitzrundeAblauf(MinispielSteuerung steuerung)
+            : base(steuerung, MinigameKind.LightningRound)
         {
         }
 

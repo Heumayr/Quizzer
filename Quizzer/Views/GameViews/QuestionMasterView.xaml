@@ -10,7 +10,7 @@
         xmlns:typed="clr-namespace:Quizzer.Views.GameViews.QuestionViews.Typed"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=local:CurrentQuestionViewModel}"
-        Title="{Binding WindowTitle}" Height="800" Width="1300" MinWidth="1000" MinHeight="560">
+        Title="{Binding Kopf.WindowTitle}" Height="800" Width="1300" MinWidth="1000" MinHeight="560">
     <!-- P11-2: kein eigenes ViewModel als DataContext - das Spielfenster reicht seines herein; ein zweites raeumte beim Schliessen die Buzzer-Steuerung ab, bevor gebucht war. -->
 
     <base:WindowBase.InputBindings>
@@ -77,19 +77,19 @@
                     <TextBlock Text="{Binding Question.QuestionText}" FontSize="26" FontWeight="SemiBold"
                                TextWrapping="Wrap" MaxWidth="900" />
                 </Viewbox>
-                <TextBlock Text="{Binding QuestionNotesLine}" ToolTip="{Binding QuestionNotesLine}"
+                <TextBlock Text="{Binding Kopf.QuestionNotesLine}" ToolTip="{Binding Kopf.QuestionNotesLine}"
                            Foreground="{StaticResource LeitungAkzent}" FontSize="13" Margin="0,2,0,0"
                            TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="36"
-                           Visibility="{Binding NotesVisibility}" />
+                           Visibility="{Binding Kopf.NotesVisibility}" />
             </StackPanel>
 
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="20,0,0,0">
                 <!-- M11: der Wert JETZT - bei Hinweisfragen sinkt er mit jedem Schritt. -->
                 <Border HorizontalAlignment="Right" Background="#12301C" BorderBrush="#3F8F58" BorderThickness="1"
                         CornerRadius="8" Padding="10,3">
-                    <TextBlock Text="{Binding PointsNowText}" FontWeight="Bold" FontSize="16" Foreground="#8CFFAA" />
+                    <TextBlock Text="{Binding Kopf.PointsNowText}" FontWeight="Bold" FontSize="16" Foreground="#8CFFAA" />
                 </Border>
-                <TextBlock Style="{StaticResource LeitungHinweis}" Text="{Binding QuestionSummary}"
+                <TextBlock Style="{StaticResource LeitungHinweis}" Text="{Binding Kopf.QuestionSummary}"
                            TextAlignment="Right" MaxWidth="480" Margin="0,4,0,0" />
             </StackPanel>
         </Grid>
@@ -122,8 +122,8 @@
                                             HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
                                             Content="{Binding CurrentStepContext}"
                                             ContentTemplateSelector="{StaticResource QuestionStepTemplateSelector}" />
-                            <TextBlock Style="{StaticResource LeitungHinweis}" Text="{Binding EmptyPreviewText}" FontSize="18"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding EmptyPreviewVisibility}" />
+                            <TextBlock Style="{StaticResource LeitungHinweis}" Text="{Binding Leiste.EmptyPreviewText}" FontSize="18"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding Leiste.EmptyPreviewVisibility}" />
                         </Grid>
                     </DockPanel>
                 </Border>
@@ -132,8 +132,8 @@
                     <DockPanel ClipToBounds="True">
                         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
                             <TextBlock Style="{StaticResource LeitungTitel}" Text="Als Nächstes" />
-                            <TextBlock Style="{StaticResource LeitungHinweis}" Text="{Binding NextHintText}" Margin="10,0,0,0" VerticalAlignment="Center"
-                                       Foreground="{Binding NextHintBrush}" />
+                            <TextBlock Style="{StaticResource LeitungHinweis}" Text="{Binding Leiste.NextHintText}" Margin="10,0,0,0" VerticalAlignment="Center"
+                                       Foreground="{Binding Leiste.NextHintBrush}" />
                         </StackPanel>
                         <ContentControl HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                                         HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
@@ -166,63 +166,63 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
                     <StackPanel>
                         <!-- Laeuft der Server nicht, sagt es das Fenster selbst - es ist modal, das Buzzer-Fenster ist unerreichbar. -->
-                        <Border Visibility="{Binding BuzzerFehltVisibility}"
+                        <Border Visibility="{Binding Buzzerhinweis.Sichtbarkeit}"
                                 Background="#3A2F10" BorderBrush="#8A6D1F" BorderThickness="1"
                                 CornerRadius="10" Padding="10" Margin="0,0,0,8">
-                            <TextBlock Text="{Binding BuzzerFehltText}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Buzzerhinweis.Text}" TextWrapping="Wrap" />
                         </Border>
 
                     <!-- M35 B3: der Spielleiter hat die Hand (E1) - starten, wiederholen, abbrechen. -->
-                    <Border Style="{StaticResource LeitungKarteStil}" BorderBrush="{StaticResource LeitungAkzent}" Margin="0,0,0,8" Visibility="{Binding MinispielSteuerungVisibility}"><StackPanel>
+                    <Border Style="{StaticResource LeitungKarteStil}" BorderBrush="{StaticResource LeitungAkzent}" Margin="0,0,0,8" Visibility="{Binding Minispielsteuerung.SteuerungVisibility}"><StackPanel>
                         <TextBlock Style="{StaticResource LeitungTitel}" Text="Minispiel" Margin="0,0,0,4" />
                         <TextBlock Text="{Binding Reaktion.Kopfzeile}" FontSize="12" Opacity="0.8"
                                    TextWrapping="Wrap" Margin="0,0,0,6" />
                         <TextBlock Text="{Binding Reaktion.Rekord.Text}" Visibility="{Binding Reaktion.RekordVisibility}"
                                    FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,6" />
-                        <Button Content="Runde starten" Command="{Binding StartMinigameRoundCommand}" Style="{StaticResource LeitungHauptknopf}"
-                                ToolTip="{Binding StartMinigameRoundToolTip}" ToolTipService.ShowOnDisabled="True" />
-                        <Button Style="{StaticResource LeitungKnopf}" Content="Runde wiederholen" Command="{Binding RepeatMinigameRoundCommand}"
-                                ToolTip="{Binding RepeatMinigameRoundToolTip}" ToolTipService.ShowOnDisabled="True" />
-                        <Button Style="{StaticResource LeitungKnopf}" Content="Minispiel abbrechen" Command="{Binding AbortMinigameCommand}"
-                                ToolTip="{Binding AbortMinigameToolTip}" ToolTipService.ShowOnDisabled="True" />
+                        <Button Content="Runde starten" Command="{Binding Minispielsteuerung.StartMinigameRoundCommand}" Style="{StaticResource LeitungHauptknopf}"
+                                ToolTip="{Binding Minispielsteuerung.StartMinigameRoundToolTip}" ToolTipService.ShowOnDisabled="True" />
+                        <Button Style="{StaticResource LeitungKnopf}" Content="Runde wiederholen" Command="{Binding Minispielsteuerung.RepeatMinigameRoundCommand}"
+                                ToolTip="{Binding Minispielsteuerung.RepeatMinigameRoundToolTip}" ToolTipService.ShowOnDisabled="True" />
+                        <Button Style="{StaticResource LeitungKnopf}" Content="Minispiel abbrechen" Command="{Binding Minispielsteuerung.AbortMinigameCommand}"
+                                ToolTip="{Binding Minispielsteuerung.AbortMinigameToolTip}" ToolTipService.ShowOnDisabled="True" />
 
                         <!-- M35 C2: wer spielt - der Ausloeser waehlt am Telefon; fehlt er, waehlt hier der Spielleiter (E1). -->
-                        <StackPanel Visibility="{Binding MinispielPaarVisibility}" Margin="0,10,0,0">
-                            <TextBlock Text="{Binding PaarWaehlerBeschriftung}" FontSize="12" Margin="0,0,0,2" />
-                            <ComboBox ItemsSource="{Binding PaarSpieler}" SelectedItem="{Binding PaarWaehler}"
+                        <StackPanel Visibility="{Binding Minispielsteuerung.Spielerwahl.MinispielPaarVisibility}" Margin="0,10,0,0">
+                            <TextBlock Text="{Binding Minispielsteuerung.Spielerwahl.PaarWaehlerBeschriftung}" FontSize="12" Margin="0,0,0,2" />
+                            <ComboBox ItemsSource="{Binding Minispielsteuerung.Spielerwahl.PaarSpieler}" SelectedItem="{Binding Minispielsteuerung.Spielerwahl.PaarWaehler}"
                                       DisplayMemberPath="CalculatedDisplayName"
                                       ToolTip="Wer das Feld aufgedeckt hat. Er wählt am Telefon sein Gegenüber – fehlt er, hier wählen." />
-                            <TextBlock Text="{Binding PaarPartnerBeschriftung}" FontSize="12" Margin="0,6,0,2"
-                                       Visibility="{Binding PaarPartnerVisibility}" />
-                            <ComboBox ItemsSource="{Binding PaarSpieler}" SelectedItem="{Binding PaarPartner}"
-                                      Visibility="{Binding PaarPartnerVisibility}"
+                            <TextBlock Text="{Binding Minispielsteuerung.Spielerwahl.PaarPartnerBeschriftung}" FontSize="12" Margin="0,6,0,2"
+                                       Visibility="{Binding Minispielsteuerung.Spielerwahl.PaarPartnerVisibility}" />
+                            <ComboBox ItemsSource="{Binding Minispielsteuerung.Spielerwahl.PaarSpieler}" SelectedItem="{Binding Minispielsteuerung.Spielerwahl.PaarPartner}"
+                                      Visibility="{Binding Minispielsteuerung.Spielerwahl.PaarPartnerVisibility}"
                                       DisplayMemberPath="CalculatedDisplayName"
                                       ToolTip="Leer lassen: der Auslöser wählt am Telefon. Gesetzt: der Spielleiter legt fest, wer mitspielt." />
-                            <Button Style="{StaticResource LeitungKnopf}" Content="{Binding PaarKnopfBeschriftung}" Command="{Binding SetMinigamePairCommand}"
+                            <Button Style="{StaticResource LeitungKnopf}" Content="{Binding Minispielsteuerung.Spielerwahl.PaarKnopfBeschriftung}" Command="{Binding Minispielsteuerung.Spielerwahl.SetMinigamePairCommand}"
                                     ToolTip="Legt fest, wer spielt. Mitten in der Runde zählt, was schon abgegeben war, nicht mehr." />
                         </StackPanel>
                         <!-- M35 C6: Erklaerbaer - den Begriff sieht nur der Spielleiter, damit er „Verraten" werten kann. -->
-                        <StackPanel Visibility="{Binding ErklaerbaerVisibility}" Margin="0,10,0,0">
-                            <TextBlock Text="{Binding ErklaerbaerBegriff}" FontWeight="Bold" TextWrapping="Wrap" />
-                            <Button Style="{StaticResource LeitungKnopf}" Content="Verraten" Command="{Binding VerratenCommand}"
+                        <StackPanel Visibility="{Binding Minispielsteuerung.Erklaerbaer.ErklaerbaerVisibility}" Margin="0,10,0,0">
+                            <TextBlock Text="{Binding Minispielsteuerung.Erklaerbaer.ErklaerbaerBegriff}" FontWeight="Bold" TextWrapping="Wrap" />
+                            <Button Style="{StaticResource LeitungKnopf}" Content="Verraten" Command="{Binding Minispielsteuerung.Erklaerbaer.VerratenCommand}"
                                     ToolTip="Der Erklärer hat das Wort gesagt: diese Runde bringt niemandem Punkte. Läuft sie noch, endet sie; ist sie vorbei, zählt die letzte nachträglich nicht." />
                         </StackPanel>
                         <!-- M37 T10: Stellvertreter-Duell - waehlt ein Team nicht, lost der Spielleiter (E1). -->
-                        <Button Style="{StaticResource LeitungKnopf}" Content="Offene Teams auslosen" Command="{Binding DrawProxiesCommand}"
-                                Visibility="{Binding StellvertreterLosenVisibility}"
+                        <Button Style="{StaticResource LeitungKnopf}" Content="Offene Teams auslosen" Command="{Binding Minispielsteuerung.Stellvertreter.DrawProxiesCommand}"
+                                Visibility="{Binding Minispielsteuerung.Stellvertreter.StellvertreterLosenVisibility}"
                                 ToolTip="Lost für jedes Team, das noch keinen Stellvertreter gewählt hat, einen aus seinen beim Start verbundenen Mitgliedern. Was schon gewählt ist, bleibt; danach beginnt das Duell." />
                         <!-- M37 T11: Staffel - die Spielleitung hat das letzte Wort (E1): Tippfehler gelten lassen, fuer ein fehlendes Telefon weitergeben. -->
-                        <Button Style="{StaticResource LeitungKnopf}" Content="Antwort gelten lassen" Command="{Binding RelayAcceptCommand}"
-                                Visibility="{Binding StaffelGeltenVisibility}"
+                        <Button Style="{StaticResource LeitungKnopf}" Content="Antwort gelten lassen" Command="{Binding Minispielsteuerung.Staffel.RelayAcceptCommand}"
+                                Visibility="{Binding Minispielsteuerung.Staffel.StaffelGeltenVisibility}"
                                 ToolTip="Die zuletzt abgelehnte Antwort zählt doch: Ihr Team bekommt den Teil und läuft weiter. Geht, solange danach niemand geantwortet hat – auch nach dem Ende der Staffel." />
-                        <Button Style="{StaticResource LeitungKnopf}" Content="Für das Team weitergeben" Command="{Binding RelayPassCommand}"
-                                Visibility="{Binding StaffelWeitergebenVisibility}"
+                        <Button Style="{StaticResource LeitungKnopf}" Content="Für das Team weitergeben" Command="{Binding Minispielsteuerung.Staffel.RelayPassCommand}"
+                                Visibility="{Binding Minispielsteuerung.Staffel.StaffelWeitergebenVisibility}"
                                 ToolTip="Das Team am Zug gibt den Teil ab wie nach einem Fehler – etwa wenn das Telefon des Läufers fehlt. Danach ist das nächste Team dran." />
                         <!-- M35 C6: Bluff - zwischen den Phasen streicht der Spielleiter, was der echten Antwort zu nah ist. -->
-                        <StackPanel Visibility="{Binding BluffStreichenVisibility}" Margin="0,10,0,0">
+                        <StackPanel Visibility="{Binding Minispielsteuerung.Bluff.BluffStreichenVisibility}" Margin="0,10,0,0">
                             <TextBlock Text="Bluffs prüfen" FontWeight="Bold" />
-                            <TextBlock Text="{Binding BluffEchteAntwort}" TextWrapping="Wrap" Margin="0,2,0,4" />
-                            <ItemsControl ItemsSource="{Binding BluffEintraege}">
+                            <TextBlock Text="{Binding Minispielsteuerung.Bluff.BluffEchteAntwort}" TextWrapping="Wrap" Margin="0,2,0,4" />
+                            <ItemsControl ItemsSource="{Binding Minispielsteuerung.Bluff.BluffEintraege}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <CheckBox IsChecked="{Binding Gestrichen}" IsEnabled="{Binding Aenderbar}" Margin="0,2"
@@ -245,28 +245,28 @@
                                    TextWrapping="Wrap" Margin="0,0,0,2" />
                         <TextBlock Text="{Binding Sonderregel.Stand}" FontSize="12" Opacity="0.8"
                                    TextWrapping="Wrap" Margin="0,0,0,6" />
-                        <Button Content="Vorphase schließen" Command="{Binding CloseVorphaseCommand}" Style="{StaticResource LeitungHauptknopf}"
+                        <Button Content="Vorphase schließen" Command="{Binding Regeln.CloseVorphaseCommand}" Style="{StaticResource LeitungHauptknopf}"
                                 Visibility="{Binding Sonderregel.SchliessenVisibility}"
                                 ToolTip="Schließt die Vorphase, auch wenn noch nicht alle abgegeben haben. Für wen nichts kam, gilt die Regel nicht – danach geht die Frage auf die Telefone." />
                         <!-- M37 E4: das Finale deckt der Spielleiter am Beamer einzeln auf, vom Letzten zum Ersten. -->
-                        <Button Content="Nächsten auflösen" Command="{Binding FinaleAufloesenCommand}" Style="{StaticResource LeitungHauptknopf}"
-                                Visibility="{Binding FinaleAufloesenVisibility}"
+                        <Button Content="Nächsten auflösen" Command="{Binding Regeln.Finale.FinaleAufloesenCommand}" Style="{StaticResource LeitungHauptknopf}"
+                                Visibility="{Binding Regeln.Finale.FinaleAufloesenVisibility}"
                                 ToolTip="Zeigt am Beamer Einsatz und Antwort des Nächsten – vom niedrigsten Stand zum höchsten, im Teamspiel Team für Team. Bewerte danach seine Karte." />
                         <!-- M35 C7b: eine Joker-Sperre hebt der Spielleiter auf (E1). -->
                         <Button Style="{StaticResource LeitungKnopf}" Content="Joker-Sperre aufheben" Command="{Binding Joker.SperreAufhebenCommand}"
                                 Visibility="{Binding Joker.SperreVisibility}"
                                 ToolTip="Wer per Joker gesperrt ist, darf diese Frage doch beantworten – sein Telefon wird sofort wieder frei." />
                         <!-- M35 C3b: Experte - bei Gleichstand waehlt der Spielleiter unter den Meistgewaehlten (E1). -->
-                        <StackPanel Visibility="{Binding SonderregelKandidatVisibility}" Margin="0,6,0,0">
+                        <StackPanel Visibility="{Binding Regeln.SonderregelKandidatVisibility}" Margin="0,6,0,0">
                             <TextBlock Text="Wer antwortet (Gleichstand)" FontSize="12" Margin="0,0,0,2" />
-                            <ComboBox ItemsSource="{Binding SonderregelKandidaten}" SelectedItem="{Binding GewaehlterKandidat}"
+                            <ComboBox ItemsSource="{Binding Regeln.SonderregelKandidaten}" SelectedItem="{Binding Regeln.GewaehlterKandidat}"
                                       DisplayMemberPath="CalculatedDisplayName"
                                       ToolTip="Mehrere wurden gleich oft gewählt. Vorgabe ist der erste in der Spielerreihenfolge – hier legst du fest, wer allein antwortet." />
                         </StackPanel>
                         <!-- M37 T6: Gleich gedacht - nach dem Vergleich legt der Spielleiter Gruppen eines Teams zusammen (E1). -->
-                        <StackPanel Visibility="{Binding GleichGedachtVisibility}" Margin="0,6,0,0">
+                        <StackPanel Visibility="{Binding Regeln.GleichGedacht.GleichGedachtVisibility}" Margin="0,6,0,0">
                             <TextBlock Text="Gruppen" FontWeight="Bold" />
-                            <ItemsControl ItemsSource="{Binding GleichGedachtGruppen}">
+                            <ItemsControl ItemsSource="{Binding Regeln.GleichGedacht.GleichGedachtGruppen}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <CheckBox IsChecked="{Binding Markiert}" Margin="0,2"
@@ -276,19 +276,19 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                            <Button Style="{StaticResource LeitungKnopf}" Content="Angehakte zusammenlegen" Command="{Binding GruppenZusammenlegenCommand}"
+                            <Button Style="{StaticResource LeitungKnopf}" Content="Angehakte zusammenlegen" Command="{Binding Regeln.GleichGedacht.GruppenZusammenlegenCommand}"
                                     ToolTip="Die angehakten Gruppen eines Teams zählen als eine – etwa bei einem Tippfehler. Die erste angehakte gibt den Namen; Karten und Beamer rechnen sofort neu." />
-                            <Button Style="{StaticResource LeitungKnopf}" Content="Zusammenlegen aufheben" Command="{Binding ZusammenlegenAufhebenCommand}"
+                            <Button Style="{StaticResource LeitungKnopf}" Content="Zusammenlegen aufheben" Command="{Binding Regeln.GleichGedacht.ZusammenlegenAufhebenCommand}"
                                     ToolTip="Jede Gruppe zählt wieder für sich, wie die Antworten verglichen wurden." />
                         </StackPanel>
                         <!-- M37 T7: Team-Abstimmung - bei Gleichstand wählt der Spielleiter die Antwort des Teams (E1). -->
-                        <StackPanel Visibility="{Binding TeamAbstimmungVisibility}" Margin="0,6,0,0">
+                        <StackPanel Visibility="{Binding Regeln.TeamAbstimmung.TeamAbstimmungVisibility}" Margin="0,6,0,0">
                             <TextBlock Text="Gleichstand – welche Antwort gilt?" FontWeight="Bold" TextWrapping="Wrap" />
-                            <ItemsControl ItemsSource="{Binding TeamAbstimmungGleichstaende}">
+                            <ItemsControl ItemsSource="{Binding Regeln.TeamAbstimmung.TeamAbstimmungGleichstaende}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <Button Style="{StaticResource LeitungKnopf}" Content="{Binding Beschriftung}" HorizontalContentAlignment="Left"
-                                                Command="{Binding DataContext.TeamAntwortWaehlenCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                Command="{Binding DataContext.Regeln.TeamAbstimmung.TeamAntwortWaehlenCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                 CommandParameter="{Binding}"
                                                 ToolTip="Diese Antwort gilt für das Team – auch gegen die Stimme des Sprechers. Karten, Beamer und Telefone rechnen sofort neu." />
                                     </DataTemplate>
@@ -337,7 +337,7 @@
         <!-- Bedienleiste -->
         <StackPanel Grid.Row="2" Margin="10,0,10,10">
             <!-- Ablauf: jeder Schritt ein Feld, das laufende traegt ein Dreieck, die Loesung ein Haekchen. -->
-            <ItemsControl ItemsSource="{Binding StepChips}" Margin="-2,0,-2,8">
+            <ItemsControl ItemsSource="{Binding Leiste.StepChips}" Margin="-2,0,-2,8">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <UniformGrid Rows="1" />
@@ -382,7 +382,7 @@
                     <DockPanel>
                         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,2">
                             <TextBlock Style="{StaticResource LeitungTitel}" Text="Beamer" />
-                            <TextBlock Style="{StaticResource LeitungHinweis}" Text="{Binding StepCounterText}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                            <TextBlock Style="{StaticResource LeitungHinweis}" Text="{Binding Leiste.StepCounterText}" Margin="10,0,0,0" VerticalAlignment="Center" />
                         </DockPanel>
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -454,7 +454,7 @@
 
                         <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,0,0,2">
                             <TextBlock Style="{StaticResource LeitungTitel}" Text="Diese Zelle" />
-                            <TextBlock Style="{StaticResource LeitungHinweis}" Text="{Binding DoneStateText}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                            <TextBlock Style="{StaticResource LeitungHinweis}" Text="{Binding Kopf.DoneStateText}" Margin="10,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                         <TextBlock Grid.Column="2" Style="{StaticResource LeitungTitel}" Text="Fenster schließen" Margin="12,0,0,2" />
 

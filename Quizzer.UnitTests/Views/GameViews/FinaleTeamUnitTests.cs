@@ -7,6 +7,7 @@ using Quizzer.Logic.Controller.TypedControllers;
 using Quizzer.TestShared;
 using Quizzer.UnitTests.PlayThrough;
 using Quizzer.Views.GameViews;
+using Quizzer.Views.GameViews.Teamregeln;
 using System.Windows;
 using static Quizzer.Views.GameViews.Sub.PlayerResultContext;
 
@@ -86,7 +87,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             await AbgebenAsync(2, CellSpecialRule.Final, new { amount = 50 });
             Assert.IsTrue(await WarteAsync(() => Zustand.Rules?.CurrentSubmissions.Count == 3), "Nicht jedes Mitglied konnte setzen.");
 
-            await vm.SchliesseVorphaseAsync();
+            await vm.Regeln.SchliesseVorphaseAsync();
             Assert.IsTrue(await WarteAsync(() => !vm.VorphaseLaeuft), "Die Vorphase lässt sich nicht schließen.");
             Assert.IsTrue(await WarteAsync(() => Hub.CurrentLayout == BuzzerControlsLayout.Input && Hub.AnswerLock.Active),
                 "Nach den Einsätzen antworten nicht die Sprecher.");
@@ -99,7 +100,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             var vm = await NachDenEinsaetzenAsync();
 
             CollectionAssert.AreEquivalent(new[] { Id(0), Id(2) }, Hub.AnswerLock.Answerers!.ToArray(), "Nicht genau die Sprecher dürfen antworten.");
-            Assert.AreEqual(CurrentQuestionViewModel.TeamregelEingabe, Hub.BuzzerInputState.Infos.Placeholder);
+            Assert.AreEqual(TeamregelSteuerung.TeamregelEingabe, Hub.BuzzerInputState.Infos.Placeholder);
             Assert.IsTrue(Hub.BuzzerInputState.EinmalAbgabe, "Der Sprecher darf die Antwort seines Teams ändern.");
             Assert.AreEqual("Sprecher für Rot · Einsatz: 200", Karte(vm, 0).SonderregelText);
             Assert.AreEqual($"Berät mit {Name(0)} · Einsatz: 100", Karte(vm, 1).SonderregelText);
@@ -114,7 +115,7 @@ namespace Quizzer.UnitTests.Views.GameViews
 
             // Mit beiden Sprechern ist die Runde zu - die Nicht-Sprecher halten sie nicht offen.
             await phones[2].InvokeAsync("SubmitInput", new { value = "Toronto" });
-            Assert.IsTrue(await WarteAsync(() => vm.FinaleAufloesenVisibility == Visibility.Visible), "Nach beiden Sprechern lässt sich nicht auflösen.");
+            Assert.IsTrue(await WarteAsync(() => vm.Regeln.Finale.FinaleAufloesenVisibility == Visibility.Visible), "Nach beiden Sprechern lässt sich nicht auflösen.");
             TestEnvironment.ThrowIfAnythingWasSwallowed();
         }
 
@@ -148,18 +149,18 @@ namespace Quizzer.UnitTests.Views.GameViews
             var vm = await NachDenEinsaetzenAsync();
             await phones[0].InvokeAsync("SubmitInput", new { value = "Ottawa" });
             await phones[2].InvokeAsync("SubmitInput", new { value = "Toronto" });
-            Assert.IsTrue(await WarteAsync(() => vm.FinaleAufloesenVisibility == Visibility.Visible));
+            Assert.IsTrue(await WarteAsync(() => vm.Regeln.Finale.FinaleAufloesenVisibility == Visibility.Visible));
             StringAssert.Contains(vm.Sonderregel.Stand, "als Nächstes ★ Blau");
 
-            Assert.IsTrue(vm.LoeseFinaleWeiterAuf());
-            Assert.IsTrue(vm.LoeseFinaleWeiterAuf());
+            Assert.IsTrue(vm.Regeln.Finale.LoeseFinaleWeiterAuf());
+            Assert.IsTrue(vm.Regeln.Finale.LoeseFinaleWeiterAuf());
 
             CollectionAssert.AreEqual(new[]
             {
                 $"★ Blau – Stand 100 · „Toronto“ · Einsätze: {Name(2)} 50, {Name(3)} 0",
                 $"✚ Rot – Stand 330 · „Ottawa“ · Einsätze: {Name(0)} 200, {Name(1)} 100",
             }, vm.Sonderregel.Aufloesung.ToArray());
-            Assert.IsFalse(vm.LoeseFinaleWeiterAuf());
+            Assert.IsFalse(vm.Regeln.Finale.LoeseFinaleWeiterAuf());
         }
 
         /// <summary>Das Finale ist keine Teamregel: auch im Teamspiel läuft davor keine Joker-Runde, obwohl Dora einen Joker hält.</summary>

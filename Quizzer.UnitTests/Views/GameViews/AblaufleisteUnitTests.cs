@@ -41,19 +41,19 @@ namespace Quizzer.UnitTests.Views.GameViews
         {
             var vm = Baue();
 
-            Assert.IsFalse(vm.StepChips.Any(c => c.IsCurrent || c.IsShown), "Vor dem Start ist nichts gezeigt.");
+            Assert.IsFalse(vm.Leiste.StepChips.Any(c => c.IsCurrent || c.IsShown), "Vor dem Start ist nichts gezeigt.");
 
             await vm.StartStepCommnad!.ExecuteAsync(null);
             await vm.NextStepCommnad!.ExecuteAsync(null);
             await vm.NextStepCommnad!.ExecuteAsync(null);
 
             CollectionAssert.AreEqual(
-                new[] { true, true, false, false, false }, vm.StepChips.Select(c => c.IsShown).ToArray());
-            Assert.AreEqual(2, vm.StepChips.ToList().FindIndex(c => c.IsCurrent));
-            Assert.AreEqual(1, vm.StepChips.Count(c => c.IsCurrent));
-            Assert.AreEqual("Schritt 3 von 5", vm.StepCounterText);
-            StringAssert.StartsWith(vm.StepChips[2].Title, "▶");
-            StringAssert.EndsWith(vm.StepChips[4].Title, "✓");
+                new[] { true, true, false, false, false }, vm.Leiste.StepChips.Select(c => c.IsShown).ToArray());
+            Assert.AreEqual(2, vm.Leiste.StepChips.ToList().FindIndex(c => c.IsCurrent));
+            Assert.AreEqual(1, vm.Leiste.StepChips.Count(c => c.IsCurrent));
+            Assert.AreEqual("Schritt 3 von 5", vm.Leiste.StepCounterText);
+            StringAssert.StartsWith(vm.Leiste.StepChips[2].Title, "▶");
+            StringAssert.EndsWith(vm.Leiste.StepChips[4].Title, "✓");
         }
 
         /// <summary>Die leere Vorschau sagt, was der Beamer zeigt - und schweigt, sobald ein Hinweis steht.</summary>
@@ -63,17 +63,17 @@ namespace Quizzer.UnitTests.Views.GameViews
             var vm = Baue();
 
             await vm.StartStepCommnad!.ExecuteAsync(null);
-            StringAssert.Contains(vm.EmptyPreviewText, "Fragenart");
+            StringAssert.Contains(vm.Leiste.EmptyPreviewText, "Fragenart");
 
             await vm.NextStepCommnad!.ExecuteAsync(null);
-            StringAssert.Contains(vm.EmptyPreviewText, "die Frage");
+            StringAssert.Contains(vm.Leiste.EmptyPreviewText, "die Frage");
 
             await vm.NextStepCommnad!.ExecuteAsync(null);
-            Assert.AreEqual(string.Empty, vm.EmptyPreviewText);
-            Assert.AreEqual("nur bei dir", vm.NextHintText);
+            Assert.AreEqual(string.Empty, vm.Leiste.EmptyPreviewText);
+            Assert.AreEqual("nur bei dir", vm.Leiste.NextHintText);
 
             await vm.NextStepCommnad!.ExecuteAsync(null);
-            Assert.AreEqual("Achtung: Abschluss", vm.NextHintText);
+            Assert.AreEqual("Achtung: Abschluss", vm.Leiste.NextHintText);
         }
 
         [TestMethod]
@@ -82,7 +82,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             var vm = Baue();
             await vm.StartStepCommnad!.ExecuteAsync(null);
 
-            var ziel = vm.StepChips[3];
+            var ziel = vm.Leiste.StepChips[3];
             await ((AsyncRelayCommand)ziel.OpenCommand!).ExecuteAsync(ziel.Step);
 
             Assert.AreSame(ziel.Step, vm.CurrentStep);
@@ -95,12 +95,12 @@ namespace Quizzer.UnitTests.Views.GameViews
         {
             var vm = Baue();
             var gemeldet = new List<string?>();
-            vm.PropertyChanged += (_, e) => gemeldet.Add(e.PropertyName);
+            vm.Leiste.PropertyChanged += (_, e) => gemeldet.Add(e.PropertyName);
 
             await vm.StartStepCommnad!.ExecuteAsync(null);
 
             CollectionAssert.IsSubsetOf(
-                new[] { nameof(vm.StepChips), nameof(vm.StepCounterText), nameof(vm.EmptyPreviewText), nameof(vm.NextHintText) },
+                new[] { nameof(vm.Leiste.StepChips), nameof(vm.Leiste.StepCounterText), nameof(vm.Leiste.EmptyPreviewText), nameof(vm.Leiste.NextHintText) },
                 gemeldet);
         }
     }
