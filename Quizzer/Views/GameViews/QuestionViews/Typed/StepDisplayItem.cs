@@ -122,20 +122,12 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed
             string.IsNullOrEmpty(SolutionBadge) ? Visibility.Collapsed : Visibility.Visible;
 
         /// <summary>
-        /// Ein Rahmen um die richtige Antwort - unabhängig vom Design. Der grüne Grund allein kam
+        /// Ein Rahmen um die richtige Antwort, in jedem Design und in dessen Farbe. Der Grund allein kommt
         /// aus einem Bild und fiel ohne es auf dieselbe Farbe wie alle anderen (2026-10-22).
         /// </summary>
-        public Brush RichtigRahmen => IsVisibleSlot && ZeigtRichtig ? RichtigGruen : Brushes.Transparent;
+        public Brush RichtigRahmen => IsVisibleSlot && ZeigtRichtig ? Rahmenfarben.Current.Richtig : Brushes.Transparent;
 
         public Thickness RichtigRahmenDicke => IsVisibleSlot && ZeigtRichtig ? new Thickness(6) : new Thickness(0);
-
-        private static readonly Brush RichtigGruen = Gefroren(new SolidColorBrush(Color.FromRgb(0x4C, 0xD9, 0x64)));
-
-        private static Brush Gefroren(Brush pinsel)
-        {
-            pinsel.Freeze();
-            return pinsel;
-        }
 
         public Brush VerticalBackground =>
            IsVisibleSlot && ZeigtRichtig
