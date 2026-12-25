@@ -6,7 +6,7 @@ using System.Windows.Threading;
 namespace Quizzer.Base.Zoom
 {
     /// <summary>
-    /// Der Zoom eines Fensters (M65): vergrößert den Inhalt nach <see cref="Zoomstufe"/>, lässt das Fenster bis zur Arbeitsfläche
+    /// Der Zoom eines Fensters (M67): vergrößert den Inhalt nach <see cref="Zoomstufe"/>, lässt das Fenster bis zur Arbeitsfläche
     /// mitwachsen und nimmt Strg+Mausrad, Strg+Plus/Minus und Strg+0 an.
     /// </summary>
     internal sealed class Fensterzoom
@@ -105,7 +105,7 @@ namespace Quizzer.Base.Zoom
             var platz = Bildschirm.Arbeitsflaeche(fenster).Size;
             var faktor = Zoomstufe.Aktuell.Faktor;
 
-            // Ohne Zoom gilt die Groesse aus dem XAML oder der Ablage ungekappt - wie vor M65.
+            // Ohne Zoom gilt die Groesse aus dem XAML oder der Ablage ungekappt - wie vor M67.
             double Ziel(double original, double grenze) => faktor > 1 ? Math.Max(original, Math.Min(original * faktor, grenze)) : original;
 
             gesetzt = new Size(

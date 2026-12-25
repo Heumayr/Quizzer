@@ -15,7 +15,7 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed.Media
     {
         public override bool UsePlacementPersistence => false;
 
-        /// <summary>Gehört zum laufenden Spiel und bleibt in Originalgröße (M65).</summary>
+        /// <summary>Gehört zum laufenden Spiel und bleibt in Originalgröße (M67).</summary>
         public override bool Zoombar => false;
 
         public Guid GroupId { get; }

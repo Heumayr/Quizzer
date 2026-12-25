@@ -41,7 +41,7 @@ namespace Quizzer.Base.Zoom
 
         /// <summary>
         /// Die festzuhaltende Größe je Richtung, <c>null</c> = der Inhalt passt und füllt die Fläche. Ohne Zoom immer <c>null</c>:
-        /// dann verhält sich das Fenster wie vor M65.
+        /// dann verhält sich das Fenster wie vor M67.
         /// </summary>
         internal static (double? Breite, double? Hoehe) Auslegung(Size platz, Size mindest, double faktor, double balkenBreite, double balkenHoehe)
         {

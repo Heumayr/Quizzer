@@ -8,7 +8,7 @@ using System.Windows.Media;
 namespace Quizzer.Base.Zoom
 {
     /// <summary>
-    /// Die eine Vergrößerung für alle Fenster vor dem Spiel (M65). Gemerkt in den Einstellungen des Nutzers; die Fenster
+    /// Die eine Vergrößerung für alle Fenster vor dem Spiel (M67). Gemerkt in den Einstellungen des Nutzers; die Fenster
     /// ziehen über <see cref="PropertyChanged"/> nach.
     /// </summary>
     public sealed class Zoomstufe : INotifyPropertyChanged

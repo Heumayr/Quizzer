@@ -18,7 +18,7 @@
                 <ResourceDictionary Source="Zoom.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
-            <!-- M65: Erklaerungen und Kontextmenues wachsen mit ihrem Fenster. -->
+            <!-- M67: Erklaerungen und Kontextmenues wachsen mit ihrem Fenster. -->
             <zoom:ErklaerungsskalaConverter x:Key="Erklaerungsskala" />
 
             <!-- Palette -->

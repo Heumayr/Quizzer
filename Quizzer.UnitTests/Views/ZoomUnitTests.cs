@@ -13,7 +13,7 @@ using System.Windows.Threading;
 
 namespace Quizzer.UnitTests.Views
 {
-    /// <summary>M65: der Zoom aller Fenster vor dem Spiel.</summary>
+    /// <summary>M67: der Zoom aller Fenster vor dem Spiel.</summary>
     [TestClass]
     public class ZoomUnitTests
     {

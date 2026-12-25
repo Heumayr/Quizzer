@@ -177,7 +177,7 @@ namespace Quizzer.LogicUnitTests.DataModels
             Assert.IsFalse(UserSettings.Load().Animationen, "Das Abschalten wurde nicht gemerkt.");
         }
 
-        /// <summary>M65: eine ältere Datei kennt den Zoom nicht - dann gilt Originalgröße. Das Merken lässt den Rest stehen.</summary>
+        /// <summary>M67: eine ältere Datei kennt den Zoom nicht - dann gilt Originalgröße. Das Merken lässt den Rest stehen.</summary>
         [TestMethod]
         public void TheZoomIsOriginalSizeInAnOlderFileAndIsRememberedAlone()
         {

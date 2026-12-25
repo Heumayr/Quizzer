@@ -157,7 +157,7 @@ namespace Quizzer.Base
         /// </summary>
         public virtual bool CloseOnEscape => true;
 
-        /// <summary>Ob das Fenster mitzoomt (M65). Die Fenster des laufenden Spiels tun es nicht.</summary>
+        /// <summary>Ob das Fenster mitzoomt (M67). Die Fenster des laufenden Spiels tun es nicht.</summary>
         public virtual bool Zoombar => true;
 
         private Fensterzoom? zoom;

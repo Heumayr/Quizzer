@@ -164,7 +164,7 @@ namespace Quizzer.DataModels
                 JsonSerializer.Serialize(werte, new JsonSerializerOptions { WriteIndented = true }));
         }
 
-        /// <summary>Merkt sich die Vergrößerung der Fenster vor dem Spiel (M65); 1 = Originalgröße.</summary>
+        /// <summary>Merkt sich die Vergrößerung der Fenster vor dem Spiel (M67); 1 = Originalgröße.</summary>
         public static void SaveZoom(double faktor)
         {
             Directory.CreateDirectory(Folder);

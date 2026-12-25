@@ -24,7 +24,7 @@ namespace Quizzer.Views.GameViews
         /// </summary>
         public override bool CloseOnEscape => false;
 
-        /// <summary>Gehört zum laufenden Spiel und bleibt in Originalgröße (M65).</summary>
+        /// <summary>Gehört zum laufenden Spiel und bleibt in Originalgröße (M67).</summary>
         public override bool Zoombar => false;
 
         public QuestionMasterView()
