@@ -5,22 +5,30 @@ using Quizzer.Logic.Statistics;
 using Quizzer.Views.GameViews.Sub;
 using System.Windows.Input;
 
-namespace Quizzer.Views.GameViews
+namespace Quizzer.Views.GameViews.Spielleitung
 {
     /// <summary>
     /// Die Siegerehrung blättern (M37 E3): Sieger, Rückblick auf den Abend, Punkteverlauf und wieder der Sieger. Per Knopf, nicht nach
     /// Zeit - die Siegerehrung kommt ohne Zutun, und wann der Sieger genug gefeiert ist, weiß nur der Spielleiter.
     /// </summary>
-    public partial class GameMasterViewModel
+    public sealed class Tafelwechsel : UcViewModelBase
     {
+        private readonly ISpielleitung leitung;
+
+        internal Tafelwechsel(ISpielleitung leitung) => this.leitung = leitung;
+
+        private Game? Game => leitung.Game;
+
+        private StatsContext StatsContext => leitung.StatsContext;
+
         private AsyncRelayCommand? naechsteTafelCommand;
 
         /// <summary>Erst nach der letzten Frage - vorher gibt es keine Siegerehrung zum Blättern.</summary>
-        public ICommand NaechsteTafelCommand => naechsteTafelCommand ??= new AsyncRelayCommand(NaechsteTafelAsync, _ => IsGameFinished);
+        public ICommand NaechsteTafelCommand => naechsteTafelCommand ??= new AsyncRelayCommand(NaechsteTafelAsync, _ => leitung.IsGameFinished);
 
         private async Task NaechsteTafelAsync(object? _)
         {
-            if (Game is not { } spiel || !IsGameFinished)
+            if (Game is not { } spiel || !leitung.IsGameFinished)
                 return;
 
             // Bei jedem Verlassen des Siegers neu gerechnet - eine Rücknahme dazwischen ändert den Abend.

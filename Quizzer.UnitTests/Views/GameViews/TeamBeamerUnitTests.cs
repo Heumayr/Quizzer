@@ -274,7 +274,7 @@ namespace Quizzer.UnitTests.Views.GameViews
                 stats.UpdateScores(false);
 
                 spiel.PlayerXGames.Single(x => x.Player.DisplayName == "Bert").GameTeamId = blau.Id;
-                leiter.TeamsAnzeigeAktualisieren();
+                leiter.Teams.AktualisiereAnzeige();
 
                 CollectionAssert.AreEqual(new[] { "Bert", "Carl" }, stats.TeamKacheln.Single(k => k.Team == blau).Mitglieder.Select(m => m.PlayerName).ToArray(),
                     "Nach dem Umsetzen zeigt der Beamer bis zum nächsten Zug die alte Aufstellung.");

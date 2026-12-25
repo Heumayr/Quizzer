@@ -336,7 +336,7 @@ namespace Quizzer.Views.GameViews
         private CancellationTokenSource? currentBuzzerWinnerResetCts;
         private readonly Dictionary<Window, Window> currentBuzzerWinnerWindows = new();
 
-        private List<Window>? OpenPlayerViewVindows => GameMasterViewModel?.OpenGamePlayerViews;
+        private List<Window>? OpenPlayerViewVindows => GameMasterViewModel?.Ansicht.Spielerfenster;
         private Player? currentBuzzerWinner;
 
         public Player? CurrentBuzzerWinner

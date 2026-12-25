@@ -80,7 +80,7 @@ namespace Quizzer.UnitTests.PlayThrough
             kachelVorher.PropertyChanged += mitschreiben("vorher");
             vm.GamePlayerViewModel.PropertyChanged += mitschreiben("beamer");
 
-            await vm.SetNextChoosingPlayer(new List<Player> { neu });
+            await vm.Waehler.RueckeWeiterAsync(new List<Player> { neu });
 
             Assert.AreEqual(neu.Id, vm.ChoosingPlayerItem?.Id, "Der Gewinner der Zelle wählt nicht als Nächster.");
             Assert.IsTrue(kachelNeu.IsChoosing && !kachelVorher.IsChoosing, "Die Plakette ist nicht umgezogen.");

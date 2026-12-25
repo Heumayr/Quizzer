@@ -150,11 +150,11 @@ namespace Quizzer.UnitTests.Views.GameViews
             leiter.StatsContext.GameMasterViewModel = leiter;
             leiter.StatsContext.Game = world.Game;
 
-            await ((AsyncRelayCommand)leiter.NaechsteTafelCommand).ExecuteAsync(null);
+            await ((AsyncRelayCommand)leiter.Tafeln.NaechsteTafelCommand).ExecuteAsync(null);
             Assert.AreEqual(SiegerehrungTafel.Einzelwertung, leiter.StatsContext.Tafel);
             Assert.AreEqual(0, prompt.Informs.Count, "Im Teamspiel meldet der Knopf „kein Rückblick“, obwohl die Einzelwertung folgt.");
 
-            await ((AsyncRelayCommand)leiter.NaechsteTafelCommand).ExecuteAsync(null);
+            await ((AsyncRelayCommand)leiter.Tafeln.NaechsteTafelCommand).ExecuteAsync(null);
             Assert.AreEqual(SiegerehrungTafel.Sieger, leiter.StatsContext.Tafel, "Nach der Einzelwertung kommt ohne Rückblick wieder das Siegerteam.");
         }
 
