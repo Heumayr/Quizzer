@@ -1,4 +1,4 @@
-﻿using Quizzer.Base;
+using Quizzer.Base;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.Views.GameViews.QuestionViews;
@@ -9,17 +9,6 @@ namespace Quizzer.Views.GameViews
     /// <summary>
     /// Der Weg durch die Schritte einer Frage: welcher gerade auf dem Beamer steht, welcher als
     /// nächster kommt, und die Rückfragen davor.
-    /// <para>
-    /// <b>Eigene Teildatei seit 2026-09-07</b>, weil <c>CurrentQuestionViewModel.cs</c> in der
-    /// Nacht über die Größen-Obergrenze gewachsen ist (494 → 522 Codezeilen). Gefunden hat das
-    /// nicht der Übersetzer, sondern <c>check-code.ps1</c> — nachdem dessen Größenvergleich
-    /// selbst repariert war: er verglich Codezeilen gegen physische Zeilen und war damit
-    /// systematisch blind für genau diesen Fall.
-    /// </para>
-    /// <para>
-    /// Es ist dieselbe Teilung nach Thema wie <c>.ResultWindow</c>, <c>.Appreciate</c> und
-    /// <c>.Buzzer</c> daneben.
-    /// </para>
     /// </summary>
     public partial class CurrentQuestionViewModel
     {
@@ -35,9 +24,9 @@ namespace Quizzer.Views.GameViews
                 currentStep = value;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(CurrentStepContext));
-                RaiseStepFlow();
-                RaisePointsNow();
-                BeratungszeitWennLesbar(); // R5-5
+                Leiste.RaiseStepFlow();
+                Kopf.MeldePunkte();
+                Regeln.Beratungszeit.StarteWennLesbar(); // R5-5
             }
         }
 
@@ -64,7 +53,7 @@ namespace Quizzer.Views.GameViews
                 nextStep = value;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(NextStepContext));
-                RaiseNextHint();
+                Leiste.RaiseNextHint();
             }
         }
 
@@ -228,23 +217,9 @@ namespace Quizzer.Views.GameViews
 
         /// <summary>
         /// Schliesst die Zelle ab und stellt den Abschlussschritt auf den Spielerbildschirm.
-        /// <para>
-        /// Hat die Frage keinen eigenen Abschlussschritt, bleibt der zuletzt gezeigte stehen -
-        /// sonst wird der Beamer leer, und die Mitspieler sehen bis zum Schliessen des Fensters
-        /// nichts mehr.
-        /// </para>
-        /// <para>
-        /// <c>FinishStep</c> ist fast immer gesetzt: <c>CalculateOrderdSteps</c> ergaenzt einen,
-        /// wenn keiner hinterlegt ist. Eine Pruefung allein auf <c>null</c> brauchte es also
-        /// nicht - es zaehlt, ob der Schritt etwas zu <i>zeigen</i> hat, und der ergaenzte hat
-        /// nichts.
-        /// </para>
-        /// <para>
-        /// <b>Hier stand bis 2026-09-06 „nie <c>null</c>", und das war falsch.</b> Bei einer
-        /// Frage ganz ohne Schritte steigt <c>CalculateOrderdSteps</c> vorher aus, und
-        /// <c>finishStep</c> bleibt <c>null</c> - in der Spieldatenbank gibt es genau so eine.
-        /// <c>HasSomethingToShow</c> faengt den Fall ab; die Begruendung tat es nicht.
-        /// </para>
+        /// Hat der Abschlussschritt nichts zu zeigen, bleibt der zuletzt gezeigte stehen - sonst wird der Beamer leer.
+        /// <c>FinishStep</c> ist <c>null</c> nur bei einer Frage ganz ohne Schritte; sonst ergaenzt
+        /// <c>CalculateOrderdSteps</c> einen leeren.
         /// </summary>
         private async Task SaveIsDoneFinishStateAsync(object? commandParameter)
         {
@@ -259,7 +234,7 @@ namespace Quizzer.Views.GameViews
         }
 
         /// <summary>Ob ein Schritt Text oder ein Medium mitbringt.</summary>
-        private static bool HasSomethingToShow(QuestionStepResource? step)
+        internal static bool HasSomethingToShow(QuestionStepResource? step)
         {
             if (step == null)
                 return false;

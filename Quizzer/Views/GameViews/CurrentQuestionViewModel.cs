@@ -1,27 +1,11 @@
-﻿using LocalBuzzer.Service;
-using LocalBuzzer.Service.Base.States;
-using Microsoft.AspNetCore.Http;
-using Newtonsoft.Json.Linq;
 using Quizzer.Base;
 using Quizzer.DataModels;
-using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models;
 using Quizzer.DataModels.Models.Base;
-using Quizzer.DataModels.Models.QuestionTypes;
-using Quizzer.Extentions;
 using Quizzer.Logic.Controller.TypedControllers;
 using Quizzer.Views.BuzzerViews;
-using Quizzer.Views.GameViews.QuestionViews;
 using Quizzer.Views.GameViews.QuestionViews.Typed.Media;
 using Quizzer.Views.StaticRessources;
-using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Reflection;
-using System.Runtime.CompilerServices;
-using System.Text;
-using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 
@@ -49,16 +33,8 @@ namespace Quizzer.Views.GameViews
             }
         }
 
-
-        public CurrentQuestionViewModel()
-        {
-            //StaticManager.BuzzerServerViewModel.PlayerConnectionStateChanged += OnPlayerConnectionStateChanged;
-        }
-
         protected override async Task OnloadAsync()
         {
-            //OnPlayerConnectionStateChanged(this, StaticManager.BuzzerServerViewModel.ServerState);
-
             if (Coordinate == null)
                 return;
 
@@ -87,8 +63,6 @@ namespace Quizzer.Views.GameViews
                 GamePlayerViewModel = GamePlayerViewModel,
                 CurrentQuestionViewModel = this
             };
-            //_resultWindow = new PlayersResultView();
-            //_resultWindow.DataContext = PlayersResultViewModel;
 
             await PlayersResultViewModel.SetCoordinateAsync(Coordinate);
 
@@ -100,25 +74,10 @@ namespace Quizzer.Views.GameViews
             (Window as WindowBase)?.SetFullscreen(GameMasterViewModel?.IsFullScreen ?? false);
         }
 
-        protected override Task OnWindow_ContentRenderedAsync()
-        {
-            return base.OnWindow_ContentRenderedAsync();
-        }
-
         private async Task OnModeldChanged()
         {
-            OnPropertyChanged(nameof(QuestionType));
-            OnPropertyChanged(nameof(QuestionDesignation));
-            OnPropertyChanged(nameof(QuestionDesignationShort));
-            OnPropertyChanged(nameof(QuestionCategory));
-            OnPropertyChanged(nameof(QuestionNotes));
-            OnPropertyChanged(nameof(QuestionDifficulty));
-            OnPropertyChanged(nameof(Phase));
-            OnPropertyChanged(nameof(CurrentPoints));
-            OnPropertyChanged(nameof(CurrentMinusPoints));
-
             OnPropertyChanged(nameof(QuestionOrderedSteps));
-            RaiseStepFlow();
+            Leiste.RaiseStepFlow();
 
             OnPropertyChanged(nameof(CurrentStep));
             OnPropertyChanged(nameof(FinishStep));
@@ -128,12 +87,7 @@ namespace Quizzer.Views.GameViews
             OnPropertyChanged(nameof(NextStepContext));
 
             OnPropertyChanged(nameof(IsDone));
-            OnPropertyChanged(nameof(DoneStateText));
-            OnPropertyChanged(nameof(WindowTitle));
-            OnPropertyChanged(nameof(QuestionSummary));
-            OnPropertyChanged(nameof(QuestionNotesLine));
-            OnPropertyChanged(nameof(NotesVisibility));
-            RaisePointsNow();
+            Kopf.MeldeAlles();
         }
 
         /// <summary>V5: der Countdown gehört dem Spiel, nicht dem Fenster - gestartet wird er hier.</summary>
@@ -150,7 +104,7 @@ namespace Quizzer.Views.GameViews
             // eine vorige Zeitsperre frei. Läuft er ab, sperren die Telefone wieder.
             var buzzer = BuzzerControlsViewModel;
             _ = buzzer?.GibEingabenFreiAsync();
-            beratungszeitLaeuft = false; // P4-2: ab jetzt läuft die Uhr der Spielleitung - die Sprecher beenden sie nicht
+            Regeln.Beratungszeit.EigeneUhrLaeuft(); // P4-2
             Countdown?.Starte(sekunden, () => _ = buzzer?.SperreWegenZeitAsync());
         });
 
@@ -173,34 +127,6 @@ namespace Quizzer.Views.GameViews
             await base.OnClosed();
         }
 
-        //private Brush backgroundBrush = Brushes.DarkGray;
-
-        //public Brush BackgroundBrush
-        //{
-        //    get => backgroundBrush;
-        //    set
-        //    {
-        //        backgroundBrush = value;
-        //        OnPropertyChanged();
-        //    }
-        //}
-
-        //private void OnPlayerConnectionStateChanged(object? sender, ServerState e)
-        //{
-        //    BackgroundBrush = e switch
-        //    {
-        //        ServerState.None => Brushes.DarkGray,
-        //        ServerState.Running => Brushes.Red,
-        //        ServerState.Stopping => Brushes.Red,
-        //        ServerState.Stopped => Brushes.DarkGray,
-        //        ServerState.AllConnected => Brushes.Black,
-        //        ServerState.ActiveState => Brushes.Black,
-        //        _ => Brushes.Red
-        //    };
-
-        //    BuzzerState = e.DescriptionOrString();
-        //}
-
         public GameGridCoordinate? Coordinate { get; set; }
 
         public bool IsDone
@@ -213,64 +139,11 @@ namespace Quizzer.Views.GameViews
             {
                 Coordinate?.SetDone(value, DateTimeOffset.Now);
                 OnPropertyChanged();
-                OnPropertyChanged(nameof(DoneStateText));
+                Kopf.MeldeAbschluss();
             }
         }
 
         public QuestionBase? Question => Coordinate?.QuestionBase;
-
-        /// <summary>Titel des Fragefensters, mit der Kurzbezeichnung der Frage.</summary>
-        public string WindowTitle
-        {
-            get
-            {
-                var kurz = Question?.DesignationShort;
-
-                if (string.IsNullOrWhiteSpace(kurz))
-                    kurz = Question?.Designation;
-
-                return string.IsNullOrWhiteSpace(kurz) ? "Frage" : $"Frage – {kurz}";
-            }
-        }
-
-        /// <summary>
-        /// Kategorie, Stufe, Punkte und Phase in einer Zeile. Sie stand bisher in neun einzelnen
-        /// schreibgeschuetzten Textfeldern, die ein Viertel des Fensters belegten.
-        /// </summary>
-        public string QuestionSummary
-        {
-            get
-            {
-                if (Question == null)
-                    return string.Empty;
-
-                var teile = new List<string>();
-
-                if (!string.IsNullOrWhiteSpace(QuestionCategory))
-                    teile.Add(QuestionCategory);
-
-                teile.Add(QuestionType);
-                teile.Add($"Stufe {(int)Question.Difficulty}");
-                teile.Add($"{CurrentPoints} / −{CurrentMinusPoints} Punkte");
-                teile.Add($"Phase {Phase}");
-
-                return string.Join(" · ", teile);
-            }
-        }
-
-        /// <summary>Die Notizen des Spielleiters; die Spieler sehen sie nicht.</summary>
-        public string QuestionNotesLine =>
-            string.IsNullOrWhiteSpace(QuestionNotes) ? string.Empty : $"Notiz: {QuestionNotes}";
-
-        public Visibility NotesVisibility =>
-            string.IsNullOrWhiteSpace(QuestionNotes) ? Visibility.Collapsed : Visibility.Visible;
-
-        /// <summary>
-        /// Ob die Zelle abgeschlossen ist, als Satz. Bisher trug das allein ein duenner
-        /// dunkelroter Rahmen, den man leicht uebersieht.
-        /// </summary>
-        public string DoneStateText =>
-            IsDone ? "Zelle abgeschlossen" : "Noch nicht abgeschlossen";
 
         public BuzzerServerViewModel? BuzzerServerViewModel => StaticRessources.StaticManager.BuzzerServerViewModel;
 
@@ -284,16 +157,6 @@ namespace Quizzer.Views.GameViews
             await ctrl.UpdateAsync(Coordinate);
             await ctrl.SaveChangesAsync();
         }
-
-        public string QuestionType => Question?.TypDisplayName ?? String.Empty;
-        public string QuestionDesignation => Question?.Designation ?? String.Empty;
-        public string QuestionDesignationShort => Question?.DesignationShort ?? String.Empty;
-        public string QuestionCategory => Question?.Category?.Designation ?? String.Empty;
-        public string QuestionNotes => Question?.Notes ?? String.Empty;
-        public string QuestionDifficulty => Question?.Difficulty.DescriptionOrString().ToString() ?? String.Empty;
-        public int Phase => Coordinate?.Phase ?? 0;
-        public int CurrentPoints => Coordinate?.CurrentPoints ?? 0;
-        public int CurrentMinusPoints => Coordinate?.CurrentMinusPoints ?? 0;
 
         #region Buzzer
 

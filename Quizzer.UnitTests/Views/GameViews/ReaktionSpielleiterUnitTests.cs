@@ -138,10 +138,10 @@ namespace Quizzer.UnitTests.Views.GameViews
             PlayerResultContext Karte(Player p) => karten.Single(k => k.Player.Id == p.Id);
 
             Assert.AreEqual(BuzzerControlsLayout.Minigame, vm.CurrentBuzzerLayout);
-            Assert.AreEqual(System.Windows.Visibility.Visible, vm.MinispielSteuerungVisibility, "Die Knoepfe des Minispiels fehlen.");
+            Assert.AreEqual(System.Windows.Visibility.Visible, vm.Minispielsteuerung.SteuerungVisibility, "Die Knoepfe des Minispiels fehlen.");
 
             // --- Runde 1: Start mit Ton, Abgaben, Zeiten ---
-            await vm.StartMinispielRundeAsync();
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
 
             Assert.IsTrue(Gespielt("Buzzer"), "Beim Start der Runde kam kein Ton.");
             StringAssert.Contains(vm.Reaktion.Kopfzeile, "Runde 1 von 2");
@@ -158,7 +158,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             Assert.AreEqual(ScoreSuggestion.None, Karte(anna).Suggestion);
 
             // --- Runde 2: Anna schneller, Bert Fruehstart - die beste Einzelzeit gewinnt ---
-            await vm.StartMinispielRundeAsync();
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
             await AbgebenAsync(0, new { falseStart = false, milliseconds = 200 });
             await AbgebenAsync(1, new { falseStart = true });
 
@@ -189,10 +189,10 @@ namespace Quizzer.UnitTests.Views.GameViews
             var anna = world!.Players[0];
             var karten = vm.PlayersResultViewModel!.PlayerResultContextList;
 
-            await vm.StartMinispielRundeAsync();
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
             var ersterDurchgang = serverVm!.BuzzerControlsViewModel!.MinigameState!.Durchgang;
 
-            await vm.WiederholeMinispielRundeAsync();
+            await vm.Minispielsteuerung.WiederholeMinispielRundeAsync();
 
             Assert.AreNotEqual(ersterDurchgang, serverVm.BuzzerControlsViewModel.MinigameState!.Durchgang,
                 "Die Wiederholung hat keinen neuen Durchgang - eine alte Abgabe zaehlte mit.");
@@ -203,7 +203,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             Assert.IsTrue(await WarteAsync(() => karten.Single(k => k.Player.Id == anna.Id).Suggestion == ScoreSuggestion.Right));
 
             // Runde 1 noch einmal: ihre Zeiten zaehlen nicht mehr - der Vorschlag geht weg.
-            await vm.WiederholeMinispielRundeAsync();
+            await vm.Minispielsteuerung.WiederholeMinispielRundeAsync();
             Assert.AreEqual(ScoreSuggestion.None, karten.Single(k => k.Player.Id == anna.Id).Suggestion,
                 "Nach dem Wiederholen bleibt der Vorschlag der verworfenen Runde stehen.");
 
@@ -219,7 +219,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             StringAssert.Contains(vm.Reaktion.Kopfzeile, "gleich geht es los");
             Assert.AreEqual(0, serverVm.BuzzerControlsViewModel.MinigameState.Round);
 
-            await vm.BrecheMinispielAbAsync();
+            await vm.Minispielsteuerung.BrecheMinispielAbAsync();
 
             Assert.AreEqual(1, prompt.Confirms.Count, "Der Abbruch fragt nicht nach.");
             Assert.IsTrue(await WarteAsync(() => vm.Reaktion.Kopfzeile.Contains("abgebrochen")),

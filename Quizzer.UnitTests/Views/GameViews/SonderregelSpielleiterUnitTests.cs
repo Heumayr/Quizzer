@@ -123,7 +123,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             Assert.AreEqual(CellSpecialRule.Stake, Zustand.Setup.SpecialRule);
             Assert.AreEqual(Visibility.Visible, vm.Sonderregel.BeamerVisibility, "Der Beamer zeigt die Sonderregel nicht.");
             Assert.AreEqual("Sonderregel: Einsatz", vm.Sonderregel.Titel);
-            Assert.AreEqual(Visibility.Collapsed, vm.MinispielSteuerungVisibility, "In der Vorphase stehen die Minispiel-Knoepfe.");
+            Assert.AreEqual(Visibility.Collapsed, vm.Minispielsteuerung.SteuerungVisibility, "In der Vorphase stehen die Minispiel-Knoepfe.");
 
             await AbgebenAsync(0, CellSpecialRule.Stake, new { amount = feld + 1 });
             await AbgebenAsync(0, CellSpecialRule.Stake, new { amount = 40 });
@@ -131,7 +131,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             Assert.IsTrue(vm.VorphaseLaeuft, "Die Vorphase schloss, obwohl ein Telefon fehlt.");
 
             // --- Der Spielleiter schliesst ohne Bert (E1) - dann kommt die Frage ---
-            await vm.SchliesseVorphaseAsync();
+            await vm.Regeln.SchliesseVorphaseAsync();
             Assert.IsTrue(await WarteAsync(() => !vm.VorphaseLaeuft), "Die Vorphase laesst sich nicht schliessen.");
             Assert.AreEqual(frageLayout, vm.CurrentBuzzerLayout, "Nach der Vorphase kommt die Frage nicht auf die Telefone.");
             Assert.IsTrue(await WarteAsync(() => serverVm!._server!.BuzzerController!.StateManager.CurrentLayout == frageLayout),
@@ -223,7 +223,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             var feld = world!.Coordinate.CurrentPoints;
 
             await AbgebenAsync(0, CellSpecialRule.Stake, new { amount = 30 });
-            await vm.SchliesseVorphaseAsync();
+            await vm.Regeln.SchliesseVorphaseAsync();
             Assert.IsTrue(await WarteAsync(() => !vm.VorphaseLaeuft), "Die Vorphase laesst sich nicht schliessen.");
 
             var fenster = vm.PlayersResultViewModel!;

@@ -63,10 +63,10 @@ namespace Quizzer.UnitTests.Views.GameViews
             var vm = await OeffneAsync();
             var feld = PunkteJetzt(world!.Coordinate, vm);
 
-            await vm.StartMinispielRundeAsync();
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
             StringAssert.StartsWith(vm.Reaktion.Kopfzeile, "Staffel – Teil 1 von 3", "Die Staffel beginnt am Beamer nicht.");
-            Assert.AreEqual(Visibility.Visible, vm.StaffelWeitergebenVisibility, "Während der Staffel fehlt der Knopf zum Weitergeben.");
-            Assert.AreEqual(Visibility.Collapsed, vm.StaffelGeltenVisibility, "Ohne abgelehnte Antwort steht der Knopf zum Gelten lassen da.");
+            Assert.AreEqual(Visibility.Visible, vm.Minispielsteuerung.Staffel.StaffelWeitergebenVisibility, "Während der Staffel fehlt der Knopf zum Weitergeben.");
+            Assert.AreEqual(Visibility.Collapsed, vm.Minispielsteuerung.Staffel.StaffelGeltenVisibility, "Ohne abgelehnte Antwort steht der Knopf zum Gelten lassen da.");
 
             // Das erste Team löst Teil 1; sein zweites Mitglied liegt bei Teil 2 daneben.
             var erster = await LaufeAsync("hinweis 1");
@@ -80,7 +80,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             Assert.IsTrue(await WarteAsync(() => vm.Reaktion.Kopfzeile.Contains("läuft für " + Titel(andere))),
                 "Nach dem Fehler läuft nicht das andere Team: " + vm.Reaktion.Kopfzeile);
             Assert.IsFalse(vm.Reaktion.Zeilen.Any(z => z.Name.Contains("Hinweis 2")), "Der Beamer zeigt die Lösung des offenen Teils.");
-            Assert.IsTrue(await WarteAsync(() => vm.StaffelGeltenVisibility == Visibility.Visible), "Nach dem Fehler fehlt der Knopf zum Gelten lassen.");
+            Assert.IsTrue(await WarteAsync(() => vm.Minispielsteuerung.Staffel.StaffelGeltenVisibility == Visibility.Visible), "Nach dem Fehler fehlt der Knopf zum Gelten lassen.");
             Assert.IsTrue(await WarteAsync(() => serverVm!.BuzzerControlsViewModel!.LivePlayers.Any(p => p.AnswerText == "Teil 2 daneben: falsch")),
                 "Die Übersicht des Spielleiters zeigt die abgelehnte Antwort nicht.");
 
@@ -102,10 +102,10 @@ namespace Quizzer.UnitTests.Views.GameViews
             Assert.AreEqual($"{Titel(andere)}: 2 Teile von 3 – gewonnen, selbst 1 gelöst", Karte(vm, s1).ReihenfolgeText);
             Assert.AreEqual($"{Titel(erster)}: 1 Teil von 3 – verloren", Karte(vm, zweiter).ReihenfolgeText);
             Assert.IsTrue(await WarteAsync(() => vm.ShowResultWindowCalls > 0), "Nach dem Ende geht das Bewertungsfenster nicht auf.");
-            Assert.AreEqual(Visibility.Collapsed, vm.StaffelWeitergebenVisibility, "Nach dem Ende steht der Knopf zum Weitergeben noch da.");
+            Assert.AreEqual(Visibility.Collapsed, vm.Minispielsteuerung.Staffel.StaffelWeitergebenVisibility, "Nach dem Ende steht der Knopf zum Weitergeben noch da.");
 
             // Wiederholen: die gewertete Staffel zählt nicht mehr.
-            await vm.WiederholeMinispielRundeAsync();
+            await vm.Minispielsteuerung.WiederholeMinispielRundeAsync();
             Assert.AreEqual(ScoreSuggestion.None, Karte(vm, s1).Suggestion, "Nach dem Wiederholen bleibt der Vorschlag stehen.");
             Assert.AreEqual(string.Empty, Karte(vm, s1).ReihenfolgeText, "Nach dem Wiederholen steht der alte Satz noch da.");
             StringAssert.StartsWith(vm.Reaktion.Kopfzeile, "Staffel – Teil 1 von 3", "Nach dem Wiederholen läuft die Staffel nicht von vorn.");
@@ -115,26 +115,26 @@ namespace Quizzer.UnitTests.Views.GameViews
         public async Task TheGameMasterAcceptsAMissPassesAndAcceptsTheLastMissAfterTheEnd()
         {
             var vm = await OeffneAsync();
-            await vm.StartMinispielRundeAsync();
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
 
             // Das erste Team tippt sich bei Teil 1 vertan - die Spielleitung lässt es gelten, es läuft weiter.
             var a = await LaufeAsync("Hinweis 11");
             var b = IstRot(a) ? 2 : 0;
-            Assert.IsTrue(await WarteAsync(() => vm.StaffelGeltenVisibility == Visibility.Visible));
+            Assert.IsTrue(await WarteAsync(() => vm.Minispielsteuerung.Staffel.StaffelGeltenVisibility == Visibility.Visible));
 
-            await vm.LasseStaffelAntwortGeltenAsync();
+            await vm.Minispielsteuerung.Staffel.LasseStaffelAntwortGeltenAsync();
             StringAssert.Contains(vm.Reaktion.Kopfzeile, "Teil 2 von 3", "Nach dem Gelten lassen läuft nicht Teil 2: " + vm.Reaktion.Kopfzeile);
             StringAssert.Contains(vm.Reaktion.Kopfzeile, "läuft für " + Titel(a), "Nach dem Gelten lassen läuft nicht dasselbe Team weiter.");
-            Assert.AreEqual(Visibility.Collapsed, vm.StaffelGeltenVisibility, "Nach dem Gelten lassen steht der Knopf noch da.");
+            Assert.AreEqual(Visibility.Collapsed, vm.Minispielsteuerung.Staffel.StaffelGeltenVisibility, "Nach dem Gelten lassen steht der Knopf noch da.");
 
             var prompt = (RecordingUserPrompt)UserPrompt.Current;
-            await vm.LasseStaffelAntwortGeltenAsync();
+            await vm.Minispielsteuerung.Staffel.LasseStaffelAntwortGeltenAsync();
             StringAssert.Contains(prompt.Informs.LastOrDefault()?.Message, "Gelten lassen geht nur", "Ein zweites Gelten lassen sagt nichts.");
 
             // Ein Telefon fehlt: die Spielleitung gibt weiter, das andere Team ist mit Teil 2 dran.
-            await vm.GibStaffelWeiterAsync();
+            await vm.Minispielsteuerung.Staffel.GibStaffelWeiterAsync();
             StringAssert.Contains(vm.Reaktion.Kopfzeile, "läuft für " + Titel(b), "Nach dem Weitergeben läuft nicht das andere Team: " + vm.Reaktion.Kopfzeile);
-            Assert.AreEqual(Visibility.Collapsed, vm.StaffelGeltenVisibility, "Ein Weitergeben lässt sich gelten lassen.");
+            Assert.AreEqual(Visibility.Collapsed, vm.Minispielsteuerung.Staffel.StaffelGeltenVisibility, "Ein Weitergeben lässt sich gelten lassen.");
 
             // Das andere Team löst Teil 2 und verfehlt Teil 3, das erste auch - Gleichstand.
             Assert.IsTrue(Plaetze(b).Contains(await LaufeAsync("Hinweis 2")));
@@ -145,8 +145,8 @@ namespace Quizzer.UnitTests.Views.GameViews
             Assert.IsTrue(vm.Reaktion.Zeilen.Any(z => z.Name == "Teil 3: Hinweis 3" && z.Zeit == "verfehlt"), "Am Ende fehlt der verfehlte Teil mit Lösung.");
 
             // Nach dem Ende: die letzte Antwort gilt doch - das erste Team gewinnt, die Karten folgen.
-            Assert.IsTrue(await WarteAsync(() => vm.StaffelGeltenVisibility == Visibility.Visible), "Nach dem Ende fehlt der Knopf zum Gelten lassen.");
-            await vm.LasseStaffelAntwortGeltenAsync();
+            Assert.IsTrue(await WarteAsync(() => vm.Minispielsteuerung.Staffel.StaffelGeltenVisibility == Visibility.Visible), "Nach dem Ende fehlt der Knopf zum Gelten lassen.");
+            await vm.Minispielsteuerung.Staffel.LasseStaffelAntwortGeltenAsync();
 
             Assert.AreEqual($"Ergebnis – {Titel(a)} gewinnt die Staffel", vm.Reaktion.Kopfzeile);
             Assert.AreEqual((ScoreSuggestion.Correction, ScoreSuggestion.Correction), (Karte(vm, Plaetze(a)[0]).Suggestion, Karte(vm, Plaetze(a)[1]).Suggestion),

@@ -1,20 +1,24 @@
 using Quizzer.Base;
-using Quizzer.Views.GameViews.Teamregeln;
+using Quizzer.Views.GameViews.Sonderregeln;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
 using static LocalBuzzer.Service.Base.States.BuzzerInputState;
 
-namespace Quizzer.Views.GameViews
+namespace Quizzer.Views.GameViews.Teamregeln
 {
     /// <summary>
     /// „Gleich gedacht" im Fragefenster (M37 T6): sind die Antworten zu - alle abgegeben oder „Runde schließen" -, vergleicht
     /// die Regel, die Karten tragen die Anteile (E1), und der Beamer zeigt je Team die Gruppen als Text. Der Spielleiter sieht
     /// dieselben Gruppen zum Anhaken und legt Gruppen eines Teams zusammen, etwa bei einem Tippfehler.
     /// </summary>
-    public partial class CurrentQuestionViewModel
+    public sealed class GleichGedachtListe : UcViewModelBase
     {
-        private GleichGedachtAblauf? GleichGedachtRegel => sonderregel as GleichGedachtAblauf;
+        private readonly SonderregelSteuerung regeln;
+
+        internal GleichGedachtListe(SonderregelSteuerung regeln) => this.regeln = regeln;
+
+        private GleichGedachtAblauf? GleichGedachtRegel => regeln.Regel as GleichGedachtAblauf;
 
         /// <summary>Die Gruppen aller Teams zum Anhaken - erst nach dem Vergleich, sonst leer.</summary>
         public IReadOnlyList<GleichGedachtEintrag> GleichGedachtGruppen { get; private set; } = [];
@@ -32,7 +36,7 @@ namespace Quizzer.Views.GameViews
         public ICommand ZusammenlegenAufhebenCommand => zusammenlegenAufhebenCommand ??= new RelayCommand(_ => HebeZusammenlegenAuf());
 
         /// <summary>Die Antworten sind zu: die Regel vergleicht, Karten, Beamer und Liste folgen.</summary>
-        private void GleichGedachtAntwortenZu(IReadOnlyDictionary<Guid, InputResult> eingaben)
+        internal void AntwortenZu(IReadOnlyDictionary<Guid, InputResult> eingaben)
         {
             if (GleichGedachtRegel is not { } regel)
                 return;
@@ -74,15 +78,15 @@ namespace Quizzer.Views.GameViews
                 .SelectMany(t => t.Ergebnis.Gruppen.Select(g => new GleichGedachtEintrag(t.Team.TeamId, g.Schluessel, regel.Beschriftung(t.Team, g))))
                 .ToList();
 
-            ZeigeTeamregel(regel, $"Verglichen: in {gleich} von {teams.Count} Teams gleich gedacht");
-            Sonderregel.ZeigeAufloesung(regel.Aufloesung());
-            WerteSonderregel();
+            regeln.Team.Zeige(regel, $"Verglichen: in {gleich} von {teams.Count} Teams gleich gedacht");
+            regeln.Anzeige.ZeigeAufloesung(regel.Aufloesung());
+            regeln.WerteSonderregel();
 
             OnPropertyChanged(nameof(GleichGedachtGruppen));
             OnPropertyChanged(nameof(GleichGedachtVisibility));
         }
 
-        private void LeereGleichGedacht()
+        internal void Leere()
         {
             GleichGedachtGruppen = [];
             OnPropertyChanged(nameof(GleichGedachtGruppen));

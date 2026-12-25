@@ -20,8 +20,8 @@ namespace Quizzer.Views.GameViews.Minispiele
 
         private ErklaerbaerErgebnis? ergebnis;
 
-        public ErklaerbaerAblauf(CurrentQuestionViewModel fenster)
-            : base(fenster, MinigameKind.ExplainIt)
+        public ErklaerbaerAblauf(MinispielSteuerung steuerung)
+            : base(steuerung, MinigameKind.ExplainIt)
         {
         }
 
@@ -35,7 +35,7 @@ namespace Quizzer.Views.GameViews.Minispiele
             var erklaerer = Regeln?.ChooserId is { } id ? Name(id) : "?";
             Anzeige.Zeige($"Erklärbär – Runde {Zustand?.Round ?? 0} von {Zustand?.Setup.TotalRounds ?? 0}: {erklaerer} erklärt, "
                           + "alle anderen raten am Telefon!", ergebnis != null ? ErklaerbaerTafel.Stand(ergebnis, Spieler(), false) : null);
-            Fenster.PaarwahlGeaendert();
+            Steuerung.Erklaerbaer.Geaendert();
         }
 
         public override void RundeZu(MinigameRoundClosed runde)
@@ -60,7 +60,7 @@ namespace Quizzer.Views.GameViews.Minispiele
 
             if (zustand.Phase == MinigamePhase.Running)
             {
-                await (Fenster.BuzzerControlsViewModel?.CloseMinigameRoundAsync() ?? Task.CompletedTask);
+                await (Steuerung.BuzzerControlsViewModel?.CloseMinigameRoundAsync() ?? Task.CompletedTask);
                 return;
             }
 
@@ -77,14 +77,14 @@ namespace Quizzer.Views.GameViews.Minispiele
             runden.Remove(runde);
             verraten.Remove(runde);
             Werte();
-            Fenster.PaarwahlGeaendert();
+            Steuerung.Erklaerbaer.Geaendert();
         }
 
         public override void SetzeZurueck()
         {
             runden.Clear();
             verraten.Clear();
-            Fenster.PaarwahlGeaendert();
+            Steuerung.Erklaerbaer.Geaendert();
 
             if (ergebnis == null)
                 return;
@@ -104,7 +104,7 @@ namespace Quizzer.Views.GameViews.Minispiele
 
         private void Zeige(bool abgebrochen, int? runde, bool ende)
         {
-            Fenster.PaarwahlGeaendert();
+            Steuerung.Erklaerbaer.Geaendert();
 
             if (ergebnis == null)
             {

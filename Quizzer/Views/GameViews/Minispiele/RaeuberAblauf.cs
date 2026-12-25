@@ -13,8 +13,8 @@ namespace Quizzer.Views.GameViews.Minispiele
         /// <summary>Die Wahlen der gezaehlten Runde; ein Abbruch danach behaelt sie.</summary>
         private Dictionary<Guid, RaeuberWahl> wahlen = new();
 
-        public RaeuberAblauf(CurrentQuestionViewModel fenster)
-            : base(fenster, MinigameKind.RobberAndGuard)
+        public RaeuberAblauf(MinispielSteuerung steuerung)
+            : base(steuerung, MinigameKind.RobberAndGuard)
         {
         }
 

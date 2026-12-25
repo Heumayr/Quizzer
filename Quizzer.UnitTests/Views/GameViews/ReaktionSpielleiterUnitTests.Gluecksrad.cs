@@ -23,9 +23,9 @@ namespace Quizzer.UnitTests.Views.GameViews
             spiel.Uhr = uhr;
             spiel.Zufall = (_, _) => GluecksradEvaluator.Felder.ToList().IndexOf(feld);
 
-            StringAssert.Contains(vm.PaarWaehlerBeschriftung, "Wer dreht", "Die Paarwahl sagt nicht, wer dreht.");
+            StringAssert.Contains(vm.Minispielsteuerung.Spielerwahl.PaarWaehlerBeschriftung, "Wer dreht", "Die Paarwahl sagt nicht, wer dreht.");
 
-            await vm.StartMinispielRundeAsync();
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
             Assert.AreEqual("Das Glücksrad dreht sich …", vm.Reaktion.Kopfzeile);
             Assert.AreEqual(1, vm.Reaktion.Zeilen.Count(z => z.Name.StartsWith(GluecksradTafel.Zeiger)),
                 "Am Beamer steht nicht genau ein Feld unter dem Zeiger.");

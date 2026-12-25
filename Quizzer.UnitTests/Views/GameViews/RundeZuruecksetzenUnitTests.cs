@@ -80,11 +80,11 @@ namespace Quizzer.UnitTests.Views.GameViews
                 altes.Add("Beamer: " + string.Join(" / ", vm.Sonderregel.Aufloesung));
             if (vm.Sonderregel.Stand != anfang.Stand)
                 altes.Add("Stand: " + vm.Sonderregel.Stand);
-            if (vm.GleichGedachtGruppen.Count > 0)
-                altes.Add($"{vm.GleichGedachtGruppen.Count} Gruppen zum Anhaken");
-            if (vm.TeamAbstimmungGleichstaende.Count > 0)
-                altes.Add($"{vm.TeamAbstimmungGleichstaende.Count} Gleichstände zum Entscheiden");
-            if (vm.FinaleAufloesenVisibility == Visibility.Visible)
+            if (vm.Regeln.GleichGedacht.GleichGedachtGruppen.Count > 0)
+                altes.Add($"{vm.Regeln.GleichGedacht.GleichGedachtGruppen.Count} Gruppen zum Anhaken");
+            if (vm.Regeln.TeamAbstimmung.TeamAbstimmungGleichstaende.Count > 0)
+                altes.Add($"{vm.Regeln.TeamAbstimmung.TeamAbstimmungGleichstaende.Count} Gleichstände zum Entscheiden");
+            if (vm.Regeln.Finale.FinaleAufloesenVisibility == Visibility.Visible)
                 altes.Add("Finale: Nächsten auflösen");
 
             return string.Join(" | ", altes);
@@ -138,7 +138,7 @@ namespace Quizzer.UnitTests.Views.GameViews
 
             foreach (var (telefon, text) in new[] { (0, "Paris"), (1, "Paris"), (2, "Rom"), (3, "Rom") })
                 await SchreibeAsync(vm, telefon, text);
-            Assert.IsTrue(await WarteAsync(() => vm.GleichGedachtGruppen.Count > 0), "Nach der letzten Antwort wird nicht verglichen.");
+            Assert.IsTrue(await WarteAsync(() => vm.Regeln.GleichGedacht.GleichGedachtGruppen.Count > 0), "Nach der letzten Antwort wird nicht verglichen.");
 
             await ZuruecksetzenAsync(vm, BuzzerControlsLayout.Input);
             KeinAltes(vm);
@@ -199,8 +199,8 @@ namespace Quizzer.UnitTests.Views.GameViews
 
             await SchreibeAsync(vm, 0, "Ottawa");
             await SchreibeAsync(vm, 2, "Toronto");
-            Assert.IsTrue(await WarteAsync(() => vm.FinaleAufloesenVisibility == Visibility.Visible), "Nach beiden Sprechern lässt sich nicht auflösen.");
-            Assert.IsTrue(vm.LoeseFinaleWeiterAuf());
+            Assert.IsTrue(await WarteAsync(() => vm.Regeln.Finale.FinaleAufloesenVisibility == Visibility.Visible), "Nach beiden Sprechern lässt sich nicht auflösen.");
+            Assert.IsTrue(vm.Regeln.Finale.LoeseFinaleWeiterAuf());
             Karte(vm, 0).Suggestion = ScoreSuggestion.Right;
 
             await ZuruecksetzenAsync(vm, BuzzerControlsLayout.Input);
@@ -209,7 +209,7 @@ namespace Quizzer.UnitTests.Views.GameViews
 
             // Der Sprecher von Rot gibt neu ab - aufgelöst wird erst, wenn auch Blau wieder abgegeben hat.
             await SchreibeAsync(vm, 0, "Montreal");
-            Assert.AreEqual(Visibility.Collapsed, vm.FinaleAufloesenVisibility, "Mit der alten Antwort von Blau lässt sich schon auflösen.");
+            Assert.AreEqual(Visibility.Collapsed, vm.Regeln.Finale.FinaleAufloesenVisibility, "Mit der alten Antwort von Blau lässt sich schon auflösen.");
         }
     }
 }

@@ -31,7 +31,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             PlayerResultContext Karte(Player p) => karten.Single(k => k.Player.Id == p.Id);
             int Loesung(int n) => KopfrechnenAufgaben.Aufgabe(KopfrechnenStartwert, n, KopfrechnenAufgaben.Mittel).Loesung;
 
-            await vm.StartMinispielRundeAsync();
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
             StringAssert.Contains(vm.Reaktion.Kopfzeile, "Kopfrechnen läuft");
             Assert.AreEqual(2, vm.Reaktion.Zeilen.Count(z => z.Zeit == "0 richtig"), "Am Beamer stehen nicht beide bei null.");
 

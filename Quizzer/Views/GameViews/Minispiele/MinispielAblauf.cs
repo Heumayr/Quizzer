@@ -16,69 +16,69 @@ namespace Quizzer.Views.GameViews.Minispiele
     /// </summary>
     internal abstract class MinispielAblauf
     {
-        protected MinispielAblauf(CurrentQuestionViewModel fenster, MinigameKind? art)
+        protected MinispielAblauf(MinispielSteuerung steuerung, MinigameKind? art)
         {
-            Fenster = fenster;
+            Steuerung = steuerung;
             Art = art;
         }
 
         /// <summary>Die Art, fuer die diese Instanz gebaut ist - wechselt die Frage, gilt sie nicht mehr.</summary>
         public MinigameKind? Art { get; }
 
-        protected CurrentQuestionViewModel Fenster { get; }
+        protected MinispielSteuerung Steuerung { get; }
 
-        protected ReaktionAnzeige Anzeige => Fenster.Reaktion;
+        protected ReaktionAnzeige Anzeige => Steuerung.Reaktion;
 
-        protected MinigameQuestion? Frage => Fenster.Minispiel;
+        protected MinigameQuestion? Frage => Steuerung.Minispiel;
 
-        protected PlayersResultViewModel? Karten => Fenster.PlayersResultViewModel;
+        protected PlayersResultViewModel? Karten => Steuerung.PlayersResultViewModel;
 
-        protected MinigameState? Zustand => Fenster.BuzzerControlsViewModel?.MinigameState;
+        protected MinigameState? Zustand => Steuerung.BuzzerControlsViewModel?.MinigameState;
 
-        protected List<(Guid Id, string Name)> Spieler() => Fenster.MinispielSpieler();
+        protected List<(Guid Id, string Name)> Spieler() => Steuerung.MinispielSpieler();
 
         /// <summary>Der Anzeigename zu einer Id - fuer Gruende und Tafel.</summary>
         protected string Name(Guid id) => Spieler().FirstOrDefault(s => s.Id == id).Name ?? "?";
 
         /// <summary>Ob das Spiel ein Teamspiel ist (M37 T8) - Ziele nur Gegner, das Glücksrad ohne Robin Hood.</summary>
-        protected bool Teamspiel => Fenster.Coordinate?.Game?.IsTeamGame == true;
+        protected bool Teamspiel => Steuerung.Coordinate?.Game?.IsTeamGame == true;
 
         /// <summary>Ob zwei Spieler im selben Team spielen - wie die Aufstellung am Hub; ohne Teamspiel nie.</summary>
-        protected bool Teamkollegen(Guid a, Guid b) => Fenster.Coordinate?.Game is { } spiel && Teamzuordnung.Teamkollegen(spiel, a, b);
+        protected bool Teamkollegen(Guid a, Guid b) => Steuerung.Coordinate?.Game is { } spiel && Teamzuordnung.Teamkollegen(spiel, a, b);
 
         /// <summary>Was „richtig" in diesem Feld bringt - Topf und Grundlage des Anteils (M35 C2).</summary>
-        protected int Feldpunkte => PlayerResultContext.PunkteJetzt(Fenster.Coordinate, Fenster);
+        protected int Feldpunkte => Steuerung.Feldpunkte;
 
         /// <summary>Kontostaende von den Karten und die Einstellung des Spiels - fuer die Kappung (E2).</summary>
         protected Kontostaende Konten()
             => new((Karten?.PlayerResultContextList ?? []).ToDictionary(k => k.Player.Id, k => k.Kontostand),
-                Fenster.Coordinate?.Game?.AllowNegativeScore ?? true);
+                Steuerung.Coordinate?.Game?.AllowNegativeScore ?? true);
 
         /// <summary>Das Paar der Spielerwahl, wie es der Server fuehrt; <c>null</c>, solange keiner gewaehlt ist.</summary>
         protected (Guid A, Guid B)? Paar
             => Zustand?.Rules is IMinigamePairRules { ChooserId: { } a, PartnerId: { } b } ? (a, b) : null;
 
         /// <summary>Die Strategie zur Art; eine unbekannte spielt wie die Reaktion (Bestand vor C2).</summary>
-        public static MinispielAblauf Fuer(MinigameKind? art, CurrentQuestionViewModel fenster) => art switch
+        public static MinispielAblauf Fuer(MinigameKind? art, MinispielSteuerung steuerung) => art switch
         {
-            MinigameKind.TapSprint => new TippsprintAblauf(fenster),
-            MinigameKind.Stopwatch => new StoppuhrAblauf(fenster),
-            MinigameKind.Duel => new DuellAblauf(fenster),
-            MinigameKind.RobberAndGuard => new RaeuberAblauf(fenster),
-            MinigameKind.ShareOrTake => new TeilenAblauf(fenster),
-            MinigameKind.Crash => new ZockerAblauf(fenster),
-            MinigameKind.WheelOfFortune => new GluecksradAblauf(fenster),
-            MinigameKind.MentalArithmetic => new KopfrechnenAblauf(fenster),
-            MinigameKind.Memory => new MemoryAblauf(fenster),
-            MinigameKind.LightningRound => new BlitzrundeAblauf(fenster),
-            MinigameKind.WordScramble => new BuchstabensalatAblauf(fenster),
-            MinigameKind.ExplainIt => new ErklaerbaerAblauf(fenster),
-            MinigameKind.TugOfWar => new TauziehenAblauf(fenster),
-            MinigameKind.ProxyDuel => new StellvertreterAblauf(fenster),
-            MinigameKind.Relay => new StaffelAblauf(fenster),
-            MinigameKind.Bluff => new BluffAblauf(fenster),
-            MinigameKind.HotPotato => new KartoffelAblauf(fenster),
-            _ => new ReaktionAblauf(fenster, art),
+            MinigameKind.TapSprint => new TippsprintAblauf(steuerung),
+            MinigameKind.Stopwatch => new StoppuhrAblauf(steuerung),
+            MinigameKind.Duel => new DuellAblauf(steuerung),
+            MinigameKind.RobberAndGuard => new RaeuberAblauf(steuerung),
+            MinigameKind.ShareOrTake => new TeilenAblauf(steuerung),
+            MinigameKind.Crash => new ZockerAblauf(steuerung),
+            MinigameKind.WheelOfFortune => new GluecksradAblauf(steuerung),
+            MinigameKind.MentalArithmetic => new KopfrechnenAblauf(steuerung),
+            MinigameKind.Memory => new MemoryAblauf(steuerung),
+            MinigameKind.LightningRound => new BlitzrundeAblauf(steuerung),
+            MinigameKind.WordScramble => new BuchstabensalatAblauf(steuerung),
+            MinigameKind.ExplainIt => new ErklaerbaerAblauf(steuerung),
+            MinigameKind.TugOfWar => new TauziehenAblauf(steuerung),
+            MinigameKind.ProxyDuel => new StellvertreterAblauf(steuerung),
+            MinigameKind.Relay => new StaffelAblauf(steuerung),
+            MinigameKind.Bluff => new BluffAblauf(steuerung),
+            MinigameKind.HotPotato => new KartoffelAblauf(steuerung),
+            _ => new ReaktionAblauf(steuerung, art),
         };
 
         /// <summary>Was waehrend der Runde am Beamer steht.</summary>

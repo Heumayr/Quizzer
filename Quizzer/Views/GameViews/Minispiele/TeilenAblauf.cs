@@ -14,8 +14,8 @@ namespace Quizzer.Views.GameViews.Minispiele
         /// <summary>Die Entscheidungen der gezaehlten Runde (<c>true</c> = nimmt).</summary>
         private Dictionary<Guid, bool> entscheidungen = new();
 
-        public TeilenAblauf(CurrentQuestionViewModel fenster)
-            : base(fenster, MinigameKind.ShareOrTake)
+        public TeilenAblauf(MinispielSteuerung steuerung)
+            : base(steuerung, MinigameKind.ShareOrTake)
         {
         }
 

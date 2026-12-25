@@ -47,8 +47,8 @@ namespace Quizzer.UnitTests.Views.GameViews
                     altes.Add($"{wer}: {karte.SuggestionText}");
             }
 
-            if (vm.AppreciateOutcome != null)
-                altes.Add("Fragefenster: " + vm.AppreciateSummary);
+            if (vm.Schaetzung.AppreciateOutcome != null)
+                altes.Add("Fragefenster: " + vm.Schaetzung.AppreciateSummary);
 
             return string.Join(" | ", altes);
         }
@@ -75,7 +75,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             await SchaetzeAsync(vm, 0, "3800");
             await SchaetzeAsync(vm, 1, "100");
             await SchaetzeAsync(vm, 2, "5000");
-            Assert.IsTrue(await WarteAsync(() => vm.AppreciateOutcome != null), "Nach der letzten Schätzung wird nicht ausgewertet.");
+            Assert.IsTrue(await WarteAsync(() => vm.Schaetzung.AppreciateOutcome != null), "Nach der letzten Schätzung wird nicht ausgewertet.");
             Assert.AreEqual(ScoreSuggestion.Right, Karte(vm, 0).Suggestion, "Am nächsten dran bekommt keinen Vorschlag - der Test misst nichts.");
 
             await ZuruecksetzenAsync(vm, BuzzerControlsLayout.Input);
