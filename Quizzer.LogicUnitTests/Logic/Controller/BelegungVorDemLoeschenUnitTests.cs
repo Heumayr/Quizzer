@@ -18,15 +18,17 @@ namespace Quizzer.LogicUnitTests.Logic.Controller
         private DefaultQuestion inEinem = null!;
         private DefaultQuestion frei = null!;
         private readonly Player leitetBeide = NeuePerson("Leitung");
+        private readonly Player leitetEines = NeuePerson("Zweite Leitung");
         private readonly Player leitetNichts = NeuePerson("Gast");
         private Game abend = null!;
         private Game probe = null!;
+        private Game anderes = null!;
 
         private static Player NeuePerson(string name) => new() { Id = Guid.NewGuid(), Designation = $"{name}-{Guid.NewGuid():N}", DisplayName = name };
 
         private DefaultQuestion NeueFrage(string name) => new() { Id = Guid.NewGuid(), Designation = name, DesignationShort = name, CategoryId = kategorie.Id };
 
-        private Game NeuesSpiel(string name) => new() { Id = Guid.NewGuid(), Designation = name, Width = 2, Height = 1, ModeratorPlayerId = leitetBeide.Id };
+        private static Game NeuesSpiel(string name, Player leitung) => new() { Id = Guid.NewGuid(), Designation = name, Width = 2, Height = 1, ModeratorPlayerId = leitung.Id };
 
         [TestInitialize]
         public async Task SetUp()
@@ -34,7 +36,7 @@ namespace Quizzer.LogicUnitTests.Logic.Controller
             TestDatabase.ClearDiscardedChanges();
 
             (inBeiden, inEinem, frei) = (NeueFrage("Beide"), NeueFrage("Eines"), NeueFrage("Frei"));
-            (abend, probe) = (NeuesSpiel("Abend"), NeuesSpiel("Probe"));
+            (abend, probe, anderes) = (NeuesSpiel("Abend", leitetBeide), NeuesSpiel("Probe", leitetBeide), NeuesSpiel("Anderes", leitetEines));
 
             using var games = new GamesController();
             using var categories = new CategoriesController(games);
@@ -46,9 +48,11 @@ namespace Quizzer.LogicUnitTests.Logic.Controller
             foreach (var frage in new[] { inBeiden, inEinem, frei })
                 await questions.InsertAsync(frage);
             await players.InsertAsync(leitetBeide);
+            await players.InsertAsync(leitetEines);
             await players.InsertAsync(leitetNichts);
             await games.InsertAsync(abend);
             await games.InsertAsync(probe);
+            await games.InsertAsync(anderes);
             await cells.InsertAsync(new GameGridCoordinate { Id = Guid.NewGuid(), GameId = abend.Id, X = 1, Y = 1, QuestionBaseId = inBeiden.Id });
             await cells.InsertAsync(new GameGridCoordinate { Id = Guid.NewGuid(), GameId = abend.Id, X = 2, Y = 1, QuestionBaseId = inEinem.Id });
             await cells.InsertAsync(new GameGridCoordinate { Id = Guid.NewGuid(), GameId = probe.Id, X = 1, Y = 1, QuestionBaseId = inBeiden.Id });
@@ -66,9 +70,11 @@ namespace Quizzer.LogicUnitTests.Logic.Controller
 
             await games.DeleteAsync(abend.Id);
             await games.DeleteAsync(probe.Id);
+            await games.DeleteAsync(anderes.Id);
             await games.SaveChangesAsync();
 
             await players.DeleteAsync(leitetBeide.Id);
+            await players.DeleteAsync(leitetEines.Id);
             await players.DeleteAsync(leitetNichts.Id);
             await categories.DeleteAsync(kategorie.Id); // nimmt die Fragen mit (CASCADE)
             await games.SaveChangesAsync();
@@ -94,11 +100,12 @@ namespace Quizzer.LogicUnitTests.Logic.Controller
             using var sql = new SqlMitschrift();
             using var games = new GamesController();
 
-            var spiele = await games.GameNamesModeratedByAsync([leitetBeide.Id, leitetNichts.Id, Guid.Empty]);
+            var spiele = await games.GameNamesModeratedByAsync([leitetBeide.Id, leitetEines.Id, leitetNichts.Id, Guid.Empty]);
 
             Assert.AreEqual(1, sql.Count);
-            CollectionAssert.AreEquivalent(new[] { leitetBeide.Id }, spiele.Keys.ToList(), "Wer nichts leitet, gälte als Spielleitung.");
+            CollectionAssert.AreEquivalent(new[] { leitetBeide.Id, leitetEines.Id }, spiele.Keys.ToList(), "Wer nichts leitet, gälte als Spielleitung.");
             CollectionAssert.AreEqual(new[] { "Abend", "Probe" }, spiele[leitetBeide.Id]);
+            CollectionAssert.AreEqual(new[] { "Anderes" }, spiele[leitetEines.Id]);
         }
     }
 }
