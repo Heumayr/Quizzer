@@ -40,7 +40,7 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
 
         public bool IsHolder { get; set; }
 
-        /// <summary>Die laufende Aussage des Halters, ab 1 - das Telefon schickt sie mit; 0 fuer alle anderen.</summary>
+        /// <summary>Die laufende Aussage des Halters, ab 1 - das Telefon schickt sie mit; 0 fuer alle anderen und im Countdown.</summary>
         public int StatementNumber { get; set; }
 
         /// <summary>Der Text der laufenden Aussage - nur fuer den Halter, solange er urteilt.</summary>
@@ -73,7 +73,7 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
     /// Server. Gesperrt wird dafuer niemand: ein Halterwechsel aenderte sonst die Sperre am Telefon, und der Rahmen startete
     /// dort den Countdown neu.
     /// </summary>
-    public sealed class HotPotatoRules : IMinigamePairRules, IMinigameDeadlineRules
+    public sealed class HotPotatoRules : IMinigamePairRules, IMinigameHiddenStartRules
     {
         private readonly MinigameRulesContext kontext;
         private readonly TimeSpan vorlauf;
@@ -253,7 +253,7 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
 
             info.IsHolder = player.Id == halter;
 
-            if (!info.IsHolder || !laeuft || phase != MinigamePhase.Running)
+            if (!info.IsHolder || !laeuft || phase != MinigamePhase.Running || kontext.ImCountdown)
                 return info;
 
             info.StatementNumber = nummer;

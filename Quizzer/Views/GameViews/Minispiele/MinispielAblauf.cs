@@ -84,6 +84,11 @@ namespace Quizzer.Views.GameViews.Minispiele
         /// <summary>Was waehrend der Runde am Beamer steht.</summary>
         public abstract void ZeigeLaeuft();
 
+        /// <summary>Der Countdown einer Art, die ihren Inhalt zurueckhaelt, ist um (M48) - wer ihn am Beamer zeigt, tut es jetzt.</summary>
+        public virtual void Beginnt()
+        {
+        }
+
         /// <summary>Eine Abgabe ist angenommen - die meisten Arten warten auf das Ende der Runde.</summary>
         public virtual void Abgabe(MinigameSubmission abgabe)
         {

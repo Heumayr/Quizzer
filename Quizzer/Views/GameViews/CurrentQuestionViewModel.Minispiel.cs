@@ -135,6 +135,7 @@ namespace Quizzer.Views.GameViews
             BereitePaarVor();
             BuzzerControlsViewModel.MinigameRoundClosed = OnMinigameRoundClosedAsync;
             BuzzerControlsViewModel.MinigameSubmitted = OnMinigameSubmittedAsync;
+            BuzzerControlsViewModel.MinigameBegun = () => Ablauf.Beginnt();
             BuzzerControlsViewModel.MinigameReset = OnMinigameReset;
 
             minispielBereit = $"{titel} · {runden} {(runden == 1 ? "Runde" : "Runden")} – gleich geht es los";
@@ -234,6 +235,7 @@ namespace Quizzer.Views.GameViews
 
             BuzzerControlsViewModel.MinigameRoundClosed = null;
             BuzzerControlsViewModel.MinigameSubmitted = null;
+            BuzzerControlsViewModel.MinigameBegun = null;
             BuzzerControlsViewModel.MinigameReset = null;
         }
     }

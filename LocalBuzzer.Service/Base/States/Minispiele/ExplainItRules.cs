@@ -26,7 +26,7 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
         /// <summary>Dieses Telefon erklaert - es raet nicht.</summary>
         public bool IsExplainer { get; set; }
 
-        /// <summary>Der Begriff - nur fuer den Erklaerer und nur, solange die Runde laeuft.</summary>
+        /// <summary>Der Begriff - nur fuer den Erklaerer und nur vom Start bis zum Ende der Runde.</summary>
         public string? Term { get; set; }
 
         /// <summary>Ob der letzte Versuch dieses Telefons in der laufenden Runde danebenlag.</summary>
@@ -49,7 +49,7 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
     /// also an der Serveruhr - schliesst die Runde. <b>Der Erklaerer kann nicht raten</b>, das prueft dieser Server.
     /// Verraten wertet der Spielleiter im Fragefenster; der Server weiss davon nichts.
     /// </summary>
-    public sealed class ExplainItRules : IMinigamePairRules, IMinigameDeadlineRules
+    public sealed class ExplainItRules : IMinigamePairRules, IMinigameHiddenStartRules
     {
         private readonly MinigameRulesContext kontext;
         private readonly TimeSpan vorlauf;
@@ -198,7 +198,7 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
             info.LastWrong = laeuft && daneben.Contains(player.Id);
             info.IsSolver = aufgeloest && player.Id == rater;
 
-            if (info.IsExplainer && phase == MinigamePhase.Running && laeuft)
+            if (info.IsExplainer && phase == MinigamePhase.Running && laeuft && !kontext.ImCountdown)
                 info.Term = begriff;
 
             return info;

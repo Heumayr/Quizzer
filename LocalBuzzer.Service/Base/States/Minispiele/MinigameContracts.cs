@@ -189,13 +189,12 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
     }
 
     /// <summary>
-    /// Arten, deren erste Aufgabe im Countdown noch nicht im Zustand der Telefone steht - sonst laese sie ein Werkzeug vor dem Start.
-    /// Sobald die Serveruhr den Start erreicht, schickt die Fristwache jedem Telefon seinen Zustand noch einmal.
+    /// Arten, deren Inhalt im Countdown noch nicht im Zustand der Telefone steht (M48) - sonst laese ihn ein Werkzeug vor dem Start.
+    /// Sie fragen dafuer <see cref="MinigameRulesContext.ImCountdown"/>; ist er vorbei, schickt die Fristwache jedem Telefon
+    /// seinen Zustand noch einmal.
     /// </summary>
     public interface IMinigameHiddenStartRules : IMinigameDeadlineRules
     {
-        /// <summary>Ob der Countdown der laufenden Runde an der Serveruhr vorbei ist.</summary>
-        bool HasBegun { get; }
     }
 
     /// <summary>

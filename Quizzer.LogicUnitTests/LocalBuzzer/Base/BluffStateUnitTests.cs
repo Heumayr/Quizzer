@@ -305,6 +305,31 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer.Base
             Assert.IsNull(((BluffRules)spiel.Rules!).Auswertung, "Eine verworfene Wahl liefert eine Auswertung.");
         }
 
+        /// <summary>Die Antworten zur Wahl stehen erst mit dem Start da (F-M48-01) - sonst haette ein Werkzeug drei Sekunden mehr zum Ueberlegen.</summary>
+        [TestMethod]
+        public void TheOptionsAreWithheldUntilTheCountdownOfTheChoiceIsOver()
+        {
+            Starte(spiel, "Rom");
+            Bluffe(spiel, anna, "Paris");
+            Bluffe(spiel, bert, "Wien");
+            uhr.Vor(Dauer);
+            Assert.IsNotNull(spiel.CloseIfDue());
+            Assert.IsTrue(spiel.StartNextRound());
+            uhr.Vor(Vorlauf - TimeSpan.FromMilliseconds(1));
+
+            foreach (var p in new[] { anna, bert, carl, null })
+            {
+                Assert.AreEqual(2, Art(spiel, p).Stage, "Das Telefon erfaehrt nicht, dass jetzt gewaehlt wird.");
+                Assert.AreEqual(0, Art(spiel, p).Options.Count, $"{p?.Designation ?? "aussen"}: die Antworten stehen schon im Countdown da.");
+                Assert.IsFalse(Json(spiel, p).Contains("Rom"), "Die echte Antwort steht schon im Countdown im Zustand.");
+            }
+
+            Assert.IsTrue(spiel.WithholdsStart);
+            uhr.Vor(TimeSpan.FromMilliseconds(1));
+            Assert.IsFalse(spiel.WithholdsStart);
+            CollectionAssert.AreEquivalent(new[] { "Rom", "Wien" }, Art(spiel, anna).Options.Select(o => o.Text).ToArray());
+        }
+
         /// <summary>Der ganze Zustand ohne den Durchgang (je Instanz zufaellig).</summary>
         private static string Json(MinigameState zustand, Player? p)
         {

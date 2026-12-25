@@ -29,11 +29,13 @@ namespace Quizzer.UnitTests.Views.GameViews
             PlayerResultContext Karte(Player p) => karten.Single(k => k.Player.Id == p.Id);
 
             await vm.StartMinispielRundeAsync();
-            StringAssert.Contains(vm.Reaktion.Kopfzeile, "Begriff 1 von 2");
+            StringAssert.Contains(vm.Reaktion.Kopfzeile, "gleich geht es los", "Im Countdown steht am Beamer etwas anderes.");
+            uhr.Vor(TimeSpan.FromSeconds(3));
+            Assert.IsTrue(await WarteAsync(() => vm.Reaktion.Kopfzeile.Contains("Begriff 1 von 2")), "Mit dem Start kommt das Wirrwarr nicht an den Beamer: " + vm.Reaktion.Kopfzeile);
             Assert.IsFalse(vm.Reaktion.Kopfzeile.Contains("Hinweis 1", StringComparison.OrdinalIgnoreCase), "Am Beamer steht der offene Begriff.");
             Assert.AreEqual(2, vm.Reaktion.Zeilen.Count(z => z.Zeit == "0 gelöst"), "Am Beamer stehen nicht beide bei null.");
 
-            uhr.Vor(TimeSpan.FromSeconds(3 + 1));
+            uhr.Vor(TimeSpan.FromSeconds(1));
             await AbgebenAsync(1, new { termNumber = 1, guess = "Hinweis" }, MinigameKind.WordScramble);
             await AbgebenAsync(0, new { termNumber = 1, guess = "hinweis 1" }, MinigameKind.WordScramble);
 

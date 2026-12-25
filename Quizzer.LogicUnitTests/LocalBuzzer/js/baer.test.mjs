@@ -57,6 +57,20 @@ await ruhe();
 pruefe(gesendet.length === 0, "Das Telefon des Erklaerers sendet einen Rateversuch.");
 modul.dispose();
 
+// --- Das eigene "Los!" kommt vor dem Inhalt des Servers (F-M48-01): der Erklaerer bekommt den Begriff nachgereicht, ein Ratender nie ---
+modul = neu();
+modul.starte(stand({ isExplainer: true }), senden);
+pruefe(text("baer-begriff") === "…", "Ohne Begriff steht etwas anderes da: " + text("baer-begriff"));
+modul.aktualisiere(stand({ isExplainer: true, term: "Leuchtturm" }));
+pruefe(text("baer-begriff") === "Leuchtturm", "Der nachgereichte Begriff steht nicht da: " + text("baer-begriff"));
+modul.dispose();
+modul = neu();
+modul.starte(stand(), senden);
+pruefe(text("baer-begriff") === "", "Ein Ratender sieht einen Platzhalter fuer den Begriff.");
+modul.aktualisiere(stand({ term: "Leuchtturm" }));
+pruefe(text("baer-begriff") === "", "Ein Ratender sieht den nachgereichten Begriff.");
+modul.dispose();
+
 // --- Ein Ratender: kein Begriff, eine Abgabe je Versuch ---
 modul = neu();
 modul.starte(stand({ term: "Leuchtturm" }), senden);

@@ -101,7 +101,7 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
                 setup = neu with { TotalRounds = Math.Max(1, neu.TotalRounds) };
                 rules = MinigameRulesFactory.For(setup,
                     new((a, b) => Zufall(a, b), NameVon, Mitspieler, () => Uhr.GetElapsedTime(0), id => teams().TeamOf(id)?.TeamId,
-                        () => teams().IsTeamGame, id => teams().TeamOf(id)));
+                        () => teams().IsTeamGame, id => teams().TeamOf(id), () => ImCountdown));
                 ClearLocked();
             }
         }
@@ -344,7 +344,7 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
         /// <summary>Ob die laufende Runde ihre Aufgabe noch zurueckhaelt, weil der Countdown laeuft - dann steht ein Versand zum Start aus.</summary>
         public bool WithholdsStart
         {
-            get { lock (gate) return Phase == MinigamePhase.Running && rules is IMinigameHiddenStartRules { HasBegun: false }; }
+            get { lock (gate) return rules is IMinigameHiddenStartRules && ImCountdown; }
         }
 
         /// <summary>Schliesst die laufende Runde, wenn ihre Frist an der Serveruhr abgelaufen ist (Zocker: Absturz).</summary>
@@ -400,6 +400,9 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
                 ? (int)Math.Clamp(ganz - (Uhr.GetElapsedTime(0) - durchgangSeit).TotalMilliseconds, 0, ganz)
                 : ganz;
         }
+
+        /// <summary>Ob die Telefone im laufenden Durchgang noch herunterzaehlen - auch nach einem Eingriff mitten in der Runde.</summary>
+        private bool ImCountdown => Phase == MinigamePhase.Running && RestDesCountdowns() > 0;
 
         private void NeuerLauf() => gueltigeLaeufe.Add(++lauf);
 

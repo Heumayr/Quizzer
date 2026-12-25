@@ -59,6 +59,11 @@ namespace LocalBuzzer.Service.Base
         /// <summary>Eine Runde des Minispiels ist zu - oder es wurde abgebrochen.</summary>
         public event Action<MinigameRoundClosed>? MinigameRoundClosed;
 
+        /// <summary>Der Countdown ist um, die Telefone bekommen den zurueckgehaltenen Inhalt (M48) - der Beamer zeigt seinen erst jetzt.</summary>
+        public event Action? MinigameBegun;
+
+        public void OnMinigameBegun() => MinigameBegun?.Invoke();
+
         public void OnMinigameSubmitted(MinigameSubmission abgabe) => MinigameSubmitted?.Invoke(abgabe);
 
         public void OnMinigameRoundClosed(MinigameRoundClosed runde) => MinigameRoundClosed?.Invoke(runde);

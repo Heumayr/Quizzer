@@ -17,6 +17,9 @@ namespace Quizzer.Views.BuzzerViews
         /// <summary>Eine Runde ist zu oder das Minispiel abgebrochen.</summary>
         public Func<MinigameRoundClosed, Task>? MinigameRoundClosed;
 
+        /// <summary>Der Countdown ist um - erst jetzt steht der Inhalt der Runde im Zustand (M48).</summary>
+        public Action? MinigameBegun;
+
         /// <summary>"Runde zuruecksetzen" hat das Minispiel am Server auf Anfang gestellt.</summary>
         public Action? MinigameReset;
 
@@ -75,6 +78,7 @@ namespace Quizzer.Views.BuzzerViews
                 return;
 
             UnsubscribeMinigameEvents(ctrl);
+            ctrl.EventBus.MinigameBegun += OnMinigameBegun;
             ctrl.EventBus.MinigameSubmitted += OnMinigameSubmitted;
             ctrl.EventBus.MinigameRoundClosed += OnMinigameRoundClosed;
         }
@@ -84,6 +88,7 @@ namespace Quizzer.Views.BuzzerViews
             if (ctrl == null)
                 return;
 
+            ctrl.EventBus.MinigameBegun -= OnMinigameBegun;
             ctrl.EventBus.MinigameSubmitted -= OnMinigameSubmitted;
             ctrl.EventBus.MinigameRoundClosed -= OnMinigameRoundClosed;
         }
@@ -111,6 +116,23 @@ namespace Quizzer.Views.BuzzerViews
             PlayerChosen or WheelTargetChosen or ProxyChosen or ProxiesComplete => "hat gewählt",
             _ => "abgegeben",
         };
+
+        public async void OnMinigameBegun()
+        {
+            try
+            {
+                await RunOnUiAsync(() =>
+                {
+                    // Bis der Oberflaechen-Thread dran ist, kann die Runde zu oder wiederholt sein - dann meldet sich die neue selbst.
+                    if (MinigameState is { Phase: MinigamePhase.Running, WithholdsStart: false })
+                        MinigameBegun?.Invoke();
+                });
+            }
+            catch (Exception ex)
+            {
+                ExceptionManager.HandleException(ex);
+            }
+        }
 
         public async void OnMinigameSubmitted(MinigameSubmission abgabe)
         {

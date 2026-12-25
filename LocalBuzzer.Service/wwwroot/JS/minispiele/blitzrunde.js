@@ -97,7 +97,7 @@ export class BlitzrundeModul {
         this.beantwortet = artInfo?.ownAnswered ?? 0;
         this.warte(false);
         this.ende = this.now() + (artInfo?.remainingMs ?? (artInfo?.durationSeconds ?? 0) * 1000);
-        this.aussage.textContent = artInfo?.statementText ?? "";
+        this.aussage.textContent = artInfo?.statementText ?? "…";
         this.hinweis.textContent = this.nummer > 0 ? `Aussage ${this.nummer} von ${this.gesamt}: wahr oder falsch?` : "";
         this.zeigeStand();
     }

@@ -220,7 +220,10 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer.Base
             p.Starte(p.Spiel);
             p.Uhr.Vor(Vorlauf - TimeSpan.FromMilliseconds(1));
 
-            Assert.IsFalse(p.Urteile(p.Spiel, Anna, richtig: true, warte: false).Accepted, "Im Countdown zaehlt ein Urteil.");
+            // Die Aussage steht noch nicht da (F-M48-01) - auch geraten zaehlt nichts.
+            foreach (var geraten in new[] { true, false })
+                Assert.IsFalse(p.Gib(p.Spiel, Anna, new { statementNumber = 1, answer = geraten }).Accepted, "Im Countdown zaehlt ein Urteil.");
+
             p.Uhr.Vor(TimeSpan.FromMilliseconds(1));
             Assert.IsTrue(p.Urteile(p.Spiel, Anna, richtig: true, warte: false).Accepted, "Nach dem Countdown zaehlt kein Urteil.");
         }
@@ -335,6 +338,7 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer.Base
             Assert.IsTrue(p.Spiel.SetPair(Carl.Id, null));
             Assert.AreEqual(Carl.Id, regeln.ChooserId);
             Assert.IsTrue(p.Art(Carl).IsHolder);
+            p.Uhr.Vor(Vorlauf);
             p.Urteile(p.Spiel, Carl, richtig: true);
             p.GibWeiter(p.Spiel, Carl, Anna);
 

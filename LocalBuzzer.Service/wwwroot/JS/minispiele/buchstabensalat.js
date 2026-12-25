@@ -93,6 +93,7 @@ export class BuchstabensalatModul {
         this.senden = senden;
         this.nummer = 0;
         this.geloest = artInfo?.ownSolved ?? 0;
+        this.eingabe.value = "";
         this.zeile.hidden = false;
         this.uebernimm(artInfo);
         this.ticke();
@@ -108,16 +109,17 @@ export class BuchstabensalatModul {
         const nummer = artInfo?.termNumber ?? 0;
         const selbst = (artInfo?.ownSolved ?? 0) > this.geloest;
         const neu = nummer !== this.nummer;
+        const wechsel = neu && this.nummer > 0;
 
         this.nummer = nummer;
         this.gesamt = artInfo?.totalTerms ?? 0;
         this.geloest = artInfo?.ownSolved ?? 0;
         this.warte(false);
         this.ende = this.now() + (artInfo?.remainingMs ?? (artInfo?.durationSeconds ?? 0) * 1000);
-        this.wirrwarr.textContent = artInfo?.scramble ?? "";
+        this.wirrwarr.textContent = artInfo?.scramble ?? "…";
 
         // Ein neuer Begriff: das Feld leeren - die alte Eingabe gehoert zum alten Begriff.
-        if (neu) this.eingabe.value = "";
+        if (wechsel) this.eingabe.value = "";
 
         // Nie allein ueber Farbe: Zeichen und Wort.
         if (selbst && artInfo?.lastSolved) this.hinweis.textContent = `✓ Richtig! „${artInfo.lastSolved}“ gehört dir.`;

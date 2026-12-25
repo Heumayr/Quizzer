@@ -83,7 +83,7 @@ export class BluffModul {
         this.stufe = artInfo?.stage ?? 0;
         this.eingabe.value = "";
         this.zeile.hidden = this.stufe !== 1;
-        this.zeigeOptionen(this.stufe === 2 ? artInfo?.options ?? [] : []);
+        this.zeigeOptionen([]);
         this.hinweis.textContent = this.stufe === 1
             ? "Denk dir eine falsche Antwort aus, die echt klingt."
             : "Welche Antwort ist die echte? Dein eigener Bluff steht nicht dabei.";
@@ -99,6 +99,9 @@ export class BluffModul {
     uebernimm(artInfo) {
         this.warte(false);
         this.ende = this.now() + (artInfo?.remainingMs ?? (artInfo?.durationSeconds ?? 0) * 1000);
+
+        // Nur einmal aufbauen - ein neuer Stand darf die Tasten nicht unter dem Finger austauschen.
+        if (this.stufe === 2 && this.liste.children.length === 0) this.zeigeOptionen(artInfo?.options ?? []);
         this.zeigeStand();
     }
 

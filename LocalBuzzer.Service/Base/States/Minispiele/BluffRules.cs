@@ -39,7 +39,7 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
         /// <summary>Der eigene Bluff - nur fuer dieses Telefon.</summary>
         public string? OwnBluff { get; set; }
 
-        /// <summary>Ab Phase 2: die Antworten zur Wahl, ohne den eigenen Bluff.</summary>
+        /// <summary>Ab dem Start der Phase 2: die Antworten zur Wahl, ohne den eigenen Bluff.</summary>
         public List<BluffOptionInfo> Options { get; set; } = new();
 
         public int? OwnChoice { get; set; }
@@ -70,7 +70,7 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
     /// einmal da, der eigene fehlt - und wird auch am Server abgewiesen. Einen Bluff nimmt der Server hier nicht an.
     /// Die echte Antwort ist die erste Zeile; weitere Zeilen gelten als gleichwertige Schreibweisen.
     /// </summary>
-    public sealed class BluffRules : IMinigameDeadlineRules
+    public sealed class BluffRules : IMinigameHiddenStartRules
     {
         private readonly MinigameRulesContext kontext;
         private readonly TimeSpan vorlauf;
@@ -220,7 +220,7 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
             if (rahmen == MinigamePhase.Running && laeuft)
                 info.RemainingMs = (int)Math.Clamp((dauer - Laufzeit).TotalMilliseconds, 0, dauer.TotalMilliseconds);
 
-            if (phase == 2)
+            if (phase == 2 && !kontext.ImCountdown)
                 info.Options = optionen
                     .Where(o => o.Nummer > 0 && (player == null || !o.Urheber.Contains(player.Id)))
                     .Select(o => new BluffOptionInfo { Number = o.Nummer, Text = o.Text })

@@ -34,6 +34,7 @@ export class KartoffelModul {
         this.letzte = null;
         this.locked = true;
         this.wartet = false;
+        this.haelt = false;
         this.nummer = 0;
         this.zielTasten = [];
         this.warteUhr = null;
@@ -100,22 +101,23 @@ export class KartoffelModul {
             return;
         }
 
-        const vorher = this.nummer > 0;
+        const vorher = this.haelt;
         this.zeige(artInfo);
 
         // Gerade bekommen: kurz vibrieren, wo der Browser es kann (Android).
-        if (!vorher && this.nummer > 0) globalThis.navigator?.vibrate?.(200);
+        if (!vorher && this.haelt) globalThis.navigator?.vibrate?.(200);
     }
 
     zeige(artInfo) {
         this.warte(false);
-        this.nummer = artInfo?.isHolder ? (artInfo?.statementNumber ?? 0) : 0;
+        this.haelt = !!artInfo?.isHolder;
+        this.nummer = this.haelt ? (artInfo?.statementNumber ?? 0) : 0;
         this.halter.textContent = halterText(artInfo);
-        this.inhalt.dataset.haelt = artInfo?.isHolder ? "ja" : "nein";
+        this.inhalt.dataset.haelt = this.haelt ? "ja" : "nein";
         this.ziele.innerHTML = "";
         this.zielTasten = [];
         this.tasten.hidden = true;
-        this.aussage.textContent = "";
+        this.aussage.textContent = this.haelt ? "…" : "";
 
         if (this.nummer <= 0) {
             this.hinweis.textContent = artInfo?.passerName ? `${artInfo.passerName} hat sie weitergegeben.` : "";
@@ -123,6 +125,7 @@ export class KartoffelModul {
         }
 
         if (artInfo?.choosing) {
+            this.aussage.textContent = "";
             this.zeigeZiele(artInfo?.options ?? []);
             return;
         }
@@ -208,6 +211,7 @@ export class KartoffelModul {
     halte() {
         this.senden = null;
         this.inhalt.dataset.haelt = "nein";
+        this.haelt = false;
         this.nummer = 0;
         this.warte(false);
         this.tasten.hidden = true;

@@ -56,6 +56,25 @@ pruefe(gesendet.length === 0, "Ein Telefon ohne Kartoffel sendet.");
 pruefe(uhr.offen() === 0, "Das Modul stellt eine Uhr - eine Restzeit verriete den Zuender.");
 modul.dispose();
 
+// --- Das eigene "Los!" kommt vor dem Inhalt des Servers (F-M48-01): nichts zu urteilen, dann die Aussage; vibriert wird nur beim Bekommen ---
+let vibriert = 0;
+Object.defineProperty(globalThis, "navigator", { value: { vibrate() { vibriert++; } }, configurable: true });
+modul = neu();
+modul.starte(stand({ isHolder: true }), senden);
+pruefe(text("kartoffel-aussage") === "…" && tasten().hidden === true, "Ohne Aussage steht etwas anderes da: " + text("kartoffel-aussage"));
+modul.aktualisiere(stand({ isHolder: true, statementNumber: 1, statementText: "Wale sind Säugetiere." }));
+pruefe(text("kartoffel-aussage") === "Wale sind Säugetiere." && tasten().hidden === false, "Die nachgereichte erste Aussage steht nicht da.");
+pruefe(vibriert === 0, "Das Telefon vibriert zum Start, obwohl niemand die Kartoffel weitergab.");
+wahr().click();
+await ruhe();
+pruefe(gesendet.length === 1 && gesendet[0].statementNumber === 1, "Die nachgereichte Aussage laesst sich nicht beurteilen.");
+modul.aktualisiere(stand({ holderName: "Bert" }));
+pruefe(text("kartoffel-aussage") === "", "Nach dem Weitergeben steht noch eine Aussage da.");
+modul.aktualisiere(stand({ isHolder: true, passerName: "Bert", statementNumber: 2, statementText: "Der Mond ist ein Planet." }));
+pruefe(vibriert === 1, "Wer die Kartoffel bekommt, spuert es nicht genau einmal: " + vibriert);
+gesendet = [];
+modul.dispose();
+
 // --- Der Halter: Aussage und Knoepfe; ein Tipp, eine Abgabe mit der Nummer des Servers ---
 modul = neu();
 modul.starte(stand({ isHolder: true, statementNumber: 3, statementText: "Der Mond ist ein Planet." }), senden);
@@ -87,6 +106,7 @@ pruefe(gesendet.length === 2 && gesendet[1].statementNumber === 4 && gesendet[1]
 modul.aktualisiere(stand({ isHolder: true, statementNumber: 4, choosing: true,
     options: [{ id: "id-bert", name: "Bert" }, { id: "id-carl", name: "Carl" }] }));
 pruefe(tasten().hidden === true, "Beim Weitergeben stehen wahr/falsch noch da.");
+pruefe(text("kartoffel-aussage") === "", "Beim Weitergeben steht noch eine Aussage oder ein Platzhalter da.");
 pruefe(ziele().length === 2 && ziele()[0].textContent.includes("Bert"), "Die Ziele des Servers fehlen.");
 pruefe(text("kartoffel-hinweis").includes("Richtig"), "Dass es richtig war, steht nicht da: " + text("kartoffel-hinweis"));
 wahr().click();

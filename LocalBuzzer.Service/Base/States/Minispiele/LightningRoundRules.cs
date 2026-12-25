@@ -25,7 +25,7 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
 
         public int TotalStatements { get; set; }
 
-        /// <summary>Die laufende Aussage dieses Telefons, ab 1; 0 ausserhalb der Runde und wenn alle beantwortet sind.</summary>
+        /// <summary>Die laufende Aussage dieses Telefons, ab 1; 0 ausserhalb der Runde, im Countdown und wenn alle beantwortet sind.</summary>
         public int StatementNumber { get; set; }
 
         /// <summary>Der Text der laufenden Aussage - nur waehrend der Runde und nur fuer einen Spieler.</summary>
@@ -46,7 +46,7 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
     /// stimmte, erfaehrt kein Telefon vor dem Ende der Runde. Fertig ist, wer alle beantwortet hat; sonst
     /// schliesst die Fristwache nach <c>DurationSeconds</c>.
     /// </summary>
-    public sealed class LightningRoundRules : IMinigameDeadlineRules
+    public sealed class LightningRoundRules : IMinigameHiddenStartRules
     {
         private readonly MinigameRulesContext kontext;
         private readonly TimeSpan vorlauf;
@@ -147,7 +147,7 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
             {
                 var nummer = info.OwnAnswered + 1;
 
-                if (nummer <= aussagen.Count)
+                if (nummer <= aussagen.Count && !kontext.ImCountdown)
                 {
                     info.StatementNumber = nummer;
                     info.StatementText = aussagen[reihenfolge[nummer - 1]].Text;
