@@ -61,11 +61,16 @@ namespace Quizzer.UnitTests.Views.GameViews
         [TestCleanup]
         public async Task TearDown()
         {
-            if (world != null)
-                await world.DisposeAsync();
-
-            UserPrompt.Reset();
-            StaticManager.Reset();
+            try
+            {
+                if (world != null)
+                    await world.DisposeAsync();
+            }
+            finally
+            {
+                UserPrompt.Reset();
+                StaticManager.Reset(); // P13-4: auch wenn das Aufräumen der Welt wirft
+            }
         }
 
         private static IEnumerable<T> Descendants<T>(DependencyObject root) where T : DependencyObject
