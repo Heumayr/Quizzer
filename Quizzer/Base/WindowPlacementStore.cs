@@ -43,8 +43,15 @@ namespace Quizzer.Base
         public bool TryGet(string key, out WindowPlacement? placement)
             => _data.TryGetValue(key, out placement);
 
+        /// <summary>
+        /// Merkt sich den Platz. Ein nie gezeigtes Fenster hat keinen (NaN) - den lehnt der JSON-Schreiber ab, und in der Ablage
+        /// hielte er still jedes weitere Speichern auf (P13-1).
+        /// </summary>
         public void Set(string key, WindowPlacement placement)
         {
+            if (!placement.IsFinite)
+                return;
+
             _data[key] = placement;
             Save();
         }
@@ -86,5 +93,7 @@ namespace Quizzer.Base
         public double Width { get; set; }
         public double Height { get; set; }
         public int WindowState { get; set; } // (int)System.Windows.WindowState
+
+        internal bool IsFinite => double.IsFinite(Left) && double.IsFinite(Top) && double.IsFinite(Width) && double.IsFinite(Height);
     }
 }

@@ -25,7 +25,7 @@ namespace LocalBuzzer.Service.Hubs
             var ergebnis = spiel.Submit(player, aktion);
 
             if (ergebnis.Accepted)
-                _bus.OnMinigameSubmitted(new MinigameSubmission(player, spiel.Round, ergebnis.Value!));
+                _bus.OnMinigameSubmitted(new MinigameSubmission(player, ergebnis.Round, ergebnis.Value!, ergebnis.Lauf));
 
             // Eine Spielerwahl oeffnet die naechste Stufe - jedes Telefon sieht danach etwas anderes (M35 C2).
             if (ergebnis.Restarted)

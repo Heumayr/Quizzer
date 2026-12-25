@@ -106,9 +106,10 @@ namespace Quizzer.UnitTests.Views.QuestionTypes
             await vm.VMSaveAsync();
             Assert.AreEqual(2, await StepCountInDatabaseAsync(vm.Question.Id));
 
-            var drop = vm.Question.Steps.First(s => s.Designation == "faellt weg");
-            vm.SelectedSteps = new List<QuestionStepResource> { drop };
-            vm.RemoveStepCommnad.Execute(null);
+            // Wieder geöffnet wie aus dem Katalog - die Maske liest die Schritte beim Öffnen.
+            await vm.LoadModel(vm.Question);
+            var maske = vm.Zeileneditor!;
+            maske.RemoveRowCommand.Execute(maske.Zeilen.Single(z => z.Text == "faellt weg"));
             await vm.VMSaveAsync();
 
             Assert.AreEqual(1, await StepCountInDatabaseAsync(vm.Question.Id));

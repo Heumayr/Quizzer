@@ -131,7 +131,7 @@ namespace Quizzer.Server.Ki
                 ["properties"] = eigenschaften,
             };
 
-            var typen = new JsonArray(Enum.GetNames<QuestionType>().Select(n => (JsonNode)n).ToArray());
+            var typen = new JsonArray(Enum.GetNames<QuestionType>().Where(n => n != nameof(QuestionType.Minigame)).Select(n => (JsonNode)n).ToArray());
             var einheiten = new JsonArray(Enum.GetNames<AppreciateUnit>().Where(n => n != nameof(AppreciateUnit.Datum)).Select(n => (JsonNode)n).ToArray());
 
             var zeile = Objekt(new JsonObject

@@ -1,6 +1,7 @@
 ﻿<UserControl x:Class="Quizzer.Views.GameViews.Sub.UcPlayerScoreTile"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:base="clr-namespace:Quizzer.Base"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:Quizzer.Views.GameViews.Sub"
@@ -72,7 +73,7 @@
                     BorderBrush="#333333"
                     Margin="0,0,10,0">
                 <Border.Background>
-                    <ImageBrush ImageSource="{Binding PlayerImagePath}" Stretch="UniformToFill" />
+                    <ImageBrush ImageSource="{Binding PlayerImagePath, Converter={x:Static base:SpielerbildConverter.Instance}}" Stretch="UniformToFill" />
                 </Border.Background>
             </Border>
 

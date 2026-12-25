@@ -3,6 +3,7 @@ using Quizzer.Base;
 using Quizzer.DataModels;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.Views;
+using Quizzer.Views.GameViews.Sub;
 using System.Globalization;
 using System.IO;
 using System.Windows;
@@ -73,6 +74,40 @@ namespace Quizzer.UnitTests.Views
             Bild(5, name);
 
             Assert.AreEqual(5, ((BitmapSource)Wandle(name)!).PixelWidth);
+        }
+
+        /// <summary>
+        /// Dasselbe in den Spielansichten: sie banden den Pfad als Zeichenkette. WPF hielt die Datei damit offen (das Ersetzen
+        /// scheiterte, gemessen) - jetzt laden sie wie Liste und Editor.
+        /// </summary>
+        [TestMethod]
+        [DataRow(typeof(UcPlayerStatsView))]
+        [DataRow(typeof(UcPlayerScoreTile))]
+        [DataRow(typeof(UcPlayerResultView))]
+        public void AGameViewShowsAReplacedPictureAndLeavesTheFileFree(Type ansicht)
+        {
+            var name = Bild(2);
+            var kontext = new { PlayerImagePath = Path.Combine(Settings.FilePathQuizzer, name) };
+
+            UiTestHost.Run(() =>
+            {
+                Assert.AreEqual(2, BildbreiteIn(ansicht, kontext));
+                Bild(5, name);
+                Assert.AreEqual(5, BildbreiteIn(ansicht, kontext), "Die Ansicht zeigt noch das alte Bild.");
+            });
+        }
+
+        private static int BildbreiteIn(Type ansicht, object kontext)
+        {
+            var view = (FrameworkElement)Activator.CreateInstance(ansicht)!;
+            view.DataContext = kontext;
+            view.Measure(new Size(600, 600));
+            view.Arrange(new Rect(0, 0, 600, 600));
+            view.UpdateLayout();
+
+            return Nachfahren<Border>(view).Select(b => b.Background).OfType<ImageBrush>()
+                .Where(p => System.Windows.Data.BindingOperations.GetBinding(p, ImageBrush.ImageSourceProperty)?.Path.Path == "PlayerImagePath")
+                .Select(p => ((BitmapSource)p.ImageSource).PixelWidth).Single();
         }
 
         [TestMethod]

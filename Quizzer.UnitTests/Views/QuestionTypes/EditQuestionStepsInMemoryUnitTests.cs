@@ -18,80 +18,49 @@ namespace Quizzer.UnitTests.Views.QuestionTypes
     [TestClass]
     public class EditQuestionStepsInMemoryUnitTests
     {
-        private static EditQuestionViewModel EditorFor(QuestionType typ = QuestionType.Default)
+        private static EditQuestionViewModel EditorFor(QuestionType typ, params string[] schritte)
         {
             var question = Factory.CreateNewQuestion(typ);
             question.Designation = "Testfrage";
             question.DesignationShort = "TF";
             question.CategoryId = Guid.NewGuid();
 
+            for (var i = 0; i < schritte.Length; i++)
+                question.Steps.Add(new() { Id = Guid.NewGuid(), Designation = schritte[i], StepText = schritte[i], SequenceNumber = (i + 1) * 10, IsResult = i == 0 && typ == QuestionType.MultipleChoice });
+
             return new EditQuestionViewModel { Question = question };
         }
 
-        private static QuestionStepResource Step(string name, int sequence)
-            => new() { Id = Guid.NewGuid(), Designation = name, StepText = name, SequenceNumber = sequence };
+        private static void Entferne(EditQuestionViewModel vm, string text)
+            => vm.Zeileneditor!.RemoveRowCommand.Execute(vm.Zeileneditor.Zeilen.Single(z => z.Text == text));
 
         [TestMethod]
-        public void RemovingAStepOnlyTouchesTheQuestionInMemory()
+        public void RemovingARowTakesTheStepOutOfTheQuestionInMemory()
         {
-            var vm = EditorFor();
-            var keep = Step("bleibt", 10);
-            var drop = Step("faellt weg", 20);
-            vm.Question!.Steps.Add(keep);
-            vm.Question.Steps.Add(drop);
+            var vm = EditorFor(QuestionType.Default, "bleibt", "faellt weg");
 
-            vm.SelectedSteps = new List<QuestionStepResource> { drop };
-            vm.RemoveStepCommnad.Execute(null);
+            Entferne(vm, "faellt weg");
+            vm.UebernimmZeilen(); // das tut das Speichern, bevor es schreibt
 
             CollectionAssert.AreEqual(
                 new[] { "bleibt" },
-                vm.Question.Steps.Select(s => s.Designation).ToArray());
-        }
-
-        [TestMethod]
-        public void RemovingAStepRefreshesTheDisplayedList()
-        {
-            var vm = EditorFor();
-            vm.Question!.Steps.Add(Step("a", 10));
-            vm.Question.Steps.Add(Step("b", 20));
-
-            vm.SelectedSteps = new List<QuestionStepResource>(vm.Question.Steps.Take(1));
-            vm.RemoveStepCommnad.Execute(null);
-
-            Assert.AreEqual(1, vm.Steps.Count);
+                vm.Question!.Steps.Where(s => !s.IsStart && !s.IsFinish).Select(s => s.StepText).ToArray());
         }
 
         /// <summary>
-        /// Eine Multiple-Choice-Frage braucht zwei Schritte. Nimmt man einen weg, muss die
+        /// Eine Multiple-Choice-Frage braucht zwei Antworten. Nimmt man eine weg, muss die
         /// Pruefung sofort anschlagen - sonst faellt es erst beim Speichern auf.
         /// </summary>
         [TestMethod]
-        public void RemovingAStepRevalidatesImmediately()
+        public void RemovingARowRevalidatesImmediately()
         {
-            var vm = EditorFor(QuestionType.MultipleChoice);
-            vm.Question!.Steps.Add(Step("Wien", 10));
-            vm.Question.Steps.Add(Step("Graz", 20));
-            vm.Question.Steps[0].IsResult = true;
-            vm.Question.BuzzerMaxAllowedKeySelect = 1;
+            var vm = EditorFor(QuestionType.MultipleChoice, "Wien", "Graz");
             vm.Revalidate();
             Assert.IsTrue(vm.CanSave);
 
-            vm.SelectedSteps = new List<QuestionStepResource> { vm.Question.Steps[1] };
-            vm.RemoveStepCommnad.Execute(null);
+            Entferne(vm, "Graz");
 
             Assert.IsFalse(vm.CanSave, "Zu wenige Optionen muessen sofort auffallen.");
-        }
-
-        [TestMethod]
-        public void RemovingNothingChangesNothing()
-        {
-            var vm = EditorFor();
-            vm.Question!.Steps.Add(Step("a", 10));
-
-            vm.SelectedSteps = new List<QuestionStepResource>();
-            vm.RemoveStepCommnad.Execute(null);
-
-            Assert.AreEqual(1, vm.Question.Steps.Count);
         }
     }
 }

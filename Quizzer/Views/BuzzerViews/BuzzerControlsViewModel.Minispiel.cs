@@ -88,35 +88,43 @@ namespace Quizzer.Views.BuzzerViews
             ctrl.EventBus.MinigameRoundClosed -= OnMinigameRoundClosed;
         }
 
+        /// <summary>Was die Liveübersicht zu einer Abgabe zeigt - je Art; Geheimes bleibt „abgegeben“.</summary>
+        private static string Beschreibe(object wert) => wert switch
+        {
+            ReactionAttempt versuch => ReaktionEvaluator.Describe(versuch),
+            TippsprintStand stand => TippsprintEvaluator.Describe(stand.Tipps),
+            TauziehenZug zug => TippsprintEvaluator.Describe(zug.Tipps),
+            StoppuhrVersuch stopp => StoppuhrEvaluator.Describe(stopp),
+            ZockerAusstieg aus => $"bei {ZockerEvaluator.Text(aus.Multiplikator)} ausgestiegen",
+            KopfrechnenAntwort antwort => KopfrechnenEvaluator.Describe(antwort.Stand),
+            BlitzrundeFortschritt fortschritt => $"{fortschritt.Beantwortet} beantwortet",
+            BuchstabensalatVersuch versuch => versuch.Richtig ? $"Begriff {versuch.Begriff} gelöst" : "daneben",
+            ErklaerbaerVersuch versuch => versuch.Richtig ? "Begriff erraten" : "daneben",
+            BluffAbgabe bluff => bluff.Phase == 1 ? "Bluff abgegeben" : "gewählt",
+            KartoffelAntwort antwort => antwort.Richtig ? "richtig – gibt gleich weiter" : "daneben",
+            KartoffelWeitergabe => "hat weitergegeben",
+            StaffelAntwort staffel => staffel.Richtig ? $"Teil {staffel.Teil} gelöst" : $"Teil {staffel.Teil} daneben: {staffel.Text}",
+            MemoryZug zug => $"{zug.Stand.Paare} {(zug.Stand.Paare == 1 ? "Paar" : "Paare")}" + (zug.Stand.Fertig != null ? " – fertig" : string.Empty),
+
+            // M35 C2: geheime Wahlen bleiben auch hier „abgegeben" - der Beamer loest sie auf.
+            ProxyChosen { Vertreter.Gelost: true } or ProxiesComplete { Zuletzt.Gelost: true } => "hat gelost",
+            PlayerChosen or WheelTargetChosen or ProxyChosen or ProxiesComplete => "hat gewählt",
+            _ => "abgegeben",
+        };
+
         public async void OnMinigameSubmitted(MinigameSubmission abgabe)
         {
             try
             {
-                TrackInput(abgabe.Player.Id, abgabe.Value switch
-                {
-                    ReactionAttempt versuch => ReaktionEvaluator.Describe(versuch),
-                    TippsprintStand stand => TippsprintEvaluator.Describe(stand.Tipps),
-                    TauziehenZug zug => TippsprintEvaluator.Describe(zug.Tipps),
-                    StoppuhrVersuch stopp => StoppuhrEvaluator.Describe(stopp),
-                    ZockerAusstieg aus => $"bei {ZockerEvaluator.Text(aus.Multiplikator)} ausgestiegen",
-                    KopfrechnenAntwort antwort => KopfrechnenEvaluator.Describe(antwort.Stand),
-                    BlitzrundeFortschritt fortschritt => $"{fortschritt.Beantwortet} beantwortet",
-                    BuchstabensalatVersuch versuch => versuch.Richtig ? $"Begriff {versuch.Begriff} gelöst" : "daneben",
-                    ErklaerbaerVersuch versuch => versuch.Richtig ? "Begriff erraten" : "daneben",
-                    BluffAbgabe bluff => bluff.Phase == 1 ? "Bluff abgegeben" : "gewählt",
-                    KartoffelAntwort antwort => antwort.Richtig ? "richtig – gibt gleich weiter" : "daneben",
-                    KartoffelWeitergabe => "hat weitergegeben",
-                    StaffelAntwort staffel => staffel.Richtig ? $"Teil {staffel.Teil} gelöst" : $"Teil {staffel.Teil} daneben: {staffel.Text}",
-                    MemoryZug zug => $"{zug.Stand.Paare} {(zug.Stand.Paare == 1 ? "Paar" : "Paare")}" + (zug.Stand.Fertig != null ? " – fertig" : string.Empty),
-
-                    // M35 C2: geheime Wahlen bleiben auch hier „abgegeben" - der Beamer loest sie auf.
-                    ProxyChosen { Vertreter.Gelost: true } or ProxiesComplete { Zuletzt.Gelost: true } => "hat gelost",
-                    PlayerChosen or WheelTargetChosen or ProxyChosen or ProxiesComplete => "hat gewählt",
-                    _ => "abgegeben",
-                });
-
+                // P13-2 (wie P12-1): kam „Runde wiederholen“ oder „Runde zurücksetzen“ vor dem Oberflächen-Thread dran, gehört die
+                // Abgabe weder in die Liveübersicht noch ins laufende Spiel.
                 await RunOnUiAsync(async () =>
                 {
+                    if (MinigameState is { } spiel && !spiel.IstLaufend(abgabe.Lauf))
+                        return;
+
+                    TrackInput(abgabe.Player.Id, Beschreibe(abgabe.Value));
+
                     if (MinigameSubmitted != null)
                         await MinigameSubmitted.Invoke(abgabe);
                 });
@@ -133,7 +141,8 @@ namespace Quizzer.Views.BuzzerViews
             {
                 await RunOnUiAsync(async () =>
                 {
-                    if (MinigameRoundClosed != null)
+                    // P13-2: das Ende einer verworfenen Runde wird nicht gewertet.
+                    if (MinigameRoundClosed != null && MinigameState?.IstGueltig(runde.Lauf) != false)
                         await MinigameRoundClosed.Invoke(runde);
                 });
             }

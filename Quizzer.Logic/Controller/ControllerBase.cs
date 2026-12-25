@@ -16,7 +16,6 @@ namespace Quizzer.Logic.Controller
         private bool disposedValue;
 
         private readonly bool owner;
-        private string sessionToken = string.Empty;
 
         internal DataContext Context { get; set; }
 
