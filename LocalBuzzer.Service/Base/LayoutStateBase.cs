@@ -1,4 +1,5 @@
-﻿using LocalBuzzer.Service.Base.States;
+﻿using LocalBuzzer.Service.Base.Publikum;
+using LocalBuzzer.Service.Base.States;
 using LocalBuzzer.Service.Base.States.Minispiele;
 using LocalBuzzer.Service.Hubs.Accessors;
 using Quizzer.DataModels.Enumerations;
@@ -70,11 +71,18 @@ namespace LocalBuzzer.Service.Base
         /// <summary>Die Team-Abstimmung (M37 T7): jedes Telefon sieht nur die eigene Stimme und sein eigenes Team.</summary>
         public TeamVoteBoard TeamVote { get; } = new();
 
+        /// <summary>Das Publikum (E07): die Zuschauer, ihre Stimmen und wer das Ergebnis ansehen darf.</summary>
+        public AudiencePoll Audience { get; }
+
+        /// <summary>Der Animationsstil des Designs - alle Telefone bewegen sich wie der Beamer.</summary>
+        public AnimationScheme AnimationScheme => _gameAccessor.GetGame?.Invoke()?.GameTheme?.AnimationScheme ?? GameTheme.ShippedAnimationScheme;
+
         private readonly GameAccessor _gameAccessor;
 
         public LayoutStateManager(GameAccessor gameAccessor)
         {
             _gameAccessor = gameAccessor;
+            Audience = new(this);
 
             BuzzerState = new(gameAccessor, AnswerLock, TeamBuzzLock, () => teams);
             BuzzerKeySelector = new(gameAccessor, AnswerLock);
@@ -110,6 +118,7 @@ namespace LocalBuzzer.Service.Base
 
             // M37 T7: eine neue Runde stimmt neu ab - eine Antwort aus der alten gilt nicht mehr.
             TeamVote.Reopen();
+            Audience.Reopen();
 
             CurrentState = States.SingleOrDefault(s => s.BuzzerControlsLayout == layout);
 
@@ -199,7 +208,8 @@ namespace LocalBuzzer.Service.Base
                 LayoutInfo = CurrentState?.InfoFor(player),
                 Winner = BuzzerState.Winner?.CalculatedDisplayName,
                 Team = TeamFor(player),
-                AnimationScheme = _gameAccessor.GetGame?.Invoke()?.GameTheme?.AnimationScheme ?? GameTheme.ShippedAnimationScheme
+                Audience = player == null ? null : Audience.InfoFor(player.Id),
+                AnimationScheme = AnimationScheme
             };
         }
 

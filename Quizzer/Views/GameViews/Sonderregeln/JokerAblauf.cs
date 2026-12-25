@@ -33,7 +33,8 @@ namespace Quizzer.Views.GameViews.Sonderregeln
         /// <param name="jokerDesSpiels">Alle Joker des Spiels, wie sie in der Datenbank stehen.</param>
         /// <param name="zelle">Die Zelle, deren Frage aufgeht.</param>
         /// <param name="namen">Die Mitspieler mit Anzeigenamen - Joker anderer zaehlen nicht.</param>
-        public JokerAblauf(IEnumerable<PlayerJoker> jokerDesSpiels, Guid zelle, IReadOnlyDictionary<Guid, string> namen)
+        /// <param name="mitPublikum">Ob der Publikumsjoker hier etwas bringt (E07) - sonst steht er nicht zur Wahl und bleibt offen.</param>
+        public JokerAblauf(IEnumerable<PlayerJoker> jokerDesSpiels, Guid zelle, IReadOnlyDictionary<Guid, string> namen, bool mitPublikum)
         {
             ArgumentNullException.ThrowIfNull(jokerDesSpiels);
             ArgumentNullException.ThrowIfNull(namen);
@@ -45,7 +46,7 @@ namespace Quizzer.Views.GameViews.Sonderregeln
                 .GroupBy(j => j.PlayerId)
                 .ToDictionary(g => g.Key, g => g.First());
 
-            angebote = joker.Where(j => !j.IsRedeemed && !eingeloest.ContainsKey(j.PlayerId))
+            angebote = joker.Where(j => !j.IsRedeemed && !eingeloest.ContainsKey(j.PlayerId) && (mitPublikum || j.Kind != JokerKind.Audience))
                 .GroupBy(j => j.PlayerId)
                 .ToDictionary(g => g.Key, g => g.Select(j => new JokerOffer(j.Id, j.Kind)).ToList());
         }
@@ -135,6 +136,10 @@ namespace Quizzer.Views.GameViews.Sonderregeln
         /// <summary>Wen eine eingeloeste Sperre trifft.</summary>
         public IReadOnlyCollection<Guid> Gesperrte
             => eingeloest.Values.Where(j => j.Kind == JokerKind.Block).Select(j => j.TargetPlayerId).OfType<Guid>().ToHashSet();
+
+        /// <summary>Wer das Ergebnis des Publikums einmal ansehen darf (E07).</summary>
+        public IReadOnlyCollection<Guid> Publikumsfrager
+            => Zu ? eingeloest.Values.Where(j => j.Kind == JokerKind.Audience).Select(j => j.PlayerId).ToHashSet() : [];
 
         /// <summary>Wer antworten darf - alle ausser den Gesperrten; <c>null</c>: niemand ist gesperrt.</summary>
         public IReadOnlyCollection<Guid>? Antwortende(IEnumerable<Guid> alle)

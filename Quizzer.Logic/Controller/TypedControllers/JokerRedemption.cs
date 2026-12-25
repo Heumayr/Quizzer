@@ -36,5 +36,8 @@ namespace Quizzer.Logic.Controller.TypedControllers
 
         /// <summary>Im Teamspiel eine Sperre gegen einen aus dem eigenen Team (M37 T4) - sie trifft nur Gegner.</summary>
         TargetIsTeammate = 8,
+
+        /// <summary>Der Publikumsjoker an einer Frage ohne Auswahl (E07) - es gibt nichts abzustimmen.</summary>
+        NoChoiceToVoteOn = 9,
     }
 }

@@ -48,6 +48,11 @@ namespace LocalBuzzer.Service.Base
 
         public void OnAllPlayersSubmittedInput(ConcurrentDictionary<Guid, InputResult> dic, int resetCount) => AllPlayersSubmittedInput?.Invoke(dic, resetCount);
 
+        /// <summary>Ein Zuschauer kam oder ging (E07) - mit der neuen Zahl.</summary>
+        public event Action<int>? SpectatorsChanged;
+
+        public void OnSpectatorsChanged(int count) => SpectatorsChanged?.Invoke(count);
+
         /// <summary>Ein Spieler hat im Minispiel abgegeben, und der Rahmen hat es angenommen (M35 B3).</summary>
         public event Action<MinigameSubmission>? MinigameSubmitted;
 

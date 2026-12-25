@@ -18,5 +18,8 @@ namespace Quizzer.DataModels.Enumerations
 
         /// <summary>Sperre: ein gewählter Mitspieler darf diese Frage nicht beantworten.</summary>
         Block = 3,
+
+        /// <summary>Publikum (E07): einmal ansehen, wie die Zuschauer bei dieser Frage gestimmt haben. Nur bei Multiple Choice.</summary>
+        Audience = 4,
     }
 }

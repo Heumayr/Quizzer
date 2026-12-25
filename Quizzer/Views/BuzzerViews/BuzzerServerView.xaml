@@ -112,14 +112,18 @@
                 </Border>
 
                 <Grid Margin="0,0,0,4">
-                    <TextBlock Text="Mitspieler" FontWeight="Bold" Opacity="0.7" VerticalAlignment="Center" />
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="Mitspieler" FontWeight="Bold" Opacity="0.7" />
+                        <TextBlock Text="{Binding Zuschauer.Text}" Margin="16,0,0,0" Opacity="0.75"
+                                   ToolTip="Zuschauer spielen nicht mit. Bei Multiple Choice stimmen sie am Telefon ab; wer den Publikumsjoker einsetzt, sieht das Ergebnis einmal." />
+                    </StackPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                         <Button Content="Probetelefone öffnen" Padding="10,2" Margin="0,0,6,0"
                                 Command="{Binding OpenProbePhonesCommand}"
                                 ToolTip="Öffnet hier am Rechner je Mitspieler ein Browserfenster als Telefon – zum Vorbereiten und Ausprobieren ohne Handys. Ein verbundenes Handy wird dabei abgelöst." />
                         <Button Content="QR zum Selbst-Anmelden" Padding="10,2"
                                 Command="{Binding OpenJoinQrCommand}"
-                                ToolTip="Ein Code für alle: wer ihn scannt, wählt am Telefon seinen Namen oder meldet sich als Gast. Du bestätigst hier." />
+                                ToolTip="Ein Code für alle: wer ihn scannt, wählt am Telefon seinen Namen oder meldet sich als Gast. Du bestätigst hier. Wer nur zuschauen will, braucht keine Bestätigung." />
                     </StackPanel>
                 </Grid>
             </StackPanel>

@@ -14,6 +14,7 @@ dokument.body = dokument.createElement("body");
 globalThis.location = { search: "?key=pruefschluessel-0123456789" };
 
 const ereignis = {};
+const gerufen = [];
 
 globalThis.signalR = {
     HubConnectionBuilder: class {
@@ -24,7 +25,7 @@ globalThis.signalR = {
                 on: (name, fn) => { ereignis[name] = fn; },
                 onreconnecting() {}, onreconnected() {}, onclose() {},
                 start: async () => {},
-                invoke: async () => {}
+                invoke: async (...a) => { gerufen.push(a); }
             };
         }
     }
@@ -61,6 +62,7 @@ const stand = (resetCount, vote) => ({
 
 const laeuft = own => ({ own, voted: own.length, of: 2, closed: false, result: "" });
 
+const publikum = dokument.getElementById("publikum");
 const host = dokument.getElementById("layout_host");
 const knopf = () => host.querySelector(".commit-btn");
 const gewaehlt = () => host.querySelectorAll(".key-btn").filter(b => b.classList.contains("selected")).map(b => b.dataset.key).join("");
@@ -87,6 +89,14 @@ ereignis.StateChanged(stand(2, laeuft(["B"])));
 
 pruefe(knopf()?.textContent === "Abgegeben ✓" && gewaehlt() === "B",
     "Ein Stand mit gezaehlter Stimme kommt nicht im Layout an: " + gewaehlt() + " / " + knopf()?.textContent);
+
+// --- Der Publikumsjoker (E07): der Stand kommt an der Karte an, der Knopf ruft den Hub mit der Marke der Runde ---
+pruefe(publikum.hidden === true, "Ohne Publikumsjoker ist die Karte zu sehen.");
+ereignis.StateChanged({ ...stand(3, laeuft([])), audience: { voted: 2, of: 3, canLook: true, looked: false, rows: [] } });
+pruefe(publikum.hidden === false, "Der Publikumsjoker kommt nicht an der Karte an.");
+publikum.querySelector(".publikum-knopf")?.click();
+await new Promise(r => setTimeout(r, 0));
+pruefe(JSON.stringify(gerufen) === JSON.stringify([["PublikumAnsehen", 3]]), "Der Knopf ruft: " + JSON.stringify(gerufen));
 
 if (fehler > 0) {
     console.error(`${fehler} Zusicherung(en) rot.`);

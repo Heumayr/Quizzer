@@ -1,4 +1,5 @@
 ﻿using LocalBuzzer.Service.Base;
+using LocalBuzzer.Service.Base.Publikum;
 using LocalBuzzer.Service.Base.States;
 using LocalBuzzer.Service.Base.States.Minispiele;
 using LocalBuzzer.Service.Hubs.Accessors;
@@ -22,9 +23,10 @@ namespace LocalBuzzer.Service.Hubs
         private readonly PlayerConnectionRegistry _registry;
         private readonly ILogger<BuzzerHub> _logger;
         private readonly BuzzerAccessKeys _accessKeys;
+        private readonly SpectatorSender _spectators;
 
         public BuzzerHub(LayoutStateManager stateManager, BuzzerEventBus bus, GameAccessor gameAccessor,
-            PlayerConnectionRegistry registry, ILogger<BuzzerHub> logger, BuzzerAccessKeys accessKeys)
+            PlayerConnectionRegistry registry, ILogger<BuzzerHub> logger, BuzzerAccessKeys accessKeys, SpectatorSender spectators)
         {
             _stateManager = stateManager;
             _bus = bus;
@@ -32,6 +34,7 @@ namespace LocalBuzzer.Service.Hubs
             _registry = registry;
             _logger = logger;
             _accessKeys = accessKeys;
+            _spectators = spectators;
         }
 
         public override async Task OnConnectedAsync()
@@ -117,7 +120,11 @@ namespace LocalBuzzer.Service.Hubs
             await base.OnDisconnectedAsync(exception);
         }
 
-        private Task SendStateToEachAsync() => ClientStateSender.SendToEachAsync(Clients, _registry, _stateManager);
+        private async Task SendStateToEachAsync()
+        {
+            await ClientStateSender.SendToEachAsync(Clients, _registry, _stateManager);
+            await _spectators.SendToEachAsync();
+        }
 
         public async Task Buzz()
         {

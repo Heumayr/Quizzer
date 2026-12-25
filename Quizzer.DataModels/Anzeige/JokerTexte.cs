@@ -13,6 +13,7 @@ namespace Quizzer.DataModels.Anzeige
             JokerKind.Double => "Doppelt",
             JokerKind.Shield => "Schutz",
             JokerKind.Block => "Sperre",
+            JokerKind.Audience => "Publikum",
             _ => "Unbekannter Joker",
         };
 
@@ -21,6 +22,7 @@ namespace Quizzer.DataModels.Anzeige
             JokerKind.Double => "Das eigene Ergebnis dieser Frage zählt doppelt, Plus wie Minus.",
             JokerKind.Shield => "Das eigene Minus dieser Frage entfällt.",
             JokerKind.Block => "Ein gewählter Mitspieler darf diese Frage nicht beantworten.",
+            JokerKind.Audience => "Du siehst einmal, wie die Zuschauer abstimmen. Nur bei Multiple Choice und nur, wenn jemand zuschaut.",
             _ => string.Empty,
         };
     }

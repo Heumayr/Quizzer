@@ -267,5 +267,13 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
         /// <summary>Die Effekte (2026-12-24): räumen sich weg, sind gedeckelt, folgen „Bewegung reduzieren", und Konfetti kommt nur beim Wechsel zum eigenen Sieg.</summary>
         [TestMethod]
         public void TheEffectsNeverGetInTheWay() => LaufeMit("bewegung.test.mjs");
+
+        /// <summary>E07: der Publikumsjoker beim Spieler - Stand, eine Anfrage, danach das Ergebnis als Text.</summary>
+        [TestMethod]
+        public void TheAudienceJokerAsksOnceAndShowsTheResultAsText() => LaufeMit("publikum.test.mjs");
+
+        /// <summary>E07: die Zuschauer - abstimmen, umstimmen, nur die gezaehlte Stimme, Ergebnis erst nach dem Schluss.</summary>
+        [TestMethod]
+        public void TheSpectatorsVoteAndSeeTheResultAfterwards() => LaufeMit("zuschauer.test.mjs");
     }
 }
