@@ -52,5 +52,31 @@ namespace Quizzer.Server.Tests
                 Assert.IsTrue(result.Accepted.Any(a => a.Id == null_.Game.Id), $"{feld} = 0 wurde abgewiesen: " + string.Join("; ", result.Rejected.Select(r => r.Message)));
             }
         }
+
+        /// <summary>F-M37-30: höchstens 30 Zeilen und Spalten; die Zellengröße ist davon nicht betroffen.</summary>
+        [TestMethod]
+        public async Task MoreThanThirtyRowsOrColumnsAreInvalid()
+        {
+            await using var factory = ServerTestHost.CreateFactory();
+            var (gina, _) = await ServerTestHost.NewMemberAsync(factory, "Gina");
+
+            foreach (var feld in new[] { nameof(Game.Height), nameof(Game.Width) })
+            {
+                var zuGross = SyncTestData.NewGame("31 " + feld);
+                var passt = SyncTestData.NewGame("30 " + feld);
+
+                var result = await PushAsync(gina, new SyncPushRequest
+                {
+                    Upserts = [Mit(SyncTestData.New(zuGross.Game), feld, 31), Mit(SyncTestData.New(passt.Game), feld, 30)],
+                });
+
+                Assert.IsTrue(result.Rejected.Any(r => r.Id == zuGross.Game.Id && r.Reason == SyncRejectReason.Invalid), $"{feld} = 31 ging durch.");
+                Assert.IsTrue(result.Accepted.Any(a => a.Id == passt.Game.Id), $"{feld} = 30 wurde abgewiesen.");
+            }
+
+            var zelle = SyncTestData.NewGame("Zellengröße");
+            var ok = await PushAsync(gina, new SyncPushRequest { Upserts = [Mit(SyncTestData.New(zelle.Game), nameof(Game.CellHeight), 60)] });
+            Assert.IsTrue(ok.Accepted.Any(a => a.Id == zelle.Game.Id), "Die Zellengröße fiel unter die Rastergrenze.");
+        }
     }
 }

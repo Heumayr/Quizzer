@@ -246,7 +246,7 @@ namespace Quizzer.Server
             var totp = me.MapGroup("/totp").RequireRateLimiting(ServerSetup.AuthRateLimit);
 
             totp.MapPost("/setup", async (HttpContext http, TwoFactorService service, CancellationToken ct) =>
-                    await service.BeginSetupAsync(CurrentAccount.From(http.User).AccountId, ct) switch
+                    await service.BeginSetupAsync(CurrentAccount.From(http.User).AccountId, CurrentAccount.MayRenewTotp(http.User), ct) switch
                     {
                         { Setup: { } setup } => Results.Ok(setup),
                         var failed => Results.Json(new ApiError(failed.Error ?? TwoFactorService.AlreadyEnabled), statusCode: StatusCodes.Status409Conflict),
@@ -254,7 +254,7 @@ namespace Quizzer.Server
                 .RequireAuthorization(ServerSetup.TotpSetupPolicy);
 
             totp.MapPost("/confirm", async (TotpConfirmRequest request, HttpContext http, AccountService accounts, CancellationToken ct) =>
-                    await accounts.ConfirmTotpAsync(CurrentAccount.From(http.User).AccountId, request.Code, ct) switch
+                    await accounts.ConfirmTotpAsync(CurrentAccount.From(http.User).AccountId, request.Code, CurrentAccount.MayRenewTotp(http.User), ct) switch
                     {
                         { Result: { } result } => Results.Ok(result),
                         var failed => Results.BadRequest(new ApiError(failed.Error ?? "Die Einrichtung ist gescheitert.")),

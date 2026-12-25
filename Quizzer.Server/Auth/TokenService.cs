@@ -27,7 +27,7 @@ namespace Quizzer.Server.Auth
 
         public JwtOptions Options => options;
 
-        public (string Token, DateTimeOffset ExpiresAt) CreateAccessToken(Account account, string playerName, DateTimeOffset now)
+        public (string Token, DateTimeOffset ExpiresAt) CreateAccessToken(Account account, string playerName, DateTimeOffset now, bool totpRenewal = false)
         {
             var expires = now + options.AccessTokenLifetime;
 
@@ -41,6 +41,9 @@ namespace Quizzer.Server.Auth
                 new(CurrentAccount.TotpClaim, account.TotpEnabled ? "true" : "false"),
                 new("player_name", playerName),
             };
+
+            if (totpRenewal)
+                claims.Add(new(CurrentAccount.TotpRenewalClaim, "true"));
 
             var descriptor = new SecurityTokenDescriptor
             {

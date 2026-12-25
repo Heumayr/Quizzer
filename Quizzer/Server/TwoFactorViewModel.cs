@@ -25,6 +25,7 @@ namespace Quizzer.Server
         private string recoveryCodes = string.Empty;
         private ImageSource? qrImage;
         private bool isAdmin;
+        private bool isRenewal;
 
         /// <summary>Ob in diesem Dialog eingerichtet wurde - die Anmeldung fragt danach.</summary>
         public bool Activated { get; private set; }
@@ -50,6 +51,8 @@ namespace Quizzer.Server
 
         public string Intro => stage switch
         {
+            Stage.Setup when isRenewal => "Der Server hat einen neuen Schlüssel, die bisherigen Codes vom Handy gelten nicht mehr. Bitte neu einrichten "
+                                          + "und den alten Quizzer-Eintrag in der App löschen. Sonst bleiben zum Anmelden nur die Wiederherstellungscodes.",
             Stage.Setup when isAdmin => "Für Admin-Konten ist die Zwei-Faktor-Anmeldung Pflicht. Bis sie eingerichtet ist, lässt der Server nichts anderes zu.",
             Stage.Setup => "Mit der Zwei-Faktor-Anmeldung braucht man zum Anmelden außer dem Kennwort einen Code vom Handy.",
             Stage.Codes => "Eingerichtet. Schreib diese Wiederherstellungscodes jetzt auf und bewahre sie getrennt vom Handy auf. "
@@ -110,7 +113,9 @@ namespace Quizzer.Server
 
             isAdmin = account.Role == AccountRole.Admin;
 
-            if (account.TotpEnabled)
+            isRenewal = account.TotpRenewal;
+
+            if (account.TotpEnabled && !isRenewal)
             {
                 Current = isAdmin ? Stage.Required : Stage.Disable;
                 return;
