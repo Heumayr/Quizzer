@@ -16,12 +16,14 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed
     {
         private string? _currentFullPath;
         private string? _lastRefreshKey;
+        private readonly Ausschnittspieler spieler;
 
         private static readonly Dictionary<string, BitmapImage> _imageCache = new();
 
         public ResourceViewerControl()
         {
             InitializeComponent();
+            spieler = new(new MediaElementLaufwerk(MediaPlayer), BeiEnde);
             DataContextChanged += ResourceViewerControl_DataContextChanged;
             Loaded += Wiedergabe_Loaded;
             Unloaded += Wiedergabe_Unloaded;
@@ -110,7 +112,7 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed
                 return;
             }
 
-            var refreshKey = $"{RootFolder}|{step.ResourceTyp}|{step.ResourceFileName}|{AudioPlaceholderFile}|{VideoPlaceholderFile}|{IsMasterView}";
+            var refreshKey = $"{RootFolder}|{step.ResourceTyp}|{step.ResourceFileName}|{AudioPlaceholderFile}|{VideoPlaceholderFile}|{IsMasterView}|{step.Ausschnitt}";
             if (_lastRefreshKey == refreshKey)
                 return;
 
@@ -130,6 +132,7 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed
                 return;
 
             _currentFullPath = fullPath;
+            spieler.Lade(step.Ausschnitt);
 
             switch (step.ResourceTyp)
             {
@@ -164,7 +167,7 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed
 
             try
             {
-                MediaPlayer.Stop();
+                spieler.Halte();
             }
             catch
             {
@@ -285,12 +288,12 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed
         private void Start_Click(object sender, RoutedEventArgs e)
         {
             MediaPreviewCoordinator.RegisterStartedMedia(this);
-            MediaPlayer.Play();
+            spieler.Starte();
         }
 
         private void Stop_Click(object sender, RoutedEventArgs e)
         {
-            MediaPlayer.Stop();
+            spieler.Halte();
             MediaPreviewCoordinator.UnsignStartedMedia(this);
         }
 
@@ -305,7 +308,7 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed
             if (string.IsNullOrWhiteSpace(_currentFullPath) || !File.Exists(_currentFullPath))
                 return;
 
-            MediaPreviewCoordinator.ShowOnAll(_currentFullPath, step.ResourceTyp);
+            MediaPreviewCoordinator.ShowOnAll(_currentFullPath, step.ResourceTyp, step.Ausschnitt);
         }
     }
 }

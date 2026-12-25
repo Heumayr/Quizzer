@@ -58,6 +58,9 @@ namespace Quizzer.Views.QuestionTypes.Editorteile
                 zeile.Schritt.ResourceFileName = dateiname;
                 zeile.Schritt.ResourceTyp = typ;
 
+                // Anfang und Ende gehoerten zur alten Datei (M52).
+                zeile.Schritt.MediaStartMs = zeile.Schritt.MediaEndMs = 0;
+
                 return true;
             }
             catch (Exception ex)

@@ -40,12 +40,10 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed
 
             if (!IsMasterView && (DataContext as QuestionStepResource)?.ResourceTyp == ResourceType.Video)
             {
-                MediaPlayer.IsMuted = true;
-
                 if (laeuft)
-                    MediaPlayer.Play();
+                    spieler.Starte(stumm: true);
                 else
-                    MediaPlayer.Stop();
+                    spieler.Halte();
             }
 
             Zeige(laeuft);
@@ -93,11 +91,21 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed
             MediaPlayer.Visibility = bild ? Visibility.Visible : Visibility.Hidden;
         }
 
-        private void MediaPlayer_MediaOpened(object sender, RoutedEventArgs e) => ZeigeVideobild(MediaPlayer.HasVideo);
-
-        private void MediaPlayer_MediaEnded(object sender, RoutedEventArgs e)
+        private void MediaPlayer_MediaOpened(object sender, RoutedEventArgs e)
         {
-            MediaPlayer.Stop();
+            spieler.Geoeffnet();
+            ZeigeVideobild(MediaPlayer.HasVideo);
+        }
+
+        private void MediaPlayer_MediaEnded(object sender, RoutedEventArgs e) => BeiEnde();
+
+        /// <summary>Hält an und spult zurück, ohne es zu melden - das tut der <see cref="MediaPreviewCoordinator"/>.</summary>
+        internal void HalteWiedergabe() => spieler.Halte();
+
+        /// <summary>Der Schluss der Datei oder das festgelegte Ende (M52).</summary>
+        private void BeiEnde()
+        {
+            spieler.Halte();
             Zeige(laeuft: false);
             MediaPreviewCoordinator.UnsignStartedMedia(this);
         }

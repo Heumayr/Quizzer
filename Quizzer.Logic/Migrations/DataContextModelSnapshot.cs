@@ -17,7 +17,7 @@ namespace Quizzer.Logic.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.3")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -184,6 +184,9 @@ namespace Quizzer.Logic.Migrations
 
                     b.Property<bool>("AllowNegativeScore")
                         .HasColumnType("bit");
+
+                    b.Property<int>("AnswerSeconds")
+                        .HasColumnType("int");
 
                     b.Property<double>("CellHeight")
                         .HasColumnType("float");
@@ -675,6 +678,12 @@ namespace Quizzer.Logic.Migrations
                     b.Property<bool>("IsStart")
                         .HasColumnType("bit");
 
+                    b.Property<int>("MediaEndMs")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MediaStartMs")
+                        .HasColumnType("int");
+
                     b.Property<string>("PartnerText")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -716,6 +725,9 @@ namespace Quizzer.Logic.Migrations
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("AnswerSeconds")
+                        .HasColumnType("int");
 
                     b.Property<int>("BuzzerControlsLayout")
                         .HasColumnType("int");

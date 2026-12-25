@@ -1,7 +1,9 @@
+using Quizzer.DataModels.Models.Base;
 using Quizzer.Views.GameViews.Fragefenster;
 using Quizzer.Views.GameViews.Minispiele;
 using Quizzer.Views.GameViews.Sonderregeln;
 using Quizzer.Views.GameViews.Sub;
+using Quizzer.Views.GameViews.Teamregeln;
 
 namespace Quizzer.Views.GameViews
 {
@@ -9,7 +11,7 @@ namespace Quizzer.Views.GameViews
     /// Der Anschluss der Themen an das Fragefenster (AP11): jedes ist eine eigene Klasse mit eigenen Bindungen; hier steht nur,
     /// wie es am Fenster hängt und was es von ihm braucht.
     /// </summary>
-    public partial class CurrentQuestionViewModel : IJokerFenster, IMinispielFenster, IRegelFenster, IAblaufFenster
+    public partial class CurrentQuestionViewModel : IJokerFenster, IMinispielFenster, IRegelFenster, IAblaufFenster, IAntwortzeitFenster
     {
         private JokerSteuerung? joker;
         private PublikumSteuerung? publikum;
@@ -19,6 +21,7 @@ namespace Quizzer.Views.GameViews
         private Ablaufleiste? leiste;
         private Fragenkopf? kopf;
         private Buzzerhinweis? buzzerhinweis;
+        private AntwortzeitSteuerung? antwortzeit;
 
         /// <summary>Die Joker an dieser Frage: Runde davor, Wirkung, Sperre aufheben.</summary>
         public JokerSteuerung Joker => joker ??= new JokerSteuerung(this);
@@ -43,6 +46,9 @@ namespace Quizzer.Views.GameViews
 
         /// <summary>Der Satz, wenn die Frage die Telefone braucht und der Buzzer-Server nicht läuft.</summary>
         public Buzzerhinweis Buzzerhinweis => buzzerhinweis ??= new Buzzerhinweis(() => Coordinate);
+
+        /// <summary>Der Countdown, der von selbst startet (M52).</summary>
+        internal AntwortzeitSteuerung Antwortzeit => antwortzeit ??= new AntwortzeitSteuerung(this);
 
         // --- Was Beamer, Karten und die übrigen Teile lesen ---
 
@@ -107,5 +113,15 @@ namespace Quizzer.Views.GameViews
         void IRegelFenster.TelefonlayoutGeaendert() => TelefonlayoutGeaendert();
 
         Task IRegelFenster.SpieleFrageAusAsync() => PrepareBuzzerlayoutAsync();
+
+        // --- IAntwortzeitFenster ---
+
+        Game? IAntwortzeitFenster.Spiel => Coordinate?.Game;
+
+        bool IAntwortzeitFenster.FrageOffen => !IsDone && !VorphaseLaeuft && Regeln.Regel is not TeamberatungAblauf;
+
+        void IAntwortzeitFenster.GibEingabenFrei() => _ = BuzzerControlsViewModel?.GibEingabenFreiAsync();
+
+        void IAntwortzeitFenster.SperreWegenZeit() => _ = BuzzerControlsViewModel?.SperreWegenZeitAsync();
     }
 }

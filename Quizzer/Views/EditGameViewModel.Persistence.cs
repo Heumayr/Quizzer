@@ -201,6 +201,7 @@ namespace Quizzer.Views
 
             // Die Teams bleiben, ihre Mitglieder sind mit den Plätzen gegangen.
             TeamsAktualisieren();
+            OnPropertyChanged(nameof(AnswerSeconds));
         }
 
         private AsyncRelayCommand? saveAndCloseCommand;
