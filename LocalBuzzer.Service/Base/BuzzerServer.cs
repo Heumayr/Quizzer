@@ -102,6 +102,7 @@ namespace LocalBuzzer.Service
                     var eventBus = app.Services.GetRequiredService<BuzzerEventBus>();
                     var buzzerHubContext = app.Services.GetRequiredService<IHubContext<BuzzerHub>>();
                     var stateManager = app.Services.GetRequiredService<LayoutStateManager>();
+                    Fragebild.Map(app, () => stateManager.BuzzerInputState.Bild);
 
                     BuzzerController?.Dispose();
                     BuzzerController = new BuzzerController(eventBus, buzzerHubContext, stateManager,

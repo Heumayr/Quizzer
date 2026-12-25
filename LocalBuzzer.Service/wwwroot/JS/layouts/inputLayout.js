@@ -1,4 +1,5 @@
 ﻿import { toast } from "../helpers.js";
+import { Bildtipp, PIN } from "./bildtipp.js";
 
 const COMMIT_LABEL = "Eingabe bestätigen";
 const RESUBMIT_LABEL = "Erneut abgeben";
@@ -12,6 +13,7 @@ export class InputLayout {
         this.root = null;
         this.label = null;
         this.input = null;
+        this.bild = null; // „Wo ist das?" (M54): tippen statt schreiben
         this.submittedLine = null;
         this.commitBtn = null;
         this.locked = true;
@@ -44,7 +46,9 @@ export class InputLayout {
         commitBtn.type = "button";
         commitBtn.className = "commit-btn";
 
-        root.append(label, input, submittedLine, commitBtn);
+        this.bild = new Bildtipp();
+
+        root.append(label, input, this.bild.element, submittedLine, commitBtn);
         host.appendChild(root);
 
         this.root = root;
@@ -68,6 +72,7 @@ export class InputLayout {
             inputType: info.inputType ?? "text",
             placeholder: info.placeholder ?? "Eingabe",
             questionId: info.questionId ?? "",
+            imageUrl: info.imageUrl ?? "",
             resetCount: context?.resetCount ?? 0
         });
     }
@@ -96,6 +101,9 @@ export class InputLayout {
             }
         }
 
+        this.input.hidden = inputType === PIN;
+        this.bild.zeige(inputType === PIN ? info.imageUrl : null, placeholder);
+
         this.input.value = "";
         this.submittedValue = null;
         this.commitBtn.textContent = COMMIT_LABEL;
@@ -115,6 +123,7 @@ export class InputLayout {
     setLocked(locked) {
         this.locked = !!locked;
         if (this.input) this.input.disabled = this.locked;
+        this.bild?.sperre(this.locked);
         if (this.commitBtn) this.commitBtn.disabled = this.locked;
         this.refreshSubmittedLine();
     }
@@ -137,10 +146,10 @@ export class InputLayout {
     async handleCommitClick() {
         if (this.locked || !this.lastContext) return;
 
-        const value = this.input.value.trim();
+        const value = this.bild.aktiv ? this.bild.wert : this.input.value.trim();
         if (!value) {
-            toast("warning", "Bitte zuerst einen Wert eingeben");
-            this.input.focus();
+            toast("warning", this.bild.aktiv ? "Bitte zuerst auf das Bild tippen" : "Bitte zuerst einen Wert eingeben");
+            if (!this.bild.aktiv) this.input.focus();
             return;
         }
 
@@ -166,11 +175,11 @@ export class InputLayout {
             return;
         }
 
-        this.submittedValue = value;
+        this.submittedValue = this.bild.aktiv ? "Punkt gesetzt" : value;
         this.commitBtn.textContent = RESUBMIT_LABEL;
         this.commitBtn.disabled = this.locked;
         this.refreshSubmittedLine();
-        toast("info", `Abgegeben: ${value}`);
+        toast("info", `Abgegeben: ${this.submittedValue}`);
     }
 
     dispose() {

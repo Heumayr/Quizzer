@@ -1,6 +1,7 @@
 using LocalBuzzer.Service.Hubs.Accessors;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.Base;
+using Quizzer.DataModels.Questions;
 using System.Collections.Concurrent;
 
 namespace LocalBuzzer.Service.Base.States
@@ -44,6 +45,9 @@ namespace LocalBuzzer.Service.Base.States
 
             /// <summary>Die Frage, zu der eingegeben wird.</summary>
             public Guid? QuestionId { get; set; }
+
+            /// <summary>Das Bild, auf das getippt wird (<see cref="Bildpunkt.InputType"/>) - eine Zufallsadresse, nie der Dateiname.</summary>
+            public string? ImageUrl { get; set; }
         }
 
         /// <summary>Der Tipp eines Spielers.</summary>
@@ -71,7 +75,24 @@ namespace LocalBuzzer.Service.Base.States
             InputType = Infos.InputType,
             Placeholder = Infos.Placeholder,
             QuestionId = Infos.QuestionId,
+            ImageUrl = Infos.ImageUrl,
         };
+
+        /// <summary>Das Bild zur laufenden Frage (M54); weg, sobald sie zu ist.</summary>
+        public Fragebild? Bild { get; private set; }
+
+        /// <summary>„Wo ist das?": statt eines Eingabefelds liegt dieses Bild auf den Telefonen.</summary>
+        public void ZeigeBild(byte[] png, string beschriftung, Guid? questionId)
+        {
+            Bild = new Fragebild(Guid.NewGuid(), png);
+            Infos = new BuzzerInputInfo
+            {
+                InputType = Bildpunkt.InputType,
+                Placeholder = beschriftung,
+                QuestionId = questionId,
+                ImageUrl = Bild.Adresse,
+            };
+        }
 
         /// <summary>
         /// So viele Zeichen nimmt eine Eingabe hoechstens an (M37 E4, Entwurf Abschnitt 4) - der Rest wird abgeschnitten.
@@ -111,6 +132,10 @@ namespace LocalBuzzer.Service.Base.States
                     return false;
 
                 result.Value = Kuerze(result.Value);
+
+                // Ein Tipp ins Bild sind zwei Zahlen - anderes kommt nicht von der Telefonseite.
+                if (Infos.InputType == Bildpunkt.InputType && Bildpunkt.Lies(result.Value) == null)
+                    return false;
 
                 // Leere Eingaben gelten nicht als Abgabe - sonst schliesst die Runde, sobald
                 // jemand versehentlich auf Bestaetigen tippt, und niemand kann mehr nachlegen.
@@ -162,6 +187,7 @@ namespace LocalBuzzer.Service.Base.States
             {
                 InputsForPlayer.Clear();
                 Infos = new BuzzerInputInfo();
+                Bild = null;
                 EinmalAbgabe = false;
                 Locked = true;
             }
