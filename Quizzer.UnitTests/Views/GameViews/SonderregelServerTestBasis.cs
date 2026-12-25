@@ -95,7 +95,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             var vm = new TestableCurrentQuestionViewModel { Coordinate = world.Coordinate };
 
             if (fabrik != null)
-                vm.SonderregelFabrik = fabrik;
+                vm.Regeln.SonderregelFabrik = fabrik;
 
             if (FensterEinrichten != null)
                 await FensterEinrichten(vm);

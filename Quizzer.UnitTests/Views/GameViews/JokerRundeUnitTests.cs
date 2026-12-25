@@ -227,7 +227,7 @@ namespace Quizzer.UnitTests.Views.GameViews
 
             await JokerAsync(0, joker[0].Id);
             Assert.IsTrue(await WarteAsync(() => vm.Sonderregel.Stand.Contains("1 von 2")));
-            await vm.SchliesseVorphaseAsync();
+            await vm.Regeln.SchliesseVorphaseAsync();
             Assert.IsTrue(await WarteAsync(() => !vm.VorphaseLaeuft), "Der Spielleiter konnte die Joker-Runde nicht schliessen.");
 
             Assert.IsTrue((await AusDerDatenbankAsync(joker[0])).IsRedeemed, "Annas Wahl wurde nicht eingeloest.");

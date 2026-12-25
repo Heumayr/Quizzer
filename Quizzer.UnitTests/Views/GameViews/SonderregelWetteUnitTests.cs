@@ -46,8 +46,8 @@ namespace Quizzer.UnitTests.Views.GameViews
             var regel = SonderregelAblauf.Fuer(CellSpecialRule.Bet)!;
             regel.Oeffne(new VorphaseGrundlage(feld, konten, world.Players.ToDictionary(p => p.Id, p => p.CalculatedDisplayName), Anteil: 50));
             regel.Schliesse(new Dictionary<Guid, object> { [anna.Player.Id] = bert.Player.Id, [bert.Player.Id] = bert.Player.Id });
-            vm.SetzeSonderregel(regel);
-            vm.WerteSonderregel();
+            vm.Regeln.SetzeSonderregel(regel);
+            vm.Regeln.WerteSonderregel();
 
             // --- Gleich nach der Vorphase: wer gewettet hat, verliert, solange Bert nicht richtig ist ---
             Assert.AreEqual(-einsatz, anna.CurrentScoreManipulation, "Die verlorene Wette steht nicht gleich auf Annas Karte.");

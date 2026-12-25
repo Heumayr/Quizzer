@@ -61,6 +61,7 @@ namespace Quizzer.UnitTests.Views
             typeof(Quizzer.Server.KiEinstellungenView),
             typeof(Quizzer.Server.Einreichungen.EinreichungenView),
             typeof(Quizzer.Views.QuestionTypes.KiEntwurfView),
+            typeof(Quizzer.Views.Fragenkatalog.SammelaenderungView),
         ];
 
         /// <summary>

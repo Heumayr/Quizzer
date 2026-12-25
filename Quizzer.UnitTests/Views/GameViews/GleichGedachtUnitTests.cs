@@ -28,7 +28,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             => Aufteilung.Verteile(world!.Coordinate.CurrentPoints, plaetze.Select(Id));
 
         private async Task ZuAsync(TestableCurrentQuestionViewModel vm)
-            => Assert.IsTrue(await WarteAsync(() => vm.GleichGedachtVisibility == Visibility.Visible), "Nach der letzten Antwort wird nicht verglichen.");
+            => Assert.IsTrue(await WarteAsync(() => vm.Regeln.GleichGedacht.GleichGedachtVisibility == Visibility.Visible), "Nach der letzten Antwort wird nicht verglichen.");
 
         [TestMethod]
         public async Task EveryMemberWritesAndOnlyTheMatchWithinTheTeamCounts()
@@ -51,7 +51,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             await SchreibeAsync(vm, 3, "Paris");
 
             // --- Vor dem Vergleich: am Beamer nichts, auf den Karten nichts ---
-            Assert.AreEqual(Visibility.Collapsed, vm.GleichGedachtVisibility);
+            Assert.AreEqual(Visibility.Collapsed, vm.Regeln.GleichGedacht.GleichGedachtVisibility);
             Assert.AreEqual(0, vm.Sonderregel.Aufloesung.Count, "Der Beamer zeigt Antworten, bevor alle abgegeben haben.");
             Assert.AreEqual(0, Karte(vm, 0).CurrentScoreManipulation, "Vor dem Vergleich steht ein Anteil auf der Karte.");
 
@@ -73,11 +73,11 @@ namespace Quizzer.UnitTests.Views.GameViews
                 },
                 vm.Sonderregel.Aufloesung.ToArray());
             Assert.AreEqual(BuzzerInputState.MaxLength, Karte(vm, 4).InputResult!.Value!.Length, "Der 30-KB-Text kam ungekürzt an.");
-            Assert.AreEqual(4, vm.GleichGedachtGruppen.Count);
+            Assert.AreEqual(4, vm.Regeln.GleichGedacht.GleichGedachtGruppen.Count);
             StringAssert.StartsWith(vm.Sonderregel.Stand, "Verglichen: in 1 von 2 Teams");
 
             await vm.ClosedForTestAsync();
-            Assert.AreEqual(Visibility.Collapsed, vm.GleichGedachtVisibility, "Nach der Frage steht die Gruppenliste noch.");
+            Assert.AreEqual(Visibility.Collapsed, vm.Regeln.GleichGedacht.GleichGedachtVisibility, "Nach der Frage steht die Gruppenliste noch.");
             Assert.AreEqual(0, vm.Sonderregel.Aufloesung.Count, "Nach der Frage steht die Auflösung noch am Beamer.");
             TestEnvironment.ThrowIfAnythingWasSwallowed();
         }
@@ -94,27 +94,27 @@ namespace Quizzer.UnitTests.Views.GameViews
             await ZuAsync(vm);
 
             Assert.AreEqual(0, Karte(vm, 0).CurrentScoreManipulation + Karte(vm, 1).CurrentScoreManipulation, "Ohne Zusammenlegen bekommt Rot etwas.");
-            var rotPaar = vm.GleichGedachtGruppen.Where(e => e.TeamId == rot.Id).ToList();
-            var blauPariss = vm.GleichGedachtGruppen.First(e => e.TeamId == blau.Id);
+            var rotPaar = vm.Regeln.GleichGedacht.GleichGedachtGruppen.Where(e => e.TeamId == rot.Id).ToList();
+            var blauPariss = vm.Regeln.GleichGedacht.GleichGedachtGruppen.First(e => e.TeamId == blau.Id);
 
             // Blaus „Pariss" heißt wie Rots - zusammengelegt würde sonst Rots Paar, das niemand angehakt hat.
-            Assert.IsFalse(vm.LegeGruppenZusammen([rotPaar[0], blauPariss]), "Gruppen verschiedener Teams wurden zusammengelegt.");
-            Assert.IsFalse(vm.LegeGruppenZusammen([rotPaar[0]]), "Eine Gruppe allein wurde zusammengelegt.");
+            Assert.IsFalse(vm.Regeln.GleichGedacht.LegeGruppenZusammen([rotPaar[0], blauPariss]), "Gruppen verschiedener Teams wurden zusammengelegt.");
+            Assert.IsFalse(vm.Regeln.GleichGedacht.LegeGruppenZusammen([rotPaar[0]]), "Eine Gruppe allein wurde zusammengelegt.");
             Assert.AreEqual(0, Karte(vm, 0).CurrentScoreManipulation + Karte(vm, 1).CurrentScoreManipulation, "Ein abgelehntes Zusammenlegen wirkt.");
 
             rotPaar.ForEach(e => e.Markiert = true);
-            vm.GruppenZusammenlegenCommand.Execute(null);
+            vm.Regeln.GleichGedacht.GruppenZusammenlegenCommand.Execute(null);
 
             var anteile = AnteileRot(0, 1);
             Assert.AreEqual(anteile[Id(0)], Karte(vm, 0).CurrentScoreManipulation, "Das Zusammenlegen wirkt nicht auf die Karte.");
             Assert.AreEqual(world!.Coordinate.CurrentPoints, Karte(vm, 0).CurrentScoreManipulation + Karte(vm, 1).CurrentScoreManipulation);
             StringAssert.Contains(vm.Sonderregel.Aufloesung[0], "gleich gedacht: „Paris“ / „Pariss“", "Der Beamer zeigt das Zusammenlegen nicht.");
-            Assert.AreEqual(3, vm.GleichGedachtGruppen.Count, "Die Liste zeigt die zusammengelegten Gruppen noch einzeln.");
+            Assert.AreEqual(3, vm.Regeln.GleichGedacht.GleichGedachtGruppen.Count, "Die Liste zeigt die zusammengelegten Gruppen noch einzeln.");
             Assert.AreEqual(0, Karte(vm, 2).CurrentScoreManipulation, "Blaus „Pariss“ zählt mit Rots Gruppe.");
 
-            Assert.IsTrue(vm.HebeZusammenlegenAuf());
+            Assert.IsTrue(vm.Regeln.GleichGedacht.HebeZusammenlegenAuf());
             Assert.AreEqual(0, Karte(vm, 0).CurrentScoreManipulation, "Nach dem Aufheben bleibt der Anteil stehen.");
-            Assert.IsFalse(vm.HebeZusammenlegenAuf(), "Ohne Zusammengelegtes gab es etwas aufzuheben.");
+            Assert.IsFalse(vm.Regeln.GleichGedacht.HebeZusammenlegenAuf(), "Ohne Zusammengelegtes gab es etwas aufzuheben.");
         }
 
         /// <summary>F-M37-12: nur die Übereinstimmung zählt - ein richtig bewerteter Einzelner bekommt 0, ein falsch bewertetes Paar seinen Anteil.</summary>

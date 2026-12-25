@@ -1,23 +1,67 @@
 using LocalBuzzer.Service.Base.States.Minispiele;
 using Quizzer.Base;
 using Quizzer.DataModels.Enumerations;
+using Quizzer.DataModels.Models;
+using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Models.QuestionTypes;
 using Quizzer.DataModels.Questions.Minispiele;
-using Quizzer.Views.GameViews.Minispiele;
+using Quizzer.Logic.Controller.TypedControllers;
+using Quizzer.Logic.Statistics;
+using Quizzer.Views.BuzzerViews;
 using Quizzer.Views.GameViews.Sub;
 using System.Windows;
 using System.Windows.Input;
 
-namespace Quizzer.Views.GameViews
+namespace Quizzer.Views.GameViews.Minispiele
 {
     /// <summary>
     /// Minispiel-Teil des Spielablaufs (M35 B3): der Spielleiter startet, wiederholt und bricht ab
     /// (E1), die geschlossenen Runden werden gewertet und auf Beamer und Spielerkarte gebracht.
     /// Was eine Art ausmacht, steht in ihrer Strategie unter <c>Minispiele/</c> (M35 C2).
     /// </summary>
-    public partial class CurrentQuestionViewModel
+    public sealed class MinispielSteuerung : UcViewModelBase
     {
-        private const string MinispielCaption = "Minispiel";
+        private readonly IMinispielFenster fenster;
+
+        internal MinispielSteuerung(IMinispielFenster fenster)
+        {
+            this.fenster = fenster;
+            Spielerwahl = new Spielerwahl(this);
+            Bluff = new BluffStreichliste(this);
+            Erklaerbaer = new ErklaerbaerHilfe(this);
+            Staffel = new StaffelEingriff(this);
+            Stellvertreter = new StellvertreterAuslosung(this);
+        }
+
+        /// <summary>Wer fordert und gegen wen - bei den Arten mit Spielerwahl.</summary>
+        public Spielerwahl Spielerwahl { get; }
+
+        /// <summary>Die Bluffs, die der Spielleiter zwischen den Phasen streicht.</summary>
+        public BluffStreichliste Bluff { get; }
+
+        /// <summary>Der Begriff des Erklaerbaers und „Verraten".</summary>
+        public ErklaerbaerHilfe Erklaerbaer { get; }
+
+        /// <summary>„Gelten lassen" und „Weitergeben" bei der Staffel.</summary>
+        public StaffelEingriff Staffel { get; }
+
+        /// <summary>„Offene Teams auslosen" beim Stellvertreter-Duell.</summary>
+        public StellvertreterAuslosung Stellvertreter { get; }
+
+        internal GameGridCoordinate? Coordinate => fenster.Coordinate;
+
+        internal QuestionBase? Question => fenster.Question;
+
+        internal BuzzerControlsViewModel? BuzzerControlsViewModel => fenster.BuzzerControlsViewModel;
+
+        internal PlayersResultViewModel? PlayersResultViewModel => fenster.PlayersResultViewModel;
+
+        /// <summary>Was „richtig" in diesem Feld gerade bringt.</summary>
+        internal int Feldpunkte => fenster.PointsNowRight;
+
+        internal Task OpenResultsAsync() => fenster.OpenResultsAsync();
+
+        internal const string MinispielCaption = "Minispiel";
 
         /// <summary>„Runde n von m", danach die Zeiten - fuer Beamer und Spielleiter dasselbe Objekt.</summary>
         public ReaktionAnzeige Reaktion { get; } = new();
@@ -26,15 +70,18 @@ namespace Quizzer.Views.GameViews
 
         private MinispielAblauf? ablauf;
 
+        /// <summary>Die laufende Strategie, ohne eine anzulegen - <c>null</c> vor und nach dem Minispiel.</summary>
+        internal MinispielAblauf? Laufend => ablauf;
+
         /// <summary>Die Strategie der laufenden Art - wechselt die Frage die Art, gilt eine neue.</summary>
-        private MinispielAblauf Ablauf
+        internal MinispielAblauf Ablauf
             => ablauf is { } bisher && bisher.Art == Minispiel?.Kind
                 ? bisher
                 : ablauf = MinispielAblauf.Fuer(Minispiel?.Kind, this);
 
         /// <summary>Die Knoepfe des Minispiels - nur, wenn die Frage im Minispiel-Rahmen laeuft.</summary>
-        public Visibility MinispielSteuerungVisibility
-            => !VorphaseLaeuft && CurrentBuzzerLayout == BuzzerControlsLayout.Minigame ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility SteuerungVisibility
+            => !fenster.VorphaseLaeuft && fenster.CurrentBuzzerLayout == BuzzerControlsLayout.Minigame ? Visibility.Visible : Visibility.Collapsed;
 
         private AsyncRelayCommand? startMinigameRoundCommand;
         private AsyncRelayCommand? repeatMinigameRoundCommand;
@@ -115,7 +162,7 @@ namespace Quizzer.Views.GameViews
         }
 
         /// <summary>Stellt den Rahmen am Server auf diese Frage ein - vor dem Ausspielen.</summary>
-        private void PrepareMinigame()
+        internal void PrepareMinigame()
         {
             ablauf?.Beende();
             ablauf = null;
@@ -130,9 +177,9 @@ namespace Quizzer.Views.GameViews
 
             BuzzerControlsViewModel.SetMinigameInfo(new MinigameSetup(
                 frage.Kind, titel, MinigameProfiles.RulesFor(frage, Coordinate?.Game), runden, DurationSeconds: frage.DurationSeconds,
-                TriggerPlayerId: Ausloeser, Variant: frage.Variant, Content: MinispielInhalt.Zeilen(frage),
+                TriggerPlayerId: Spielerwahl.AusloeserVon(Coordinate?.Game), Variant: frage.Variant, Content: MinispielInhalt.Zeilen(frage),
                 TeamScoring: Coordinate?.Game?.TeamMinigameScoring ?? TeamMinigameScoring.Average));
-            BereitePaarVor();
+            Spielerwahl.BereiteVor();
             BuzzerControlsViewModel.MinigameRoundClosed = OnMinigameRoundClosedAsync;
             BuzzerControlsViewModel.MinigameSubmitted = OnMinigameSubmittedAsync;
             BuzzerControlsViewModel.MinigameBegun = () => Ablauf.Beginnt();
@@ -154,7 +201,7 @@ namespace Quizzer.Views.GameViews
 
         internal async Task StartMinispielRundeAsync()
         {
-            if (RundeGebucht || !PaarBereit())
+            if (RundeGebucht || !Spielerwahl.PaarBereit())
                 return;
 
             if (BuzzerControlsViewModel == null || !await BuzzerControlsViewModel.StartMinigameRoundAsync())
@@ -209,6 +256,38 @@ namespace Quizzer.Views.GameViews
             await PruefeRekordAsync(); // M37 E02: erst nach dem Bewertungsfenster - die Ansage haelt nichts an
         }
 
+        /// <summary>
+        /// „Neuer Rekord!" am Beamer (M37 E02): am Ende eines Minispiels gehen die Messwerte der Karten gegen die Bestenliste
+        /// der lokalen Datenbank ohne diese Zelle - des Abends und aller Zeiten. Das Bewertungsfenster ist da schon offen,
+        /// die Ansage haelt nichts an; sie steht auf der Tafel, die Beamer und Spielleiter teilen.
+        /// </summary>
+        private async Task PruefeRekordAsync()
+        {
+            if (Coordinate is not { } zelle || Minispiel is not { } frage || PlayersResultViewModel is not { } karten)
+                return;
+
+            var messwerte = karten.PlayerResultContextList
+                .Where(k => k.Messwert.HasValue)
+                .ToDictionary(k => k.Player.Id, k => k.Messwert.GetValueOrDefault());
+
+            // Arten ohne Bestwert melden keine Messwerte - dann fragt auch keiner die Datenbank.
+            if (messwerte.Count == 0)
+                return;
+
+            List<LeaderboardRow> bisher;
+            using (var ctrl = new QuestionResultsController())
+                bisher = await ctrl.BestenlistenZeilenAsync();
+
+            var rekorde = Rekordpruefung.Pruefe(bisher, messwerte, new RekordZelle(zelle.GameId, zelle.Id, frage.Kind, frage.Variant));
+            var namen = MinispielSpieler().ToDictionary(s => s.Id, s => s.Name);
+
+            if (Rekordpruefung.Ansage(rekorde, id => namen.GetValueOrDefault(id, "?")) is not { } ansage)
+                return;
+
+            Reaktion.ZeigeRekord(ansage);
+            Klang.Rekord();
+        }
+
         /// <summary>Eine Abgabe ist angenommen - der Tippsprint treibt damit sein Rennen am Beamer.</summary>
         internal Task OnMinigameSubmittedAsync(MinigameSubmission abgabe)
         {
@@ -217,14 +296,17 @@ namespace Quizzer.Views.GameViews
         }
 
         /// <summary>Was waehrend der Runde am Beamer steht - je Art.</summary>
-        private void ZeigeLaeuft() => Ablauf.ZeigeLaeuft();
+        internal void ZeigeLaeuft() => Ablauf.ZeigeLaeuft();
+
+        /// <summary>Was auf den Telefonen liegt, hat gewechselt - die Knoepfe kommen oder gehen.</summary>
+        internal void MeldeTelefonlayout() => OnPropertyChanged(nameof(SteuerungVisibility));
 
         internal List<(Guid Id, string Name)> MinispielSpieler()
             => PlayersResultViewModel?.PlayerResultContextList
                    .Select(k => (k.Player.Id, k.Player.CalculatedDisplayName)).ToList()
                ?? [];
 
-        private void ClearMinigame()
+        internal void ClearMinigame()
         {
             ablauf?.Beende();
             ablauf = null;

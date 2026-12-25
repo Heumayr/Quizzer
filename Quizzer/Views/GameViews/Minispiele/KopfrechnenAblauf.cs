@@ -16,8 +16,8 @@ namespace Quizzer.Views.GameViews.Minispiele
         /// <summary>Die Wertung der gezaehlten Runde; ein Abbruch danach behaelt sie.</summary>
         private KopfrechnenErgebnis? ergebnis;
 
-        public KopfrechnenAblauf(CurrentQuestionViewModel fenster)
-            : base(fenster, MinigameKind.MentalArithmetic)
+        public KopfrechnenAblauf(MinispielSteuerung steuerung)
+            : base(steuerung, MinigameKind.MentalArithmetic)
         {
         }
 

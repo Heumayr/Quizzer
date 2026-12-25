@@ -44,7 +44,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             PlayerResultContext Karte(Player p) => karten.Single(k => k.Player.Id == p.Id);
             var einsatz = Punkteanteil.Von(Feldpunkte(vm), 50);
 
-            await vm.StartMinispielRundeAsync();
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
             StringAssert.Contains(vm.Reaktion.Kopfzeile, "gleich steigt", "Im Vorlauf steht schon ein Multiplikator.");
             Assert.AreEqual(2, vm.Reaktion.Zeilen.Count(z => z.Zeit == "noch drin"), "Am Beamer stehen nicht beide als „noch drin“.");
 

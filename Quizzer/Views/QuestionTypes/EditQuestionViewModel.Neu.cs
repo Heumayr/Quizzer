@@ -190,7 +190,13 @@ namespace Quizzer.Views.QuestionTypes
         private void LoeseKategorie()
         {
             if (Question != null && Question.CategoryId != Guid.Empty)
+            {
                 SelectedCategory = Categories.FirstOrDefault(c => c.Id == Question.CategoryId);
+
+                // Die gemerkte Kategorie kann inzwischen zusammengeführt sein - dann muss neu gewählt werden.
+                if (SelectedCategory == null)
+                    Question.CategoryId = Guid.Empty;
+            }
 
             OnPropertyChanged(nameof(SelectedCategory));
         }

@@ -51,11 +51,11 @@ namespace Quizzer.UnitTests.Views.GameViews
             var vm = await OeffneAsync();
             var feld = PunkteJetzt(world!.Coordinate, vm);
 
-            await vm.StartMinispielRundeAsync();
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
             StringAssert.Contains(vm.Reaktion.Kopfzeile, "die Teams wählen");
             Assert.AreEqual(2, vm.Reaktion.Zeilen.Count, "Am Beamer stehen nicht beide Teams.");
             Assert.IsTrue(vm.Reaktion.Zeilen.All(z => z.Zeit == "wählt …"), "Ein Team hat schon einen Stellvertreter.");
-            Assert.AreEqual(Visibility.Visible, vm.StellvertreterLosenVisibility, "Während der Wahl fehlt der Knopf zum Auslosen.");
+            Assert.AreEqual(Visibility.Visible, vm.Minispielsteuerung.Stellvertreter.StellvertreterLosenVisibility, "Während der Wahl fehlt der Knopf zum Auslosen.");
 
             await GibAsync(0, new { chosen = Id(1), lot = false });
             Assert.IsTrue(await WarteAsync(() => vm.Reaktion.Zeilen.Any(z => z.Name == "✚ Rot" && z.Zeit == Name(1))),
@@ -65,7 +65,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             Assert.IsTrue(await WarteAsync(() => vm.Reaktion.Kopfzeile.StartsWith("Runde 1 von 1")), "Nach der letzten Wahl beginnt das Duell nicht: " + vm.Reaktion.Kopfzeile);
             var blauer = BlauerVertreter();
             StringAssert.Contains(vm.Reaktion.Zeilen.Single(z => z.Name == "★ Blau").Zeit, "(gelost)");
-            Assert.IsTrue(await WarteAsync(() => vm.StellvertreterLosenVisibility == Visibility.Collapsed), "Nach der Wahl bleibt der Knopf zum Auslosen.");
+            Assert.IsTrue(await WarteAsync(() => vm.Minispielsteuerung.Stellvertreter.StellvertreterLosenVisibility == Visibility.Collapsed), "Nach der Wahl bleibt der Knopf zum Auslosen.");
             Assert.IsTrue(await WarteAsync(() => serverVm!.BuzzerControlsViewModel!.LivePlayers.Any(p => p.AnswerText == "hat gelost")),
                 "Die Übersicht des Spielleiters zeigt das Los nicht.");
 
@@ -88,7 +88,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             Assert.IsTrue(await WarteAsync(() => vm.ShowResultWindowCalls > 0), "Nach dem Ende geht das Bewertungsfenster nicht auf.");
 
             // Wiederholen: die gewertete Runde zählt nicht mehr, die Stellvertreter bleiben.
-            await vm.WiederholeMinispielRundeAsync();
+            await vm.Minispielsteuerung.WiederholeMinispielRundeAsync();
             Assert.AreEqual(ScoreSuggestion.None, Karte(vm, 0).Suggestion, "Nach dem Wiederholen bleibt der Vorschlag stehen.");
             Assert.AreEqual(string.Empty, Karte(vm, 1).ReihenfolgeText, "Nach dem Wiederholen steht der alte Satz noch da.");
             StringAssert.StartsWith(vm.Reaktion.Kopfzeile, "Runde 1 von 1", "Nach dem Wiederholen wird neu gewählt.");
@@ -99,20 +99,20 @@ namespace Quizzer.UnitTests.Views.GameViews
         {
             var vm = await OeffneAsync();
 
-            await vm.StartMinispielRundeAsync();
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
             await GibAsync(2, new { chosen = Id(2), lot = false });
             Assert.IsTrue(await WarteAsync(() => vm.Reaktion.Zeilen.Any(z => z.Name == "★ Blau" && z.Zeit == Name(2))));
 
-            await vm.LoseStellvertreterAsync();
+            await vm.Minispielsteuerung.Stellvertreter.LoseStellvertreterAsync();
 
             Assert.IsTrue(vm.Reaktion.Kopfzeile.StartsWith("Runde 1 von 1"), "Nach dem Auslosen beginnt das Duell nicht: " + vm.Reaktion.Kopfzeile);
             var rot = vm.Reaktion.Zeilen.Single(z => z.Name == "✚ Rot").Zeit;
             Assert.IsTrue(rot == $"{Name(0)} (gelost)" || rot == $"{Name(1)} (gelost)", "Rot bekam keinen der Seinen gelost: " + rot);
             Assert.AreEqual(Name(2), vm.Reaktion.Zeilen.Single(z => z.Name == "★ Blau").Zeit, "Das Auslosen hat die Wahl von Blau überschrieben.");
-            Assert.AreEqual(Visibility.Collapsed, vm.StellvertreterLosenVisibility);
+            Assert.AreEqual(Visibility.Collapsed, vm.Minispielsteuerung.Stellvertreter.StellvertreterLosenVisibility);
 
             var prompt = (RecordingUserPrompt)UserPrompt.Current;
-            await vm.LoseStellvertreterAsync();
+            await vm.Minispielsteuerung.Stellvertreter.LoseStellvertreterAsync();
             StringAssert.Contains(prompt.Informs.LastOrDefault()?.Message, "wählt kein Team", "Ein zweites Auslosen sagt nichts.");
         }
 
@@ -122,7 +122,7 @@ namespace Quizzer.UnitTests.Views.GameViews
         {
             var vm = await OeffneAsync(StellvertreterEvaluator.SchereSteinPapierVariant, runden: 3);
 
-            await vm.StartMinispielRundeAsync();
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
             await GibAsync(1, new { chosen = Id(0), lot = false });
             await GibAsync(2, new { chosen = Id(3), lot = false });
             Assert.IsTrue(await WarteAsync(() => vm.Reaktion.Kopfzeile.Contains("Schere, Stein oder Papier")), "Das Duell beginnt nicht: " + vm.Reaktion.Kopfzeile);
@@ -133,7 +133,7 @@ namespace Quizzer.UnitTests.Views.GameViews
                                                  && vm.Reaktion.Kopfzeile.Contains($"{Name(0)} gewinnt die Runde")),
                 "Der Rundensieger fehlt am Beamer: " + vm.Reaktion.Kopfzeile);
 
-            await vm.StartMinispielRundeAsync();
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
             await GibAsync(0, new { move = (int)SchereSteinPapier.Papier });
             await GibAsync(3, new { move = (int)SchereSteinPapier.Stein });
 

@@ -16,8 +16,8 @@ namespace Quizzer.Views.GameViews.Minispiele
         private KartoffelErgebnis? ergebnis;
         private KartoffelRunde? gespielt;
 
-        public KartoffelAblauf(CurrentQuestionViewModel fenster)
-            : base(fenster, MinigameKind.HotPotato)
+        public KartoffelAblauf(MinispielSteuerung steuerung)
+            : base(steuerung, MinigameKind.HotPotato)
         {
         }
 

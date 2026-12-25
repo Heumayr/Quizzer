@@ -62,11 +62,11 @@ namespace Quizzer.UnitTests.Views.GameViews
 
             await ZuruecksetzenVorDemLesenAsync(vm, BuzzerControlsLayout.Input, () => phones[2].InvokeAsync("SubmitInput", new { value = "5000" }));
 
-            var tipps = vm.AppreciateOutcome?.Guesses.Count;
+            var tipps = vm.Schaetzung.AppreciateOutcome?.Guesses.Count;
             Console.WriteLine($"P11-3 Schätzung: Auswertung {(tipps is null ? "keine" : tipps + " Tipps")}, "
                 + $"Karten {string.Join(", ", Enumerable.Range(0, 3).Select(i => Karte(vm, i).InputResult?.Value ?? "-"))}");
 
-            Assert.IsNull(vm.AppreciateOutcome, $"Die zurückgesetzte Runde wurde in der neuen ausgewertet ({tipps} Tipps).");
+            Assert.IsNull(vm.Schaetzung.AppreciateOutcome, $"Die zurückgesetzte Runde wurde in der neuen ausgewertet ({tipps} Tipps).");
             var altes = AltesNachDemZuruecksetzen(vm);
             Assert.AreEqual("-/-, -/-, -/-", altes, $"Ein Tipp der alten Runde steht in der neuen (Karte/Liveübersicht je Platz): {altes}.");
         }

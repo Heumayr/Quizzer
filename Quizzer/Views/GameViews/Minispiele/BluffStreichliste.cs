@@ -1,21 +1,29 @@
 using LocalBuzzer.Service.Base.States.Minispiele;
+using Quizzer.Base;
 using Quizzer.DataModels.Enumerations;
+using Quizzer.Views.BuzzerViews;
 using System.ComponentModel;
 using System.Windows;
 
-namespace Quizzer.Views.GameViews
+namespace Quizzer.Views.GameViews.Minispiele
 {
     /// <summary>
     /// Bluff im Fragefenster (M35 C6): zwischen den Phasen streicht der Spielleiter Bluffs, die der echten Antwort
     /// gleichen. Was ihr schon nach dem Vergleich des Buchstabensalats gleicht, ist von selbst gestrichen und bleibt es.
     /// </summary>
-    public partial class CurrentQuestionViewModel
+    public sealed class BluffStreichliste : UcViewModelBase
     {
+        private readonly MinispielSteuerung minispiel;
+
+        internal BluffStreichliste(MinispielSteuerung minispiel) => this.minispiel = minispiel;
+
+        private BuzzerControlsViewModel? BuzzerControlsViewModel => minispiel.BuzzerControlsViewModel;
+
         /// <summary>Die Bluffs zwischen den Phasen - sonst leer.</summary>
         public IReadOnlyList<BluffStreichEintrag> BluffEintraege { get; private set; } = [];
 
         public Visibility BluffStreichenVisibility
-            => MinispielSteuerungVisibility == Visibility.Visible && Minispiel?.Kind == MinigameKind.Bluff
+            => minispiel.SteuerungVisibility == Visibility.Visible && minispiel.Minispiel?.Kind == MinigameKind.Bluff
                && BuzzerControlsViewModel?.MinigameState is { Phase: MinigamePhase.RoundOver, Round: 1 }
                 ? Visibility.Visible : Visibility.Collapsed;
 
@@ -24,7 +32,7 @@ namespace Quizzer.Views.GameViews
             => $"Echte Antwort: {BuzzerControlsViewModel?.MinigameState?.Lenke(r => (r as BluffRules)?.EchteAntwort) ?? "?"}";
 
         /// <summary>Aus dem Ablauf: eine Phase hat begonnen oder ist zu - die Liste kommt neu vom Server.</summary>
-        internal void BluffGeaendert()
+        internal void Geaendert()
         {
             var zustand = BuzzerControlsViewModel?.MinigameState;
 

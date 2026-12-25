@@ -10,8 +10,8 @@ namespace Quizzer.Views.GameViews.Minispiele
         /// <summary>Die gezaehlten Runden; eine Wiederholung ersetzt ihre Runde.</summary>
         private readonly SortedDictionary<int, IReadOnlyDictionary<Guid, ReactionAttempt>> runden = new();
 
-        public ReaktionAblauf(CurrentQuestionViewModel fenster, MinigameKind? art)
-            : base(fenster, art)
+        public ReaktionAblauf(MinispielSteuerung steuerung, MinigameKind? art)
+            : base(steuerung, art)
         {
         }
 

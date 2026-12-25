@@ -70,7 +70,7 @@ namespace Quizzer.Views.GameViews
         /// <summary>Nach einer bewerteten Teamregel-Zelle spricht in jedem Team der Nächste; ansehen und schließen bewegt nichts.</summary>
         internal async Task NachTeamregelAsync(CurrentQuestionViewModel frage, LetzteWertung merk)
         {
-            if (Game != null && frage.TeamregelGespielt && merk.HatSichGeaendert(Game))
+            if (Game != null && frage.Regeln.Team.Vorbereitet && merk.HatSichGeaendert(Game))
                 await SprecherBewegenAsync(vor: true);
         }
 

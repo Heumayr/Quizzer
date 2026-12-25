@@ -9,12 +9,12 @@ namespace Quizzer.Views.GameViews.Minispiele
     /// Staffel im Fragefenster (M37 T11): am Beamer stehen die Teams mit ihren Teilen und wer gerade läuft - gelesen am Server unter
     /// der Sperre des Rahmens, damit Beamer und Telefone denselben Stand zeigen. Ein verfehlter Teil zeigt seine Lösung erst am Ende.
     /// Danach bekommt das Team mit den meisten Teilen die Feldpunkte aufgeteilt als Vorschlag (E1, F-M37-06). Die Spielleitung lässt
-    /// eine abgelehnte Antwort gelten oder gibt für das Team am Zug weiter (<see cref="CurrentQuestionViewModel.LasseStaffelAntwortGeltenAsync"/>).
+    /// eine abgelehnte Antwort gelten oder gibt für das Team am Zug weiter (<see cref="StaffelEingriff.LasseStaffelAntwortGeltenAsync"/>).
     /// </summary>
     internal sealed class StaffelAblauf : MinispielAblauf
     {
-        public StaffelAblauf(CurrentQuestionViewModel fenster)
-            : base(fenster, MinigameKind.Relay)
+        public StaffelAblauf(MinispielSteuerung steuerung)
+            : base(steuerung, MinigameKind.Relay)
         {
         }
 
@@ -32,7 +32,7 @@ namespace Quizzer.Views.GameViews.Minispiele
 
         public override void ZeigeLaeuft()
         {
-            Fenster.StaffelGeaendert();
+            Steuerung.Staffel.Geaendert();
 
             if (Server is not { } lage)
                 return;
@@ -67,7 +67,7 @@ namespace Quizzer.Views.GameViews.Minispiele
 
         public override void RundeZu(MinigameRoundClosed runde)
         {
-            Fenster.StaffelGeaendert();
+            Steuerung.Staffel.Geaendert();
 
             // Ein Abbruch vor dem Schluss: nichts zählt. Nach dem Schluss bleibt die Wertung.
             if (Server is not { Aufgeloest: true })
@@ -88,7 +88,7 @@ namespace Quizzer.Views.GameViews.Minispiele
             else if (Server is { Aufgeloest: true })
                 ZeigeEnde(Zustand?.Aborted == true);
 
-            Fenster.StaffelGeaendert();
+            Steuerung.Staffel.Geaendert();
         }
 
         public override void Wiederhole(int runde) => Vergiss();
@@ -99,7 +99,7 @@ namespace Quizzer.Views.GameViews.Minispiele
         private void Vergiss()
         {
             Karten?.WerteStaffel(null, Teamname);
-            Fenster.StaffelGeaendert();
+            Steuerung.Staffel.Geaendert();
         }
 
         private void ZeigeEnde(bool abgebrochen)
@@ -123,6 +123,6 @@ namespace Quizzer.Views.GameViews.Minispiele
         }
 
         /// <summary>Symbol und Name aus dem Spielaufbau, wie Beamer und Karten das Team kennen.</summary>
-        private string Teamname(Guid teamId) => TauziehenAblauf.TeamTitel(Fenster.Coordinate?.Game?.GameTeams.FirstOrDefault(t => t.Id == teamId));
+        private string Teamname(Guid teamId) => TauziehenAblauf.TeamTitel(Steuerung.Coordinate?.Game?.GameTeams.FirstOrDefault(t => t.Id == teamId));
     }
 }

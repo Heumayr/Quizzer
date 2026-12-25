@@ -120,18 +120,18 @@ namespace Quizzer.UnitTests.PlayThrough
 
             // Die Standardfrage des Testspiels braucht den Buzzer, und im Testlauf laeuft er
             // nicht - genau die Lage, um die es geht.
-            Assert.IsTrue(vm.BuzzerFehlt,
+            Assert.IsTrue(vm.Buzzerhinweis.BuzzerFehlt,
                 "Die Probe steht gar nicht in der gemeinten Lage - laeuft hier ein "
                 + "Buzzer-Server? Dann misst sie nichts.");
 
-            StringAssert.Contains(vm.BuzzerFehltText, "Buzzer-Server",
-                "Es steht kein Grund im Fenster: '" + vm.BuzzerFehltText + "'");
+            StringAssert.Contains(vm.Buzzerhinweis.Text, "Buzzer-Server",
+                "Es steht kein Grund im Fenster: '" + vm.Buzzerhinweis.Text + "'");
 
-            StringAssert.Contains(vm.BuzzerFehltText, "schließen",
+            StringAssert.Contains(vm.Buzzerhinweis.Text, "schließen",
                 "Der Satz sagt nicht, was zu tun ist - und das Fenster ist modal, der "
-                + "Spielleiter kommt sonst nirgends hin: '" + vm.BuzzerFehltText + "'");
+                + "Spielleiter kommt sonst nirgends hin: '" + vm.Buzzerhinweis.Text + "'");
 
-            Assert.AreEqual(Visibility.Visible, vm.BuzzerFehltVisibility,
+            Assert.AreEqual(Visibility.Visible, vm.Buzzerhinweis.Sichtbarkeit,
                 "Der Hinweis ist eingeklappt.");
         }
 
@@ -160,7 +160,7 @@ namespace Quizzer.UnitTests.PlayThrough
 
                 await vm.LoadForTestAsync();
 
-                Assert.IsTrue(vm.BuzzerFehlt,
+                Assert.IsTrue(vm.Buzzerhinweis.BuzzerFehlt,
                     "Nach einem gestoppten Server bleibt der Hinweis aus - das Fragefenster ist "
                     + "modal, der Spielleiter kommt an das Buzzer-Fenster gar nicht mehr heran.");
             }
@@ -194,10 +194,10 @@ namespace Quizzer.UnitTests.PlayThrough
                 },
             };
 
-            Assert.IsFalse(vm.BuzzerFehlt,
+            Assert.IsFalse(vm.Buzzerhinweis.BuzzerFehlt,
                 "Auch eine Frage ohne Telefone warnt vor dem fehlenden Buzzer-Server.");
 
-            Assert.AreEqual(Visibility.Collapsed, vm.BuzzerFehltVisibility,
+            Assert.AreEqual(Visibility.Collapsed, vm.Buzzerhinweis.Sichtbarkeit,
                 "Der Hinweis steht da, obwohl nichts fehlt.");
         }
 

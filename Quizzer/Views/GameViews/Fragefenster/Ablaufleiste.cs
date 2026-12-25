@@ -1,11 +1,23 @@
+using Quizzer.Base;
+using Quizzer.DataModels.Models.Base;
 using System.Windows;
 using System.Windows.Media;
 
-namespace Quizzer.Views.GameViews
+namespace Quizzer.Views.GameViews.Fragefenster
 {
     /// <summary>Die Ablaufleiste: wo die Frage steht und was der nächste Schritt zeigt (M44).</summary>
-    public partial class CurrentQuestionViewModel
+    public sealed class Ablaufleiste : UcViewModelBase
     {
+        private readonly IAblaufFenster fenster;
+
+        internal Ablaufleiste(IAblaufFenster fenster) => this.fenster = fenster;
+
+        private QuestionStepResource[] QuestionOrderedSteps => fenster.QuestionOrderedSteps;
+
+        private QuestionStepResource? CurrentStep => fenster.CurrentStep;
+
+        private QuestionStepResource? NextStep => fenster.NextStep;
+
         /// <summary>Alle Schritte in Spielreihenfolge. Verglichen wird per Verweis, wie beim Weiterschalten.</summary>
         public IReadOnlyList<StepChip> StepChips
         {
@@ -14,7 +26,7 @@ namespace Quizzer.Views.GameViews
                 var laufend = Array.IndexOf(QuestionOrderedSteps, CurrentStep);
 
                 return QuestionOrderedSteps
-                    .Select((s, i) => new StepChip(s, i == laufend, i < laufend, OpenStepCommand))
+                    .Select((s, i) => new StepChip(s, i == laufend, i < laufend, fenster.OpenStepCommand))
                     .ToList();
             }
         }
@@ -38,9 +50,9 @@ namespace Quizzer.Views.GameViews
         /// Fragebildschirm tragen keinen eigenen Inhalt. Ein Minispiel zeigt dort seine Regeln.
         /// </summary>
         public string EmptyPreviewText =>
-            CurrentStep == null || Question?.Typ == DataModels.Enumerations.QuestionType.Minigame ? string.Empty
+            CurrentStep == null || fenster.Question?.Typ == DataModels.Enumerations.QuestionType.Minigame ? string.Empty
             : CurrentStep.IsQuestionOnly ? "Die Mitspieler sehen jetzt die Frage."
-            : CurrentStep.IsStart && !HasSomethingToShow(CurrentStep) ? "Die Mitspieler sehen nur die Fragenart – jetzt vorlesen."
+            : CurrentStep.IsStart && !CurrentQuestionViewModel.HasSomethingToShow(CurrentStep) ? "Die Mitspieler sehen nur die Fragenart – jetzt vorlesen."
             : string.Empty;
 
         public Visibility EmptyPreviewVisibility =>
@@ -56,13 +68,13 @@ namespace Quizzer.Views.GameViews
 
         public Brush NextHintBrush => NextStep is { IsFinish: true } or { IsResult: true } ? Brushes.Wheat : Brushes.LightGray;
 
-        private void RaiseNextHint()
+        internal void RaiseNextHint()
         {
             OnPropertyChanged(nameof(NextHintText));
             OnPropertyChanged(nameof(NextHintBrush));
         }
 
-        private void RaiseStepFlow()
+        internal void RaiseStepFlow()
         {
             OnPropertyChanged(nameof(StepChips));
             OnPropertyChanged(nameof(StepCounterText));

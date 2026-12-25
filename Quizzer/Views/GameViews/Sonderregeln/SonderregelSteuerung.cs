@@ -1,32 +1,78 @@
 using LocalBuzzer.Service.Base.States.Minispiele;
 using Quizzer.Base;
 using Quizzer.DataModels.Enumerations;
+using Quizzer.DataModels.Models;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Questions.Minispiele;
 using Quizzer.DataModels.Questions.Sonderregeln;
-using Quizzer.Views.GameViews.Sonderregeln;
+using Quizzer.Views.BuzzerViews;
+using Quizzer.Views.GameViews.Minispiele;
 using Quizzer.Views.GameViews.Sub;
+using Quizzer.Views.GameViews.Teamregeln;
 using Quizzer.Views.StaticRessources;
 using System.Windows;
 using System.Windows.Input;
 
-namespace Quizzer.Views.GameViews
+namespace Quizzer.Views.GameViews.Sonderregeln
 {
     /// <summary>
     /// Sonderregel der Zelle (M35 C3): erst die Vorphase am Telefon (im Minispiel-Rahmen), dann die
     /// gewoehnliche Frage; danach rechnet die Regel die Bewertung auf der Spielerkarte um (E1, E2). Was eine
     /// Regel ausmacht, steht in ihrer Strategie unter <c>Sonderregeln/</c>.
     /// </summary>
-    public partial class CurrentQuestionViewModel
+    public sealed class SonderregelSteuerung : UcViewModelBase
     {
+        private readonly IRegelFenster fenster;
+
+        internal SonderregelSteuerung(IRegelFenster fenster)
+        {
+            this.fenster = fenster;
+            Finale = new FinaleAufloesung(this, fenster);
+            Team = new TeamregelSteuerung(this, fenster);
+            Beratungszeit = new Beratungszeit(this, fenster);
+            GleichGedacht = new GleichGedachtListe(this);
+            TeamAbstimmung = new TeamAbstimmungListe(this, fenster);
+        }
+
+        /// <summary>Das Finale: einer nach dem anderen wird aufgedeckt.</summary>
+        public FinaleAufloesung Finale { get; }
+
+        /// <summary>Wer an einer Teamregel spricht.</summary>
+        internal TeamregelSteuerung Team { get; }
+
+        /// <summary>Die Uhr der Teamberatung.</summary>
+        internal Beratungszeit Beratungszeit { get; }
+
+        /// <summary>Die Gruppen bei „Gleich gedacht" zum Zusammenlegen.</summary>
+        public GleichGedachtListe GleichGedacht { get; }
+
+        /// <summary>Die Gleichstaende der Team-Abstimmung zum Entscheiden.</summary>
+        public TeamAbstimmungListe TeamAbstimmung { get; }
+
+        private GameGridCoordinate? Coordinate => fenster.Coordinate;
+
+        private QuestionBase? Question => fenster.Question;
+
+        private BuzzerControlsViewModel? BuzzerControlsViewModel => fenster.BuzzerControlsViewModel;
+
+        private IEnumerable<PlayerResultContext> Karten => fenster.Karten;
+
+        private JokerSteuerung Joker => fenster.Joker;
+
+        /// <summary>Ob das Spiel dieser Zelle ein Teamspiel ist - danach richtet sich, welche Regeln gespielt werden.</summary>
+        private bool Teamspiel => Coordinate?.Game?.IsTeamGame == true;
+
+        /// <summary>Die Regel dieser Zelle, sobald sie steht; <c>null</c> ohne.</summary>
+        internal SonderregelAblauf? Regel => sonderregel;
+
         /// <summary>Titel, Regeltext und Stand der Vorphase - fuer Beamer und Spielleiter dasselbe Objekt.</summary>
-        public SonderregelAnzeige Sonderregel { get; } = new();
+        public SonderregelAnzeige Anzeige { get; } = new();
 
         private SonderregelAblauf? sonderregel;
         private bool vorphaseGespielt;
 
         /// <summary>Die Vorphase laeuft - die Telefone zeigen sie, die Frage kommt danach.</summary>
-        internal bool VorphaseLaeuft { get; private set; }
+        internal bool VorphaseLaeuft { get; set; }
 
         private AsyncRelayCommand? closeVorphaseCommand;
 
@@ -39,13 +85,14 @@ namespace Quizzer.Views.GameViews
         /// </summary>
         internal void WerteSonderregel()
         {
-            if (ZellenWertung() is not { } werte || PlayersResultViewModel?.PlayerResultContextList is not { } karten)
+            if (ZellenWertung() is not { } werte)
                 return;
 
-            var eingaenge = karten.Where(k => k.Player != null).ToDictionary(k => k.Player.Id, k => k.SonderregelEingang);
+            var karten = Karten.ToList();
+            var eingaenge = karten.ToDictionary(k => k.Player.Id, k => k.SonderregelEingang);
             var vorschlaege = werte(eingaenge);
 
-            foreach (var karte in karten.Where(k => k.Player != null))
+            foreach (var karte in karten)
                 karte.UebernimmSonderregel(vorschlaege.GetValueOrDefault(karte.Player.Id));
         }
 
@@ -58,14 +105,14 @@ namespace Quizzer.Views.GameViews
 
         /// <summary>Was der Spieler in der Vorphase abgegeben hat - fuer seine Karte.</summary>
         internal string SonderregelAbgabe(Guid spieler)
-            => Teamregel is { } team ? TeamregelAbgabe(team, spieler) : sonderregel?.Abgabe(spieler) ?? Joker.Ablauf?.Abgabe(spieler) ?? string.Empty;
+            => Team.Regel is { } team ? Team.Abgabe(team, spieler) : sonderregel?.Abgabe(spieler) ?? Joker.Ablauf?.Abgabe(spieler) ?? string.Empty;
 
         /// <summary>
         /// Startet die Vorphase, wenn die Zelle eine gespielte Regel traegt. <c>true</c>: die Frage geht
         /// erst nach der Vorphase auf die Telefone. Eine gespielte Zelle spielt keine Vorphase mehr. Eine Regel
         /// ohne Vorphase (Kopfgeld, M35 C3b) steht sofort, und die Frage geht gleich auf die Telefone.
         /// </summary>
-        private async Task<bool> StarteVorphaseAsync()
+        internal async Task<bool> StarteVorphaseAsync()
         {
             if (vorphaseGespielt || Coordinate is not { IsDone: false } zelle || BuzzerControlsViewModel == null
                 || !SpecialRuleProfiles.Applies(zelle, Question, Teamspiel) || SonderregelFabrik(zelle.SpecialRule) is not { } regel)
@@ -80,7 +127,7 @@ namespace Quizzer.Views.GameViews
                 regel.Schliesse(new Dictionary<Guid, object>());
                 ZeigeVorphase();
 
-                foreach (var karte in PlayersResultViewModel?.PlayerResultContextList ?? [])
+                foreach (var karte in Karten)
                     karte.SonderregelGeaendert();
 
                 WerteSonderregel();
@@ -99,7 +146,7 @@ namespace Quizzer.Views.GameViews
 
             // Erst jetzt: das Ausspielen oben setzt selbst zurueck.
             BuzzerControlsViewModel.MinigameReset = OnVorphaseReset;
-            OnPropertyChanged(nameof(CurrentBuzzerLayout));
+            fenster.TelefonlayoutGeaendert();
             return true;
         }
 
@@ -114,16 +161,16 @@ namespace Quizzer.Views.GameViews
 
         private VorphaseGrundlage Grundlage()
         {
-            var karten = PlayersResultViewModel?.PlayerResultContextList ?? [];
+            var karten = Karten.ToList();
 
             return new(Coordinate?.CurrentPoints ?? 0,
                 karten.ToDictionary(k => k.Player.Id, k => k.Kontostand),
                 karten.ToDictionary(k => k.Player.Id, k => k.Player.CalculatedDisplayName),
-                Ausloeser,
+                Spielerwahl.AusloeserVon(Coordinate?.Game),
                 Coordinate is { } zelle ? SpecialRuleProfiles.ShareOf(zelle) : 0,
                 Coordinate?.SpecialRuleVariant ?? 0,
                 karten.Select(k => k.Player.Id).ToList(),
-                Teamspiel ? TeamaufstellungDerZelle(karten) : null)
+                Teamspiel ? Team.Aufstellung(karten) : null)
             {
                 Minuspunkte = Coordinate?.CurrentMinusPoints ?? 0,
             };
@@ -147,17 +194,16 @@ namespace Quizzer.Views.GameViews
             LoeseVorphase();
             ZeigeVorphase(runde.Submissions.Count);
 
-            foreach (var karte in PlayersResultViewModel?.PlayerResultContextList ?? [])
+            foreach (var karte in Karten)
                 karte.SonderregelGeaendert();
 
             // Was schon ohne Bewertung feststeht (eine verlorene Wette), steht gleich auf den Karten.
             WerteSonderregel();
 
-            OnPropertyChanged(nameof(CurrentBuzzerLayout));
-            OnPropertyChanged(nameof(MinispielSteuerungVisibility));
+            fenster.TelefonlayoutGeaendert();
             KandidatenGeaendert();
 
-            await PrepareBuzzerlayoutAsync();
+            await fenster.SpieleFrageAusAsync();
         }
 
         /// <summary>Gleichstand beim Experten (M35 C3b): unter diesen waehlt der Spielleiter, wer antwortet (E1).</summary>
@@ -185,9 +231,9 @@ namespace Quizzer.Views.GameViews
                 return;
 
             await SetzeAntwortendeAsync();
-            Sonderregel.Zeige(sonderregel.Titel, sonderregel.Regeltext, Sonderregel.Stand, VorphaseLaeuft, sonderregel.Hinweis);
+            Anzeige.Zeige(sonderregel.Titel, sonderregel.Regeltext, Anzeige.Stand, VorphaseLaeuft, sonderregel.Hinweis);
 
-            foreach (var karte in PlayersResultViewModel?.PlayerResultContextList ?? [])
+            foreach (var karte in Karten)
                 karte.SonderregelGeaendert();
 
             WerteSonderregel();
@@ -207,7 +253,7 @@ namespace Quizzer.Views.GameViews
         }
 
         private Player? SpielerVon(Guid id)
-            => PlayersResultViewModel?.PlayerResultContextList.FirstOrDefault(k => k.Player?.Id == id)?.Player;
+            => Karten.FirstOrDefault(k => k.Player.Id == id)?.Player;
 
         private void KandidatenGeaendert()
         {
@@ -248,15 +294,16 @@ namespace Quizzer.Views.GameViews
             if (sonderregel == null)
                 return;
 
-            var gesamt = PlayersResultViewModel?.PlayerResultContextList.Count ?? 0;
+            var gesamt = Karten.Count();
             var stand = !sonderregel.HatVorphase ? "Ohne Vorphase"
                 : VorphaseLaeuft ? $"Vorphase: {abgegeben} von {gesamt} haben abgegeben"
                 : $"Vorphase zu: {abgegeben} von {gesamt} haben abgegeben";
 
-            Sonderregel.Zeige(sonderregel.Titel, sonderregel.Regeltext, stand, VorphaseLaeuft, sonderregel.Hinweis);
+            Anzeige.Zeige(sonderregel.Titel, sonderregel.Regeltext, stand, VorphaseLaeuft, sonderregel.Hinweis);
         }
 
-        private void LoeseVorphase()
+        /// <summary>Haengt die Rueckrufe der Vorphase wieder ab.</summary>
+        internal void LoeseVorphase()
         {
             if (BuzzerControlsViewModel == null)
                 return;
@@ -267,13 +314,49 @@ namespace Quizzer.Views.GameViews
         }
 
         /// <summary>Nach der Vorphase: nur, wen die Regel nennt, darf antworten (M35 C3b) - die anderen Telefone sind gesperrt.</summary>
-        private async Task SetzeAntwortendeAsync()
+        internal async Task SetzeAntwortendeAsync()
         {
             if (sonderregel != null && BuzzerControlsViewModel != null)
                 await BuzzerControlsViewModel.SetAnswerersAsync(sonderregel.Antwortende, sonderregel.Sperrsaetze);
         }
 
-        private void ClearSonderregel()
+        /// <summary>
+        /// „Runde zuruecksetzen" (V22), erster Teil: die Regel und ihre Listen vergessen die Antworten. Erst danach die Karten -
+        /// jede wertet beim Zuruecksetzen die Zelle neu, und das soll ohne Altes geschehen.
+        /// </summary>
+        internal void VerwirfAntworten()
+        {
+            (Regel as GleichGedachtAblauf)?.VerwirfAntworten();
+            (Regel as TeamAbstimmungAblauf)?.VerwirfStimmen();
+            Finale.Leere();
+            GleichGedacht.Leere();
+            TeamAbstimmung.Leere();
+            Anzeige.ZeigeAufloesung([]);
+        }
+
+        /// <summary>„Runde zuruecksetzen", zweiter Teil, nach den Karten: der Beamer zeigt wieder den Stand vor der ersten Abgabe.</summary>
+        internal void BeginneAntwortenNeu()
+        {
+            if (Finale.Runde != null)
+                Finale.Zeige();
+            else if (Team.Regel is { } regel)
+                Team.Zeige(regel);
+
+            WerteSonderregel();
+            Beratungszeit.NachZuruecksetzen();
+        }
+
+        /// <summary>
+        /// Was auf den Karten wirkt: eine Teamregel und danach der Joker auf den eigenen Anteil (M37 T5); sonst die Sonderregel
+        /// nach ihrer Vorphase, sonst die Joker nach ihrer Runde.
+        /// </summary>
+        private Func<IReadOnlyDictionary<Guid, SonderregelEingang>, IReadOnlyDictionary<Guid, Punktevorschlag>>? ZellenWertung()
+            => Team.Regel is { VorphaseZu: true } team ? e => team.WerteMitJoker(e, Joker.Wirksam is { } offen ? offen.Werte : null)
+                : sonderregel is { VorphaseZu: true } regel ? regel.WerteAlle
+                : Joker.Wirksam is { } ablauf ? ablauf.WerteAlle
+                : null;
+
+        internal void Raeume()
         {
             if (VorphaseLaeuft)
                 LoeseVorphase();
@@ -283,10 +366,10 @@ namespace Quizzer.Views.GameViews
                 BuzzerControlsViewModel?.ClearAnswerers();
 
             VorphaseLaeuft = false;
-            Sonderregel.Leere();
-            LeereFinale();
-            LeereGleichGedacht();
-            LeereTeamAbstimmung();
+            Anzeige.Leere();
+            Finale.Leere();
+            GleichGedacht.Leere();
+            TeamAbstimmung.Leere();
             KandidatenGeaendert();
         }
     }

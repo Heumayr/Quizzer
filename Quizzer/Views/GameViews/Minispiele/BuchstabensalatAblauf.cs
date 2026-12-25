@@ -21,8 +21,8 @@ namespace Quizzer.Views.GameViews.Minispiele
         /// <summary>Die Wertung der gezaehlten Runde; ein Abbruch danach behaelt sie.</summary>
         private BuchstabensalatErgebnis? ergebnis;
 
-        public BuchstabensalatAblauf(CurrentQuestionViewModel fenster)
-            : base(fenster, MinigameKind.WordScramble)
+        public BuchstabensalatAblauf(MinispielSteuerung steuerung)
+            : base(steuerung, MinigameKind.WordScramble)
         {
         }
 

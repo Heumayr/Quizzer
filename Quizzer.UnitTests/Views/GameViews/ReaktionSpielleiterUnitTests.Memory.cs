@@ -36,7 +36,7 @@ namespace Quizzer.UnitTests.Views.GameViews
                 await AbgebenAsync(telefon, new { card = karte }, MinigameKind.Memory);
             }
 
-            await vm.StartMinispielRundeAsync();
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
             StringAssert.Contains(vm.Reaktion.Kopfzeile, "Memory läuft");
             uhr.Vor(TimeSpan.FromSeconds(3));
 
