@@ -279,5 +279,25 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
         /// <summary>E07: die Zuschauer - abstimmen, umstimmen, nur die gezaehlte Stimme, Ergebnis erst nach dem Schluss.</summary>
         [TestMethod]
         public void TheSpectatorsVoteAndSeeTheResultAfterwards() => LaufeMit("zuschauer.test.mjs");
+
+        /// <summary>M53: Montagsmaler - nur der Maler hat ein Blatt, Striche gebündelt, das Bild kommt nach dem Verbinden zurück.</summary>
+        [TestMethod]
+        public void OnlyTheDrawerDrawsAndThePictureSurvivesAReconnect() => LaufeMit("maler.test.mjs");
+
+        /// <summary>M53: Hochstapler - Begriff oder Rolle, je Phase genau eine Abgabe, Auflösung in Worten.</summary>
+        [TestMethod]
+        public void TheImpostorNeverReadsTheTermAndEveryoneVotesOnce() => LaufeMit("hochstapler.test.mjs");
+
+        /// <summary>M53: Wer von uns? - eine Angabe, ein Tipp, und der eigene Text bleibt nicht am Telefon.</summary>
+        [TestMethod]
+        public void TheOwnStatementDoesNotStayOnThePhone() => LaufeMit("wervonuns.test.mjs");
+
+        /// <summary>M53: Höher oder tiefer - eine Wahl, der nächste Wert erst nach der Runde.</summary>
+        [TestMethod]
+        public void TheComparisonShowsTheNextValueOnlyAfterTheRound() => LaufeMit("vergleich.test.mjs");
+
+        /// <summary>M53: Farbfolge - erst zeigen, dann nachtippen; während des Zeigens zählt kein Tipp.</summary>
+        [TestMethod]
+        public void TheColorSequenceIsShownBeforeItCanBeTapped() => LaufeMit("farbfolge.test.mjs");
     }
 }

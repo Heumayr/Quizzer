@@ -40,6 +40,11 @@ namespace Quizzer.UnitTests.Views.GameViews
         [DataRow(MinigameKind.TugOfWar, "ReaktionStepTemplate")]
         [DataRow(MinigameKind.ProxyDuel, "ReaktionStepTemplate")]
         [DataRow(MinigameKind.Relay, "ReaktionStepTemplate")]
+        [DataRow(MinigameKind.Drawing, "ReaktionStepTemplate")]
+        [DataRow(MinigameKind.Impostor, "ReaktionStepTemplate")]
+        [DataRow(MinigameKind.WhoAmongUs, "ReaktionStepTemplate")]
+        [DataRow(MinigameKind.HigherLower, "ReaktionStepTemplate")]
+        [DataRow(MinigameKind.ColorSequence, "ReaktionStepTemplate")]
         public void EachKindGetsItsBeamerView(MinigameKind art, string erwartet)
         {
             UiTestHost.Run(() =>

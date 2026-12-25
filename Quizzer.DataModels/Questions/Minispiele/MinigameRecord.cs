@@ -104,5 +104,17 @@ namespace Quizzer.DataModels.Questions.Minispiele
             Max = ZockerEvaluator.Obergrenze,
             Format = ZockerEvaluator.Text,
         };
+
+        /// <summary>Die laengste richtig nachgetippte Folge (M53); schneller gezeigt ist schwerer, deshalb je Spielweise eine Liste.</summary>
+        public static MinigameRecord Farbfolge { get; } = new()
+        {
+            Title = "Längste Farbfolge",
+            Unit = "Farben",
+            LowerIsBetter = false,
+            Min = FarbfolgeEvaluator.StartLaenge,
+            Max = FarbfolgeEvaluator.MaxLaenge,
+            Format = wert => $"{wert} Farben",
+            VariantTitles = ["normal", "schnell"],
+        };
     }
 }

@@ -7,7 +7,7 @@ namespace Quizzer.Views.GameViews.Minispiele
 {
     /// <summary>
     /// Erklaerbaer im Fragefenster (M35 C6): der Begriff steht nur hier, beim Spielleiter - er muss hoeren koennen,
-    /// ob der Erklaerer ihn sagt - und „Verraten" wertet die Runde.
+    /// ob der Erklaerer ihn sagt - und „Verraten" wertet die Runde. Beim Montagsmaler (M53) ebenso.
     /// </summary>
     public sealed class ErklaerbaerHilfe : UcViewModelBase
     {
@@ -21,7 +21,7 @@ namespace Quizzer.Views.GameViews.Minispiele
             => verratenCommand ??= new AsyncRelayCommand(_ => (minispiel.Laufend as ErklaerbaerAblauf)?.VerratenAsync() ?? Task.CompletedTask);
 
         public Visibility ErklaerbaerVisibility
-            => minispiel.SteuerungVisibility == Visibility.Visible && minispiel.Minispiel?.Kind == MinigameKind.ExplainIt
+            => minispiel.SteuerungVisibility == Visibility.Visible && minispiel.Minispiel?.Kind is MinigameKind.ExplainIt or MinigameKind.Drawing
                 ? Visibility.Visible : Visibility.Collapsed;
 
         /// <summary>Nur im Spielleiterfenster, nie am Beamer.</summary>

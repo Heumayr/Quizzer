@@ -108,6 +108,8 @@ namespace Quizzer.Views.BuzzerViews
             BluffAbgabe bluff => bluff.Phase == 1 ? "Bluff abgegeben" : "gewählt",
             KartoffelAntwort antwort => antwort.Richtig ? "richtig – gibt gleich weiter" : "daneben",
             KartoffelWeitergabe => "hat weitergegeben",
+            MalerZug or MalerNachgeladen => "malt",
+            FarbfolgeStand stand => FarbfolgeEvaluator.Describe(stand) + (stand.Fertig ? " – fertig" : string.Empty),
             StaffelAntwort staffel => staffel.Richtig ? $"Teil {staffel.Teil} gelöst" : $"Teil {staffel.Teil} daneben: {staffel.Text}",
             MemoryZug zug => $"{zug.Stand.Paare} {(zug.Stand.Paare == 1 ? "Paar" : "Paare")}" + (zug.Stand.Fertig != null ? " – fertig" : string.Empty),
 

@@ -49,8 +49,8 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer.Base
             uhr.Vor(Wimpernschlag);
             Assert.IsFalse(erste.WithholdsStart, "Nach dem Countdown haelt der Zustand noch etwas zurueck.");
 
-            // Beim Bluff schreibt in Phase 1 jeder selbst - seine Antworten zur Wahl prueft BluffStateUnitTests.
-            if (art != MinigameKind.Bluff)
+            // Bei Bluff und „Wer von uns?“ schreibt in Runde 1 jeder selbst - was danach kommt, pruefen ihre eigenen Zustandstests.
+            if (art is not (MinigameKind.Bluff or MinigameKind.WhoAmongUs))
                 Assert.AreEqual(haeltZurueck, Alle.Any(p => Json(erste, p) != Json(zweite, p)),
                     "Entweder unterscheiden sich die Runden auch nach dem Start nicht, dann misst die Probe nichts - oder die Art haelt "
                     + "Inhalt zurueck, ohne IMinigameHiddenStartRules zu sein: dann schickt ihn niemand zum Start.");
@@ -59,6 +59,7 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer.Base
         /// <summary>Bestimmt der Spielleiter mitten in der Runde einen anderen, zaehlen die Telefone noch einmal herunter - auch dann vorher nichts.</summary>
         [TestMethod]
         [DataRow(MinigameKind.ExplainIt)]
+        [DataRow(MinigameKind.Drawing)]
         [DataRow(MinigameKind.HotPotato)]
         public void ANewPlayerMidRoundSeesTheContentOnlyAfterTheSecondCountdown(MinigameKind art)
         {
@@ -82,8 +83,12 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer.Base
         private (MinigameState Erste, MinigameState Zweite) StartePaar(MinigameKind art)
         {
             var imTeam = MinigameProfiles.For(art).TeamScoring == MinispielTeamwertung.NurImTeamspiel;
-            return (Starte(art, Eins, (a, _) => a, imTeam), Starte(art, Zwei, (_, b) => b - 1, imTeam));
+            return (Starte(art, Zeilen(art, Eins), (a, _) => a, imTeam), Starte(art, Zeilen(art, Zwei), (_, b) => b - 1, imTeam));
         }
+
+        /// <summary>„Höher oder tiefer“ liest nur Zeilen mit einer Zahl.</summary>
+        private static MinispielZeile[] Zeilen(MinigameKind art, MinispielZeile[] inhalt)
+            => art == MinigameKind.HigherLower ? [.. inhalt.Select((z, i) => new MinispielZeile($"{z.Text} = {i + z.Text.Length}", false))] : inhalt;
 
         private MinigameState Starte(MinigameKind art, MinispielZeile[] inhalt, Func<int, int, int> zufall, bool imTeam)
         {

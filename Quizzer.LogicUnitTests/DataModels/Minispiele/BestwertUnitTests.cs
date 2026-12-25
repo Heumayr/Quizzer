@@ -36,6 +36,12 @@ namespace Quizzer.LogicUnitTests.DataModels.Minispiele
 
             // M37 T11: gewonnen wird als Team; gezählt werden gelöste Teile je Team, keine Leistung je Person.
             MinigameKind.Relay,
+
+            // M53: geraten, abgestimmt oder - bei Höher oder tiefer - abhängig von den Werten der Frage.
+            MinigameKind.Drawing,
+            MinigameKind.Impostor,
+            MinigameKind.WhoAmongUs,
+            MinigameKind.HigherLower,
         ];
 
         [TestMethod]
@@ -60,15 +66,15 @@ namespace Quizzer.LogicUnitTests.DataModels.Minispiele
         }
 
         /// <summary>
-        /// M37 E05: nur das Kopfrechnen trennt seine Liste nach Spielweise, und zwar je Schwierigkeit mit ihrem Namen. Eine
-        /// weitere Art mit Unterteilung wird hier bewusst eingetragen.
+        /// M37 E05: das Kopfrechnen trennt seine Liste je Schwierigkeit, die Farbfolge (M53) je Tempo. Eine weitere Art mit
+        /// Unterteilung wird hier bewusst eingetragen.
         /// </summary>
         [TestMethod]
-        public void OnlyMentalArithmeticSplitsItsListAndNamesEveryDifficulty()
+        public void OnlyMentalArithmeticAndTheColorSequenceSplitTheirLists()
         {
             var unterteilt = MinigameProfiles.All.Where(p => p.Record is { VariantTitles.Count: > 0 }).ToList();
 
-            CollectionAssert.AreEqual(new[] { MinigameKind.MentalArithmetic }, unterteilt.Select(p => p.Kind).ToList());
+            CollectionAssert.AreEqual(new[] { MinigameKind.MentalArithmetic, MinigameKind.ColorSequence }, unterteilt.Select(p => p.Kind).ToList());
 
             foreach (var profil in unterteilt)
                 Assert.AreEqual(profil.Variants.Count, profil.Record!.VariantTitles.Count, $"{profil.Kind}: nicht jede Spielweise hat einen Titel.");
@@ -113,6 +119,12 @@ namespace Quizzer.LogicUnitTests.DataModels.Minispiele
             Assert.AreEqual(ZockerEvaluator.Startwert, zocker.Min);
             Assert.AreEqual(ZockerEvaluator.Obergrenze, zocker.Max);
             Assert.AreEqual("×2,15", zocker.Format(215));
+
+            var farben = MinigameProfiles.For(MinigameKind.ColorSequence).Record!;
+            Assert.IsFalse(farben.LowerIsBetter);
+            Assert.AreEqual(FarbfolgeEvaluator.StartLaenge, farben.Min);
+            Assert.AreEqual(FarbfolgeEvaluator.MaxLaenge, farben.Max);
+            Assert.AreEqual("7 Farben", farben.Format(7));
         }
     }
 }

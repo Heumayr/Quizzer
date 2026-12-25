@@ -21,6 +21,7 @@ namespace Quizzer.Views.GameViews.Spielerkarte
         /// <summary>Die gewählten Tasten, grün oder rot.</summary>
         public IReadOnlyList<Tastenantwort> Tasten { get; private set; } = [];
 
+        /// <summary>Ob Überschrift und Tasten dastehen; der Satz zeigt sich unabhängig davon.</summary>
         public Visibility Sichtbarkeit { get; private set; } = Visibility.Collapsed;
 
         /// <summary>Der Satz über den Tasten; leer, wenn die Tasten für sich sprechen.</summary>
@@ -61,8 +62,7 @@ namespace Quizzer.Views.GameViews.Spielerkarte
 
             if (gewaehlt == null || frage == null || gewaehlt.Count == 0)
             {
-                // Der Satz bleibt stehen, wie er ist.
-                Zeige([], Visibility.Collapsed, Satz);
+                Zeige([], Visibility.Collapsed, null);
                 return;
             }
 

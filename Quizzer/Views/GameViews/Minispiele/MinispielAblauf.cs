@@ -78,6 +78,11 @@ namespace Quizzer.Views.GameViews.Minispiele
             MinigameKind.Relay => new StaffelAblauf(steuerung),
             MinigameKind.Bluff => new BluffAblauf(steuerung),
             MinigameKind.HotPotato => new KartoffelAblauf(steuerung),
+            MinigameKind.Drawing => new MontagsmalerAblauf(steuerung),
+            MinigameKind.Impostor => new HochstaplerAblauf(steuerung),
+            MinigameKind.WhoAmongUs => new WerVonUnsAblauf(steuerung),
+            MinigameKind.HigherLower => new HoeherTieferAblauf(steuerung),
+            MinigameKind.ColorSequence => new FarbfolgeAblauf(steuerung),
             _ => new ReaktionAblauf(steuerung, art),
         };
 

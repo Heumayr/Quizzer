@@ -51,6 +51,13 @@ namespace Quizzer.DataModels.Questions.Minispiele
             return new Dictionary<Guid, int>(ergebnis.Ausstiege);
         }
 
+        /// <summary>Die laengste geschaffte Folge (M53); wer keine schaffte, hat keinen Messwert.</summary>
+        public static IReadOnlyDictionary<Guid, int> Farbfolge(FarbfolgeErgebnis ergebnis)
+        {
+            ArgumentNullException.ThrowIfNull(ergebnis);
+            return ergebnis.Staende.Where(s => s.Value.Laenge > 0).ToDictionary(s => s.Key, s => s.Value.Laenge);
+        }
+
         /// <summary><paramref name="anzahl"/> je Sekunde in Hundertsteln, kaufmaennisch gerundet; ohne Dauer 0.</summary>
         public static int Hundertstel(long anzahl, int sekunden)
             => sekunden <= 0 ? 0 : (int)Math.Round(anzahl * 100.0 / sekunden, MidpointRounding.AwayFromZero);

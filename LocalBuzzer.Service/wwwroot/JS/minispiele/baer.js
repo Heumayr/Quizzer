@@ -20,8 +20,16 @@ export function ergebnisText(artInfo) {
     return `${begriff}Niemand hat es erraten.`;
 }
 
+const ERKLAERBAER_TEXTE = {
+    auftrag: "Erkläre diesen Begriff – ohne ihn zu sagen!",
+    selbst: "Du erklärst",
+    andere: (name) => `${name} erklärt`
+};
+
+// Der Montagsmaler (maler.js) raet genauso und gibt nur seine eigenen Texte herein.
 export class ErklaerbaerModul {
-    constructor({ timer, now } = {}) {
+    constructor({ timer, now, texte } = {}) {
+        this.texte = texte ?? ERKLAERBAER_TEXTE;
         this.timer = timer ?? { setTimeout: (f, ms) => setTimeout(f, ms), clearTimeout: (h) => clearTimeout(h) };
         this.now = now ?? (() => performance.now());
         this.senden = null;
@@ -91,8 +99,8 @@ export class ErklaerbaerModul {
         // Der Erklaerer sieht den Begriff und raet nicht; alle anderen sehen ihn nie.
         this.zeile.hidden = this.erklaerer;
         this.hinweis.textContent = this.erklaerer
-            ? "Erkläre diesen Begriff – ohne ihn zu sagen!"
-            : `${this.name || "Jemand"} erklärt – tippe den Begriff und dann ✓.`;
+            ? this.texte.auftrag
+            : `${this.texte.andere(this.name || "Jemand")} – tippe den Begriff und dann ✓.`;
 
         this.uebernimm(artInfo);
         this.ticke();
@@ -151,7 +159,7 @@ export class ErklaerbaerModul {
     }
 
     zeigeStand() {
-        const wer = this.erklaerer ? "Du erklärst" : `${this.name || "Jemand"} erklärt`;
+        const wer = this.erklaerer ? this.texte.selbst : this.texte.andere(this.name || "Jemand");
         this.stand.textContent = `${wer} · ${restText(this.rest())}`;
     }
 

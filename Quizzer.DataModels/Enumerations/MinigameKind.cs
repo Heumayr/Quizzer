@@ -65,5 +65,20 @@ namespace Quizzer.DataModels.Enumerations
 
         /// <summary>Staffel: nur im Teamspiel - die Mitglieder eines Teams tippen reihum je einen Teil aus den Zeilen, ein Fehler gibt ans naechste Team weiter (M37 T11).</summary>
         Relay = 19,
+
+        /// <summary>Montagsmaler: nur der Maler sieht den Begriff und zeichnet am Telefon, der Beamer zeigt es live, die anderen raten (M53).</summary>
+        Drawing = 20,
+
+        /// <summary>Hochstapler: alle sehen denselben Begriff, nur einer nicht - nach dem Reden wird abgestimmt, wer es ist (M53).</summary>
+        Impostor = 21,
+
+        /// <summary>Wer von uns?: jeder verraet etwas ueber sich, dann raten alle Angabe fuer Angabe, von wem sie ist (M53).</summary>
+        WhoAmongUs = 22,
+
+        /// <summary>Hoeher oder tiefer: ist der naechste Wert aus den Zeilen groesser oder kleiner? Wer falsch liegt, ist raus (M53).</summary>
+        HigherLower = 23,
+
+        /// <summary>Farbfolge: eine immer laengere Folge aus vier Farben merken und nachtippen (M53).</summary>
+        ColorSequence = 24,
     }
 }

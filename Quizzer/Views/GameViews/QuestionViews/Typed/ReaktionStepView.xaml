@@ -33,8 +33,9 @@
             </Viewbox>
         </Border>
 
-        <Viewbox Grid.Row="1" Stretch="Uniform" StretchDirection="DownOnly" MaxHeight="110" Margin="10,12,10,4">
-            <TextBlock Text="{Binding Reaktion.Kopfzeile}" FontSize="56" FontWeight="Bold"
+        <!-- MaxWidth: eine lange Zeile bricht um, statt zu einem duennen Strich zu schrumpfen (Angabe bei „Wer von uns?“, M53). -->
+        <Viewbox Grid.Row="1" Stretch="Uniform" StretchDirection="DownOnly" MaxHeight="140" Margin="10,12,10,4">
+            <TextBlock Text="{Binding Reaktion.Kopfzeile}" FontSize="56" FontWeight="Bold" MaxWidth="1800" TextWrapping="Wrap"
                        Foreground="WhiteSmoke" TextAlignment="Center" />
         </Viewbox>
 
@@ -57,7 +58,28 @@
                        TextWrapping="Wrap" TextAlignment="Center" />
         </Border>
 
-        <Viewbox Grid.Row="4" Stretch="Uniform" StretchDirection="DownOnly" VerticalAlignment="Top" Margin="10,8"
+        <!-- Bild und Tafel teilen sich den Platz; was ausgeblendet ist, zaehlt im UniformGrid nicht mit - meist steht also eines allein. -->
+        <UniformGrid Grid.Row="4" Rows="1">
+        <!-- M53: das Bild des Montagsmalers, 1000 x 750 gedachte Punkte wie am Telefon (MalerBild). -->
+        <Viewbox x:Name="Zeichnung" Stretch="Uniform" Margin="10,8" Visibility="{Binding Reaktion.ZeichnungVisibility}">
+            <Border Background="White" CornerRadius="12">
+                <ItemsControl ItemsSource="{Binding Reaktion.Zeichnung.Linien}" Width="1000" Height="750" ClipToBounds="True">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <Canvas />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Polyline Points="{Binding Punkte}" Stroke="{Binding Farbe}" StrokeThickness="{Binding Staerke}"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+        </Viewbox>
+
+        <Viewbox Stretch="Uniform" StretchDirection="DownOnly" VerticalAlignment="Top" Margin="10,8"
                  Visibility="{Binding Reaktion.ZeilenVisibility}">
             <StackPanel Width="900">
             <!-- M37 T9: das Seil des Tauziehens bei zwei Teams. Der Knoten wandert (TauziehenSeil.Versatz), die Lage steht als
@@ -130,5 +152,6 @@
             </Border>
             </StackPanel>
         </Viewbox>
+        </UniformGrid>
     </Grid>
 </local:UserControlStepViewBase>
