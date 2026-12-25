@@ -37,6 +37,20 @@ pruefe(wurzel.querySelector("kopfrechnen-tasten").hidden === true, "Vor dem Star
 pruefe(tasten().length === 12, "Der Ziffernblock hat nicht zwoelf Tasten: " + tasten().length);
 pruefe(taste("✓").getAttribute("aria-label") === "Antwort senden", "Die Sendetaste hat keine Beschriftung fuer Vorleser.");
 
+// --- Das eigene "Los!" kommt vor der Aufgabe des Servers: nichts zu raten, nichts zu senden, dann die Aufgabe ---
+modul.starte({ durationSeconds: 30, remainingMs: 30000, taskNumber: 0, taskText: null, ownCorrect: 0, ownAnswered: 0, lastCorrect: null }, senden);
+pruefe(text("kopfrechnen-aufgabe") === "…", "Ohne Aufgabe steht etwas anderes da: " + text("kopfrechnen-aufgabe"));
+tippe("7", "✓");
+await ruhe();
+pruefe(gesendet.length === 0 && text("kopfrechnen-eingabe") === "…", "Ohne Aufgabe nahm der Ziffernblock etwas an.");
+modul.aktualisiere({ durationSeconds: 30, remainingMs: 29900, taskNumber: 1, taskText: "3 + 4", ownCorrect: 0, ownAnswered: 0, lastCorrect: null });
+pruefe(text("kopfrechnen-aufgabe") === "3 + 4 = ?", "Die nachgereichte erste Aufgabe steht nicht da.");
+tippe("7", "✓");
+await ruhe();
+pruefe(gesendet.length === 1 && gesendet[0].taskNumber === 1, "Die nachgereichte Aufgabe laesst sich nicht beantworten.");
+gesendet = [];
+modul.leeren();
+
 // --- Start: die Aufgabe des Servers, eintippen, genau eine Abgabe ---
 modul.starte({ durationSeconds: 30, remainingMs: 30000, taskNumber: 1, taskText: "7 + 5", ownCorrect: 0, ownAnswered: 0, lastCorrect: null }, senden);
 pruefe(text("kopfrechnen-aufgabe") === "7 + 5 = ?", "Die Aufgabe steht nicht da: " + text("kopfrechnen-aufgabe"));
