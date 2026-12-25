@@ -205,7 +205,7 @@
                         <StackPanel Visibility="{Binding Minispielsteuerung.Erklaerbaer.ErklaerbaerVisibility}" Margin="0,10,0,0">
                             <TextBlock Text="{Binding Minispielsteuerung.Erklaerbaer.ErklaerbaerBegriff}" FontWeight="Bold" TextWrapping="Wrap" />
                             <Button Style="{StaticResource LeitungKnopf}" Content="Verraten" Command="{Binding Minispielsteuerung.Erklaerbaer.VerratenCommand}"
-                                    ToolTip="Der Erklärer hat das Wort gesagt: diese Runde bringt niemandem Punkte. Läuft sie noch, endet sie; ist sie vorbei, zählt die letzte nachträglich nicht." />
+                                    ToolTip="Wer den Begriff kennt, hat ihn gesagt oder geschrieben: diese Runde bringt niemandem Punkte. Läuft sie noch, endet sie; ist sie vorbei, zählt die letzte nachträglich nicht." />
                         </StackPanel>
                         <!-- M37 T10: Stellvertreter-Duell - waehlt ein Team nicht, lost der Spielleiter (E1). -->
                         <Button Style="{StaticResource LeitungKnopf}" Content="Offene Teams auslosen" Command="{Binding Minispielsteuerung.Stellvertreter.DrawProxiesCommand}"

@@ -39,7 +39,7 @@ namespace Quizzer.Views.GameViews.Minispiele
         /// <summary>Die Bluffs, die der Spielleiter zwischen den Phasen streicht.</summary>
         public BluffStreichliste Bluff { get; }
 
-        /// <summary>Der Begriff des Erklaerbaers und „Verraten".</summary>
+        /// <summary>Der Begriff bei Erklaerbaer und Montagsmaler und „Verraten".</summary>
         public ErklaerbaerHilfe Erklaerbaer { get; }
 
         /// <summary>„Gelten lassen" und „Weitergeben" bei der Staffel.</summary>
@@ -172,8 +172,8 @@ namespace Quizzer.Views.GameViews.Minispiele
 
             var titel = MinigameProfiles.TryFor(frage.Kind, out var art) ? art.DisplayName : MinispielCaption;
 
-            // Eine Art ohne Runden spielt ihre feste Zahl (meist eine, der Bluff zwei Phasen), was auch immer in der Spalte steht.
-            var runden = art is { ShowRounds: false } ? art.FixedRounds : Math.Max(1, frage.Rounds);
+            // Eine Art ohne Runden spielt ihre feste oder aus Zeilen und Mitspielern gerechnete Zahl, was auch immer in der Spalte steht.
+            var runden = art?.RoundsOf(frage, MinispielSpieler().Count) ?? Math.Max(1, frage.Rounds);
 
             BuzzerControlsViewModel.SetMinigameInfo(new MinigameSetup(
                 frage.Kind, titel, MinigameProfiles.RulesFor(frage, Coordinate?.Game), runden, DurationSeconds: frage.DurationSeconds,

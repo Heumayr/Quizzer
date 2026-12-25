@@ -57,6 +57,13 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
         [DataRow(typeof(RelayClientInfo), "staffel.js", "artInfo")]
         [DataRow(typeof(RelayTeamInfo), "staffel.js", "eintrag")]
         [DataRow(typeof(RelayPartInfo), "staffel.js", "stueck")]
+        [DataRow(typeof(DrawingClientInfo), "maler.js", "artInfo")]
+        [DataRow(typeof(DrawingStrokeInfo), "maler.js", "geladen")]
+        [DataRow(typeof(ImpostorClientInfo), "hochstapler.js", "artInfo")]
+        [DataRow(typeof(WhoAmongUsClientInfo), "wervonuns.js", "artInfo")]
+        [DataRow(typeof(MinigamePlayerOption), "partymodul.js", "spieler")]
+        [DataRow(typeof(HigherLowerClientInfo), "vergleich.js", "artInfo")]
+        [DataRow(typeof(ColorSequenceClientInfo), "farbfolge.js", "artInfo")]
         [DataRow(typeof(MinigamePlayerOption), "kartoffel.js", "spieler")]
         [DataRow(typeof(MinigamePlayerOption), "spielerwahl.js", "spieler")]
         [DataRow(typeof(MinigamePlayerOption), "raeuber.js", "spieler")]
@@ -99,6 +106,11 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
         [DataRow(typeof(ProxyChoicePayload), "stellvertreter.js")]
         [DataRow(typeof(DuelPayload), "stellvertreter.js")]
         [DataRow(typeof(RelayPayload), "staffel.js")]
+        [DataRow(typeof(DrawingPayload), "maler.js")]
+        [DataRow(typeof(ImpostorPayload), "hochstapler.js")]
+        [DataRow(typeof(WhoAmongUsPayload), "wervonuns.js")]
+        [DataRow(typeof(HigherLowerPayload), "vergleich.js")]
+        [DataRow(typeof(ColorSequencePayload), "farbfolge.js")]
         public void ThePhoneSendsTheFieldsTheServerReads(Type typ, string datei)
         {
             var skript = ReadScript("minispiele", datei);

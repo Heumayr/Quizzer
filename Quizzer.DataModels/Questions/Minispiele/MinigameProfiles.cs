@@ -77,7 +77,8 @@ namespace Quizzer.DataModels.Questions.Minispiele
         /// </summary>
         public static IReadOnlyList<MinigameProfile> All => alle ??=
             [Majority, Reaction, TapSprint, Stopwatch, Duel, RobberAndGuard, ShareOrTake, Crash, WheelOfFortune, MentalArithmetic, Memory,
-             LightningRound, WordScramble, ExplainIt, Bluff, HotPotato, TugOfWar, ProxyDuel, Relay];
+             LightningRound, WordScramble, ExplainIt, Bluff, HotPotato, TugOfWar, ProxyDuel, Relay,
+             Drawing, Impostor, WhoAmongUs, HigherLower, ColorSequence];
 
         private static IReadOnlyList<MinigameProfile>? alle;
 

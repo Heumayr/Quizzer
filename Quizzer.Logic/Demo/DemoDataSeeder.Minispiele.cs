@@ -8,7 +8,7 @@ namespace Quizzer.Logic.Demo
     /// <summary>
     /// Die Minispiele der Typenschau (M35 B2) - eigene Teildatei, weil die Typenschau sonst ueber die
     /// Groessen-Obergrenze wuechse. Mehrheit und Reaktion im Raster; Minderheit (B3), Tippsprint und
-    /// Stoppuhr (C1), Duell, Raeuber und Teilen (C2), Zocker und Gluecksrad (C4), Kopfrechnen, Memory, Blitzrunde und Buchstabensalat (C5), Erklärbär, Bluff und Heiße Kartoffel (C6), Tauziehen (M37 T9), Stellvertreter-Duell (T10), Staffel (T11) im Vorrat - das Raster hat zwei Zeilen.
+    /// Stoppuhr (C1), Duell, Raeuber und Teilen (C2), Zocker und Gluecksrad (C4), Kopfrechnen, Memory, Blitzrunde und Buchstabensalat (C5), Erklärbär, Bluff und Heiße Kartoffel (C6), Tauziehen (M37 T9), Stellvertreter-Duell (T10), Staffel (T11) im Vorrat, ebenso die Partyspiele (M53) - das Raster hat zwei Zeilen.
     /// </summary>
     public static partial class DemoDataSeeder
     {
@@ -137,6 +137,9 @@ namespace Quizzer.Logic.Demo
                     ("Uranus", false),
                     ("Neptun", false),
                 ]);
+
+            foreach (var frage in TypenschauPartyspiele(kat))
+                yield return frage;
         }
 
         /// <summary>Arten mit Inhalt (Blitzrunde, Buchstabensalat, M35 C5; Erklärbär, C6): je Zeile ein Schritt, bei der Blitzrunde heisst der Haken „wahr".</summary>

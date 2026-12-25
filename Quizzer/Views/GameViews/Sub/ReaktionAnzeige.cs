@@ -34,6 +34,7 @@ namespace Quizzer.Views.GameViews.Sub
             Aufloesung = aufloesung ?? [];
             ZeigeRekord(null);
             ZeigeSeil(null);
+            ZeigeZeichnung(null);
 
             OnPropertyChanged(nameof(Kopfzeile));
             OnPropertyChanged(nameof(Zeilen));
@@ -61,6 +62,19 @@ namespace Quizzer.Views.GameViews.Sub
 
             OnPropertyChanged(nameof(Seil));
             OnPropertyChanged(nameof(SeilVisibility));
+        }
+
+        /// <summary>Das Bild des Montagsmalers (M53); <c>null</c>: keins. Jede neue Tafel nimmt es weg.</summary>
+        public MalerBlatt? Zeichnung { get; private set; }
+
+        public Visibility ZeichnungVisibility => Zeichnung != null ? Visibility.Visible : Visibility.Collapsed;
+
+        internal void ZeigeZeichnung(MalerBlatt? blatt)
+        {
+            Zeichnung = blatt;
+
+            OnPropertyChanged(nameof(Zeichnung));
+            OnPropertyChanged(nameof(ZeichnungVisibility));
         }
     }
 }
