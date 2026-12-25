@@ -1,4 +1,5 @@
 using Quizzer.Base;
+using Quizzer.DataModels.Questions.Spielaufbau;
 using System.Windows.Input;
 
 namespace Quizzer.Views
@@ -59,6 +60,24 @@ namespace Quizzer.Views
                 Game.SuggestedPhases = gewollt;
                 OnPropertyChanged();
             }
+        }
+
+        /// <summary>
+        /// Fragt vor dem Verkleinern, wenn dabei Fragen vom Spielfeld fallen - der Rasterabgleich löscht ihre Zellen sofort,
+        /// nicht erst beim Speichern. Gespielte Zellen lehnt er selbst ab.
+        /// </summary>
+        private bool VerkleinernBestaetigt()
+        {
+            var weg = Game?.GameGridCoordinates.Where(z => z.X >= Game.Width || z.Y >= Game.Height).ToList() ?? [];
+            var fragen = weg.Count(z => z.HatFrage);
+
+            if (fragen == 0 || weg.Any(Zellentausch.IsLocked))
+                return true;
+
+            return UserPrompt.Confirm(
+                (fragen == 1 ? "Auf den wegfallenden Zellen liegt eine Frage." : $"Auf den wegfallenden Zellen liegen {fragen} Fragen.")
+                + " Sie verschwinden vom Spielfeld und bleiben in der Fragenliste.\n\nTrotzdem verkleinern?",
+                "Spielfeld verkleinern");
         }
 
         private AsyncRelayCommand? refreshGridCommand;

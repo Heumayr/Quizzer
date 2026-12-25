@@ -35,7 +35,7 @@ namespace Quizzer.Views.QuestionTypes
                 if (value == null || Question == null || !IstNeu || value.Typ == Question.Typ)
                     return;
 
-                WechsleTyp(value.Typ);
+                Aenderung.KeepClean(() => WechsleTyp(value.Typ));
             }
         }
 
@@ -240,6 +240,11 @@ namespace Quizzer.Views.QuestionTypes
 
             Ki.MeldeNaechste(ausKi: entwurf != null);
             Revalidate();
+
+            // Ein KI-Entwurf bleibt „ungespeichert", eine leere naechste Frage hat noch nichts zu verlieren.
+            if (entwurf == null)
+                Aenderung.MarkSaved();
+
             NaechsteGeladen?.Invoke(this, EventArgs.Empty);
         }, _ => CanSave && !EineFrage);
     }

@@ -104,6 +104,7 @@ namespace Quizzer.Views.QuestionTypes
             if (questionBase.Id == Guid.Empty)
             {
                 Question = questionBase;
+                Aenderung.MarkSaved();
                 return;
             }
 
@@ -114,6 +115,7 @@ namespace Quizzer.Views.QuestionTypes
                 throw new Exception("Model could not be loaded");
 
             Question = q;
+            Aenderung.MarkSaved();
         }
 
         private AsyncRelayCommand? saveCommand;
@@ -125,6 +127,11 @@ namespace Quizzer.Views.QuestionTypes
             if (Question == null) return;
 
             await VMSaveAsync();
+
+            // Abgewiesen: neu geladen wuerfe weg, was gerade in der Maske steht.
+            if (!CanSave)
+                return;
+
             await LoadModel(Question);
             Revalidate();
         }
@@ -173,7 +180,9 @@ namespace Quizzer.Views.QuestionTypes
         private async Task SaveAndCloseAsync(object? param)
         {
             await SaveAsync(param);
-            Window?.Close();
+
+            if (CanSave)
+                Window?.Close();
         }
 
         private ObservableCollection<Category> categories = new();

@@ -122,8 +122,7 @@ namespace Quizzer.Views
                 });
             }
 
-            foreach (var zelle in GameGridVMs.CellVMs)
-                zelle.RefreshFromModel();
+            await RefreshCellsAsync();
         }
     }
 }

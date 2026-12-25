@@ -1,0 +1,50 @@
+<UserControl x:Class="Quizzer.Views.Spielaufbau.UcPruefliste"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pruefung="clr-namespace:Quizzer.DataModels.Questions.Spielaufbau;assembly=Quizzer.DataModels">
+    <Expander Header="{Binding Zusammenfassung}" IsExpanded="True" Padding="4"
+              ToolTip="Was vor dem Abend noch fehlt. Beim Spielstart wird dasselbe noch einmal geprüft, dann mit den Mitspielern.">
+        <ScrollViewer MaxHeight="170" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl ItemsSource="{Binding Befunde}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <!-- Ohne Rahmen, damit die Liste eine Liste bleibt; per Tastatur trotzdem erreichbar. -->
+                        <Button Command="{Binding DataContext.OpenCellCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                CommandParameter="{Binding}" ToolTip="{Binding Text}"
+                                Background="Transparent" BorderThickness="0" Padding="4,2" Margin="0" FontWeight="Normal" HorizontalContentAlignment="Stretch">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                    <Style.Triggers>
+                                        <!-- Betrifft das ganze Spielfeld: nichts zu oeffnen, also reiner Text. -->
+                                        <DataTrigger Binding="{Binding Zelle}" Value="{x:Null}">
+                                            <Setter Property="IsHitTestVisible" Value="False" />
+                                            <Setter Property="Focusable" Value="False" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Left" Text="{Binding Stufe}" MinWidth="64" FontWeight="SemiBold">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                            <Setter Property="Foreground" Value="{StaticResource ForegroundBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Stufe}" Value="{x:Static pruefung:Befundstufe.Fehler}">
+                                                    <Setter Property="Foreground" Value="#FF8A80" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Stufe}" Value="{x:Static pruefung:Befundstufe.Warnung}">
+                                                    <Setter Property="Foreground" Value="Orange" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                            </DockPanel>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Expander>
+</UserControl>
