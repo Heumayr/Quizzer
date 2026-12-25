@@ -11,11 +11,15 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
     /// <param name="TeamVon">Das Team eines Spielers aus der Aufstellung des Hubs (M37 T4); <c>null</c> ohne Teamspiel oder Team.</param>
     /// <param name="Teamspiel">Ob die Aufstellung des Hubs ein Teamspiel ist (M37 T8) - das Glücksrad dreht dann ohne Robin Hood.</param>
     /// <param name="Team">Der Eintrag der Aufstellung zu einem Spieler - Name, Farbe und Symbol seines Teams (M37 T9, Tauziehen).</param>
+    /// <param name="Countdown">Ob die Telefone im laufenden Durchgang noch herunterzaehlen (M48).</param>
     public sealed record MinigameRulesContext(
         Func<int, int, int> Zufall, Func<Guid, string?> NameVon, Func<IReadOnlyList<Player>> Mitspieler,
         Func<TimeSpan>? Uhr = null, Func<Guid, Guid?>? TeamVon = null, Func<bool>? Teamspiel = null,
-        Func<Guid, TeamRosterEntry?>? Team = null)
+        Func<Guid, TeamRosterEntry?>? Team = null, Func<bool>? Countdown = null)
     {
+        /// <summary>Ob die Telefone noch herunterzaehlen - bis dahin gehoert kein Inhalt der Runde in ihren Zustand (M48).</summary>
+        public bool ImCountdown => Countdown?.Invoke() == true;
+
         /// <summary>Ob gerade ein Teamspiel läuft - ohne Angabe nie.</summary>
         public bool IstTeamspiel => Teamspiel?.Invoke() == true;
 

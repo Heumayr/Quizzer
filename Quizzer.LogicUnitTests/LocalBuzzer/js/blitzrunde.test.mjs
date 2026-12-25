@@ -39,6 +39,20 @@ pruefe(wurzel.querySelector("blitzrunde-tasten").hidden === true, "Vor dem Start
 pruefe(wahr().textContent.includes("Wahr") && falsch().textContent.includes("Falsch"), "Die Knoepfe sagen es nicht in Worten.");
 pruefe(wahr().getAttribute("aria-label") && falsch().getAttribute("aria-label"), "Die Knoepfe haben keine Beschriftung fuer Vorleser.");
 
+// --- Das eigene "Los!" kommt vor dem Inhalt des Servers (F-M48-01): nichts zu urteilen, dann die Aussage ---
+modul.starte(aussage(0, null, 0), senden);
+pruefe(text("blitzrunde-aussage") === "…", "Ohne Aussage steht etwas anderes da: " + text("blitzrunde-aussage"));
+wahr().click();
+await ruhe();
+pruefe(gesendet.length === 0, "Ohne Aussage ging ein Urteil hinaus.");
+modul.aktualisiere(aussage(1, "Wale sind Säugetiere.", 0, 29900));
+pruefe(text("blitzrunde-aussage") === "Wale sind Säugetiere.", "Die nachgereichte erste Aussage steht nicht da.");
+wahr().click();
+await ruhe();
+pruefe(gesendet.length === 1 && gesendet[0].statementNumber === 1, "Die nachgereichte Aussage laesst sich nicht beurteilen.");
+gesendet = [];
+modul.leeren();
+
 // --- Start: die Aussage des Servers, genau ein Urteil ---
 modul.starte(aussage(1, "Der Mond ist ein Planet.", 0), senden);
 pruefe(text("blitzrunde-aussage") === "Der Mond ist ein Planet.", "Die Aussage steht nicht da: " + text("blitzrunde-aussage"));

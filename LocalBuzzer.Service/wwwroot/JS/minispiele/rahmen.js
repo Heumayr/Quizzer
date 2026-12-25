@@ -126,6 +126,8 @@ export class MinigameLayout {
         const artInfo = serverInfo.kindInfo ?? {};
 
         // R2-1: der Countdown uebergibt den neuesten Stand der Art, nicht den von seinem Beginn - fuer alle Module.
+        // Aufgabe, Aussage oder Begriff schickt der Server erst zum Start (F-M48-01): kommt er nach dem eigenen "Los!",
+        // bekommt ihn das Modul ueber aktualisiere und zeigt bis dahin "…".
         this.artInfo = artInfo;
 
         this.titel.textContent = serverInfo.title || "Minispiel";

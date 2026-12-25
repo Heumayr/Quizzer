@@ -141,6 +141,8 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer.Base
             uhr.Vor(TimeSpan.FromSeconds(1));
 
             Assert.IsFalse(Gib(anna, new { termNumber = 1, guess = "Käse" }).Accepted, "Im Vorlauf wurde eine Loesung angenommen.");
+            Assert.AreEqual(0, Art(anna).TermNumber, "Im Vorlauf steht schon ein Begriff im Zustand.");
+            uhr.Vor(Vorlauf - TimeSpan.FromSeconds(1));
             Assert.AreEqual(1, Art(anna).TermNumber);
         }
 
@@ -341,10 +343,11 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer.Base
             var zweite = Neu(ZufallFuer(b, wirrwarr));
             Starte(erste, a);
             Starte(zweite, b);
-            Assert.AreEqual("EMPAL", Art(erste, anna).Scramble, "Das erzwungene Wirrwarr greift nicht - die Probe misst sonst etwas anderes.");
 
             Gleich("im Vorlauf");
             uhr.Vor(Vorlauf);
+            Assert.AreEqual("EMPAL", Art(erste, anna).Scramble, "Das erzwungene Wirrwarr greift nicht - die Probe misst sonst etwas anderes.");
+            Gleich("zu Beginn");
 
             foreach (var (p, eingabe) in new[] { (anna, "Ampel"), (bert, "Lempa"), (anna, "Mapel") })
             {

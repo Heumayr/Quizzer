@@ -25,7 +25,7 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
 
         public int TotalTerms { get; set; }
 
-        /// <summary>Der offene Begriff, ab 1; 0 ausserhalb der Runde und wenn alle geloest sind.</summary>
+        /// <summary>Der offene Begriff, ab 1; 0 ausserhalb der Runde, im Countdown und wenn alle geloest sind.</summary>
         public int TermNumber { get; set; }
 
         /// <summary>„SÄKE" - die Buchstaben des offenen Begriffs, gemischt; fuer alle dasselbe.</summary>
@@ -55,7 +55,7 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
     /// kommt der naechste Begriff fuer alle (<see cref="MinigameSeenByAll"/>). Sind alle geloest, schliesst die Runde,
     /// sonst die Fristwache.
     /// </summary>
-    public sealed class WordScrambleRules : IMinigameDeadlineRules
+    public sealed class WordScrambleRules : IMinigameHiddenStartRules
     {
         private readonly MinigameRulesContext kontext;
         private readonly TimeSpan vorlauf;
@@ -174,7 +174,7 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
 
             if (phase == MinigamePhase.Running && laeuft)
             {
-                if (!AlleGeloest)
+                if (!AlleGeloest && !kontext.ImCountdown)
                 {
                     info.TermNumber = offen + 1;
                     info.Scramble = wirrwarr[offen];

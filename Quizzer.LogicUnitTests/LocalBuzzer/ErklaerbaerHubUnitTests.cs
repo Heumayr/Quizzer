@@ -96,6 +96,31 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
 
         private static ClientLayoutStateDto? Letzter(Telefon t) { lock (t.Zustaende) return t.Zustaende.LastOrDefault(); }
 
+        /// <summary>Der Begriff im letzten Zustand - nur der Erklaerer hat einen.</summary>
+        private static string? Erklaert(Telefon t) => Letzter(t) is { } dto ? Art(dto).GetProperty("term").GetString() : null;
+
+        /// <summary>Der Countdown ist um; <paramref name="telefon"/> bekommt <paramref name="begriff"/>, ohne etwas zu senden.</summary>
+        private async Task StarteDieUhrAsync(Telefon telefon, string begriff)
+        {
+            uhr.Vor(Vorlauf - TimeSpan.FromMilliseconds(1));
+            await Task.Delay(150);
+            Assert.IsNull(Erklaert(telefon), "Der Begriff kam schon im Countdown an.");
+
+            uhr.Vor(TimeSpan.FromMilliseconds(1));
+            Assert.IsTrue(await WarteAsync(() => Erklaert(telefon) == begriff), $"Nach dem Countdown kommt „{begriff}“ nicht an.");
+        }
+
+        private async Task<BuzzerController> StarteAsync(params string[] begriffe)
+        {
+            var ctrl = server.BuzzerController!;
+            ctrl.StateManager.MinigameState.Configure(new MinigameSetup(
+                MinigameKind.ExplainIt, "Erklärbär", "Regel", 1, DurationSeconds: 60, TriggerPlayerId: anna.Id,
+                Content: [.. begriffe.Select(b => new MinispielZeile(b, false))]));
+            await ctrl.ResetRoundAsync(1, BuzzerControlsLayout.Minigame);
+            Assert.IsTrue(await ctrl.StartMinigameRoundAsync());
+            return ctrl;
+        }
+
         private static List<ClientLayoutStateDto> Alle(Telefon t) { lock (t.Zustaende) return t.Zustaende.ToList(); }
 
         private static string Text(ClientLayoutStateDto dto)
@@ -107,18 +132,11 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
             var a = await VerbindeAsync(anna);
             var b = await VerbindeAsync(bert);
             var c = await VerbindeAsync(carl);
-
-            var ctrl = server.BuzzerController!;
-            ctrl.StateManager.MinigameState.Configure(new MinigameSetup(
-                MinigameKind.ExplainIt, "Erklärbär", "Regel", 1, DurationSeconds: 60, TriggerPlayerId: anna.Id,
-                Content: [new MinispielZeile(Begriff, false)]));
-            await ctrl.ResetRoundAsync(1, BuzzerControlsLayout.Minigame);
-            Assert.IsTrue(await ctrl.StartMinigameRoundAsync());
+            await StarteAsync(Begriff);
 
             Assert.IsTrue(await WarteAsync(() => new[] { a, b, c }.All(t => Phase(Letzter(t)) == (int)MinigamePhase.Running)), "Die Telefone sehen die Runde nicht.");
-            Assert.AreEqual(Begriff, Art(Letzter(a)!).GetProperty("term").GetString(), "Die Erklaererin bekommt den Begriff nicht.");
-
-            uhr.Vor(Vorlauf + TimeSpan.FromSeconds(1));
+            await StarteDieUhrAsync(a, Begriff);
+            uhr.Vor(TimeSpan.FromSeconds(1));
             await RateAsync(a, Begriff);
             await RateAsync(c, "Turm");
             Assert.IsTrue(await WarteAsync(() => Letzter(c) is { } z && Art(z).GetProperty("lastWrong").GetBoolean()), "Carl erfaehrt seinen Fehlversuch nicht.");
@@ -135,6 +153,25 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
             foreach (var dto in Alle(b).Concat(Alle(c)).Where(d => Phase(d) != (int)MinigamePhase.Finished))
                 Assert.IsFalse(Text(dto).Contains(Begriff, StringComparison.OrdinalIgnoreCase), "Der Begriff steht vor dem Ende im Zustand eines Ratenden.");
             Assert.IsTrue(Text(Letzter(c)!).Contains(Begriff), "Nach dem Ende steht die Aufloesung nicht da.");
+        }
+
+        /// <summary>Ein neuer Erklaerer mitten in der Runde: die Telefone zaehlen noch einmal herunter, und die Fristwache schickt auch dann.</summary>
+        [TestMethod]
+        public async Task ANewExplainerGetsHisTermOnlyAfterTheSecondCountdown()
+        {
+            var a = await VerbindeAsync(anna);
+            var b = await VerbindeAsync(bert);
+            var ctrl = await StarteAsync(Begriff, "Regenbogen");
+            var begonnen = 0;
+            ctrl.EventBus.MinigameBegun += () => Interlocked.Increment(ref begonnen);
+            await StarteDieUhrAsync(a, Begriff);
+
+            Assert.IsTrue(await ctrl.SetMinigamePairAsync(bert.Id, null));
+            Assert.IsTrue(await WarteAsync(() => Letzter(b) is { } z && Art(z).GetProperty("isExplainer").GetBoolean()), "Bert erfaehrt nicht, dass er erklaert.");
+            await StarteDieUhrAsync(b, "Regenbogen");
+
+            Assert.IsNull(Erklaert(a), "Anna bekommt den neuen Begriff.");
+            Assert.AreEqual(2, begonnen, "Der Beamer erfaehrt nicht genau einmal je Countdown, dass es losgeht.");
         }
     }
 }

@@ -110,6 +110,8 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
 
         private static ClientLayoutStateDto? Letzter(Telefon t) { lock (t.Zustaende) return t.Zustaende.LastOrDefault(); }
 
+        private static string? Aussage(Telefon t) => Letzter(t) is { } dto ? Art(dto).GetProperty("statementText").GetString() : null;
+
         private static List<ClientLayoutStateDto> Alle(Telefon t) { lock (t.Zustaende) return t.Zustaende.ToList(); }
 
         private int Abgaben() { lock (abgaben) return abgaben.Count; }
@@ -129,10 +131,12 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
 
             Assert.IsTrue(await WarteAsync(() => new[] { a, b, c }.All(t => Phase(Letzter(t)) == (int)MinigamePhase.Running && Halter(Letzter(t)) == "Anna")),
                 "Nicht jedes Telefon sieht, dass Anna haelt.");
-            var aussage = Art(Letzter(a)!).GetProperty("statementText").GetString();
+            Assert.IsNull(Aussage(a), "Die erste Aussage kam schon im Countdown an.");
             var durchgang = Info(Letzter(c)!).GetProperty("durchgang").GetInt32();
 
             uhr.Vor(Vorlauf + TimeSpan.FromSeconds(1));
+            Assert.IsTrue(await WarteAsync(() => Aussage(a) != null), "Nach dem Countdown kommt die erste Aussage nicht an.");
+            var aussage = Aussage(a);
 
             // Bert schickt fuer Anna - das erreicht den Spielleiter nicht.
             await SendeAsync(b, new { statementNumber = 1, answer = true });

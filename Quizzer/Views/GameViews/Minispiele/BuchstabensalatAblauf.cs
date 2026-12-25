@@ -34,11 +34,13 @@ namespace Quizzer.Views.GameViews.Minispiele
             var stand = Stand;
             var kopf = stand is { TermNumber: > 0 }
                 ? $"Buchstabensalat – Begriff {stand.TermNumber} von {stand.TotalTerms}: {stand.Scramble}"
-                : "Buchstabensalat läuft";
+                : Zustand?.WithholdsStart == true ? "Buchstabensalat – gleich geht es los" : "Buchstabensalat läuft";
 
             Anzeige.Zeige(zuletzt.Length > 0 ? $"{kopf} · {zuletzt}" : kopf,
                 BuchstabensalatTafel.Rennen(geloest, stand?.TotalTerms ?? 0, Spieler()));
         }
+
+        public override void Beginnt() => ZeigeLaeuft();
 
         /// <summary>Ein Begriff ist geloest: Rennen und Kopfzeile ziehen mit, ein Ton fuer den Saal; daneben bewegt nichts.</summary>
         public override void Abgabe(MinigameSubmission abgabe)

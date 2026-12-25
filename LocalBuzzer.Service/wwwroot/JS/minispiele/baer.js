@@ -90,7 +90,6 @@ export class ErklaerbaerModul {
 
         // Der Erklaerer sieht den Begriff und raet nicht; alle anderen sehen ihn nie.
         this.zeile.hidden = this.erklaerer;
-        this.begriff.textContent = this.erklaerer ? (artInfo?.term ?? "") : "";
         this.hinweis.textContent = this.erklaerer
             ? "Erkläre diesen Begriff – ohne ihn zu sagen!"
             : `${this.name || "Jemand"} erklärt – tippe den Begriff und dann ✓.`;
@@ -109,6 +108,7 @@ export class ErklaerbaerModul {
     uebernimm(artInfo) {
         this.warte(false);
         this.ende = this.now() + (artInfo?.remainingMs ?? (artInfo?.durationSeconds ?? 0) * 1000);
+        this.begriff.textContent = this.erklaerer ? (artInfo?.term ?? "…") : "";
         this.zeigeStand();
     }
 

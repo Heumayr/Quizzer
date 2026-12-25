@@ -44,6 +44,26 @@ pruefe(feld().getAttribute("aria-label") === "Deine Lösung", "Das Feld hat kein
 pruefe(feld().getAttribute("autocomplete") === "off" && feld().getAttribute("spellcheck") === "false",
     "Die Telefontastatur darf das Wort nicht vorschlagen oder korrigieren.");
 
+// --- Das eigene "Los!" kommt vor dem Inhalt des Servers (F-M48-01): nichts zu senden, dann das Wirrwarr; Getipptes bleibt ---
+modul.starte(stand(0, null), senden);
+pruefe(text("buchstabensalat-wirrwarr") === "…", "Ohne Begriff steht etwas anderes da: " + text("buchstabensalat-wirrwarr"));
+tippe("Hu");
+knopf().click();
+await ruhe();
+pruefe(gesendet.length === 0, "Ohne Begriff ging eine Eingabe hinaus.");
+modul.aktualisiere(stand(1, "DNUH"));
+pruefe(text("buchstabensalat-wirrwarr") === "DNUH", "Das nachgereichte erste Wirrwarr steht nicht da.");
+pruefe(feld().value === "Hu", "Der nachgereichte erste Begriff leert das Feld.");
+knopf().click();
+await ruhe();
+pruefe(gesendet.length === 1 && gesendet[0].termNumber === 1, "Der nachgereichte Begriff laesst sich nicht loesen.");
+gesendet = [];
+
+// --- Wiederholt der Spielleiter mitten in der Runde, beginnt sie mit leerem Feld ---
+modul.starte(stand(0, null), senden);
+pruefe(feld().value === "", "Nach dem Wiederholen steht die alte Eingabe noch da.");
+modul.leeren();
+
 // --- Start: das Wirrwarr des Servers, eine Abgabe je Versuch ---
 modul.starte(stand(1, "SÄKE"), senden);
 pruefe(text("buchstabensalat-wirrwarr") === "SÄKE", "Das Wirrwarr steht nicht da: " + text("buchstabensalat-wirrwarr"));

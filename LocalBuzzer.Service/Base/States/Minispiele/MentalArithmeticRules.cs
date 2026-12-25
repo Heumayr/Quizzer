@@ -84,8 +84,6 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
 
         public bool IsDue => laeuft && Laufzeit >= dauer;
 
-        public bool HasBegun => laeuft && Laufzeit >= TimeSpan.Zero;
-
         public void StartRound(int round)
         {
             startwert = kontext.Zufall(0, int.MaxValue);
@@ -159,7 +157,7 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
 
             if (phase == MinigamePhase.Running && laeuft)
             {
-                if (HasBegun)
+                if (!kontext.ImCountdown)
                 {
                     info.TaskNumber = rechner?.Aufgabe ?? 1;
                     info.TaskText = KopfrechnenAufgaben.Aufgabe(startwert, info.TaskNumber, stufe).Text;

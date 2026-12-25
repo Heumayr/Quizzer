@@ -106,6 +106,8 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
 
         private static ClientLayoutStateDto? Letzter(Telefon t) { lock (t.Zustaende) return t.Zustaende.LastOrDefault(); }
 
+        private static string? Aussage(Telefon t) => Letzter(t) is { } dto ? Art(dto).GetProperty("statementText").GetString() : null;
+
         private static List<ClientLayoutStateDto> Alle(Telefon t) { lock (t.Zustaende) return t.Zustaende.ToList(); }
 
         private int Abgaben() { lock (abgaben) return abgaben.Count; }
@@ -129,10 +131,12 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
             await StarteAsync();
 
             Assert.IsTrue(await WarteAsync(() => new[] { a, b }.All(t => Phase(Letzter(t)) == (int)MinigamePhase.Running)), "Die Telefone sehen die Runde nicht.");
-            var bertVorher = Alle(b).Count;
-            var annasErste = Art(Letzter(a)!).GetProperty("statementText").GetString();
+            Assert.IsTrue(new[] { a, b }.All(t => Aussage(t) == null), "Die erste Aussage kam schon im Countdown an.");
 
             uhr.Vor(Vorlauf + TimeSpan.FromSeconds(1));
+            Assert.IsTrue(await WarteAsync(() => new[] { a, b }.All(t => Aussage(t) != null)), "Nach dem Countdown kommt die erste Aussage nicht an.");
+            var bertVorher = Alle(b).Count;
+            var annasErste = Aussage(a);
             await UrteileAsync(a, 1, true);
             await UrteileAsync(b, 1, false, alsWer: anna.Id);
             await UrteileAsync(a, 1, false);

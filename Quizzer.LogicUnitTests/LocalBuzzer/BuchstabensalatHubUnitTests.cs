@@ -120,8 +120,10 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
             var b = await VerbindeAsync(bert);
             await StarteAsync();
             Assert.IsTrue(await WarteAsync(() => new[] { a, b }.All(t => Phase(Letzter(t)) == (int)MinigamePhase.Running)), "Die Telefone sehen die Runde nicht.");
+            Assert.IsTrue(new[] { a, b }.All(t => Begriff(Letzter(t)) == 0), "Das erste Wirrwarr kam schon im Countdown an.");
 
             uhr.Vor(Vorlauf + TimeSpan.FromSeconds(1));
+            Assert.IsTrue(await WarteAsync(() => new[] { a, b }.All(t => Begriff(Letzter(t)) == 1)), "Nach dem Countdown kommt das erste Wirrwarr nicht an.");
 
             // Ein Fehlversuch: nur Anna bekommt Antwort.
             var bertVorher = Alle(b).Count;

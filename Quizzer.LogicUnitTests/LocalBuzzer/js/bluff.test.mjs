@@ -50,6 +50,21 @@ pruefe(JSON.stringify(gesendet[0]) === JSON.stringify({ bluff: "Paris" }), "Die 
 modul.zeigeErgebnis(stand({ ownBluff: "Paris" }));
 pruefe(text("bluff-hinweis").includes("Dein Bluff: „Paris“"), "Der eigene Bluff steht nach der Abgabe nicht da: " + text("bluff-hinweis"));
 
+// --- Das eigene "Los!" kommt vor dem Inhalt des Servers (F-M48-01): Phase 2 bekommt ihre Antworten nachgereicht, genau einmal ---
+const wahl = [{ number: 2, text: "Rom" }, { number: 1, text: "Oslo" }];
+gesendet = [];
+modul.starte(stand({ stage: 2 }), senden);
+pruefe(tasten().length === 0, "Ohne Antworten stehen Tasten da.");
+modul.aktualisiere(stand({ stage: 2, options: wahl }));
+pruefe(tasten().length === 2 && tasten()[1].textContent === "Oslo", "Die nachgereichten Antworten stehen nicht da.");
+const taste = tasten()[1];
+modul.aktualisiere(stand({ stage: 2, options: wahl }));
+pruefe(tasten()[1] === taste, "Ein neuer Stand tauscht die Tasten unter dem Finger aus.");
+taste.click();
+await ruhe();
+pruefe(gesendet.length === 1 && gesendet[0].choice === 1, "Eine nachgereichte Antwort laesst sich nicht waehlen.");
+modul.leeren();
+
 // --- Phase 2: je Antwort eine Taste, gesendet wird die Nummer des Servers ---
 gesendet = [];
 modul.starte(stand({ stage: 2, options: [{ number: 3, text: "Rom" }, { number: 1, text: "Wien" }] }), senden);
