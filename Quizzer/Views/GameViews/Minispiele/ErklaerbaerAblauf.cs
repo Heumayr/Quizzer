@@ -8,9 +8,10 @@ namespace Quizzer.Views.GameViews.Minispiele
     /// Erklaerbaer im Fragefenster (M35 C6): waehrend der Runde steht am Beamer nur, wer erklaert - den Begriff sieht
     /// allein der Spielleiter (<see cref="Begriff"/>). Nach jeder Runde der Begriff und wer ihn erraten hat; die
     /// Summe ueber alle Runden geht als Vorschlag mit Grund auf die Karten (E1). „Verraten" wertet der Spielleiter
-    /// hier: laeuft die Runde, endet sie; ist sie zu, zaehlt sie nachtraeglich nicht.
+    /// hier: laeuft die Runde, endet sie; ist sie zu, zaehlt sie nachtraeglich nicht. Der Montagsmaler (M53) spielt denselben
+    /// Ablauf mit eigenen Worten und einem Bild.
     /// </summary>
-    internal sealed class ErklaerbaerAblauf : MinispielAblauf
+    internal class ErklaerbaerAblauf : MinispielAblauf
     {
         /// <summary>Die gespielten Runden mit ihrem Begriff - eine wiederholte ueberschreibt ihre alte.</summary>
         private readonly SortedDictionary<int, (ErklaerbaerRunde Runde, string Begriff)> runden = new();
@@ -21,29 +22,37 @@ namespace Quizzer.Views.GameViews.Minispiele
         private ErklaerbaerErgebnis? ergebnis;
 
         public ErklaerbaerAblauf(MinispielSteuerung steuerung)
-            : base(steuerung, MinigameKind.ExplainIt)
+            : this(steuerung, MinigameKind.ExplainIt, BegriffsspielWorte.Erklaerbaer)
         {
         }
 
-        private ExplainItRules? Regeln => Zustand?.Rules as ExplainItRules;
+        protected ErklaerbaerAblauf(MinispielSteuerung steuerung, MinigameKind art, BegriffsspielWorte worte)
+            : base(steuerung, art) => Worte = worte;
+
+        protected BegriffsspielWorte Worte { get; }
+
+        private IMinigamePairRules? Regeln => Zustand?.Rules as IMinigamePairRules;
 
         /// <summary>Fuer den Spielleiter allein: der Begriff der laufenden oder letzten Runde.</summary>
-        public string? Begriff => Regeln?.CurrentTerm;
+        public virtual string? Begriff => (Zustand?.Rules as ExplainItRules)?.CurrentTerm;
+
+        /// <summary>„Montagsmaler – Runde 1 von 3: Anna malt, alle anderen raten am Telefon!“</summary>
+        protected string KopfLaeuft
+            => $"{Worte.Titel} – Runde {Zustand?.Round ?? 0} von {Zustand?.Setup.TotalRounds ?? 0}: "
+               + $"{(Regeln?.ChooserId is { } id ? Name(id) : "?")} {Worte.Aufruf}";
 
         public override void ZeigeLaeuft()
         {
-            var erklaerer = Regeln?.ChooserId is { } id ? Name(id) : "?";
-            Anzeige.Zeige($"Erklärbär – Runde {Zustand?.Round ?? 0} von {Zustand?.Setup.TotalRounds ?? 0}: {erklaerer} erklärt, "
-                          + "alle anderen raten am Telefon!", ergebnis != null ? ErklaerbaerTafel.Stand(ergebnis, Spieler(), false) : null);
+            Anzeige.Zeige(KopfLaeuft, ergebnis != null ? ErklaerbaerTafel.Stand(ergebnis, Spieler(), false) : null);
             Steuerung.Erklaerbaer.Geaendert();
         }
 
         public override void RundeZu(MinigameRoundClosed runde)
         {
-            if (!runde.Aborted && Regeln is { ChooserId: { } erklaerer } regeln)
+            if (!runde.Aborted && Regeln is { ChooserId: { } erklaerer })
             {
                 var rater = runde.Submissions.Where(a => a.Value is ErklaerbaerVersuch { Richtig: true }).Select(a => (Guid?)a.Key).FirstOrDefault();
-                runden[runde.Round] = (new ErklaerbaerRunde(erklaerer, rater), regeln.CurrentTerm ?? "?");
+                runden[runde.Round] = (new ErklaerbaerRunde(erklaerer, rater), Begriff ?? "?");
                 Werte();
             }
 
@@ -97,12 +106,12 @@ namespace Quizzer.Views.GameViews.Minispiele
         private void Werte()
         {
             var liste = runden.Select(r => r.Value.Runde with { Verraten = verraten.Contains(r.Key) }).ToList();
-            ergebnis = ErklaerbaerEvaluator.Werte(liste, Zustand?.Setup.TotalRounds ?? 1, Feldpunkte, Konten());
+            ergebnis = ErklaerbaerEvaluator.Werte(liste, Zustand?.Setup.TotalRounds ?? 1, Feldpunkte, Konten(), Worte);
             var wertung = ergebnis;
             Karten?.WerteVorschlaege(wertung.Vorschlaege, id => ErklaerbaerEvaluator.Karte(wertung, id));
         }
 
-        private void Zeige(bool abgebrochen, int? runde, bool ende)
+        protected virtual void Zeige(bool abgebrochen, int? runde, bool ende)
         {
             Steuerung.Erklaerbaer.Geaendert();
 
@@ -114,8 +123,8 @@ namespace Quizzer.Views.GameViews.Minispiele
 
             var kopf = abgebrochen ? "Minispiel abgebrochen – der Stand"
                 : runde is { } r && runden.TryGetValue(r, out var gespielt)
-                    ? $"Runde {r}: " + ErklaerbaerEvaluator.Ausgang(gespielt.Runde with { Verraten = verraten.Contains(r) }, gespielt.Begriff, Name)
-                    : "Erklärbär";
+                    ? $"Runde {r}: " + ErklaerbaerEvaluator.Ausgang(gespielt.Runde with { Verraten = verraten.Contains(r) }, gespielt.Begriff, Name, Worte)
+                    : Worte.Titel;
 
             Anzeige.Zeige(kopf, ErklaerbaerTafel.Stand(ergebnis, Spieler(), ende || abgebrochen));
         }

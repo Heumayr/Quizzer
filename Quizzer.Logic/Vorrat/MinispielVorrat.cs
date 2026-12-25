@@ -110,6 +110,8 @@ namespace Quizzer.Logic.Vorrat
             [MinigameKind.WheelOfFortune] = "Das Glücksrad! Wer das Feld aufgedeckt hat, dreht.",
             [MinigameKind.MentalArithmetic] = "Wer rechnet am schnellsten? So viele Aufgaben wie möglich!",
             [MinigameKind.Memory] = "Wer findet zuerst alle Paare?",
+            [MinigameKind.WhoAmongUs] = "Verratet etwas über euch – und ratet dann, von wem was ist!",
+            [MinigameKind.ColorSequence] = "Wer merkt sich die längste Folge aus vier Farben?",
         };
     }
 }

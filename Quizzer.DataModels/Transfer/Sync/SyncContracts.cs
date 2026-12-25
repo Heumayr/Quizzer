@@ -82,8 +82,9 @@ namespace Quizzer.DataModels.Transfer.Sync
         ///    bewirkt, und ein alter Server wies die Zeile ab.
         /// 37: Antwortzeit und Medienausschnitt (M52) - Spalten Game.AnswerSeconds, QuestionBase.AnswerSeconds,
         ///    QuestionStepResource.MediaStartMs und MediaEndMs; ein altes WPF setzte beim Push still 0 und null ein.
+        /// 38: Minispiel-Arten Montagsmaler, Hochstapler, Wer von uns?, Hoeher oder tiefer und Farbfolge (M53) - derselbe Grund wie bei 4.
         /// </summary>
-        public const int CurrentFormatVersion = 37;
+        public const int CurrentFormatVersion = 38;
 
         public int FormatVersion { get; set; } = CurrentFormatVersion;
 

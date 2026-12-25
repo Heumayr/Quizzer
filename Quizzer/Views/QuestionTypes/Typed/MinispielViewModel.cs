@@ -150,6 +150,20 @@ namespace Quizzer.Views.QuestionTypes.Typed
                            + $"{Math.Max(mindestens, minispiel?.Rounds ?? 0)} – je Runde einer). Nur das Telefon des Erklärers "
                            + "zeigt ihn; wer ihn zuerst richtig eintippt, gewinnt die Runde.";
 
+                if (Art?.Kind == MinigameKind.Drawing)
+                    return $"{Zeilen.Count(z => !z.IstLeer && Art.CountsAsOption(z.Text))} Begriffe (mindestens "
+                           + $"{Math.Max(mindestens, minispiel?.Rounds ?? 0)} – je Runde einer). Nur das Telefon des Malers "
+                           + "zeigt ihn; wer ihn zuerst richtig eintippt, gewinnt die Runde.";
+
+                if (Art?.Kind == MinigameKind.Impostor)
+                    return $"{Zeilen.Count(z => !z.IstLeer && Art.CountsAsOption(z.Text))} Begriffe (mindestens {mindestens}). Gespielt wird "
+                           + "der erste; die übrigen sind für Wiederholungen da. Alle außer dem Hochstapler sehen ihn.";
+
+                if (Art?.Kind == MinigameKind.HigherLower)
+                    return $"{Zeilen.Count(z => !z.IstLeer && Art.CountsAsOption(z.Text))} von {optionen} Zeilen sind lesbare Werte (mindestens "
+                           + $"{mindestens}). Je Zeile „Name = Zahl“, eine Einheit darf dahinter stehen: „Eiffelturm = 330 m“. Komma vor "
+                           + "den Nachkommastellen, Punkt nur für Tausender.";
+
                 if (Art?.Kind == MinigameKind.Relay)
                     return $"{Zeilen.Count(z => !z.IstLeer && Art.CountsAsOption(z.Text))} Teile (mindestens {mindestens}). Gelaufen wird in "
                            + "dieser Reihenfolge, je Teil ein Mitglied; der Server prüft die Antwort, groß und klein zählt nicht.";

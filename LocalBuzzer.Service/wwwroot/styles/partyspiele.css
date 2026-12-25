@@ -1,0 +1,224 @@
+/* Partyspiele am Telefon (M53): Montagsmaler, Hochstapler, Wer von uns?, Hoeher oder tiefer, Farbfolge - eigene Datei, damit
+   minispiele.css nicht waechst. Kein Zustand haengt allein an der Farbe. */
+.party-inhalt,
+.maler-inhalt,
+.maler-malen {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    min-width: 0;
+}
+
+.party-inhalt {
+    overflow-y: auto;
+}
+
+.party-stand,
+.party-hinweis {
+    margin: 0;
+    font-size: 18px;
+    color: var(--text-soft);
+    overflow-wrap: anywhere;
+}
+
+.party-gross {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 800;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+/* Eine lange Angabe laesst sonst auf einem kleinen Telefon keinen Platz fuer die Namen. */
+.party-lang {
+    font-size: 22px;
+}
+
+.party-text {
+    margin: 0;
+    font-size: 20px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+    .party-gross:empty,
+    .party-text:empty {
+        display: none;
+    }
+
+.party-liste {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+.party-taste {
+    min-height: var(--input-height);
+    padding: 0 var(--space-sm);
+    border-radius: var(--radius-lg);
+    font-size: 22px;
+    font-weight: 800;
+    background: var(--secondary);
+    overflow-wrap: anywhere;
+    touch-action: manipulation;
+}
+
+.party-haupt {
+    background: var(--primary);
+}
+
+.party-eingabe {
+    padding: var(--space-sm);
+    font: inherit;
+    font-size: 20px;
+    color: var(--text);
+    border: 1px solid var(--border-input);
+    border-radius: var(--radius-md);
+    background: var(--input-bg);
+    box-sizing: border-box;
+    width: 100%;
+    resize: none;
+}
+
+/* Hoeher oder tiefer: hoeher steht oben, tiefer unten - die Lage sagt dasselbe wie Pfeil und Wort. */
+.vergleich-offen {
+    padding: var(--space-md);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    background: var(--panel);
+}
+
+.vergleich-frage {
+    font-weight: 700;
+}
+
+.vergleich-tasten {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+.vergleich-taste {
+    min-height: calc(var(--input-height) * 1.6);
+    font-size: 26px;
+    background: var(--primary);
+}
+
+/* Farbfolge: jedes Feld hat Farbe und Zeichen; leuchtet es, wird es hell, bekommt einen Rahmen und waechst. */
+.farbfolge-brett {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-md);
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+}
+
+.farbfolge-feld {
+    aspect-ratio: 1;
+    border: 4px solid transparent;
+    border-radius: var(--radius-xl);
+    font-size: 64px;
+    line-height: 1;
+    color: #ffffff;
+    opacity: 0.55;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+    .farbfolge-feld[data-farbe="0"] { background: #b91c1c; }
+    .farbfolge-feld[data-farbe="1"] { background: #1d4ed8; }
+    .farbfolge-feld[data-farbe="2"] { background: #15803d; }
+    .farbfolge-feld[data-farbe="3"] { background: #a16207; }
+
+.farbfolge-an {
+    opacity: 1;
+    border-color: #ffffff;
+    transform: scale(1.04);
+}
+
+/* Montagsmaler: das Blatt ist immer weiss - wie am Beamer; auf ihm wischt man, statt die Seite zu rollen. */
+.maler-inhalt {
+    overflow-y: auto;
+}
+
+.maler-raten {
+    display: flex;
+}
+
+.maler-malen {
+    flex: 0 0 auto;
+}
+
+.maler-blatt {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-md);
+    background: #ffffff;
+    touch-action: none;
+    cursor: crosshair;
+}
+
+.maler-werkzeug {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: var(--space-xs);
+}
+
+.maler-farbe,
+.maler-taste {
+    min-height: 48px;
+    padding: 0 4px;
+    border-radius: var(--radius-md);
+    font-size: 18px;
+    font-weight: 700;
+    touch-action: manipulation;
+}
+
+.maler-farbe {
+    grid-column: span 2;
+    border: 2px solid rgba(255, 255, 255, 0.6);
+    color: #ffffff;
+    font-size: 24px;
+    text-shadow: 0 0 4px #000000, 0 0 2px #000000;
+}
+
+.maler-taste {
+    grid-column: span 6;
+    background: var(--secondary);
+}
+
+.maler-farbe[aria-pressed="true"],
+.maler-taste[aria-pressed="true"] {
+    outline: 3px solid var(--text);
+    outline-offset: 1px;
+}
+
+/* Kleines Telefon: Blatt und Werkzeug passen zusammen auf den Schirm, der Auftrag weicht. */
+@media (max-height: 640px) {
+    .maler-inhalt:has(.maler-malen:not([hidden])) .baer-hinweis {
+        display: none;
+    }
+
+    .maler-blatt {
+        width: min(100%, 40vh);
+        margin: 0 auto;
+    }
+
+    .maler-taste {
+        grid-column: span 3;
+        font-size: 13px;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .party-taste {
+        transition: transform 0.09s ease;
+    }
+
+        .party-taste:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+}

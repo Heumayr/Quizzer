@@ -93,6 +93,12 @@ namespace Quizzer.DataModels.Questions.Minispiele
         /// <summary>So viele Runden spielt eine Art ohne <see cref="ShowRounds"/> - der Bluff zwei Phasen (M35 C6).</summary>
         public int FixedRounds { get; init; } = 1;
 
+        /// <summary>
+        /// Wo die Zahl der Runden erst am Abend feststeht (M53): aus den gespielten Zeilen und den Mitspielern - Hoeher oder tiefer
+        /// spielt jeden Wert, „Wer von uns?“ jede Angabe. <c>null</c>: <see cref="MinigameQuestion.Rounds"/> bzw. <see cref="FixedRounds"/>.
+        /// </summary>
+        public Func<int, int, int>? RoundsFor { get; init; }
+
         public int DefaultShare { get; init; } = 100;
 
         // --- Was die Art mindestens braucht (V2): gelesen von MinigameChecks ---
@@ -158,6 +164,16 @@ namespace Quizzer.DataModels.Questions.Minispiele
             MinispielTeamwertung.NurImTeamspiel => teamspiel,
             _ => !teamspiel,
         };
+
+        /// <summary>So viele Runden spielt diese Frage mit so vielen Mitspielern - was immer in der Spalte einer Art ohne Runden steht.</summary>
+        public int RoundsOf(MinigameQuestion frage, int spielerzahl)
+        {
+            ArgumentNullException.ThrowIfNull(frage);
+
+            return RoundsFor != null
+                ? Math.Max(1, RoundsFor(MinispielInhalt.Zeilen(frage).Count(z => CountsAsOption(z.Text)), spielerzahl))
+                : ShowRounds ? Math.Max(1, frage.Rounds) : FixedRounds;
+        }
 
         /// <summary>Die Spielweise zum gespeicherten Index; ein unbekannter faellt auf die Vorgabe.</summary>
         public MinigameVariant VariantFor(int variant)

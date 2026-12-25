@@ -61,6 +61,11 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
             MinigameKind.TugOfWar => new TugOfWarRules(setup, kontext),
             MinigameKind.ProxyDuel => new ProxyDuelRules(setup, kontext),
             MinigameKind.Relay => new RelayRules(setup, kontext),
+            MinigameKind.Drawing => new DrawingRules(setup, kontext),
+            MinigameKind.Impostor => new ImpostorRules(setup, kontext),
+            MinigameKind.WhoAmongUs => new WhoAmongUsRules(setup, kontext),
+            MinigameKind.HigherLower => new HigherLowerRules(setup, kontext),
+            MinigameKind.ColorSequence => new ColorSequenceRules(setup, kontext),
             _ => null,
         };
     }

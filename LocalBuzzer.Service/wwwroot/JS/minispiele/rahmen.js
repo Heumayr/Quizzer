@@ -18,6 +18,11 @@ import { KartoffelModul } from "./kartoffel.js";
 import { TauziehenModul } from "./tauziehen.js";
 import { StellvertreterModul } from "./stellvertreter.js";
 import { StaffelModul } from "./staffel.js";
+import { MalerModul } from "./maler.js";
+import { HochstaplerModul } from "./hochstapler.js";
+import { WerVonUnsModul } from "./wervonuns.js";
+import { VergleichModul } from "./vergleich.js";
+import { FarbfolgeModul } from "./farbfolge.js";
 import { EinsatzModul } from "../sonderregeln/einsatz.js";
 import { RisikoModul } from "../sonderregeln/risiko.js";
 import { AuktionModul } from "../sonderregeln/auktion.js";
@@ -49,7 +54,12 @@ const MODULE = new Map([
     [MinigameKinds.HotPotato, (optionen) => new KartoffelModul(optionen)],
     [MinigameKinds.TugOfWar, (optionen) => new TauziehenModul(optionen)],
     [MinigameKinds.ProxyDuel, (optionen) => new StellvertreterModul(optionen)],
-    [MinigameKinds.Relay, (optionen) => new StaffelModul(optionen)]
+    [MinigameKinds.Relay, (optionen) => new StaffelModul(optionen)],
+    [MinigameKinds.Drawing, (optionen) => new MalerModul(optionen)],
+    [MinigameKinds.Impostor, (optionen) => new HochstaplerModul(optionen)],
+    [MinigameKinds.WhoAmongUs, (optionen) => new WerVonUnsModul(optionen)],
+    [MinigameKinds.HigherLower, (optionen) => new VergleichModul(optionen)],
+    [MinigameKinds.ColorSequence, (optionen) => new FarbfolgeModul(optionen)]
 ]);
 
 const SONDERREGELN = new Map([

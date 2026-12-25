@@ -6,7 +6,7 @@ using Quizzer.DataModels.Questions.Sonderregeln;
 namespace Quizzer.Logic.Demo
 {
     /// <summary>
-    /// Der Inhalt des Minispielabends (M35 C8): sieben Themen-Spalten zu je vier Zellen - jede Minispiel-Art und jede
+    /// Der Inhalt des Minispielabends (M35 C8): acht Themen-Spalten zu je vier Zellen - jede Minispiel-Art und jede
     /// Sonderregel mindestens einmal, dazu die Spalte „Aufwärmen" mit gewöhnlichen Fragen, an der die Joker-Runde läuft.
     /// <para>
     /// Eine neue Art oder Regel gehört hier hinein - <c>MinispielabendUnitTests</c> prüft die Vollständigkeit über die
@@ -32,6 +32,7 @@ namespace Quizzer.Logic.Demo
             yield return new("Glück und Mut", GlueckUndMut(kat));
             yield return new("Worte und Meinungen", WorteUndMeinungen(kat));
             yield return new("Taktik", Taktik(kat));
+            yield return new("Partyspiele", Partyspiele(kat));
         }
 
         private static string Abend(string name) => $"Minispielabend: {name}";
@@ -154,10 +155,8 @@ namespace Quizzer.Logic.Demo
             new(Mehrheit(kat, Abend("Mehrheit"), "Mehrheit", 100, Difficulty.Level0,
                 "Was gehört unbedingt auf eine Pizza?", variante: 0,
                 ["Salami", "Pilze", "Ananas", "Extra Käse"])),
-            new(Mehrheit(kat, Abend("Minderheit"), "Minderheit", 200, Difficulty.Level0,
-                "Welches Haustier hättet ihr am liebsten? Hier gewinnt die kleinste Gruppe!",
-                variante: MehrheitEvaluator.MinorityVariant,
-                ["Hund", "Katze", "Papagei", "Schildkröte"])),
+            new(OhneZeilen(kat, Abend("Wer von uns?"), "Wer von uns?", 200, Difficulty.Level0,
+                "Verratet etwas über euch – und ratet dann, von wem was ist!", MinigameKind.WhoAmongUs)),
             new(MitZeilen(kat, Abend("Erklärbär"), "Erklärbär", 300, Difficulty.Level0,
                 "Einer erklärt, alle anderen raten – aber das Wort selbst ist verboten!", MinigameKind.ExplainIt,
                 [

@@ -1,5 +1,16 @@
 namespace Quizzer.DataModels.Questions.Minispiele
 {
+    /// <summary>Wie ein Ratespiel mit einem Eingeweihten redet - Erklärbär und Montagsmaler (M53) werten gleich, sagen es aber anders.</summary>
+    /// <param name="Titel">Der Name des Spiels, zugleich der Anfang des Grundes auf der Karte.</param>
+    /// <param name="Partizip">Was der Eingeweihte getan hat: „erklärt“, „gemalt“.</param>
+    /// <param name="Aufruf">Was waehrend der Runde hinter seinem Namen am Beamer steht.</param>
+    public sealed record BegriffsspielWorte(string Titel, string Partizip, string Aufruf)
+    {
+        public static BegriffsspielWorte Erklaerbaer { get; } = new("Erklärbär", "erklärt", "erklärt, alle anderen raten am Telefon!");
+
+        public static BegriffsspielWorte Montagsmaler { get; } = new("Montagsmaler", "gemalt", "malt, alle anderen raten am Telefon!");
+    }
+
     /// <summary>Eine gespielte Runde des Erklaerbaers - je Runde ein Begriff.</summary>
     /// <param name="Erklaerer">Wer erklaert hat.</param>
     /// <param name="Rater">Wer den Begriff zuerst erraten hat (Serveruhr beim Eintreffen); <c>null</c>, wenn niemand.</param>
@@ -22,6 +33,8 @@ namespace Quizzer.DataModels.Questions.Minispiele
     public sealed record ErklaerbaerErgebnis(
         IReadOnlyList<ErklaerbaerRunde> Runden, int Topf, IReadOnlyDictionary<Guid, Punktevorschlag> Vorschlaege)
     {
+        public BegriffsspielWorte Worte { get; init; } = BegriffsspielWorte.Erklaerbaer;
+
         public int PunkteVon(Guid spieler) => Vorschlaege.GetValueOrDefault(spieler)?.Punkte ?? 0;
 
         public int ErratenVon(Guid spieler) => Runden.Count(r => r.Zaehlt && r.Rater == spieler);
@@ -64,13 +77,17 @@ namespace Quizzer.DataModels.Questions.Minispiele
         /// <param name="runden">Die gespielten Runden.</param>
         /// <param name="gesamtRunden">So viele Runden hat das Minispiel - der Topf haengt daran, nicht an den gespielten.</param>
         public static ErklaerbaerErgebnis Werte(
-            IReadOnlyList<ErklaerbaerRunde> runden, int gesamtRunden, int feldpunkte, Kontostaende konten)
+            IReadOnlyList<ErklaerbaerRunde> runden, int gesamtRunden, int feldpunkte, Kontostaende konten,
+            BegriffsspielWorte? worte = null)
         {
             ArgumentNullException.ThrowIfNull(runden);
             ArgumentNullException.ThrowIfNull(konten);
 
             var topf = Topf(feldpunkte, gesamtRunden);
-            var roh = new ErklaerbaerErgebnis(runden, topf, new Dictionary<Guid, Punktevorschlag>());
+            var roh = new ErklaerbaerErgebnis(runden, topf, new Dictionary<Guid, Punktevorschlag>())
+            {
+                Worte = worte ?? BegriffsspielWorte.Erklaerbaer,
+            };
             var vorschlaege = new Dictionary<Guid, Punktevorschlag>();
 
             foreach (var id in runden.Where(r => r.Zaehlt).SelectMany(r => new[] { r.Rater!.Value, r.Erklaerer }).Distinct())
@@ -78,7 +95,7 @@ namespace Quizzer.DataModels.Questions.Minispiele
                 var punkte = konten.Kappe(id, topf * (roh.ErratenVon(id) + roh.ErklaertVon(id)));
 
                 if (punkte != 0)
-                    vorschlaege[id] = new(punkte, $"Erklärbär: {Describe(roh, id)} {Punkteanteil.Text(punkte)}");
+                    vorschlaege[id] = new(punkte, $"{roh.Worte.Titel}: {Describe(roh, id)} {Punkteanteil.Text(punkte)}");
             }
 
             return roh with { Vorschlaege = vorschlaege };
@@ -89,7 +106,7 @@ namespace Quizzer.DataModels.Questions.Minispiele
         {
             ArgumentNullException.ThrowIfNull(ergebnis);
 
-            return $"{ergebnis.ErratenVon(spieler)}× erraten, {ergebnis.ErklaertVon(spieler)}× erklärt";
+            return $"{ergebnis.ErratenVon(spieler)}× erraten, {ergebnis.ErklaertVon(spieler)}× {ergebnis.Worte.Partizip}";
         }
 
         /// <summary>Der Satz auf der Spielerkarte.</summary>
@@ -97,13 +114,13 @@ namespace Quizzer.DataModels.Questions.Minispiele
             => $"{Describe(ergebnis, spieler)} – {Punkteanteil.Text(ergebnis.PunkteVon(spieler))}";
 
         /// <summary>Was eine Runde am Beamer ergeben hat - der Begriff ist dann kein Geheimnis mehr.</summary>
-        public static string Ausgang(ErklaerbaerRunde runde, string begriff, Func<Guid, string> name)
+        public static string Ausgang(ErklaerbaerRunde runde, string begriff, Func<Guid, string> name, BegriffsspielWorte? worte = null)
         {
             ArgumentNullException.ThrowIfNull(runde);
             ArgumentNullException.ThrowIfNull(name);
 
             return runde.Verraten ? $"„{begriff}“ – verraten, zählt nicht"
-                : runde.Rater is { } rater ? $"{name(rater)} hat „{begriff}“ erraten – erklärt von {name(runde.Erklaerer)}"
+                : runde.Rater is { } rater ? $"{name(rater)} hat „{begriff}“ erraten – {(worte ?? BegriffsspielWorte.Erklaerbaer).Partizip} von {name(runde.Erklaerer)}"
                 : $"Niemand hat „{begriff}“ erraten";
         }
     }

@@ -26,7 +26,12 @@ export const MinigameKinds = Object.freeze({
     HotPotato: 16,
     TugOfWar: 17,
     ProxyDuel: 18,
-    Relay: 19
+    Relay: 19,
+    Drawing: 20,
+    Impostor: 21,
+    WhoAmongUs: 22,
+    HigherLower: 23,
+    ColorSequence: 24
 });
 
 export const MinigamePhases = Object.freeze({
