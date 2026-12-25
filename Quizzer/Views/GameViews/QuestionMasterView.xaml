@@ -10,7 +10,7 @@
         xmlns:typed="clr-namespace:Quizzer.Views.GameViews.QuestionViews.Typed"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=local:CurrentQuestionViewModel}"
-        Title="{Binding WindowTitle}" Height="800" Width="1300">
+        Title="{Binding WindowTitle}" Height="800" Width="1300" MinWidth="1000" MinHeight="560">
     <!-- P11-2: kein eigenes ViewModel als DataContext - das Spielfenster reicht seines herein; ein zweites raeumte beim Schliessen die Buzzer-Steuerung ab, bevor gebucht war. -->
 
     <base:WindowBase.InputBindings>
@@ -19,6 +19,11 @@
     </base:WindowBase.InputBindings>
 
     <Window.Resources>
+        <ResourceDictionary>
+        <ResourceDictionary.MergedDictionaries>
+            <ResourceDictionary Source="/Quizzer;component/Styles/Spielleitung.xaml" />
+        </ResourceDictionary.MergedDictionaries>
+
         <questions:QuestionStepTemplateSelector x:Key="QuestionStepTemplateSelector" />
 
         <DataTemplate x:Key="DefaultStepTemplate">
@@ -44,221 +49,145 @@
         <DataTemplate x:Key="RevealStepTemplate">
             <typed:RevealStepView IsMasterView="True" />
         </DataTemplate>
+        </ResourceDictionary>
     </Window.Resources>
 
-    <Grid>
-        <Grid.Background>
-            <ImageBrush ImageSource="{Binding BackgroundImagePath}"
-             Stretch="UniformToFill" />
-        </Grid.Background>
-
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*"></ColumnDefinition>
-            <ColumnDefinition Width="*"></ColumnDefinition>
-        </Grid.ColumnDefinitions>
+    <!--
+        Aufbau seit M44: oben die Frage, links was die Mitspieler sehen, rechts die Telefone, unten
+        ueber die ganze Breite die Bedienleiste. Sie steht in einer eigenen Auto-Zeile, damit sie bei
+        jeder Mannschaft und jedem Fragetyp am selben Platz und ganz sichtbar bleibt; nur die rechte
+        Spalte rollt (ActionColumnReachableUnitTests).
+    -->
+    <Grid Background="{StaticResource LeitungGrund}">
         <Grid.RowDefinitions>
-            <RowDefinition Height="auto"></RowDefinition>
-            <RowDefinition Height="*"></RowDefinition>
-            <RowDefinition Height="*"></RowDefinition>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- Kopfleiste: links die Frage, rechts die Angaben, die bisher als neun einzelne
-             Textfelder ein Viertel des Fensters belegt haben. -->
-        <Grid Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Background="Black" MaxHeight="110" ClipToBounds="True">
+        <!-- Kopf: Frage, Notiz und was die Antwort gerade wert ist -->
+        <Grid Grid.Row="0" Margin="14,8,14,2">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <Viewbox Grid.Column="0" Margin="5" Stretch="Uniform" HorizontalAlignment="Left">
-                <TextBlock Text="{Binding Question.QuestionText}"
-                 Foreground="WhiteSmoke"
-                 FontWeight="SemiBold"
-                 TextWrapping="Wrap"
-                 MaxWidth="900"
-                 TextAlignment="Left"
-                 VerticalAlignment="Center"
-                 HorizontalAlignment="Center" />
-            </Viewbox>
-
-            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="16,4,12,4">
-                <TextBlock Text="{Binding QuestionSummary}" FontWeight="Bold" FontSize="14"
-                           Foreground="Wheat" TextAlignment="Right" />
-                <!-- M11: der Wert JETZT - bei Hinweisfragen sinkt er mit jedem Schritt. -->
-                <TextBlock Text="{Binding PointsNowText}" FontWeight="Bold" FontSize="16"
-                           Foreground="#7CFC9A" TextAlignment="Right" Margin="0,2,0,0" />
-                <TextBlock Text="{Binding QuestionNotesLine}" FontSize="12" Opacity="0.75"
-                           TextAlignment="Right" TextWrapping="Wrap" MaxWidth="320"
+            <StackPanel VerticalAlignment="Center">
+                <Viewbox Stretch="Uniform" StretchDirection="DownOnly" MaxHeight="76" HorizontalAlignment="Left">
+                    <TextBlock Text="{Binding Question.QuestionText}" FontSize="26" FontWeight="SemiBold"
+                               TextWrapping="Wrap" MaxWidth="900" />
+                </Viewbox>
+                <TextBlock Text="{Binding QuestionNotesLine}" ToolTip="{Binding QuestionNotesLine}"
+                           Foreground="{StaticResource LeitungAkzent}" FontSize="13" Margin="0,2,0,0"
+                           TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="36"
                            Visibility="{Binding NotesVisibility}" />
             </StackPanel>
+
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="20,0,0,0">
+                <!-- M11: der Wert JETZT - bei Hinweisfragen sinkt er mit jedem Schritt. -->
+                <Border HorizontalAlignment="Right" Background="#12301C" BorderBrush="#3F8F58" BorderThickness="1"
+                        CornerRadius="8" Padding="10,3">
+                    <TextBlock Text="{Binding PointsNowText}" FontWeight="Bold" FontSize="16" Foreground="#8CFFAA" />
+                </Border>
+                <TextBlock Style="{StaticResource LeitungHinweis}" Text="{Binding QuestionSummary}"
+                           TextAlignment="Right" MaxWidth="480" Margin="0,4,0,0" />
+            </StackPanel>
         </Grid>
-        <Border Grid.Row="1" Grid.Column="0" BorderThickness="3" BorderBrush="Black">
-            <Grid  MinWidth="200" ClipToBounds="True">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="30"></RowDefinition>
-                    <RowDefinition Height="*"></RowDefinition>
-                </Grid.RowDefinitions>
-                <StackPanel Grid.Row="0" Orientation="Horizontal">
-                    <Border Width="4" Background="Wheat" Margin="0,0,6,0" />
-                    <TextBlock Text="Jetzt sichtbar" FontWeight="Bold" FontSize="14" VerticalAlignment="Center" />
-                    <TextBlock Text=" (läuft auf dem Beamer)" FontSize="12" Opacity="0.7" VerticalAlignment="Center" />
-                </StackPanel>
-                <ContentControl Grid.Row="1"
-                      HorizontalAlignment="Stretch"
-                      VerticalAlignment="Stretch"
-                      HorizontalContentAlignment="Stretch"
-                      VerticalContentAlignment="Stretch"
-                      Content="{Binding CurrentStepContext}"
-                      ContentTemplateSelector="{StaticResource QuestionStepTemplateSelector}" />
-            </Grid>
-        </Border>
 
-        <Border Grid.Row="1" Grid.Column="1" BorderThickness="3" BorderBrush="Black">
-            <Grid MinWidth="200"  ClipToBounds="True">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="30"></RowDefinition>
-                    <RowDefinition Height="*"></RowDefinition>
-                </Grid.RowDefinitions>
-                <TextBlock Grid.Row="0" Text="Als Nächstes" FontWeight="Bold" FontSize="14" Margin="10,0,0,0" />
-                <ContentControl Grid.Row="1"
-                  HorizontalAlignment="Stretch"
-                  VerticalAlignment="Stretch"
-                  HorizontalContentAlignment="Stretch"
-                  VerticalContentAlignment="Stretch"
-                  Content="{Binding NextStepContext}"
-                  ContentTemplateSelector="{StaticResource QuestionStepTemplateSelector}" />
-            </Grid>
-        </Border>
+        <Grid Grid.Row="1" Margin="10,6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="340" />
+            </Grid.ColumnDefinitions>
 
-        <Border Grid.Row="2" Grid.Column="0" BorderThickness="3" BorderBrush="Black">
-            <Grid  MinWidth="200" ClipToBounds="True">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="30"></RowDefinition>
-                    <RowDefinition Height="*"></RowDefinition>
-                </Grid.RowDefinitions>
-                <TextBlock Grid.Row="0" Text="Abschluss" FontWeight="Bold" FontSize="14" Margin="10,0,0,0" />
-                <ContentControl Grid.Row="1"
-                     HorizontalAlignment="Stretch"
-                     VerticalAlignment="Stretch"
-                     HorizontalContentAlignment="Stretch"
-                     VerticalContentAlignment="Stretch"
-                     Content="{Binding FinishStepContext}"
-                     ContentTemplateSelector="{StaticResource QuestionStepTemplateSelector}" />
-            </Grid>
-        </Border>
-
-        <Border Background="Black" Grid.Row="2" Grid.Column="1" BorderThickness="3" BorderBrush="Black">
-            <Grid>
+            <!-- Links: gross, was laeuft - darunter klein, was kommt und wo es endet -->
+            <Grid Grid.Column="0" Margin="0,0,8,0">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"></ColumnDefinition>
-                    <ColumnDefinition Width="auto"></ColumnDefinition>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="auto"></RowDefinition>
-                    <RowDefinition Height="*"></RowDefinition>
+                    <RowDefinition Height="5*" />
+                    <RowDefinition Height="4*" />
                 </Grid.RowDefinitions>
 
-                <Grid Grid.Row="0" Grid.Column="0">
-                    <Border BorderBrush="WhiteSmoke">
-                        <buzzerServer:BuzzerControlsView DataContext="{Binding BuzzerControlsViewModel}" />
-                    </Border>
+                <Border Grid.ColumnSpan="2" Margin="0,0,0,8" Style="{StaticResource LeitungKarteStil}" BorderBrush="{StaticResource LeitungAkzent}" BorderThickness="2">
+                    <DockPanel ClipToBounds="True">
+                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock Style="{StaticResource LeitungTitel}" Text="Jetzt sichtbar" />
+                            <TextBlock Style="{StaticResource LeitungHinweis}" Text="läuft auf dem Beamer" Margin="10,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <Grid>
+                            <ContentControl HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                                            Content="{Binding CurrentStepContext}"
+                                            ContentTemplateSelector="{StaticResource QuestionStepTemplateSelector}" />
+                            <TextBlock Style="{StaticResource LeitungHinweis}" Text="{Binding EmptyPreviewText}" FontSize="18"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding EmptyPreviewVisibility}" />
+                        </Grid>
+                    </DockPanel>
+                </Border>
 
-                    <!--
-                        Laeuft der Buzzer-Server nicht, blieb diese Zeile bis 2026-09-07 einfach
-                        leer - und weil das Fragefenster modal ist, kam der Spielleiter nicht
-                        einmal an das Buzzer-Fenster heran, um ihn zu starten.
-                    -->
-                    <Border Visibility="{Binding BuzzerFehltVisibility}"
-                            Background="#3A2F10" BorderBrush="#8A6D1F" BorderThickness="1"
-                            CornerRadius="6" Padding="10" Margin="4">
-                        <TextBlock Text="{Binding BuzzerFehltText}" TextWrapping="Wrap" />
-                    </Border>
-                </Grid>
+                <Border Grid.Row="1" Margin="0,0,4,0" Style="{StaticResource LeitungKarteStil}">
+                    <DockPanel ClipToBounds="True">
+                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock Style="{StaticResource LeitungTitel}" Text="Als Nächstes" />
+                            <TextBlock Style="{StaticResource LeitungHinweis}" Text="{Binding NextHintText}" Margin="10,0,0,0" VerticalAlignment="Center"
+                                       Foreground="{Binding NextHintBrush}" />
+                        </StackPanel>
+                        <ContentControl HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                                        Content="{Binding NextStepContext}"
+                                        ContentTemplateSelector="{StaticResource QuestionStepTemplateSelector}" />
+                    </DockPanel>
+                </Border>
 
-                <Grid Grid.Row="1" Grid.Column="0">
-                    <questions:CurrentQuestionView />
-                </Grid>
+                <Border Grid.Row="1" Grid.Column="1" Margin="4,0,0,0" Style="{StaticResource LeitungKarteStil}">
+                    <DockPanel ClipToBounds="True">
+                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock Style="{StaticResource LeitungTitel}" Text="Abschluss" />
+                            <TextBlock Style="{StaticResource LeitungHinweis}" Text="nur bei dir" Margin="10,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <ContentControl HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                                        Content="{Binding FinishStepContext}"
+                                        ContentTemplateSelector="{StaticResource QuestionStepTemplateSelector}" />
+                    </DockPanel>
+                </Border>
+            </Grid>
 
-                <!--
-                    Ueber beide Zeilen, damit die Spielerliste links die Knopfspalte nicht nach
-                    unten schiebt. Gemessen am 2026-09-06: vorher stand sie in Zeile 1 und rutschte
-                    bei zehn Mitspielern 49 Punkte aus dem Fenster - die beiden untersten Knoepfe
-                    waren nicht mehr da.
-                -->
-                <!--
-                    Die Handlungsspalte. Alle sechs Aenderungen vom 2026-09-06 stecken hier
-                    (Nutzerentscheidung F10):
-                      1  zwei Gruppen statt einer Liste, mit Trennung dazwischen
-                      2  eine einzige hervorgehobene Taste - "Bewerten" kommt bei jeder Zelle
-                      3  Beschriftungen nach dem Ergebnis statt nach der Mechanik
-                      4  die Ueberschrift heisst nicht mehr wie einer der Knoepfe
-                      5  der Zustand steht oben, vor der Entscheidung, nicht darunter
-                      6  der Neustart der Runde hat eine eigene Gruppe - er ist das Einzige hier,
-                         das die Telefone anfasst
-                -->
-                <StackPanel Grid.Row="0" Grid.RowSpan="2" Grid.Column="1" VerticalAlignment="Top"
-                            MinWidth="210"
-                            Background="{Binding IsDoneBrush}">
+            <!-- Rechts: alles, was die Telefone betrifft. Was gerade zu tun ist, steht oben. -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
-                    <TextBlock Style="{StaticResource SectionHeader}" Text="Diese Zelle" Margin="4,4,4,2" />
-
-                    <TextBlock Text="{Binding DoneStateText}" FontSize="12" Opacity="0.8"
-                               TextWrapping="Wrap" Margin="4,0,4,10" />
-
-                    <Button Content="Bewerten …" Command="{Binding OpenResultsCommand}"
-                            FontWeight="Bold" Height="38" Background="DarkGreen"
-                            ToolTip="Öffnet das Fenster, in dem die Punkte vergeben werden." />
-
-                    <Separator Margin="4,14,4,2" />
-                    <TextBlock Style="{StaticResource SectionHeader}" Text="Beenden" Margin="4,0,4,4" />
-
-                    <Button Content="Abschließen" Command="{Binding SaveIsDoneFinishStateCommand}"
-                            ToolTip="Speichert und markiert die Zelle als gespielt. Zeigt den Abschlussschritt. Erneut gedrückt holt es ihn zurück auf den Beamer." />
-                    <Button Margin="4,6,4,0" Content="Nächster wählt aus" Command="{Binding ExitSetNextChoosingPlayerCommand}"
-                            ToolTip="Schließt das Fenster und bestimmt den nächsten Auswählenden." />
-                    <Button Margin="4,6,4,0" Content="Gleicher wählt weiter" Command="{Binding ExitCommand}"
-                            ToolTip="Schließt das Fenster. Es wählt weiterhin derselbe aus." />
-
-                    <Separator Margin="4,18,4,2" />
-                    <TextBlock Style="{StaticResource SectionHeader}" Text="Runde" Margin="4,0,4,4" />
-
-                    <!--
-                        Stand bis 2026-09-06 in der Kopfzeile des Buzzers, mit demselben Gewicht
-                        wie die Rundenzeile - obwohl es als Einziges hier die Telefone anfasst.
-                    -->
-                    <Button Content="Runde jetzt schließen"
-                            Command="{Binding BuzzerControlsViewModel.CloseRoundCommand}"
-                            ToolTip="Wertet mit den bisher eingegangenen Antworten aus, ohne auf fehlende zu warten. Für den Fall, dass ein Telefon ausfällt oder jemand ohne mitspielt." />
-
-                    <Button Content="Runde zurücksetzen"
-                            Command="{Binding BuzzerControlsViewModel.ResetRoundCommand}"
-                            CommandParameter="{Binding CurrentBuzzerLayout}"
-                            ToolTip="Schickt die laufende Runde neu auf die Telefone." />
-
-                    <!-- M37 T4: im Teamspiel buzzert jedes Team einmal je Frage (F-M37-09) - die Spielleitung kann freigeben (E1). -->
-                    <StackPanel Visibility="{Binding BuzzerControlsViewModel.TeamSperreVisibility}" Margin="4,10,4,0">
-                        <TextBlock Text="{Binding BuzzerControlsViewModel.TeamSperreText}" FontSize="12" TextWrapping="Wrap" Opacity="0.8" />
-                        <Button Content="Team wieder freigeben" Command="{Binding BuzzerControlsViewModel.TeamFreigebenCommand}" Margin="0,6,0,0"
-                                ToolTip="Wer bei dieser Frage schon gebuzzert hat, darf wieder buzzern – etwa nach einem Versehen. Sonst bleibt das Team bis zum Schließen der Frage gesperrt." />
-                    </StackPanel>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                    <StackPanel>
+                        <!-- Laeuft der Server nicht, sagt es das Fenster selbst - es ist modal, das Buzzer-Fenster ist unerreichbar. -->
+                        <Border Visibility="{Binding BuzzerFehltVisibility}"
+                                Background="#3A2F10" BorderBrush="#8A6D1F" BorderThickness="1"
+                                CornerRadius="10" Padding="10" Margin="0,0,0,8">
+                            <TextBlock Text="{Binding BuzzerFehltText}" TextWrapping="Wrap" />
+                        </Border>
 
                     <!-- M35 B3: der Spielleiter hat die Hand (E1) - starten, wiederholen, abbrechen. -->
-                    <StackPanel Visibility="{Binding MinispielSteuerungVisibility}">
-                        <Separator Margin="4,18,4,2" />
-                        <TextBlock Style="{StaticResource SectionHeader}" Text="Minispiel" Margin="4,0,4,4" />
+                    <Border Style="{StaticResource LeitungKarteStil}" BorderBrush="{StaticResource LeitungAkzent}" Margin="0,0,0,8" Visibility="{Binding MinispielSteuerungVisibility}"><StackPanel>
+                        <TextBlock Style="{StaticResource LeitungTitel}" Text="Minispiel" Margin="0,0,0,4" />
                         <TextBlock Text="{Binding Reaktion.Kopfzeile}" FontSize="12" Opacity="0.8"
-                                   TextWrapping="Wrap" Margin="4,0,4,6" />
+                                   TextWrapping="Wrap" Margin="0,0,0,6" />
                         <TextBlock Text="{Binding Reaktion.Rekord.Text}" Visibility="{Binding Reaktion.RekordVisibility}"
-                                   FontWeight="Bold" TextWrapping="Wrap" Margin="4,0,4,6" />
-                        <Button Content="Runde starten" Command="{Binding StartMinigameRoundCommand}" FontWeight="Bold"
+                                   FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,6" />
+                        <Button Content="Runde starten" Command="{Binding StartMinigameRoundCommand}" Style="{StaticResource LeitungHauptknopf}"
                                 ToolTip="{Binding StartMinigameRoundToolTip}" ToolTipService.ShowOnDisabled="True" />
-                        <Button Content="Runde wiederholen" Command="{Binding RepeatMinigameRoundCommand}" Margin="4,6,4,0"
+                        <Button Style="{StaticResource LeitungKnopf}" Content="Runde wiederholen" Command="{Binding RepeatMinigameRoundCommand}"
                                 ToolTip="{Binding RepeatMinigameRoundToolTip}" ToolTipService.ShowOnDisabled="True" />
-                        <Button Content="Minispiel abbrechen" Command="{Binding AbortMinigameCommand}" Margin="4,6,4,0"
+                        <Button Style="{StaticResource LeitungKnopf}" Content="Minispiel abbrechen" Command="{Binding AbortMinigameCommand}"
                                 ToolTip="{Binding AbortMinigameToolTip}" ToolTipService.ShowOnDisabled="True" />
 
                         <!-- M35 C2: wer spielt - der Ausloeser waehlt am Telefon; fehlt er, waehlt hier der Spielleiter (E1). -->
-                        <StackPanel Visibility="{Binding MinispielPaarVisibility}" Margin="4,10,4,0">
+                        <StackPanel Visibility="{Binding MinispielPaarVisibility}" Margin="0,10,0,0">
                             <TextBlock Text="{Binding PaarWaehlerBeschriftung}" FontSize="12" Margin="0,0,0,2" />
                             <ComboBox ItemsSource="{Binding PaarSpieler}" SelectedItem="{Binding PaarWaehler}"
                                       DisplayMemberPath="CalculatedDisplayName"
@@ -269,28 +198,28 @@
                                       Visibility="{Binding PaarPartnerVisibility}"
                                       DisplayMemberPath="CalculatedDisplayName"
                                       ToolTip="Leer lassen: der Auslöser wählt am Telefon. Gesetzt: der Spielleiter legt fest, wer mitspielt." />
-                            <Button Content="{Binding PaarKnopfBeschriftung}" Command="{Binding SetMinigamePairCommand}" Margin="0,6,0,0"
+                            <Button Style="{StaticResource LeitungKnopf}" Content="{Binding PaarKnopfBeschriftung}" Command="{Binding SetMinigamePairCommand}"
                                     ToolTip="Legt fest, wer spielt. Mitten in der Runde zählt, was schon abgegeben war, nicht mehr." />
                         </StackPanel>
                         <!-- M35 C6: Erklaerbaer - den Begriff sieht nur der Spielleiter, damit er „Verraten" werten kann. -->
-                        <StackPanel Visibility="{Binding ErklaerbaerVisibility}" Margin="4,10,4,0">
+                        <StackPanel Visibility="{Binding ErklaerbaerVisibility}" Margin="0,10,0,0">
                             <TextBlock Text="{Binding ErklaerbaerBegriff}" FontWeight="Bold" TextWrapping="Wrap" />
-                            <Button Content="Verraten" Command="{Binding VerratenCommand}" Margin="0,6,0,0"
+                            <Button Style="{StaticResource LeitungKnopf}" Content="Verraten" Command="{Binding VerratenCommand}"
                                     ToolTip="Der Erklärer hat das Wort gesagt: diese Runde bringt niemandem Punkte. Läuft sie noch, endet sie; ist sie vorbei, zählt die letzte nachträglich nicht." />
                         </StackPanel>
                         <!-- M37 T10: Stellvertreter-Duell - waehlt ein Team nicht, lost der Spielleiter (E1). -->
-                        <Button Content="Offene Teams auslosen" Command="{Binding DrawProxiesCommand}" Margin="4,10,4,0"
+                        <Button Style="{StaticResource LeitungKnopf}" Content="Offene Teams auslosen" Command="{Binding DrawProxiesCommand}"
                                 Visibility="{Binding StellvertreterLosenVisibility}"
                                 ToolTip="Lost für jedes Team, das noch keinen Stellvertreter gewählt hat, einen aus seinen beim Start verbundenen Mitgliedern. Was schon gewählt ist, bleibt; danach beginnt das Duell." />
                         <!-- M37 T11: Staffel - die Spielleitung hat das letzte Wort (E1): Tippfehler gelten lassen, fuer ein fehlendes Telefon weitergeben. -->
-                        <Button Content="Antwort gelten lassen" Command="{Binding RelayAcceptCommand}" Margin="4,10,4,0"
+                        <Button Style="{StaticResource LeitungKnopf}" Content="Antwort gelten lassen" Command="{Binding RelayAcceptCommand}"
                                 Visibility="{Binding StaffelGeltenVisibility}"
                                 ToolTip="Die zuletzt abgelehnte Antwort zählt doch: Ihr Team bekommt den Teil und läuft weiter. Geht, solange danach niemand geantwortet hat – auch nach dem Ende der Staffel." />
-                        <Button Content="Für das Team weitergeben" Command="{Binding RelayPassCommand}" Margin="4,6,4,0"
+                        <Button Style="{StaticResource LeitungKnopf}" Content="Für das Team weitergeben" Command="{Binding RelayPassCommand}"
                                 Visibility="{Binding StaffelWeitergebenVisibility}"
                                 ToolTip="Das Team am Zug gibt den Teil ab wie nach einem Fehler – etwa wenn das Telefon des Läufers fehlt. Danach ist das nächste Team dran." />
                         <!-- M35 C6: Bluff - zwischen den Phasen streicht der Spielleiter, was der echten Antwort zu nah ist. -->
-                        <StackPanel Visibility="{Binding BluffStreichenVisibility}" Margin="4,10,4,0">
+                        <StackPanel Visibility="{Binding BluffStreichenVisibility}" Margin="0,10,0,0">
                             <TextBlock Text="Bluffs prüfen" FontWeight="Bold" />
                             <TextBlock Text="{Binding BluffEchteAntwort}" TextWrapping="Wrap" Margin="0,2,0,4" />
                             <ItemsControl ItemsSource="{Binding BluffEintraege}">
@@ -306,37 +235,36 @@
                             <TextBlock Text="Angehakt heißt gestrichen. Danach startet „Runde starten“ die Wahl." FontSize="12"
                                        TextWrapping="Wrap" Opacity="0.8" Margin="0,4,0,0" />
                         </StackPanel>
-                    </StackPanel>
+                    </StackPanel></Border>
 
                     <!-- M35 C3: Sonderregel der Zelle - erst die Vorphase am Telefon, dann die Frage. -->
-                    <StackPanel Visibility="{Binding Sonderregel.SpielleiterVisibility}">
-                        <Separator Margin="4,18,4,2" />
-                        <TextBlock Style="{StaticResource SectionHeader}" Text="{Binding Sonderregel.Bereich}" Margin="4,0,4,4" />
-                        <TextBlock Text="{Binding Sonderregel.Titel}" FontWeight="Bold" TextWrapping="Wrap" Margin="4,0,4,2" />
+                    <Border Style="{StaticResource LeitungKarteStil}" BorderBrush="{StaticResource LeitungAkzent}" Margin="0,0,0,8" Visibility="{Binding Sonderregel.SpielleiterVisibility}"><StackPanel>
+                        <TextBlock Style="{StaticResource LeitungTitel}" Text="{Binding Sonderregel.Bereich}" Margin="0,0,0,4" />
+                        <TextBlock Text="{Binding Sonderregel.Titel}" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,2" />
                         <TextBlock Text="{Binding Sonderregel.Hinweis}" Visibility="{Binding Sonderregel.HinweisVisibility}"
-                                   TextWrapping="Wrap" Margin="4,0,4,2" />
+                                   TextWrapping="Wrap" Margin="0,0,0,2" />
                         <TextBlock Text="{Binding Sonderregel.Stand}" FontSize="12" Opacity="0.8"
-                                   TextWrapping="Wrap" Margin="4,0,4,6" />
-                        <Button Content="Vorphase schließen" Command="{Binding CloseVorphaseCommand}" FontWeight="Bold"
+                                   TextWrapping="Wrap" Margin="0,0,0,6" />
+                        <Button Content="Vorphase schließen" Command="{Binding CloseVorphaseCommand}" Style="{StaticResource LeitungHauptknopf}"
                                 Visibility="{Binding Sonderregel.SchliessenVisibility}"
                                 ToolTip="Schließt die Vorphase, auch wenn noch nicht alle abgegeben haben. Für wen nichts kam, gilt die Regel nicht – danach geht die Frage auf die Telefone." />
                         <!-- M37 E4: das Finale deckt der Spielleiter am Beamer einzeln auf, vom Letzten zum Ersten. -->
-                        <Button Content="Nächsten auflösen" Command="{Binding FinaleAufloesenCommand}" FontWeight="Bold"
+                        <Button Content="Nächsten auflösen" Command="{Binding FinaleAufloesenCommand}" Style="{StaticResource LeitungHauptknopf}"
                                 Visibility="{Binding FinaleAufloesenVisibility}"
                                 ToolTip="Zeigt am Beamer Einsatz und Antwort des Nächsten – vom niedrigsten Stand zum höchsten, im Teamspiel Team für Team. Bewerte danach seine Karte." />
                         <!-- M35 C7b: eine Joker-Sperre hebt der Spielleiter auf (E1). -->
-                        <Button Content="Joker-Sperre aufheben" Command="{Binding JokerSperreAufhebenCommand}" Margin="0,6,0,0"
+                        <Button Style="{StaticResource LeitungKnopf}" Content="Joker-Sperre aufheben" Command="{Binding JokerSperreAufhebenCommand}"
                                 Visibility="{Binding JokerSperreVisibility}"
                                 ToolTip="Wer per Joker gesperrt ist, darf diese Frage doch beantworten – sein Telefon wird sofort wieder frei." />
                         <!-- M35 C3b: Experte - bei Gleichstand waehlt der Spielleiter unter den Meistgewaehlten (E1). -->
-                        <StackPanel Visibility="{Binding SonderregelKandidatVisibility}" Margin="4,6,4,0">
+                        <StackPanel Visibility="{Binding SonderregelKandidatVisibility}" Margin="0,6,0,0">
                             <TextBlock Text="Wer antwortet (Gleichstand)" FontSize="12" Margin="0,0,0,2" />
                             <ComboBox ItemsSource="{Binding SonderregelKandidaten}" SelectedItem="{Binding GewaehlterKandidat}"
                                       DisplayMemberPath="CalculatedDisplayName"
                                       ToolTip="Mehrere wurden gleich oft gewählt. Vorgabe ist der erste in der Spielerreihenfolge – hier legst du fest, wer allein antwortet." />
                         </StackPanel>
                         <!-- M37 T6: Gleich gedacht - nach dem Vergleich legt der Spielleiter Gruppen eines Teams zusammen (E1). -->
-                        <StackPanel Visibility="{Binding GleichGedachtVisibility}" Margin="4,6,4,0">
+                        <StackPanel Visibility="{Binding GleichGedachtVisibility}" Margin="0,6,0,0">
                             <TextBlock Text="Gruppen" FontWeight="Bold" />
                             <ItemsControl ItemsSource="{Binding GleichGedachtGruppen}">
                                 <ItemsControl.ItemTemplate>
@@ -348,18 +276,18 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                            <Button Content="Angehakte zusammenlegen" Command="{Binding GruppenZusammenlegenCommand}" Margin="0,6,0,0"
+                            <Button Style="{StaticResource LeitungKnopf}" Content="Angehakte zusammenlegen" Command="{Binding GruppenZusammenlegenCommand}"
                                     ToolTip="Die angehakten Gruppen eines Teams zählen als eine – etwa bei einem Tippfehler. Die erste angehakte gibt den Namen; Karten und Beamer rechnen sofort neu." />
-                            <Button Content="Zusammenlegen aufheben" Command="{Binding ZusammenlegenAufhebenCommand}" Margin="0,4,0,0"
+                            <Button Style="{StaticResource LeitungKnopf}" Content="Zusammenlegen aufheben" Command="{Binding ZusammenlegenAufhebenCommand}"
                                     ToolTip="Jede Gruppe zählt wieder für sich, wie die Antworten verglichen wurden." />
                         </StackPanel>
                         <!-- M37 T7: Team-Abstimmung - bei Gleichstand wählt der Spielleiter die Antwort des Teams (E1). -->
-                        <StackPanel Visibility="{Binding TeamAbstimmungVisibility}" Margin="4,6,4,0">
+                        <StackPanel Visibility="{Binding TeamAbstimmungVisibility}" Margin="0,6,0,0">
                             <TextBlock Text="Gleichstand – welche Antwort gilt?" FontWeight="Bold" TextWrapping="Wrap" />
                             <ItemsControl ItemsSource="{Binding TeamAbstimmungGleichstaende}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Button Content="{Binding Beschriftung}" Margin="0,2" HorizontalContentAlignment="Left"
+                                        <Button Style="{StaticResource LeitungKnopf}" Content="{Binding Beschriftung}" HorizontalContentAlignment="Left"
                                                 Command="{Binding DataContext.TeamAntwortWaehlenCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                 CommandParameter="{Binding}"
                                                 ToolTip="Diese Antwort gilt für das Team – auch gegen die Stimme des Sprechers. Karten, Beamer und Telefone rechnen sofort neu." />
@@ -367,28 +295,184 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </StackPanel>
+                    </StackPanel></Border>
+
+                        <Border Style="{StaticResource LeitungKarteStil}">
+                            <buzzerServer:BuzzerControlsView DataContext="{Binding BuzzerControlsViewModel}" />
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <Border Grid.Row="1" Style="{StaticResource LeitungKarteStil}" Margin="0,8,0,0">
+                    <StackPanel>
+                        <!-- M33: nach Ablauf des Countdowns sind die Telefone gesperrt, bis hier freigegeben wird. -->
+                        <Button Style="{StaticResource LeitungHauptknopf}" Content="Eingaben wieder erlauben"
+                                Command="{Binding BuzzerControlsViewModel.FreigebenCommand}"
+                                Visibility="{Binding BuzzerControlsViewModel.FreigabeVisibility}"
+                                ToolTip="Der Countdown ist abgelaufen, die Telefone nehmen nichts mehr an. Das gibt sie wieder frei - auch ein neuer Countdown tut das." />
+
+                        <TextBlock Style="{StaticResource LeitungTitel}" Text="Runde auf den Telefonen" Margin="0,0,0,2" />
+                        <UniformGrid Columns="2">
+                            <Button Style="{StaticResource LeitungKnopf}" Content="Runde jetzt schließen" Margin="0,3,3,0" Padding="4,5"
+                                    Command="{Binding BuzzerControlsViewModel.CloseRoundCommand}"
+                                    ToolTip="Wertet mit den bisher eingegangenen Antworten aus, ohne auf fehlende zu warten. Für den Fall, dass ein Telefon ausfällt oder jemand ohne mitspielt." />
+                            <Button Style="{StaticResource LeitungKnopf}" Content="Runde zurücksetzen" Margin="3,3,0,0" Padding="4,5"
+                                    Command="{Binding BuzzerControlsViewModel.ResetRoundCommand}"
+                                    CommandParameter="{Binding CurrentBuzzerLayout}"
+                                    ToolTip="Schickt die laufende Runde neu auf die Telefone." />
+                        </UniformGrid>
+
+                    <!-- M37 T4: im Teamspiel buzzert jedes Team einmal je Frage (F-M37-09) - die Spielleitung kann freigeben (E1). -->
+                    <StackPanel Visibility="{Binding BuzzerControlsViewModel.TeamSperreVisibility}" Margin="0,8,0,0">
+                        <TextBlock Text="{Binding BuzzerControlsViewModel.TeamSperreText}" FontSize="12" TextWrapping="Wrap" Opacity="0.8" />
+                        <Button Style="{StaticResource LeitungKnopf}" Content="Team wieder freigeben" Command="{Binding BuzzerControlsViewModel.TeamFreigebenCommand}"
+                                ToolTip="Wer bei dieser Frage schon gebuzzert hat, darf wieder buzzern – etwa nach einem Versehen. Sonst bleibt das Team bis zum Schließen der Frage gesperrt." />
                     </StackPanel>
 
-                    <!-- V5: Countdown auf dem Beamer. Ein Buzzer haelt ihn an. -->
-                    <Separator Margin="4,18,4,2" />
-                    <TextBlock Style="{StaticResource SectionHeader}" Text="Countdown" Margin="4,0,4,4" />
-                    <TextBlock Text="{Binding Countdown.MasterText}" FontSize="12" Opacity="0.8" Margin="4,0,4,6" />
-                    <UniformGrid Columns="3" Margin="4,0,4,0">
-                        <Button Content="10 s" Command="{Binding StartCountdownCommand}" CommandParameter="10" Margin="0,0,2,0"
-                                ToolTip="Zeigt auf dem Beamer einen Countdown über 10 Sekunden. Wer buzzert, hält ihn an." />
-                        <Button Content="30 s" Command="{Binding StartCountdownCommand}" CommandParameter="30" Margin="2,0,2,0"
-                                ToolTip="Countdown über 30 Sekunden. Wer buzzert, hält ihn an." />
-                        <Button Content="60 s" Command="{Binding StartCountdownCommand}" CommandParameter="60" Margin="2,0,0,0"
-                                ToolTip="Countdown über eine Minute. Wer buzzert, hält ihn an." />
-                    </UniformGrid>
-                    <Button Content="Countdown anhalten" Command="{Binding StopCountdownCommand}" Margin="4,6,4,0"
-                            ToolTip="Nimmt den Countdown vom Beamer. Angehalten sperrt er nichts." />
-                    <!-- M33: nach Ablauf sind die Telefone gesperrt, bis hier freigegeben wird. -->
-                    <Button Content="Eingaben wieder erlauben" Command="{Binding BuzzerControlsViewModel.FreigebenCommand}"
-                            Visibility="{Binding BuzzerControlsViewModel.FreigabeVisibility}" Margin="4,6,4,0" FontWeight="Bold"
-                            ToolTip="Der Countdown ist abgelaufen, die Telefone nehmen nichts mehr an. Das gibt sie wieder frei - auch ein neuer Countdown tut das." />
-                </StackPanel>
+                    </StackPanel>
+                </Border>
             </Grid>
-        </Border>
+        </Grid>
+
+        <!-- Bedienleiste -->
+        <StackPanel Grid.Row="2" Margin="10,0,10,10">
+            <!-- Ablauf: jeder Schritt ein Feld, das laufende traegt ein Dreieck, die Loesung ein Haekchen. -->
+            <ItemsControl ItemsSource="{Binding StepChips}" Margin="-2,0,-2,8">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Rows="1" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border x:Name="feld" Margin="2,0" Padding="8,4" CornerRadius="6" Cursor="Hand"
+                                Background="#171A1F" BorderBrush="#343A43" BorderThickness="1" ToolTip="{Binding ToolTip}">
+                            <Border.InputBindings>
+                                <MouseBinding MouseAction="LeftDoubleClick" Command="{Binding OpenCommand}" CommandParameter="{Binding Step}" />
+                            </Border.InputBindings>
+                            <DockPanel>
+                                <TextBlock x:Name="titel" DockPanel.Dock="Left" Text="{Binding Title}" FontFamily="Segoe UI, Segoe UI Symbol" FontSize="13" FontWeight="Bold" />
+                                <TextBlock x:Name="inhalt" Text="{Binding Detail}" FontSize="12" Foreground="#B4BAC2" Margin="8,0,0,0"
+                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
+                        </Border>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsShown}" Value="True">
+                                <Setter TargetName="feld" Property="Background" Value="#2A3038" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                <Setter TargetName="feld" Property="Background" Value="Wheat" />
+                                <Setter TargetName="feld" Property="BorderBrush" Value="Wheat" />
+                                <Setter TargetName="titel" Property="Foreground" Value="#111111" />
+                                <Setter TargetName="inhalt" Property="Foreground" Value="#333333" />
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource LeitungKarteStil}">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,2">
+                            <TextBlock Style="{StaticResource LeitungTitel}" Text="Beamer" />
+                            <TextBlock Style="{StaticResource LeitungHinweis}" Text="{Binding StepCounterText}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <Button Style="{StaticResource LeitungKnopf}" Content="Zurück (Rücktaste)" Command="{Binding BackStepCommnad}"
+                                        ToolTip="Nimmt den zuletzt aufgedeckten Schritt zurück. Der Spielerbildschirm folgt." />
+                                <Button Style="{StaticResource LeitungKnopf}" Content="Zum ersten Schritt" Command="{Binding StartStepCommnad}"
+                                        ToolTip="Springt zurück an den Anfang der Frage." />
+                            </StackPanel>
+                            <!-- Der meistgedrueckte Knopf des Abends: am groessten, aber ohne gruene Flaeche - die traegt "Bewerten". -->
+                            <Button Grid.Column="1" Style="{StaticResource LeitungHauptknopf}" Content="Weiter (Enter)" Command="{Binding NextStepCommnad}"
+                                    FontSize="20" Margin="8,3,0,3"
+                                    ToolTip="Deckt den nächsten Schritt auf. Der Spielerbildschirm folgt." />
+                        </Grid>
+                    </DockPanel>
+                </Border>
+
+                <!-- V5: Countdown auf dem Beamer. Ein Buzzer haelt ihn an. -->
+                <Border Grid.Column="1" Style="{StaticResource LeitungKarteStil}" Margin="8,0" Width="200">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Countdown.MasterText, FallbackValue=Kein Countdown}" Margin="0,0,0,2">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource LeitungTitel}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Countdown.Laeuft}" Value="True">
+                                            <Setter Property="Foreground" Value="{StaticResource LeitungAkzent}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <UniformGrid Columns="3">
+                            <Button Style="{StaticResource LeitungKnopf}" Content="10 s" Command="{Binding StartCountdownCommand}" CommandParameter="10" Margin="0,3,3,3" Padding="4,5"
+                                    ToolTip="Zeigt auf dem Beamer einen Countdown über 10 Sekunden. Wer buzzert, hält ihn an." />
+                            <Button Style="{StaticResource LeitungKnopf}" Content="30 s" Command="{Binding StartCountdownCommand}" CommandParameter="30" Margin="2,3" Padding="4,5"
+                                    ToolTip="Countdown über 30 Sekunden. Wer buzzert, hält ihn an." />
+                            <Button Style="{StaticResource LeitungKnopf}" Content="60 s" Command="{Binding StartCountdownCommand}" CommandParameter="60" Margin="3,3,0,3" Padding="4,5"
+                                    ToolTip="Countdown über eine Minute. Wer buzzert, hält ihn an." />
+                        </UniformGrid>
+                        <Button Style="{StaticResource LeitungKnopf}" Content="Countdown anhalten" Command="{Binding StopCountdownCommand}"
+                                ToolTip="Nimmt den Countdown vom Beamer. Angehalten sperrt er nichts." />
+                    </StackPanel>
+                </Border>
+
+                <!-- Von links nach rechts in der Reihenfolge, in der eine Zelle zu Ende geht (F10). -->
+                <Border Grid.Column="2">
+                    <Border.Style>
+                        <Style TargetType="Border" BasedOn="{StaticResource LeitungKarteStil}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsDone}" Value="True">
+                                    <Setter Property="Background" Value="#5A1A1A" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="130" />
+                            <ColumnDefinition Width="110" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,0,0,2">
+                            <TextBlock Style="{StaticResource LeitungTitel}" Text="Diese Zelle" />
+                            <TextBlock Style="{StaticResource LeitungHinweis}" Text="{Binding DoneStateText}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="2" Style="{StaticResource LeitungTitel}" Text="Fenster schließen" Margin="12,0,0,2" />
+
+                        <Button Grid.Row="1" Style="{StaticResource LeitungKnopf}" Content="Bewerten …" Command="{Binding OpenResultsCommand}"
+                                FontWeight="Bold" FontSize="16" Background="DarkGreen"
+                                ToolTip="Öffnet das Fenster, in dem die Punkte vergeben werden." />
+                        <Button Grid.Row="1" Grid.Column="1" Style="{StaticResource LeitungKnopf}" Content="Abschließen" Command="{Binding SaveIsDoneFinishStateCommand}"
+                                Margin="6,3,0,3"
+                                ToolTip="Speichert und markiert die Zelle als gespielt. Zeigt den Abschlussschritt. Erneut gedrückt holt es ihn zurück auf den Beamer." />
+                        <StackPanel Grid.Row="1" Grid.Column="2" Margin="12,0,0,0">
+                            <Button Style="{StaticResource LeitungKnopf}" Content="Nächster wählt aus" Command="{Binding ExitSetNextChoosingPlayerCommand}"
+                                    ToolTip="Schließt das Fenster und bestimmt den nächsten Auswählenden." />
+                            <Button Style="{StaticResource LeitungKnopf}" Content="Gleicher wählt weiter" Command="{Binding ExitCommand}"
+                                    ToolTip="Schließt das Fenster. Es wählt weiterhin derselbe aus." />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+        </StackPanel>
     </Grid>
 </base:WindowBase>

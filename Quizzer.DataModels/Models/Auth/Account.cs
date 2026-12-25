@@ -53,6 +53,7 @@ namespace Quizzer.DataModels.Models.Auth
         /// <summary>
         /// TOTP-Geheimnis, AES-GCM-verschluesselt (M36 A5). Gesetzt, aber <see cref="TotpEnabled"/>
         /// noch aus: die Einrichtung ist begonnen und nicht bestaetigt.
+        /// Eine begonnene Neueinrichtung traegt eine eigene Kennung (F-M36-08).
         /// </summary>
         [MaxLength(200)]
         public string? TotpSecretProtected { get; set; }

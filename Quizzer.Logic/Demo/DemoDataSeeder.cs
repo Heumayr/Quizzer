@@ -422,18 +422,6 @@ namespace Quizzer.Logic.Demo
                     });
                 }
 
-                for (var zeile = 0; zeile < 3; zeile++)
-                {
-                    await ctrlKopf.InsertAsync(new Header
-                    {
-                        Id = Guid.NewGuid(),
-                        GameId = spiel.Id,
-                        HeaderType = HeaderType.Row,
-                        Index = zeile + 1,
-                        Designation = $"{(zeile + 1) * 100}",
-                    });
-                }
-
                 // Die Fragen liegen in der Reihenfolge vor, in der BaueFragen sie erzeugt hat:
                 // je Kategorie drei, aufsteigend. Sie werden spaltenweise verteilt.
                 var nachKategorie = kategorien
@@ -469,6 +457,20 @@ namespace Quizzer.Logic.Demo
 
                         await ctrlZellen.InsertAsync(zelle);
                     }
+                }
+
+                // Der Zeilenkopf nennt, was die Zellen wert sind - nicht die Grundpunkte der Frage,
+                // auf die noch die Schwierigkeit kommt (100/200/300 gegen 200/600/1200).
+                for (var zeile = 0; zeile < 3; zeile++)
+                {
+                    await ctrlKopf.InsertAsync(new Header
+                    {
+                        Id = Guid.NewGuid(),
+                        GameId = spiel.Id,
+                        HeaderType = HeaderType.Row,
+                        Index = zeile + 1,
+                        Designation = $"{spiel.GameGridCoordinates.First(z => z.Y == zeile).CurrentPoints}",
+                    });
                 }
 
                 foreach (var p in mitspieler)

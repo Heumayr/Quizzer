@@ -61,6 +61,11 @@ namespace Quizzer.LogicUnitTests.Logic
 
             Assert.AreEqual(4, spiel.Columns.Count(), "Es fehlen Spaltenkoepfe.");
             Assert.AreEqual(3, spiel.Rows.Count(), "Es fehlen Zeilenkoepfe.");
+
+            foreach (var kopf in spiel.Rows)
+                CollectionAssert.AreEqual(new[] { kopf.Designation },
+                    spiel.GameGridCoordinates.Where(z => z.Y == kopf.Index - 1).Select(z => $"{z.CurrentPoints}").Distinct().ToArray(),
+                    $"Der Kopf der Zeile {kopf.Index} nennt nicht, was ihre Zellen wert sind.");
         }
 
         /// <summary>

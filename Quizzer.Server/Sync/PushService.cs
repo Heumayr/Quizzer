@@ -70,6 +70,13 @@ namespace Quizzer.Server.Sync
                         continue;
                     }
 
+                    // Nach dem Recht, damit dessen Meldung bleibt - ein fremder Wert ist kein fehlendes Recht (M37 F-M37-23).
+                    if (rules.CheckEnumRange(row) is { } fremderWert)
+                    {
+                        Reject(response, row.Type, row.Id, SyncRejectReason.Invalid, fremderWert);
+                        continue;
+                    }
+
                     acceptedUpserts.Add(row);
                 }
 

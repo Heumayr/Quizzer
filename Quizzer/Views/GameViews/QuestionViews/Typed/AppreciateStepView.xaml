@@ -14,17 +14,6 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Nur fuer den Spielleiter: Zustand des Schritts -->
-        <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Left"
-                    Visibility="{Binding MasterViewVisibility}" Margin="4">
-            <Label Content="Lösung:" />
-            <CheckBox VerticalContentAlignment="Center" IsEnabled="False"
-                      IsChecked="{Binding Step.IsResult}" />
-            <Label Content="Abschluss:" Margin="12,0,0,0" />
-            <CheckBox VerticalContentAlignment="Center" IsEnabled="False"
-                      IsChecked="{Binding Step.IsFinish}" />
-        </StackPanel>
-
         <!-- Medium und Text, darunter die Aufforderung bzw. der richtige Wert. Bringt der Schritt nichts mit,
              ruecken diese beiden in die Mitte und werden gross - sonst staende die Loesung klein am unteren Rand. -->
         <beamer:Buehne Grid.Row="1" Aktiv="{Binding IsMasterView}">

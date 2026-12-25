@@ -131,11 +131,6 @@ namespace Quizzer.UnitTests.Views.QuestionTypes
         /// „N Aufdeckschritt(e) fallen weg … Fortfahren?" ist wirkungslos.
         /// </para>
         /// <para>
-        /// <b>Der Zwilling wusste es schon:</b> <c>RemoveStepCommnadAsync</c> ruft
-        /// <c>BaueZeileneditor()</c> mit genau dieser Begruendung im Kommentar. Nur die
-        /// Aufdeck-Stelle tat es nicht.
-        /// </para>
-        /// <para>
         /// Am Abend heisst das: der Spielleiter klickt nach dem letzten Aufdeckschritt noch
         /// mehrfach auf ein laengst vollstaendiges Bild, und weil die Aufdeckfrage den
         /// Punkteabzug je Schritt traegt, bekommt der Spieler den Bruchteil der falschen

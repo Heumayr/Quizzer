@@ -21,10 +21,10 @@ namespace Quizzer.Server.Tests
         /// <summary>Gina leitet ein Spiel mit Frage, Zelle und Max als Mitspieler.</summary>
         private sealed record Lage(HttpClient Gina, SyncTestData.GameSet Spiel, Guid MaxId);
 
-        /// <summary>Wo die Formprüfung schon vorher greift (<c>TeamRowCheck</c>, M37 T1); sonst die Form der Joker-Art.</summary>
+        /// <summary>Die Joker-Art hat ihre eigene Regel samt Meldung; sonst heißt ein fremder Wert „fehlerhaft“, nicht „kein Recht“.</summary>
         private static readonly Dictionary<(string Typ, string Feld), SyncRejectReason> Ausnahmen = new()
         {
-            [(nameof(Game), nameof(Game.TeamMinigameScoring))] = SyncRejectReason.Invalid,
+            [(nameof(PlayerJoker), nameof(PlayerJoker.Kind))] = SyncRejectReason.Forbidden,
         };
 
         /// <summary>Je Zeilentyp mit Enum-Feld eine gültige neue Zeile in der Lage; Fragen baut <see cref="Frage"/>.</summary>
@@ -97,7 +97,7 @@ namespace Quizzer.Server.Tests
 
         /// <summary>
         /// Je Feld zwei Pushs: die gültige Zeile geht durch (sonst prüfte die Abweisung etwas anderes), dieselbe Zeile mit
-        /// einem Wert jenseits des Bereichs wird abgewiesen - in der Form der Joker-Art, auch dort, wo es bis V21 durchging.
+        /// einem Wert jenseits des Bereichs wird abgewiesen - auch dort, wo es bis V21 durchging.
         /// </summary>
         [TestMethod]
         public async Task EveryEnumFieldInTheSyncRefusesAValueBeyondItsRange()
@@ -122,7 +122,7 @@ namespace Quizzer.Server.Tests
                 var zeile = SyncTestData.Row(bauen(lage));
                 zeile.Values[feld] = JsonSerializer.SerializeToElement(Jenseits(enumTyp));
                 var result = await PushRowsAsync(lage.Gina, zeile);
-                var erwartet = Ausnahmen.GetValueOrDefault((eintrag.Name, feld), SyncRejectReason.Forbidden);
+                var erwartet = Ausnahmen.GetValueOrDefault((eintrag.Name, feld), SyncRejectReason.Invalid);
 
                 if (!result.Rejected.Any(r => r.Id == zeile.Id && r.Reason == erwartet))
                     durch.Add($"{name} = {Jenseits(enumTyp)} ({(result.Accepted.Any(a => a.Id == zeile.Id) ? "angenommen" : string.Join("; ", result.Rejected.Select(r => $"{r.Reason}: {r.Message}")))})");

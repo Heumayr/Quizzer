@@ -307,7 +307,7 @@ namespace Quizzer.ViewModels
             : Player.DisplayName;
 
         public string PlayerImagePath => string.IsNullOrEmpty(Player?.UserPictureFileName)
-            ? Settings.PlaceholderPlayerImagePath
+            ? ThemeBrushes.Current.SpielerPlatzhalterPfad
             : Path.Combine(Settings.FilePathQuizzer, Player.UserPictureFileName);
     }
 }

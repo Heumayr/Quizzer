@@ -11,7 +11,9 @@ const STILE = new Map([
     [AnimationSchemes.Party, { name: "party", farben: ["#ffd54a", "#4fc3f7", "#ff6b9d", "#7ee2a8", "#b388ff", "#ffffff"], anzahl: 44, bahn: wurf }],
     [AnimationSchemes.DarkFantasy, { name: "fantasy", farben: ["#ff7a1a", "#ffb347", "#ff4d1a", "#ffd9a0", "#c1121f"], anzahl: 60, bahn: glut }],
     [AnimationSchemes.Neon, { name: "neon", farben: ["#00f0ff", "#ff2bd6", "#b6ff00", "#ffffff"], anzahl: 44, bahn: explosion }],
-    [AnimationSchemes.Elegant, { name: "elegant", farben: ["#e8c87a", "#f6e7bd", "#c9a24b"], anzahl: 30, bahn: staub }]
+    [AnimationSchemes.Elegant, { name: "elegant", farben: ["#e8c87a", "#f6e7bd", "#c9a24b"], anzahl: 30, bahn: staub }],
+    [AnimationSchemes.ShadowRift, { name: "schatten", farben: ["#ff2a4a", "#7a2ce0", "#ffd4e0", "#b3123a", "#3a2f4a"], anzahl: 46, bahn: bersten }],
+    [AnimationSchemes.StarCathedral, { name: "kathedrale", farben: ["#ffecbe", "#e2a848", "#ffb04a"], anzahl: 36, bahn: strahlen }]
 ]);
 
 let stil = STILE.get(AnimationSchemes.DarkFantasy);
@@ -173,6 +175,41 @@ function staub() {
     };
 }
 
+// Schattenriss: Steinsplitter bersten heraus, werden langsam und versinken.
+function bersten(ort) {
+    const winkel = zufall(0, 2 * Math.PI);
+    const weit = zufall(0.18, 0.55) * Math.max(globalThis.innerWidth, globalThis.innerHeight);
+    const x = Math.cos(winkel) * weit;
+    const y = Math.sin(winkel) * weit;
+    const drehung = zufall(-260, 260);
+
+    return {
+        ...ort,
+        bilder: [
+            { transform: "translate(0, 0) rotate(0deg) scale(0.3)", opacity: 1, easing: "cubic-bezier(0.05, 0.9, 0.2, 1)" },
+            { transform: `translate(${x}px, ${y}px) rotate(${drehung}deg) scale(1.2)`, opacity: 1, offset: 0.55 },
+            { transform: `translate(${x}px, ${y + 90}px) rotate(${drehung * 1.2}deg) scale(0.5)`, opacity: 0 }
+        ],
+        optionen: { duration: zufall(1100, 1900) }
+    };
+}
+
+// Sternenkathedrale: Lichtstriche in zwoelf festen Richtungen, wie die Fensterrose.
+function strahlen(ort) {
+    const winkel = Math.floor(zufall(0, 12)) * 30;
+    const weit = zufall(0.3, 0.75) * Math.max(globalThis.innerWidth, globalThis.innerHeight);
+
+    return {
+        ...ort,
+        bilder: [
+            { transform: `rotate(${winkel}deg) translateX(40px) scaleX(0.2)`, opacity: 0 },
+            { transform: `rotate(${winkel}deg) translateX(${weit * 0.5}px) scaleX(1)`, opacity: 0.9, offset: 0.4 },
+            { transform: `rotate(${winkel}deg) translateX(${weit}px) scaleX(0.6)`, opacity: 0 }
+        ],
+        optionen: { duration: zufall(1500, 2600), delay: zufall(0, 700), easing: "ease-out" }
+    };
+}
+
 const mittig = (rest, opacity, mehr) => ({ transform: `translate(-50%, -50%) ${rest}`, opacity, ...mehr });
 
 // Kuerzer als der Sekundentakt - die naechste Zahl kommt sonst auf die alte.
@@ -180,7 +217,9 @@ const ZAHL = {
     party: { ms: 780, bilder: [mittig("scale(2.4)", 0, { easing: "cubic-bezier(0.2, 0.9, 0.3, 1.2)" }), mittig("scale(1)", 1, { offset: 0.3 }), mittig("scale(0.95)", 1, { offset: 0.6 }), mittig("scale(0.6)", 0)] },
     fantasy: { ms: 950, bilder: [mittig("scale(1.35)", 0), mittig("scale(1.06)", 1, { offset: 0.35 }), mittig("scale(1)", 1, { offset: 0.65 }), mittig("translateY(-46px) scale(0.98)", 0)] },
     neon: { ms: 700, bilder: [mittig("translateX(-22px)", 0), mittig("translateX(14px)", 1, { offset: 0.08 }), mittig("translateX(-8px)", 0.25, { offset: 0.16 }), mittig("translateX(0)", 1, { offset: 0.24 }), mittig("scaleY(1)", 1, { offset: 0.8 }), mittig("scaleY(0.02)", 0)] },
-    elegant: { ms: 950, bilder: [mittig("scale(0.94)", 0), mittig("scale(1)", 1, { offset: 0.4 }), mittig("scale(1)", 1, { offset: 0.6 }), mittig("scale(1.04)", 0)] }
+    elegant: { ms: 950, bilder: [mittig("scale(0.94)", 0), mittig("scale(1)", 1, { offset: 0.4 }), mittig("scale(1)", 1, { offset: 0.6 }), mittig("scale(1.04)", 0)] },
+    schatten: { ms: 850, bilder: [mittig("scale(0.04, 1.5)", 0), mittig("scale(1.12, 1)", 1, { offset: 0.22 }), mittig("scale(1)", 1, { offset: 0.65 }), mittig("scale(0.04, 1.5)", 0)] },
+    kathedrale: { ms: 950, bilder: [mittig("scale(1.9)", 0, { easing: "cubic-bezier(0.6, 0, 0.9, 0.6)" }), mittig("scale(1)", 1, { offset: 0.3 }), mittig("scale(1)", 1, { offset: 0.75 }), mittig("scale(1)", 0)] }
 };
 
 // "3", "2", "1", "Los!" gross ueber der Seite - der Satz im Minispiel sagt dasselbe, das hier ist fuer die Augen.

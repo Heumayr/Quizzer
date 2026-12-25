@@ -10,8 +10,6 @@ namespace Quizzer.Logic.Controller
     public abstract class GenericController<TEntity> : ControllerBase
         where TEntity : ModelBase, ICloneWithoutReferences<TEntity>, new()
     {
-        protected readonly ConcurrentDictionary<Guid, object?> _PrivateModelCache = new();
-
         private readonly ConcurrentDictionary<Guid, TEntity> _PendingWriteBack = new();
 
         private DbSet<TEntity>? entitySet;

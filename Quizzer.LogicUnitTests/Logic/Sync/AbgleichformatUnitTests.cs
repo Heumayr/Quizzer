@@ -24,6 +24,7 @@ namespace Quizzer.LogicUnitTests.Logic.Sync
         {
             [33] = "63810437ED535505",
             [34] = "B2E41637C6C9866D",
+            [35] = "21A98446A17DB86B",
         };
 
         /// <summary>Eine Zeile je Spalte: Typ, Spalte, Spaltentyp, bei Enums alle Werte - geordnet, damit nur Inhalt zählt.</summary>

@@ -134,6 +134,46 @@ namespace Quizzer.UnitTests.Server
             Assert.IsNull(ClientUpdate.FindNewerInstalled(Root, running));
         }
 
+        private string[] Versionsordner()
+            => Directory.EnumerateDirectories(Root).Select(o => Path.GetFileName(o)!).OrderBy(n => n, StringComparer.Ordinal).ToArray();
+
+        /// <summary>F-M36-11: die laufende und die vorige vollstaendige Version bleiben, Fremdes und Neueres auch.</summary>
+        [TestMethod]
+        public void AtStartOnlyTheRunningAndThePreviousVersionStay()
+        {
+            const string uralt = "20261001-0900-ddddddd";
+            const string abgebrochen = "20261112-0900-eeeeeee";
+            const string kommend = "20261201-0900-fffffff";
+            Installed(uralt);
+            Installed(Older);
+            Installed(Middle);
+            Installed(abgebrochen, complete: false);
+            Installed(Newer);
+            Installed(kommend, complete: false);
+            Installed(uralt + ClientUpdate.RemovedSuffix);
+            Directory.CreateDirectory(Path.Combine(Root, "eigene-dateien"));
+            Directory.CreateDirectory(Path.Combine(Root, "eigene.alt"));
+
+            ClientUpdate.RemoveOldVersions(Root, Newer);
+
+            CollectionAssert.AreEqual(new[] { Middle, Newer, kommend, "eigene-dateien", "eigene.alt" }, Versionsordner());
+        }
+
+        /// <summary>Die erste Installation liegt ausserhalb des Ordners - auch dann bleibt genau eine vorige.</summary>
+        [TestMethod]
+        [DataRow(DevelopmentBuild, 2)]
+        [DataRow(null, 2)]
+        [DataRow(Newer, 1)]
+        public void ADevelopmentBuildRemovesNothingAPackageKeepsOne(string? running, int bleiben)
+        {
+            Installed(Older);
+            Installed(Middle);
+
+            ClientUpdate.RemoveOldVersions(Root, running);
+
+            Assert.AreEqual(bleiben, Versionsordner().Length);
+        }
+
         [TestMethod]
         public async Task AnInstalledPackageIsCompleteAndTakesOverAtTheNextStart()
         {

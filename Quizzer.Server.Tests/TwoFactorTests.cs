@@ -284,6 +284,87 @@ namespace Quizzer.Server.Tests
             Assert.AreEqual(HttpStatusCode.OK, (await LoginAsync(neu, user, confirmed.RecoveryCodes[0])).StatusCode);
         }
 
+        private static Dictionary<string, string?> AndererSchluessel() => new()
+        {
+            ["Quizzer:Jwt:SigningKey"] = Convert.ToBase64String(Enumerable.Range(0, 32).Select(i => (byte)(200 - i)).ToArray()),
+        };
+
+        /// <summary>
+        /// F-M36-08: nach einem Schluesselwechsel richtet sich ein Admin mit Wiederherstellungscode selbst neu ein.
+        /// Bis zur Bestaetigung genuegt weder das Kennwort allein noch der Code der begonnenen Einrichtung.
+        /// </summary>
+        [TestMethod]
+        [DataRow(AccountRole.Admin)]
+        [DataRow(AccountRole.Member)]
+        public async Task AfterAKeyChangeARecoveryLoginMaySetItUpAgain(AccountRole role)
+        {
+            string user;
+            TotpConfirmResponse confirmed;
+            await using (var factory = ServerTestHost.CreateFactory())
+            {
+                (var client, _, user) = await NewAccountAsync(factory, role);
+                (_, confirmed) = await ServerTestHost.EnableTotpAsync(client);
+            }
+
+            await using var neu = ServerTestHost.CreateFactory(extra: AndererSchluessel());
+            var login = await LoginAsync(neu, user, confirmed.RecoveryCodes[0]);
+            var tokens = (await login.Content.ReadFromJsonAsync<TokenResponse>())!;
+            Assert.IsTrue(tokens.Account.TotpEnabled);
+            Assert.IsTrue(tokens.Account.TotpRenewal, "Das WPF erfährt nichts von der nötigen Neueinrichtung.");
+            var client2 = ServerTestHost.Authorized(neu, tokens);
+
+            var setup = await client2.PostAsync("/api/v1/me/totp/setup", null);
+            Assert.AreEqual(HttpStatusCode.OK, setup.StatusCode, await setup.Content.ReadAsStringAsync());
+            var secret = Totp.FromBase32((await setup.Content.ReadFromJsonAsync<TotpSetupResponse>())!.Secret);
+
+            Assert.AreEqual(ApiErrorCodes.TotpRequired, await ErrorCodeOf(await LoginAsync(neu, user, null)), "Begonnen heißt nicht abgeschaltet.");
+            Assert.AreEqual(HttpStatusCode.Unauthorized, (await LoginAsync(neu, user, ServerTestHost.NextCode(secret))).StatusCode, "unbestätigtes Geheimnis");
+
+            var confirm = await client2.PostAsJsonAsync("/api/v1/me/totp/confirm", new TotpConfirmRequest(ServerTestHost.NextCode(secret)));
+            Assert.AreEqual(HttpStatusCode.OK, confirm.StatusCode, await confirm.Content.ReadAsStringAsync());
+            var fertig = (await confirm.Content.ReadFromJsonAsync<TotpConfirmResponse>())!;
+            Assert.IsFalse(fertig.Tokens.Account.TotpRenewal);
+
+            Assert.AreEqual(HttpStatusCode.OK, (await LoginAsync(neu, user, ServerTestHost.NextCode(secret))).StatusCode);
+            Assert.AreEqual(HttpStatusCode.Unauthorized, (await LoginAsync(neu, user, confirmed.RecoveryCodes[1])).StatusCode, "die alten Wiederherstellungscodes");
+            Assert.AreEqual(HttpStatusCode.Conflict,
+                (await ServerTestHost.Authorized(neu, fertig.Tokens).PostAsync("/api/v1/me/totp/setup", null)).StatusCode, "danach ist es wieder fest");
+        }
+
+        /// <summary>Ein (gestohlener) Erneuerungsschluessel ueberlebt den Schluesselwechsel - neu einrichten darf er nicht.</summary>
+        [TestMethod]
+        public async Task AfterAKeyChangeARefreshedSessionMayNotSetItUpAgain()
+        {
+            TotpConfirmResponse confirmed;
+            await using (var factory = ServerTestHost.CreateFactory())
+            {
+                var (client, _, _) = await NewAccountAsync(factory, AccountRole.Admin);
+                (_, confirmed) = await ServerTestHost.EnableTotpAsync(client);
+            }
+
+            await using var neu = ServerTestHost.CreateFactory(extra: AndererSchluessel());
+            var refresh = await neu.CreateClient().PostAsJsonAsync("/api/v1/auth/refresh", new RefreshRequest(confirmed.Tokens.RefreshToken));
+            Assert.AreEqual(HttpStatusCode.OK, refresh.StatusCode, "Sonst misst die Probe nichts.");
+            var client2 = ServerTestHost.Authorized(neu, (await refresh.Content.ReadFromJsonAsync<TokenResponse>())!);
+
+            var setup = await client2.PostAsync("/api/v1/me/totp/setup", null);
+            Assert.AreEqual(HttpStatusCode.Conflict, setup.StatusCode);
+            StringAssert.Contains(await setup.Content.ReadAsStringAsync(), "Wiederherstellungscode");
+        }
+
+        /// <summary>Ohne Schluesselwechsel macht ein Wiederherstellungscode die Einrichtung nicht auf.</summary>
+        [TestMethod]
+        public async Task WithAReadableSecretARecoveryLoginMayNotSetItUpAgain()
+        {
+            await using var factory = ServerTestHost.CreateFactory();
+            var (client, _, user) = await NewAccountAsync(factory, AccountRole.Admin);
+            var (_, confirmed) = await ServerTestHost.EnableTotpAsync(client);
+
+            var tokens = (await (await LoginAsync(factory, user, confirmed.RecoveryCodes[0])).Content.ReadFromJsonAsync<TokenResponse>())!;
+            Assert.IsFalse(tokens.Account.TotpRenewal);
+            Assert.AreEqual(HttpStatusCode.Conflict, (await ServerTestHost.Authorized(factory, tokens).PostAsync("/api/v1/me/totp/setup", null)).StatusCode);
+        }
+
         /// <summary>Mit TOTP ginge das Neuanmelden nach dem Kennwortwechsel nicht ohne Code - die Ausweise kommen mit.</summary>
         [TestMethod]
         public async Task ChangingThePasswordHandsOutNewTokens()

@@ -30,8 +30,26 @@ namespace Quizzer.Server.Auth
 
         public const string AdminMustKeep = "Für Admin-Konten ist die Zwei-Faktor-Anmeldung Pflicht und lässt sich nicht abschalten.";
 
-        /// <summary>Neues Geheimnis, noch nicht aktiv. Ein schon aktives wird nicht ersetzt.</summary>
-        public async Task<(string? Error, TotpSetupResponse? Setup)> BeginSetupAsync(Guid accountId, CancellationToken ct)
+        public const string RenewalNeedsRecoveryCode = "Bitte mit einem Wiederherstellungscode neu anmelden, dann lässt sich die Zwei-Faktor-Anmeldung neu einrichten.";
+
+        /// <summary>
+        /// TOTP ist eingeschaltet, das Geheimnis aber nicht mehr lesbar (Signierschluessel gewechselt, F-M36-08).
+        /// Auch waehrend einer begonnenen Neueinrichtung, bis sie bestaetigt ist.
+        /// </summary>
+        internal bool NeedsRenewal(Account account)
+            => account.TotpEnabled && protector.Unprotect(account.Id, account.TotpSecretProtected) == null;
+
+        /// <summary>Warum ein Konto mit eingeschaltetem TOTP nicht (neu) einrichten darf; <c>null</c> heisst: es darf.</summary>
+        private string? SetupProblem(Account account, bool mayRenew)
+            => !account.TotpEnabled ? null
+                : !NeedsRenewal(account) ? AlreadyEnabled
+                : mayRenew ? null : RenewalNeedsRecoveryCode;
+
+        /// <summary>
+        /// Neues Geheimnis, noch nicht aktiv. Ein lesbares aktives wird nicht ersetzt; ein unlesbares nur mit
+        /// <paramref name="mayRenew"/> (Anspruch aus der Anmeldung mit Wiederherstellungscode).
+        /// </summary>
+        public async Task<(string? Error, TotpSetupResponse? Setup)> BeginSetupAsync(Guid accountId, bool mayRenew, CancellationToken ct)
         {
             await using var context = new DataContext();
             var account = await context.Accounts.FirstOrDefaultAsync(a => a.Id == accountId, ct);
@@ -39,11 +57,14 @@ namespace Quizzer.Server.Auth
             if (account == null)
                 return ("Dieses Konto gibt es nicht mehr.", null);
 
-            if (account.TotpEnabled)
-                return (AlreadyEnabled, null);
+            if (SetupProblem(account, mayRenew) is { } problem)
+                return (problem, null);
 
+            // Bis zur Bestaetigung bleibt TOTP eingeschaltet: das Kennwort allein genuegt nie.
             var secret = Totp.NewSecret();
-            account.TotpSecretProtected = protector.Protect(account.Id, secret);
+            account.TotpSecretProtected = account.TotpEnabled
+                ? protector.ProtectPending(account.Id, secret)
+                : protector.Protect(account.Id, secret);
             account.TotpLastStep = null;
             await context.SaveChangesAsync(ct);
 
@@ -55,17 +76,22 @@ namespace Quizzer.Server.Auth
         /// Prueft den Code gegen das begonnene Geheimnis und schaltet ein. Liefert die
         /// Wiederherstellungscodes im Klartext; gespeichert wird erst mit dem SaveChanges des Aufrufers.
         /// </summary>
-        internal async Task<(string? Error, IReadOnlyList<string>? Codes)> ActivateAsync(DataContext context, Account account, string? code, CancellationToken ct)
+        internal async Task<(string? Error, IReadOnlyList<string>? Codes)> ActivateAsync(DataContext context, Account account, string? code, bool mayRenew, CancellationToken ct)
         {
-            if (account.TotpEnabled)
-                return (AlreadyEnabled, null);
+            if (SetupProblem(account, mayRenew) is { } problem)
+                return (problem, null);
 
-            if (protector.Unprotect(account.Id, account.TotpSecretProtected) is not { } secret)
+            var begun = account.TotpEnabled
+                ? protector.UnprotectPending(account.Id, account.TotpSecretProtected)
+                : protector.Unprotect(account.Id, account.TotpSecretProtected);
+
+            if (begun is not { } secret)
                 return ("Bitte die Einrichtung zuerst beginnen.", null);
 
             if (Totp.Match(secret, code, clock.GetUtcNow(), account.TotpLastStep) is not { } step)
                 return ("Der Code stimmt nicht. Stimmt die Uhrzeit auf Handy und Server?", null);
 
+            account.TotpSecretProtected = protector.Protect(account.Id, secret);
             account.TotpEnabled = true;
             account.TotpLastStep = step;
 

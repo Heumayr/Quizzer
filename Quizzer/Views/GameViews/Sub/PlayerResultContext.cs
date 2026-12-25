@@ -1,4 +1,5 @@
 ﻿using Quizzer.Base;
+using Quizzer.Views.StaticRessources;
 using Quizzer.DataModels;
 using Quizzer.DataModels.Models;
 using Quizzer.DataModels.Models.Base;
@@ -192,7 +193,7 @@ namespace Quizzer.Views.GameViews.Sub
 
         public bool IsBuzzerWinner => CurrentBuzzerWinner != null && Player.Id == CurrentBuzzerWinner.Id;
 
-        public string PlayerImagePath => string.IsNullOrEmpty(Player?.UserPictureFileName) ? Settings.PlaceholderPlayerImagePath : Path.Combine(Settings.FilePathQuizzer, Player.UserPictureFileName);
+        public string PlayerImagePath => string.IsNullOrEmpty(Player?.UserPictureFileName) ? ThemeBrushes.Current.SpielerPlatzhalterPfad : Path.Combine(Settings.FilePathQuizzer, Player.UserPictureFileName);
 
         public Brush BackgroundBrush => GetBackgroundBrush();
 

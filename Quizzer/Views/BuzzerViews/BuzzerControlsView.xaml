@@ -14,58 +14,45 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!--
-            Kopfzeile: welche Frage laeuft. Der Knopf zum Neustart der Runde stand bis 2026-09-06
-            hier und ist in die Handlungsspalte des Fragefensters gewandert - er hatte hier
-            dasselbe Gewicht wie die Rundenzeile, obwohl er als Einziges die Telefone anfasst
-            (Nutzerentscheidung F10).
-        -->
-        <Grid Grid.Row="0">
-            <TextBlock Text="{Binding RoundHeadline}"
-                       Foreground="WhiteSmoke" FontWeight="Bold"
-                       VerticalAlignment="Center" Margin="4,2"
-                       TextTrimming="CharacterEllipsis" />
-        </Grid>
+        <!-- Kopfzeile: welche Frage laeuft. -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,4">
+            <TextBlock Text="Telefone" Foreground="WhiteSmoke" FontWeight="Bold" FontSize="14" />
+            <TextBlock Text="{Binding RoundHeadline}" ToolTip="{Binding RoundHeadline}" Foreground="#B4BAC2" FontSize="12"
+                       Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
 
         <!-- Was richtig waere. Nur hier - die Spieleransicht bindet dieses ViewModel nicht ein. -->
-        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="4,2"
-                    Visibility="{Binding SolutionVisibility}">
-            <TextBlock Text="Lösung: " Foreground="Wheat" />
-            <TextBlock Text="{Binding SolutionText}" Foreground="Wheat" FontWeight="Bold"
-                       TextTrimming="CharacterEllipsis" />
-        </StackPanel>
+        <TextBlock Grid.Row="1" Foreground="Wheat" TextWrapping="Wrap" Margin="0,0,0,4"
+                   Visibility="{Binding SolutionVisibility}">
+            <Run Text="Lösung:" /> <Run Text="{Binding SolutionText, Mode=OneWay}" FontWeight="Bold" />
+        </TextBlock>
 
-        <!--
-            Wer hat schon abgegeben, und was. Die Hoehe ist gedeckelt und rollt: die Liste steht in
-            einer Auto-Zeile und nimmt sonst bei vielen Mitspielern dem Bereich darunter den Platz.
-        -->
-        <ScrollViewer Grid.Row="2" MaxHeight="220" VerticalScrollBarVisibility="Auto">
-            <ItemsControl ItemsSource="{Binding LivePlayers}" Margin="4,2">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <Grid Margin="0,1">
+        <!-- Wer hat schon abgegeben, und was. Rollt nicht selbst - das tut die Spalte im Fragefenster. -->
+        <ItemsControl Grid.Row="2" ItemsSource="{Binding LivePlayers}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Margin="0,2,0,0" Padding="8,3" CornerRadius="5" Background="#22272E">
+                        <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" MinWidth="90" />
-                                <ColumnDefinition Width="Auto" MinWidth="90" />
                                 <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
 
-                            <TextBlock Grid.Column="0" Text="{Binding DisplayName}"
-                                       Foreground="WhiteSmoke" Margin="0,0,8,0"
-                                       TextTrimming="CharacterEllipsis" />
-
+                            <TextBlock Text="{Binding DisplayName}" Foreground="WhiteSmoke" FontWeight="SemiBold" FontSize="14"
+                                       Margin="0,0,8,0" TextTrimming="CharacterEllipsis" />
                             <TextBlock Grid.Column="1" Text="{Binding StatusText}"
-                                       Foreground="{Binding StatusBrush}" FontWeight="SemiBold"
-                                       Margin="0,0,8,0" />
-
-                            <TextBlock Grid.Column="2" Text="{Binding AnswerText}"
-                                       Foreground="LightGreen"
-                                       Visibility="{Binding AnswerVisibility}"
+                                       Foreground="{Binding StatusBrush}" FontWeight="SemiBold" />
+                            <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding AnswerText}" ToolTip="{Binding AnswerText}"
+                                       Foreground="LightGreen" FontSize="14" Visibility="{Binding AnswerVisibility}"
                                        TextTrimming="CharacterEllipsis" />
                         </Grid>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </ScrollViewer>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
     </Grid>
 </UserControl>

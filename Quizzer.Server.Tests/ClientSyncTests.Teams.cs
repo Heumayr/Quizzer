@@ -89,5 +89,55 @@ namespace Quizzer.Server.Tests
             Assert.IsFalse(await pcDb.GameTeams.AnyAsync(t => t.Id == rot.Id), "Am PC steht Rot noch.");
             Assert.AreEqual(blau.Id, (await pcDb.PlayerXGames.SingleAsync(x => x.GameId == set.Game.Id)).GameTeamId, "Am PC ist der Platz nicht bei Blau.");
         }
+
+        /// <summary>
+        /// „Spielaufbau zurücksetzen" und „Ergebnisse löschen" schreiben mit <c>ExecuteUpdate</c>/<c>ExecuteDelete</c> an der
+        /// Nachverfolgung vorbei (Durchsicht M37, r1). Der Abgleich vergleicht den Bestand - also kommt auch das am Laptop an.
+        /// </summary>
+        [TestMethod]
+        public async Task BulkWritesOfAGameResetReachTheOtherDevice()
+        {
+            await using var factory = ServerTestHost.CreateFactory();
+            var (pc, laptop, me) = await SignedInPairAsync(factory);
+            await using var _ = pc;
+            await using var __ = laptop;
+
+            var set = await PrepareGameLocallyAsync(pc, me);
+            var rot = new GameTeam { Id = Guid.NewGuid(), GameId = set.Game.Id, Name = "Rot", ColorIndex = 5, SpeakerTurn = 2 };
+            var ergebnis = new QuestionResult
+            {
+                Id = Guid.NewGuid(), GameId = set.Game.Id, GameGridCoordinateId = set.Cell.Id, QuestionBaseId = set.Question.Id,
+                PlayerId = me, Score = 100, GameTeamId = rot.Id,
+            };
+
+            await using (var local = pc.Local())
+            {
+                local.AddRange(rot, ergebnis);
+                (await local.GameGridCoordinates.SingleAsync(c => c.Id == set.Cell.Id)).IsDone = true;
+                await local.SaveChangesAsync();
+            }
+
+            Assert.AreEqual(0, (await pc.Sync.PushAsync()).Rejected.Count);
+            await laptop.Sync.PullAsync();
+
+            await using (var laptopDb = laptop.Local())
+                Assert.IsTrue(await laptopDb.QuestionResults.AnyAsync(r => r.Id == ergebnis.Id), "Das Ergebnis kam gar nicht erst an - dann misst der Test nichts.");
+
+            await using (var local = pc.Local())
+            {
+                await local.QuestionResults.Where(r => r.GameId == set.Game.Id).ExecuteDeleteAsync();
+                await local.GameGridCoordinates.Where(c => c.GameId == set.Game.Id).ExecuteUpdateAsync(s => s.SetProperty(c => c.IsDone, false));
+                await local.GameTeams.Where(t => t.GameId == set.Game.Id).ExecuteUpdateAsync(s => s.SetProperty(t => t.SpeakerTurn, 0));
+            }
+
+            var pushed = await pc.Sync.PushAsync();
+            Assert.AreEqual(0, pushed.Rejected.Count, string.Join("; ", pushed.Rejected.Select(r => r.Message)));
+
+            await laptop.Sync.PullAsync();
+            await using var danach = laptop.Local();
+            Assert.IsFalse(await danach.QuestionResults.AnyAsync(r => r.Id == ergebnis.Id), "Das gelöschte Ergebnis steht am Laptop noch.");
+            Assert.IsFalse((await danach.GameGridCoordinates.SingleAsync(c => c.Id == set.Cell.Id)).IsDone, "Die Zelle ist am Laptop noch erledigt.");
+            Assert.AreEqual(0, (await danach.GameTeams.SingleAsync(t => t.Id == rot.Id)).SpeakerTurn, "Der Sprecherstand kam nicht an.");
+        }
     }
 }

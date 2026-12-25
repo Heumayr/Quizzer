@@ -189,6 +189,10 @@ namespace Quizzer.LogicUnitTests.DataModels
 
             // Die Pruefung laesst 0 bis 600 s und Farben 0 bis 7 durch (M37 T1) - abweichend von der Vorgabe bleiben sie.
             spiel.TeamCouncilSeconds = 45;
+
+            // Hoechstens 30 Zeilen und Spalten (F-M37-30) - verschieden und abweichend von der Vorgabe.
+            spiel.Height = 17;
+            spiel.Width = 23;
             var team = new GameTeam { Id = Guid.NewGuid() };
             Fuelle(team, ref streuung);
             team.ColorIndex = 6;

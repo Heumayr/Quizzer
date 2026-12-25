@@ -163,7 +163,7 @@ namespace Quizzer.DataModels.Transfer
             PruefeRaster(dokument.Spiel);
         }
 
-        /// <summary>P5-4: Raster und Phasen nie negativ - nach <see cref="Rastergrenzen"/>, wie am Server und in der Maske.</summary>
+        /// <summary>P5-4: Raster und Phasen nie negativ, höchstens 30 Zeilen und Spalten (F-M37-30) - nach <see cref="Rastergrenzen"/>, wie am Server und in der Maske.</summary>
         private static void PruefeRaster(GameExportDocument.GameData spiel)
         {
             var werte = new Dictionary<string, double>
@@ -176,9 +176,9 @@ namespace Quizzer.DataModels.Transfer
             };
 
             // Ein Feld, das hier fehlt, wirft (KeyNotFoundException) - nie still ungeprüft.
-            foreach (var (feld, beschriftung) in Rastergrenzen.SpielFelder)
+            foreach (var feld in Rastergrenzen.SpielFelder.Keys)
             {
-                if (Punktegrenzen.Problem(beschriftung, werte[feld]) is { } problem)
+                if (Rastergrenzen.Problem(feld, werte[feld]) is { } problem)
                     throw new InvalidDataException($"Spiel: {problem}");
             }
         }

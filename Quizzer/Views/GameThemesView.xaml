@@ -39,6 +39,9 @@
                     <Button Content="Design anlegen" Command="{Binding AddThemeCommand}"
                             Height="32" Margin="0,0,0,4"
                             ToolTip="Legt ein Design an und dazu seinen Ordner unter Themes." />
+                    <Button Content="Fertige Designs hinzufügen" Command="{Binding AddShippedThemesCommand}"
+                            Height="32" Margin="0,0,0,4"
+                            ToolTip="Fügt Schattenriss und Sternenkathedrale hinzu, mit eigenen Texturen, Teamwappen und Animationen." />
                     <Button Content="Design entfernen" Command="{Binding RemoveThemeCommand}"
                             Height="32" Style="{StaticResource DangerButton}"
                             ToolTip="Entfernt das Design. Der Ordner mit den Bildern bleibt liegen." />

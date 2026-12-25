@@ -24,5 +24,11 @@ namespace Quizzer.DataModels.Enumerations
 
         [Description("Elegant")]
         Elegant = 3,
+
+        [Description("Schattenriss")]
+        ShadowRift = 4,
+
+        [Description("Sternenkathedrale")]
+        StarCathedral = 5,
     }
 }

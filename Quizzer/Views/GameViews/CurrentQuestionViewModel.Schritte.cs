@@ -2,7 +2,6 @@
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.Views.GameViews.QuestionViews;
-using System.Collections.ObjectModel;
 using System.Windows.Input;
 
 namespace Quizzer.Views.GameViews
@@ -36,6 +35,7 @@ namespace Quizzer.Views.GameViews
                 currentStep = value;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(CurrentStepContext));
+                RaiseStepFlow();
                 RaisePointsNow();
                 BeratungszeitWennLesbar(); // R5-5
             }
@@ -64,6 +64,7 @@ namespace Quizzer.Views.GameViews
                 nextStep = value;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(NextStepContext));
+                RaiseNextHint();
             }
         }
 
@@ -99,8 +100,6 @@ namespace Quizzer.Views.GameViews
             IsMasterView = true,
             DisplayLayoutMode = Question?.StepDisplayLayoutMode ?? StepDisplayLayoutMode.Vertical,
         };
-
-        public ObservableCollection<QuestionStepResource> SelectedSteps { get; set; } = new();
 
         private AsyncRelayCommand? _startStepCommand;
         public AsyncRelayCommand? StartStepCommnad => _startStepCommand ??= new AsyncRelayCommand(StartStepAsync);
@@ -212,17 +211,15 @@ namespace Quizzer.Views.GameViews
                 return;
             }
 
-            var first = SelectedSteps?.FirstOrDefault();
+            if (arg is not QuestionStepResource gewaehlt || gewaehlt == CurrentStep) return;
 
-            if (first == currentStep) return;
-
-            bool flowControl = Proceed(first);
+            bool flowControl = Proceed(gewaehlt);
             if (!flowControl)
             {
                 return;
             }
 
-            CurrentStep = first;
+            CurrentStep = gewaehlt;
             NextStep = Question.GetNextStep(CurrentStep);
         }
 
