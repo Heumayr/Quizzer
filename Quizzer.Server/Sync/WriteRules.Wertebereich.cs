@@ -9,10 +9,10 @@ namespace Quizzer.Server.Sync
     {
         /// <summary>
         /// Jedes Enum-Feld trägt einen bekannten Wert - der Abgleich nimmt Enums als Zahl, und eine fremde Sonderregel spielte
-        /// das WPF als gewöhnliche Frage. Form wie die Joker-Art: über den Zusammenhang, also auch für den Admin. Die Felder
+        /// das WPF als gewöhnliche Frage. Gilt auch für den Admin; der Grund ist <c>Invalid</c>, nicht <c>Forbidden</c>. Die Felder
         /// kommen aus dem Datenmodell; Einzelwerte genügen, solange kein <c>[Flags]</c>-Enum im Abgleich steht (Test hält es).
         /// </summary>
-        private string? CheckEnumRange(SyncRow row)
+        public string? CheckEnumRange(SyncRow row)
         {
             if (!SyncModel.TryGet(row.Type, out var entry))
                 return null;
