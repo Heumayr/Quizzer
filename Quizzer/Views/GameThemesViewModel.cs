@@ -88,7 +88,7 @@ namespace Quizzer.Views
 
         private ObservableCollection<ThemeTextureItem> texturen = new();
 
-        /// <summary>Die zwölf austauschbaren Texturen des gewählten Designs.</summary>
+        /// <summary>Die austauschbaren Texturen des gewählten Designs.</summary>
         public ObservableCollection<ThemeTextureItem> Textures
         {
             get => texturen;

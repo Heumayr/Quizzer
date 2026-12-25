@@ -1,3 +1,4 @@
+using Quizzer.DataModels.Themes;
 using Quizzer.DataModels;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models;
@@ -43,10 +44,8 @@ namespace Quizzer.Logic.Demo
         /// </summary>
         private static readonly string[] KeineInhalte =
         [
-            "AudioPlaceholderFile", "Background", "CellBackground", "CellBackgroundHover",
-            "CellBackgroundIsDone", "GridBackground", "GridBackgroundResult",
-            "HeaderColumnBackground", "HeaderRowBackground", "HorizontalBackground",
-            "PlaceholderPlayer", "PlayerCardBackground", "PlayerCardBackgroundWinner",
+            "AudioPlaceholderFile",
+            .. ThemeAssets.Texturen.Select(t => Path.GetFileNameWithoutExtension(t.Dateiname)),
         ];
 
         /// <summary>

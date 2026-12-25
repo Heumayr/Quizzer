@@ -110,8 +110,15 @@
              DownOnly wie der Rueckblick: in der schmalen Leiste des Spielleiters verkleinert statt abgeschnitten. -->
         <Viewbox Visibility="{Binding TeamSiegerVisibility, FallbackValue=Collapsed}" Stretch="Uniform" StretchDirection="DownOnly">
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                <TextBlock Text="{Binding SiegerTeamsTitel}" FontSize="56" FontWeight="ExtraBold" Foreground="#E8C87A"
-                           HorizontalAlignment="Center" Margin="0,0,0,16" />
+                <TextBlock Text="{Binding SiegerTeamsTitel}" FontSize="44" FontWeight="ExtraBold"
+                           HorizontalAlignment="Center" Margin="0,0,0,12">
+                    <TextBlock.Foreground>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Offset="0.2" Color="#FFE9B0" />
+                            <GradientStop Offset="0.9" Color="#C8923A" />
+                        </LinearGradientBrush>
+                    </TextBlock.Foreground>
+                </TextBlock>
 
                 <ItemsControl ItemsSource="{Binding SiegerTeams}" HorizontalAlignment="Center" Margin="0,0,0,30">
                     <ItemsControl.ItemsPanel>
@@ -121,10 +128,12 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Margin="20,0" Width="560" Height="300"
+                            <Border Margin="20,0" Width="260" Height="420"
                                     base:Bewegung.Einblenden="True" base:Bewegung.Stil="Kroenen"
                                     base:Bewegung.Versatz="{Binding AuftrittVersatz}">
-                                <local:UcTeamScoreTile />
+                                <Viewbox Stretch="Uniform">
+                                    <local:UcTeamKarte />
+                                </Viewbox>
                             </Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
@@ -138,9 +147,11 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Margin="12,0" Width="400" Height="200"
+                            <Border Margin="12,0" Width="190" Height="300"
                                     base:Bewegung.Einblenden="True" base:Bewegung.Stil="Gleiten" base:Bewegung.Versatz="{Binding AuftrittVersatz}">
-                                <local:UcTeamScoreTile />
+                                <Viewbox Stretch="Uniform">
+                                    <local:UcTeamKarte />
+                                </Viewbox>
                             </Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>

@@ -49,7 +49,6 @@ namespace Quizzer.Views.GameViews.Sub
                 OnPropertyChanged(nameof(ScaleFactor));
                 OnPropertyChanged(nameof(CardWidth));
                 OnPropertyChanged(nameof(CardHeight));
-                OnPropertyChanged(nameof(DesignationBrush));
             }
         }
 
@@ -60,14 +59,7 @@ namespace Quizzer.Views.GameViews.Sub
 
         public bool IsWinner => Placement == 1;
 
-        public Brush DesignationBrush => Placement switch
-        {
-            1 => IsGameFinished ? Brushes.Black : (Brush)new BrushConverter().ConvertFrom("#C8A96B")!,
-            2 => (Brush)new BrushConverter().ConvertFrom("#C8A96B")!,
-            3 => (Brush)new BrushConverter().ConvertFrom("#C8A96B")!,
-            4 => (Brush)new BrushConverter().ConvertFrom("#C8A96B")!,
-            _ => (Brush)new BrushConverter().ConvertFrom("#C8A96B")!
-        };
+        public Brush DesignationBrush { get; } = (Brush)new BrushConverter().ConvertFrom("#E8C87A")!;
 
         public double ScaleFactor => Placement switch
         {

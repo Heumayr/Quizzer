@@ -6,6 +6,7 @@ using Quizzer.DataModels.Models.QuestionTypes;
 using Quizzer.DataModels.Themes;
 using Quizzer.ViewModels;
 using Quizzer.Views;
+using Quizzer.Views.GameViews.Sub;
 using Quizzer.Views.StaticRessources;
 using System.IO;
 using System.Windows.Media;
@@ -113,6 +114,25 @@ namespace Quizzer.UnitTests.Views
 
             Assert.AreSame(ThemeBrushes.Standard.Zelle, zelle.IsDoneBrush,
                 "Ohne Design muss der mitgelieferte Pinsel kommen.");
+        }
+
+        /// <summary>
+        /// Das Wappen eines Teams kommt aus dem Design, je Teamfarbe eines; die übrigen bleiben beim mitgelieferten.
+        /// </summary>
+        [TestMethod]
+        public void AThemeWithItsOwnCrestChangesOnlyThatTeam()
+        {
+            LegeBildAn(Path.Combine("Themes", "Probe", ThemeAssets.Teamwappen[5].Dateiname));
+            ThemeBrushes.SetCurrent(new GameTheme { Id = Guid.NewGuid(), Designation = "Probe", FolderName = "Probe" });
+
+            var spiel = new Game { Id = Guid.NewGuid(), IsTeamGame = true };
+            var rot = new TeamKachel(spiel, new GameTeam { Id = Guid.NewGuid(), Name = "Rot", ColorIndex = 5 }, []);
+            var blau = new TeamKachel(spiel, new GameTeam { Id = Guid.NewGuid(), Name = "Blau", ColorIndex = 4 }, []);
+
+            Assert.IsInstanceOfType<ImageBrush>(rot.Wappen, "Das eigene Wappen kommt nicht an.");
+            Assert.AreNotSame(ThemeBrushes.Standard.Teamwappen[5], rot.Wappen, "Rot trägt weiter das mitgelieferte Wappen.");
+            Assert.AreSame(ThemeBrushes.Standard.Teamwappen[4], blau.Wappen, "Blau hat sein mitgeliefertes Wappen verloren.");
+            Assert.IsNull(new TeamKachel(spiel, null, []).Wappen, "„Ohne Team\" trägt das Wappen eines Teams.");
         }
 
         /// <summary>
