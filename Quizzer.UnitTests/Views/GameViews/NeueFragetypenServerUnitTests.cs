@@ -25,7 +25,13 @@ namespace Quizzer.UnitTests.Views.GameViews
         protected override int Port => TestPorts.NeueTypen;
 
         [TestCleanup]
-        public void BildWeg() => File.Delete(Path.Combine(Settings.ResourceRootFolder, Bild));
+        public void BildWeg()
+        {
+            // Den Ordner legt nur an, wer das Bild braucht - ohne ihn wirft File.Delete.
+            var pfad = Path.Combine(Settings.ResourceRootFolder, Bild);
+            if (File.Exists(pfad))
+                File.Delete(pfad);
+        }
 
         private async Task TippeAsync(int telefon, string text) => await phones[telefon].InvokeAsync("SubmitInput", new { value = text });
 
