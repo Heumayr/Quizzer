@@ -6,7 +6,7 @@ using System.Windows.Media;
 
 namespace Quizzer.Views.GameViews.QuestionViews.Typed
 {
-    public sealed class StepDisplayItem
+    public sealed partial class StepDisplayItem
     {
         private readonly QuestionStepViewContext owner;
 
@@ -32,7 +32,7 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed
         public bool IstNeu => IsVisibleSlot && owner.Step != null && Step.SequenceNumber == owner.Step.SequenceNumber;
 
         public Visibility SlotVisibility => Visibility.Visible;
-        public double SlotOpacity => IsVisibleSlot ? 1.0 : 0.0;
+        public double SlotOpacity => !IsVisibleSlot ? 0.0 : IstAbgedunkelt ? Abgedunkelt : 1.0;
         public bool SlotHitTestVisible => IsVisibleSlot;
 
         public string QuestionViewKey =>
@@ -80,15 +80,6 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed
 
         public Visibility HasResourceVisibility =>
             HasResource ? Visibility.Visible : Visibility.Collapsed;
-
-        public Visibility TextOnlyVisibility =>
-            HasText && !HasResource ? Visibility.Visible : Visibility.Collapsed;
-
-        public Visibility MediaOnlyVisibility =>
-            !HasText && HasResource ? Visibility.Visible : Visibility.Collapsed;
-
-        public Visibility TextAndMediaVisibility =>
-            HasText && HasResource ? Visibility.Visible : Visibility.Collapsed;
 
         public Brush GridBackgroundBrush => ThemeBrushes.Current.Auswahlfeld;
         public Brush GridBackgroundResultBrush => ThemeBrushes.Current.AuswahlfeldRichtig;

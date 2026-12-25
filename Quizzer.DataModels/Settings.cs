@@ -108,7 +108,6 @@ namespace Quizzer.DataModels
         public static string GridBackgroundResultImagePath => ResolveGrundtextur("GridBackgroundResult.png");
 
         /// <summary>Hintergrundbild für horizontale Layouts (z.B. Fragen-Anzeige im Landscape-Modus).</summary>
-        public static string HorizontalBackgroundImagePath => ResolveGrundtextur("HorizontalBackground.png");
 
         /// <summary>SQL Server-Verbindungsstring. Aus <c>AppSettings:MsSqlConString</c>.</summary>
         public static string ConnectionString { get; set; } = string.Empty;

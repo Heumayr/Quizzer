@@ -49,17 +49,13 @@ namespace Quizzer.Views.GameViews.QuestionViews
                 OnPropertyChanged(nameof(FinishColumnColumnWidthFinishStep));
                 OnPropertyChanged(nameof(FinishColumnColumnWidthSteps));
 
-                OnPropertyChanged(nameof(StepTextColumnWidth));
-                OnPropertyChanged(nameof(ResourceColumnWidth));
-
-                OnPropertyChanged(nameof(StepTextRowHeight));
-                OnPropertyChanged(nameof(ResourceRowHeight));
+                OnPropertyChanged(nameof(HatSchrittinhalt));
+                OnPropertyChanged(nameof(AufloesungstextVisibility));
 
                 OnPropertyChanged(nameof(PreviousSteps));
                 OnPropertyChanged(nameof(NextSteps));
 
                 OnPropertyChanged(nameof(TextForgroundBrush));
-                OnPropertyChanged(nameof(TextBackgroundBrush));
 
                 RaiseAppreciateChanged();
 
@@ -89,7 +85,6 @@ namespace Quizzer.Views.GameViews.QuestionViews
 
 
         public Brush TextForgroundBrush => Step?.IsResult == true ? Brushes.Wheat : Brushes.WhiteSmoke;
-        public Brush TextBackgroundBrush => Step?.IsResult == true ? Brushes.Black : Brushes.Transparent;
 
         public Visibility FillAvailableVisibility =>
             IsMasterView ? Visibility.Collapsed : Visibility.Visible;
@@ -119,8 +114,8 @@ namespace Quizzer.Views.GameViews.QuestionViews
         {
             get
             {
-                if (Step?.IsFinish == true)
-                    return new GridLength(2, GridUnitType.Star);
+                if (SeitenspalteItem != null)
+                    return new GridLength(1, GridUnitType.Star);
 
                 return new GridLength(1, GridUnitType.Star);    
             }
@@ -130,69 +125,13 @@ namespace Quizzer.Views.GameViews.QuestionViews
         {
             get
             {
-                if (Step?.IsFinish == true)
-                    return new GridLength(3, GridUnitType.Star);
-
-                return new GridLength(0);
-            }
-        }
-
-
-        public GridLength StepTextColumnWidth
-        {
-            get
-            {
-                if (HasStepText && HasResource)
-                    return new GridLength(1, GridUnitType.Star);
-
-                if (HasStepText)
+                if (SeitenspalteItem != null)
                     return new GridLength(1, GridUnitType.Star);
 
                 return new GridLength(0);
             }
         }
 
-        public GridLength ResourceColumnWidth
-        {
-            get
-            {
-                if (HasStepText && HasResource)
-                    return new GridLength(1, GridUnitType.Auto);
-
-                if (HasResource)
-                    return new GridLength(1, GridUnitType.Star);
-
-                return new GridLength(0);
-            }
-        }
-
-        public GridLength StepTextRowHeight
-        {
-            get
-            {
-                if (HasStepText && HasResource)
-                    return new GridLength(1, GridUnitType.Star);
-
-                if (HasStepText)
-                    return new GridLength(1, GridUnitType.Star);
-
-                return new GridLength(0);
-            }
-        }
-
-        public GridLength ResourceRowHeight
-        {
-            get
-            {
-                if (HasStepText && HasResource)
-                    return new GridLength(5, GridUnitType.Star);
-
-                if (HasResource)
-                    return new GridLength(1, GridUnitType.Star);
-
-                return new GridLength(0);
-            }
-        }
 
         public Visibility DesignationVisibility =>
             string.IsNullOrWhiteSpace(Step?.Designation)
@@ -327,15 +266,20 @@ namespace Quizzer.Views.GameViews.QuestionViews
         public int HorizontalLayoutRows => 1;
         public int HorizontalLayoutColumns => MaxDisplayStepCount;
 
+        /// <summary>
+        /// Reiner Text steht besser in breiten Kacheln - bis drei Antworten untereinander, sonst zweispaltig. Mit Medien
+        /// möglichst quadratisch, drei nebeneinander: vier Felder für drei Antworten sähen aus, als fehlte eine.
+        /// </summary>
         public int DisplayGridColumns
         {
             get
             {
                 var count = MaxDisplayStepCount;
-                if (count <= 0)
-                    return 1;
 
-                return (int)System.Math.Ceiling(System.Math.Sqrt(count));
+                if (LayoutReferenceSteps.Any(s => s.HasResource))
+                    return count <= 3 ? count : (int)System.Math.Ceiling(System.Math.Sqrt(count));
+
+                return count <= 3 ? 1 : count <= 8 ? 2 : (int)System.Math.Ceiling(System.Math.Sqrt(count));
             }
         }
 
@@ -362,11 +306,6 @@ namespace Quizzer.Views.GameViews.QuestionViews
                 ? null
                 : new StepDisplayItem(this, FinishStep, true);
 
-        public Visibility FinishStepColumnVisibility =>
-            Step?.IsFinish == true && FinishDisplayItem != null
-                ? Visibility.Visible
-                : Visibility.Collapsed;
-
         private void NotifyDisplayStepLayoutChanged()
         {
             OnPropertyChanged(nameof(LayoutReferenceSteps));
@@ -387,7 +326,8 @@ namespace Quizzer.Views.GameViews.QuestionViews
 
             OnPropertyChanged(nameof(FinishStep));
             OnPropertyChanged(nameof(FinishDisplayItem));
-            OnPropertyChanged(nameof(FinishStepColumnVisibility));
+            OnPropertyChanged(nameof(SeitenspalteItem));
+            OnPropertyChanged(nameof(SeitenspalteVisibility));
             OnPropertyChanged(nameof(AbschlussBannerVisibility));
         }
 

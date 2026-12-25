@@ -61,6 +61,15 @@ namespace Quizzer.Views.GameViews
             }
         }
 
+        /// <summary>
+        /// Gleich wechselt der Schritt (alt, neu) - auf dem Bildschirm steht noch der alte. Danach folgt
+        /// <see cref="SchrittGewechselt"/>. Ein <c>PropertyChanged</c> genügt nicht: es käme erst, wenn das alte Bild weg ist.
+        /// </summary>
+        internal event Action<QuestionViews.QuestionStepViewContext?, QuestionViews.QuestionStepViewContext?>? SchrittWechselt;
+
+        /// <summary>Der neue Schritt steht vollständig in allen Bindungen.</summary>
+        internal event Action? SchrittGewechselt;
+
         /// <summary>Ob gerade der Startschritt läuft - der erste Bildschirm einer Frage.</summary>
         public bool IsStartStep => QuestionStepResource?.IsStart == true;
 
@@ -88,6 +97,15 @@ namespace Quizzer.Views.GameViews
                 : Visibility.Collapsed;
 
         /// <summary>
+        /// Der Schrittinhalt - <b>nicht gezeichnet</b>, solange Fragenart oder Frage allein stehen. Der Text des Startschritts
+        /// ist oft der Fragetext selbst, und den darf vor der Freigabe niemand lesen, auch nicht für die Dauer eines Übergangs.
+        /// </summary>
+        public Visibility ShowStepContent =>
+            ShowQuestionTypeCentered == Visibility.Visible || ShowQuestionCentered == Visibility.Visible
+                ? Visibility.Collapsed
+                : Visibility.Visible;
+
+        /// <summary>
         /// Die Frage als schmale Zeile über dem Geschehen - überall dort, wo sie nicht groß in
         /// der Mitte steht und der Startbildschirm sie nicht verbietet.
         /// </summary>
@@ -97,7 +115,7 @@ namespace Quizzer.Views.GameViews
                 : Visibility.Visible;
 
         /// <summary>
-        /// Meldet alle vier Größen zugleich.
+        /// Meldet alle Größen zugleich.
         /// <para>
         /// <b>Bewusst eine einzige Stelle.</b> Sie hingen vorher an zwei Settern, die jeder für
         /// sich eine Liste von Namen führten; eine neue Größe, die dort nicht mitgemeldet wird,
@@ -112,6 +130,7 @@ namespace Quizzer.Views.GameViews
             OnPropertyChanged(nameof(ShowQuestionTypeCentered));
             OnPropertyChanged(nameof(ShowQuestionCentered));
             OnPropertyChanged(nameof(ShowQuestionTop));
+            OnPropertyChanged(nameof(ShowStepContent));
         }
     }
 }

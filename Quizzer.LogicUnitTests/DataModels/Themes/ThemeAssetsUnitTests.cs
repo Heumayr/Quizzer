@@ -83,6 +83,23 @@ namespace Quizzer.LogicUnitTests.DataModels.Themes
             }
         }
 
+        /// <summary>Hinweise stehen auf dem Antwortfeld des Designs, solange es keine eigene Schrittleiste mitbringt.</summary>
+        [TestMethod]
+        public void HintsUseTheAnswerTileUntilTheThemeBringsItsOwnBar()
+        {
+            LegeDateiAn("HorizontalBackground.png");
+            LegeDateiAn(Path.Combine("Themes", "Probe", "GridBackground.png"));
+
+            var design = Path.Combine(wurzel, "Themes", "Probe");
+
+            Assert.AreEqual(Path.Combine(wurzel, "GridBackground.png"), ThemeAssets.ResolveShown(null, "HorizontalBackground.png"));
+            Assert.AreEqual(Path.Combine(design, "GridBackground.png"), ThemeAssets.ResolveShown("Probe", "HorizontalBackground.png"));
+
+            LegeDateiAn(Path.Combine("Themes", "Probe", "HorizontalBackground.png"));
+
+            Assert.AreEqual(Path.Combine(design, "HorizontalBackground.png"), ThemeAssets.ResolveShown("Probe", "HorizontalBackground.png"));
+        }
+
         /// <summary>Was das Design mitbringt, gewinnt.</summary>
         [TestMethod]
         public void AnOwnTextureWins()

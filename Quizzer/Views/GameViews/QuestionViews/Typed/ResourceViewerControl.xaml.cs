@@ -23,6 +23,8 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed
         {
             InitializeComponent();
             DataContextChanged += ResourceViewerControl_DataContextChanged;
+            Loaded += Wiedergabe_Loaded;
+            Unloaded += Wiedergabe_Unloaded;
         }
 
         public string? RootFolder
@@ -158,6 +160,7 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed
 
             MediaPlayer.Source = null;
             MediaPlayer.Visibility = Visibility.Collapsed;
+            ZeigeMedienkarte(video: false);
 
             MediaPlayerBorder.Visibility = Visibility.Collapsed;
             MediaContainer.Visibility = Visibility.Collapsed;
@@ -210,6 +213,7 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed
         private void ShowAudio(string fullPath)
         {
             MediaPlayer.Source = new Uri(fullPath, UriKind.Absolute);
+            ZeigeMedienkarte(video: false);
 
             if (!string.IsNullOrWhiteSpace(AudioPlaceholderFile) && File.Exists(AudioPlaceholderFile))
             {
@@ -229,6 +233,7 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed
                 {
                     AudioPlaceholder.Source = image;
                     AudioPlaceholder.Visibility = Visibility.Visible;
+                    MedienSymbol.Visibility = Visibility.Collapsed;
                 }
             }
 
@@ -239,6 +244,7 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed
         private void ShowVideo(string fullPath)
         {
             MediaPlayer.Source = new Uri(fullPath, UriKind.Absolute);
+            ZeigeMedienkarte(video: true);
             MediaPlayerBorder.Visibility = Visibility.Visible;
             MediaContainer.Visibility = Visibility.Visible;
         }
@@ -260,6 +266,15 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed
         /// </summary>
         private void MediaPlayer_MediaFailed(object sender, ExceptionRoutedEventArgs e)
         {
+            // Am Beamer bleibt die Karte stehen: der Satz ist fuer den Spielleiter, und bei ihm steht er auch.
+            if (!IsMasterView)
+            {
+                Zeige(laeuft: false);
+                return;
+            }
+
+            MediaPreviewCoordinator.UnsignStartedMedia(this);
+
             var name = MediaPlayer.Source == null
                 ? "Die Datei"
                 : Path.GetFileName(MediaPlayer.Source.LocalPath);

@@ -1,4 +1,5 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Quizzer.Base.Beamer;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Helpers;
 using Quizzer.DataModels.Models.Base;
@@ -6,7 +7,6 @@ using Quizzer.UnitTests.PlayThrough;
 using Quizzer.Views.GameViews.QuestionViews;
 using Quizzer.Views.GameViews.QuestionViews.Typed;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Media;
 
 namespace Quizzer.UnitTests.Views.GameViews
@@ -68,7 +68,7 @@ namespace Quizzer.UnitTests.Views.GameViews
                 ansicht.UpdateLayout();
 
                 sichtbar = Nachfahren<AbschlussBanner>(ansicht).Any(b => b.ActualHeight > 0
-                    && Nachfahren<TextBlock>(b).Any(t => t.Name == "AbschlussText" && t.ActualWidth > 0));
+                    && Nachfahren<PassText>(b).Any(t => t.Name == "AbschlussText" && t.ActualWidth > 0));
             });
 
             return sichtbar;

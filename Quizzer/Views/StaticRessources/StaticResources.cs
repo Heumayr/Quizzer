@@ -75,7 +75,6 @@ namespace Quizzer.Views.StaticRessources
             public static readonly Brush Kopf = Farbe(0x2E, 0x2E, 0x2E);
             public static readonly Brush Auswahlfeld = Farbe(0x1C, 0x26, 0x33);
             public static readonly Brush AuswahlfeldRichtig = Farbe(0x1F, 0x5C, 0x2E);
-            public static readonly Brush Schrittleiste = Farbe(0x1C, 0x1C, 0x1C);
             public static readonly Brush Platzhalter = Farbe(0x33, 0x33, 0x33);
             public static readonly Brush Spielerkarte = Farbe(0x1E, 0x1E, 0x1E);
             public static readonly Brush SpielerkarteSieger = Farbe(0x5A, 0x46, 0x10);
@@ -108,9 +107,6 @@ namespace Quizzer.Views.StaticRessources
 
         public static readonly Brush ChoiceBackgroundResultImageBrush =
             CreateImageBrushOrFallback(Settings.GridBackgroundResultImagePath, Stretch.Fill, Ersatz.AuswahlfeldRichtig);
-
-        public static readonly Brush HorizontalBackgroundImageBrush =
-            CreateImageBrushOrFallback(Settings.HorizontalBackgroundImagePath, Stretch.Fill, Ersatz.Schrittleiste);
 
         public static readonly Brush PlayerPlaceHolderImageBrush =
             CreateImageBrushOrFallback(Settings.PlaceholderPlayerImagePath, Stretch.Fill, Ersatz.Platzhalter);

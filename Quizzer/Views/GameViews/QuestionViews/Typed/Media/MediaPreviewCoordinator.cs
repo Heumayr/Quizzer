@@ -12,6 +12,18 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed.Media
     {
         public static object? StartedMedia { get; private set; }
 
+        /// <summary>Welche Datei anläuft oder verstummt - der Beamer zeigt es mit (<c>ResourceViewerControl.Wiedergabe</c>).</summary>
+        public static event Action<string, bool>? WiedergabeGeaendert;
+
+        /// <summary>Die gerade laufende Datei, sonst <c>null</c>.</summary>
+        public static string? LaufenderPfad => (StartedMedia as ResourceViewerControl)?.Pfad;
+
+        private static void Melde(object? media, bool laeuft)
+        {
+            if (media is ResourceViewerControl { Pfad: { } pfad })
+                WiedergabeGeaendert?.Invoke(pfad, laeuft);
+        }
+
         public static void RegisterStartedMedia(object media)
         {
             if(StartedMedia != null)
@@ -21,12 +33,16 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed.Media
             }
 
             StartedMedia = media;
+            Melde(media, true);
         }
 
         public static void UnsignStartedMedia(object media)
         {
-            if (StartedMedia == media)
-                StartedMedia = null;
+            if (StartedMedia != media)
+                return;
+
+            StartedMedia = null;
+            Melde(media, false);
         }
 
         public static void StopRegisterdMedia()
@@ -38,6 +54,8 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed.Media
             {
                 rvc.MediaPlayer.Stop();
             }
+
+            Melde(StartedMedia, false);
 
             // Nachgemessen 2026-09-09: ResourceViewerControl ist der EINZIGE Anmelder im ganzen
             // Programm (RegisterStartedMedia hat genau eine Aufrufstelle). Hier stand ein TODO

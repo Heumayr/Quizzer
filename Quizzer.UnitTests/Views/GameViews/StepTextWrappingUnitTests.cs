@@ -21,14 +21,13 @@ namespace Quizzer.UnitTests.Views.GameViews
     /// <c>TextBlock</c> mit <c>TextWrapping="Wrap"</c> hat darin nie einen Grund umzubrechen -
     /// er misst sich als eine Zeile, und die Viewbox skaliert genau diese Zeile herunter.
     /// Gemessen am 21.08.2026: 2835 px breit, Faktor 0,282, effektiv 4,5 pt statt 22,7 pt.
-    /// Erst eine gesetzte <c>MaxWidth</c> loest das.
+    /// Seit M45 waehlt <c>PassText</c> stattdessen die Schriftgroesse.
     /// </para>
     /// </summary>
     [TestClass]
     public class StepTextWrappingUnitTests
     {
-        /// <summary>Die Entwurfsbreite, die auch MultipleChoiceStepView benutzt.</summary>
-        private const double DesignWidth = 900;
+        private const double ViewWidth = 1200;
 
         private static readonly string LangerText = string.Join(" ",
             Enumerable.Repeat("Diesertextistabsichtlichlang", 40));
@@ -78,8 +77,8 @@ namespace Quizzer.UnitTests.Views.GameViews
 
         private static void AssertWraps(FrameworkElement view, string expectedText)
         {
-            view.Measure(new Size(1200, 700));
-            view.Arrange(new Rect(0, 0, 1200, 700));
+            view.Measure(new Size(ViewWidth, 700));
+            view.Arrange(new Rect(0, 0, ViewWidth, 700));
             view.UpdateLayout();
 
             var tb = TextBlocksIn(view).FirstOrDefault(t => t.Text == expectedText);
@@ -87,9 +86,11 @@ namespace Quizzer.UnitTests.Views.GameViews
             Assert.IsNotNull(tb, "Der Schritt-Text wurde im aufgebauten Baum nicht gefunden.");
             Assert.AreEqual(TextWrapping.Wrap, tb.TextWrapping);
 
-            Assert.IsTrue(tb.DesiredSize.Width <= DesignWidth + 1,
-                $"Der Text ist {tb.DesiredSize.Width:F0} px breit geworden - er bricht also nicht um. "
-                + $"Erwartet waren hoechstens {DesignWidth} px. Fehlt eine MaxWidth?");
+            // Am Stueck der ganzen Ansicht gemessen: PassText waehlt die Schrift zur wirklichen Breite, eine feste Obergrenze gibt es nicht.
+            var platz = tb.TransformToAncestor(view).TransformBounds(new Rect(tb.RenderSize));
+
+            Assert.IsTrue(new Rect(0, 0, ViewWidth, 700).Contains(platz),
+                $"Der Text ragt aus der Ansicht: {platz}.");
 
             Assert.IsTrue(tb.DesiredSize.Height > 40,
                 "Bei diesem Text muessen mehrere Zeilen entstehen; eine einzige Zeile heisst, "

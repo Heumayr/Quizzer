@@ -47,7 +47,7 @@ namespace Quizzer.Views
         /// <summary>Das Bild, das im Spiel erscheinen würde.</summary>
         public Brush Vorschau =>
             StaticResources.CreateImageBrushOrFallback(
-                ThemeAssets.Resolve(ordner, Dateiname), stretch, Brushes.DimGray);
+                ThemeAssets.ResolveShown(ordner, Dateiname), stretch, Brushes.DimGray);
 
         /// <summary>Nach einem Austausch: alles neu abfragen lassen.</summary>
         public void Aktualisieren()

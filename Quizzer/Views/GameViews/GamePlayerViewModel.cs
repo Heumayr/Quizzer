@@ -243,10 +243,14 @@ namespace Quizzer.Views.GameViews
             get => questionStepViewContext;
             set
             {
+                SchrittWechselt?.Invoke(questionStepViewContext, value);
+
                 questionStepViewContext = value;
                 OnPropertyChanged();
 
                 QuestionStepResource = questionStepViewContext?.Step;
+
+                SchrittGewechselt?.Invoke();
             }
         }
 
