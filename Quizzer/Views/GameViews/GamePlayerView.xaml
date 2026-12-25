@@ -51,7 +51,7 @@
             <Border Grid.Row="0" HorizontalAlignment="Center" Margin="0,8,0,2" Padding="18,6"
                     base:Bewegung.Einblenden="True" base:Bewegung.Stil="Springen"
                     base:Bewegung.PulsBeiWechsel="{Binding WaehlerHinweis}"
-                    CornerRadius="10" Background="#CC111111" BorderBrush="#4FC3F7" BorderThickness="2">
+                    CornerRadius="10" Background="#CC111111" BorderBrush="{Binding WaehlerBrush}" BorderThickness="2">
                 <Border.Style>
                     <Style TargetType="Border">
                         <Setter Property="Visibility" Value="{Binding WaehlerHinweisVisibility}" />

@@ -250,6 +250,7 @@ namespace Quizzer.UnitTests.Views
             Assert.AreSame(Bewegungsablauf.Zu(GameTheme.ShippedAnimationScheme), Bewegungsablauf.Zu(unbekannt), "Auftritte");
             Assert.AreSame(Schrittablauf.Zu(GameTheme.ShippedAnimationScheme), Schrittablauf.Zu(unbekannt), "Schrittwechsel");
             Assert.AreEqual(UcAnimationPreview.Farben(GameTheme.ShippedAnimationScheme), UcAnimationPreview.Farben(unbekannt), "Probekarte");
+            Assert.AreSame(Rahmenfarben.Zu(GameTheme.ShippedAnimationScheme), Rahmenfarben.Zu(unbekannt), "Rahmen");
         }
 
         /// <summary>Jeder Stil hat einen eigenen Ablauf und im Design-Fenster einen Namen samt Beschreibung.</summary>
@@ -262,6 +263,42 @@ namespace Quizzer.UnitTests.Views
 
             foreach (var auswahl in new GameThemesViewModel().AnimationSchemes)
                 Assert.IsTrue(auswahl.Name.Length > 0 && auswahl.Beschreibung.Length > 0, $"{auswahl.Schema} ist nicht beschrieben.");
+        }
+
+        /// <summary>
+        /// M64: die Markierungen am Beamer tragen die Farbe des Designs - und bleiben dabei Markierungen. Das Schild „wählt"
+        /// muss lesbar sein, sein Rahmen darf nicht im Goldrand der Kachel (#E8C87A) verschwinden.
+        /// </summary>
+        [TestMethod]
+        public void TheMarkingFramesFollowTheDesignAndStayVisible()
+        {
+            var stile = Enum.GetValues<AnimationScheme>();
+
+            Assert.AreEqual(stile.Length, stile.Select(s => Rahmenfarben.Zu(s).Richtig.Color).Distinct().Count(), "Zwei Stile teilen sich den Rahmen der Antwort.");
+            Assert.AreEqual(stile.Length, stile.Select(s => Rahmenfarben.Zu(s).Waehler.Color).Distinct().Count(), "Zwei Stile teilen sich den Rahmen des Wählers.");
+
+            var gold = Color.FromRgb(0xE8, 0xC8, 0x7A);
+
+            foreach (var stil in stile)
+            {
+                ThemeBrushes.SetCurrent(new GameTheme { FolderName = "Probe", AnimationScheme = stil });
+
+                var waehler = ((SolidColorBrush)new PlayerStatsContext().WaehlerBrush).Color;
+
+                Assert.AreEqual(Rahmenfarben.Zu(stil).Waehler.Color, waehler, $"{stil}: die Kachel folgt dem Design nicht.");
+                Assert.IsTrue(Kontrast(waehler, Color.FromRgb(0x11, 0x11, 0x11)) >= 4.5, $"{stil}: „wählt\" ist auf dem Schild schlecht lesbar.");
+                Assert.IsTrue(Math.Abs(waehler.R - gold.R) + Math.Abs(waehler.G - gold.G) + Math.Abs(waehler.B - gold.B) >= 100,
+                    $"{stil}: der Rahmen des Wählers verschwindet im Goldrand.");
+            }
+        }
+
+        private static double Kontrast(Color a, Color b)
+        {
+            static double Kanal(byte k) => k / 255.0 is var c && c <= 0.03928 ? c / 12.92 : Math.Pow((k / 255.0 + 0.055) / 1.055, 2.4);
+            static double Hell(Color c) => 0.2126 * Kanal(c.R) + 0.7152 * Kanal(c.G) + 0.0722 * Kanal(c.B);
+
+            var (x, y) = (Hell(a), Hell(b));
+            return (Math.Max(x, y) + 0.05) / (Math.Min(x, y) + 0.05);
         }
     }
 }
