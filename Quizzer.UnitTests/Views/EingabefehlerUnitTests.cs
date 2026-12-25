@@ -151,8 +151,8 @@ namespace Quizzer.UnitTests.Views
             Sammle(new PositiveDoubleValidationRule(), "abc");
             Sammle(new PositiveDoubleValidationRule(), "-3");
 
-            Assert.AreEqual(6, texte.Count,
-                "Es wurden nicht alle sechs Faelle als ungueltig erkannt - dann prueft der Rest "
+            Assert.AreEqual(7, texte.Count,
+                "Es wurden nicht alle sieben Faelle als ungueltig erkannt - dann prueft der Rest "
                 + "die falsche Menge. Gesammelt: " + string.Join(" | ", texte));
 
             foreach (var text in texte)
