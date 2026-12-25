@@ -7,7 +7,7 @@ using System.Windows.Input;
 namespace Quizzer.Server
 {
     /// <summary>
-    /// Den Server auf den Auslieferungsstand zuruecksetzen (M68). Kennwort und Code prueft der Server; hier kommt davor
+    /// Den Server auf den Auslieferungsstand zuruecksetzen (M70). Kennwort und Code prueft der Server; hier kommt davor
     /// die Rueckfrage mit den Zahlen, danach das Abholen des leeren Stands in die Zwischendatenbank.
     /// </summary>
     public sealed class ResetDataViewModel : ViewModelBase

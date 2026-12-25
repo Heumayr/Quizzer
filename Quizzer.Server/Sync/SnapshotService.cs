@@ -13,7 +13,7 @@ namespace Quizzer.Server.Sync
             await using var store = new SyncStore();
             var context = store.Context;
 
-            // Vor den Zeilen: wird waehrenddessen zurueckgesetzt, traegt der Client den alten Stand und holt neu ab (M68).
+            // Vor den Zeilen: wird waehrenddessen zurueckgesetzt, traegt der Client den alten Stand und holt neu ab (M70).
             var epoch = await DataEpochGate.CurrentAsync(context, ct);
 
             var games = Visibility.GameIds(context, account);

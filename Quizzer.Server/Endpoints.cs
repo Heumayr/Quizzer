@@ -211,7 +211,7 @@ namespace Quizzer.Server
                 return fehler != null ? Results.Json(new ApiError(fehler), statusCode: StatusCodes.Status502BadGateway) : Results.NoContent();
             });
 
-            // M68: alles loeschen, nur der Admin, mit Kennwort und frischem Code. Gebremst wie die Anmeldung.
+            // M70: alles loeschen, nur der Admin, mit Kennwort und frischem Code. Gebremst wie die Anmeldung.
             api.MapPost("/admin/reset", async (ResetDataRequest request, HttpContext http, DataResetService service, CancellationToken ct) =>
                     await service.ResetAsync(CurrentAccount.From(http.User), request, ct) switch
                     {

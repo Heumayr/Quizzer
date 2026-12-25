@@ -91,7 +91,7 @@ namespace Quizzer.DataModels.Transfer.Sync
         public int FormatVersion { get; set; } = CurrentFormatVersion;
 
         /// <summary>
-        /// Der Datenstand des Servers (M68), leer vor dem ersten Zuruecksetzen. Keine Zeile des Abgleichs, deshalb kein
+        /// Der Datenstand des Servers (M70), leer vor dem ersten Zuruecksetzen. Keine Zeile des Abgleichs, deshalb kein
         /// Formatsprung: ein WPF, das ihn nicht nennt, weist der Server nach einem Zuruecksetzen beim Push ab.
         /// </summary>
         public string? DataEpoch { get; set; }
@@ -126,7 +126,7 @@ namespace Quizzer.DataModels.Transfer.Sync
     {
         public int FormatVersion { get; set; } = SyncSnapshot.CurrentFormatVersion;
 
-        /// <summary>Der Datenstand beim letzten Abholen (M68); <c>null</c> nur bei einem WPF von vor M68.</summary>
+        /// <summary>Der Datenstand beim letzten Abholen (M70); <c>null</c> nur bei einem WPF von vor M70.</summary>
         public string? DataEpoch { get; set; }
 
         public List<SyncUpsert> Upserts { get; set; } = new();

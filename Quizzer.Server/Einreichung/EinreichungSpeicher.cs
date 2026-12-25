@@ -164,7 +164,7 @@ namespace Quizzer.Server.Einreichung
             return true;
         }, ct);
 
-        /// <summary>Alle Links und Einreichungen aller Konten entfernen - nur beim Zuruecksetzen des Servers (M68).</summary>
+        /// <summary>Alle Links und Einreichungen aller Konten entfernen - nur beim Zuruecksetzen des Servers (M70).</summary>
         public Task LeereAsync(CancellationToken ct) => ImGateAsync(() =>
         {
             if (Directory.Exists(Ordner))

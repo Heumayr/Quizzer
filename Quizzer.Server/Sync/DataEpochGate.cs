@@ -4,7 +4,7 @@ using Quizzer.Logic.Context;
 namespace Quizzer.Server.Sync
 {
     /// <summary>
-    /// Haelt Push und Zuruecksetzen auseinander (M68): Pushes laufen nebeneinander, das Zuruecksetzen allein. Sonst
+    /// Haelt Push und Zuruecksetzen auseinander (M70): Pushes laufen nebeneinander, das Zuruecksetzen allein. Sonst
     /// schriebe ein Push, der den Datenstand schon geprueft hat, seine Zeilen in die eben geleerte Datenbank.
     /// Im Speicher genuegt: es laeuft genau ein Server je Datenbank.
     /// </summary>

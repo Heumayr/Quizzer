@@ -14,7 +14,7 @@ using Quizzer.Server.Media;
 namespace Quizzer.Server.Sync
 {
     /// <summary>
-    /// Setzt den Server auf den Auslieferungsstand zurueck (M68): alles, was der Abgleich kennt, dazu Medien und
+    /// Setzt den Server auf den Auslieferungsstand zurueck (M70): alles, was der Abgleich kennt, dazu Medien und
     /// Einreichungen. Es bleiben das Konto des Admins samt Mitspieler und Zwei-Faktor, auf Wunsch die uebrigen
     /// Konten, sowie Grundtexturen, KI-Einstellungen und das WPF-Paket.
     /// </summary>

@@ -12,8 +12,8 @@ using Quizzer.Logic.Context;
 namespace Quizzer.Logic.Migrations
 {
     [DbContext(typeof(DataContext))]
-    [Migration("20261225222647_M68_ServerDataState")]
-    partial class M68_ServerDataState
+    [Migration("20261225222647_M70_ServerDataState")]
+    partial class M70_ServerDataState
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

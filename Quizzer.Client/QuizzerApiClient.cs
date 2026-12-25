@@ -191,7 +191,7 @@ namespace Quizzer.Client
         public Task ResetTotpAsync(Guid accountId, CancellationToken ct = default)
             => SendAsync<object>(HttpMethod.Delete, $"accounts/{accountId}/totp", null, authorized: true, ct);
 
-        /// <summary>Nur fuer den Admin: alle Daten des Servers loeschen (M68).</summary>
+        /// <summary>Nur fuer den Admin: alle Daten des Servers loeschen (M70).</summary>
         public Task<ResetDataResponse> ResetDataAsync(string password, string code, bool removeOtherAccounts, CancellationToken ct = default)
             => SendAsync<ResetDataResponse>(HttpMethod.Post, "admin/reset", new ResetDataRequest(password, code.Trim(), removeOtherAccounts), authorized: true, ct);
 

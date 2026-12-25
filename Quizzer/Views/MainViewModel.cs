@@ -160,7 +160,7 @@ namespace Quizzer.Views
 
         private RelayCommand? resetDataCommand;
 
-        /// <summary>M68: den Server auf den Auslieferungsstand zuruecksetzen.</summary>
+        /// <summary>M70: den Server auf den Auslieferungsstand zuruecksetzen.</summary>
         public ICommand ResetDataCommand => resetDataCommand ??= new RelayCommand(
             _ =>
             {

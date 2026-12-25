@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Quizzer.Logic.Migrations
 {
     /// <inheritdoc />
-    public partial class M68_ServerDataState : Migration
+    public partial class M70_ServerDataState : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
