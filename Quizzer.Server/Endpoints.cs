@@ -11,7 +11,7 @@ using System.Reflection;
 namespace Quizzer.Server
 {
     /// <summary>
-    /// Alle Endpunkte unter <c>/api/v1</c>. Anonym sind <b>nur</b> die in
+    /// Alle Endpunkte unter <c>/api/v1</c>, die Browserseiten haengt <see cref="Web.WebSeiten"/> an. Anonym sind <b>nur</b> die in
     /// <see cref="AnonymousRoutes"/> - ein Deckungstest haelt diese Liste gegen die tatsaechlichen
     /// Routen (standards-sicherheit A01).
     /// </summary>
@@ -24,10 +24,15 @@ namespace Quizzer.Server
             "POST /api/v1/auth/refresh",
             "GET /api/v1/client/latest",
             "GET /api/v1/client/package",
+            "GET /",
+            "GET /anmelden",
+            "POST /anmelden",
+            "GET /web/quizzer.css",
         };
 
         /// <summary>
-        /// Was ein Admin ohne eingerichtetes TOTP darf (M36 A5) - sonst nichts. Ein Deckungstest
+        /// Was ein Admin ohne eingerichtetes TOTP darf (M36 A5) - sonst nichts. Das Programm laden gehoert dazu
+        /// (M52): TOTP richtet er erst darin ein. Ein Deckungstest
         /// haelt die Liste gegen die Regeln der tatsaechlichen Routen.
         /// </summary>
         public static readonly IReadOnlySet<string> TotpSetupRoutes = new HashSet<string>
@@ -36,6 +41,9 @@ namespace Quizzer.Server
             "POST /api/v1/me/totp/setup",
             "POST /api/v1/me/totp/confirm",
             "POST /api/v1/auth/logout",
+            "POST /abmelden",
+            "GET /download",
+            "GET /download/paket",
         };
 
         private const string LoginFailed = "Benutzername oder Kennwort falsch.";
@@ -53,6 +61,7 @@ namespace Quizzer.Server
                 .AllowAnonymous();
 
             Updates.ClientPackageEndpoints.Map(api);
+            Web.WebSeiten.Map(app);
 
             var auth = api.MapGroup("/auth");
 
