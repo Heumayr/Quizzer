@@ -270,13 +270,15 @@ noch aktualisieren (gemessen 2026-12-25: jeder Pfad antwortet mit 302 auf die An
 
 1. In Cloudflare unter *Zero Trust → Access controls → Service credentials → Service Tokens* mit *Create Service Token*
    einen Schlüssel anlegen. **Das Client Secret zeigt Cloudflare nur dieses eine Mal.**
-2. Unter *Access controls → Applications* die Anwendung für `quizzer.<domain>` bearbeiten und eine Richtlinie mit der
-   Aktion **Service Auth** hinzufügen: *Include → Service Token →* der eben angelegte. Die Allow-Richtlinie für die
-   Menschen bleibt daneben stehen - es ist eine eigene Richtlinie, kein weiterer Include-Eintrag in der bestehenden
-   (dort weist Cloudflare ihn ab: „use a Service Auth policy for service tokens", gesehen 2026-12-25).
-   Die Auswahlliste ist leer, solange Schritt 1 fehlt; im Richtlinien-Editor lässt sich kein Schlüssel anlegen.
-3. Beide Werte in `.env` eintragen: `QUIZZER_ACCESS_CLIENT_ID` und `QUIZZER_ACCESS_CLIENT_SECRET`.
-4. Prüfen, dann das Paket bereitstellen:
+2. Unter *Access controls → Policies* mit *Add a policy* eine eigene Richtlinie anlegen: *Action* **Service Auth**,
+   *Include → Service Token →* der eben angelegte, *Save*. Kein weiterer Include-Eintrag in der Allow-Richtlinie -
+   dort weist Cloudflare ihn ab („use a Service Auth policy for service tokens", gesehen 2026-12-25). Die
+   Auswahlliste ist leer, solange Schritt 1 fehlt; im Richtlinien-Editor lässt sich kein Schlüssel anlegen.
+3. Diese Richtlinie unter *Access controls → Applications* an die Anwendung für `quizzer.<domain>` hängen (Reiter
+   *Policies*) und die Anwendung speichern. Die Allow-Richtlinie für die Menschen bleibt daneben stehen; die
+   Reihenfolge ist gleich, Service Auth wird vor Allow ausgewertet.
+4. Beide Werte in `.env` eintragen: `QUIZZER_ACCESS_CLIENT_ID` und `QUIZZER_ACCESS_CLIENT_SECRET`.
+5. Prüfen, dann das Paket bereitstellen:
 
 ```powershell
 .\access-pruefen.ps1 -ServerUrl https://quizzer.<domain>    # ohne Schlüssel 302, mit Schlüssel 200
