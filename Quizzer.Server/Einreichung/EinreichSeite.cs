@@ -1,23 +1,23 @@
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Questions;
 using Quizzer.DataModels.Transfer.Einreichung;
+using Quizzer.Server.Web;
 using System.ComponentModel;
 using System.Reflection;
 using System.Text;
-using System.Text.Encodings.Web;
 
 namespace Quizzer.Server.Einreichung
 {
     /// <summary>
-    /// Der HTML-Rumpf der Einreichseite (M51, Nr. 14) - ohne JavaScript. <b>Alles, was nicht wörtlich hier steht,
-    /// geht durch <see cref="E"/></b>: Name, Frage und Linkname kommen von außen.
+    /// Der Inhalt der Einreichseite (M51, Nr. 14) im gemeinsamen Rahmen <see cref="WebSeite"/>. <b>Alles, was nicht
+    /// wörtlich hier steht, geht durch <see cref="E"/></b>: Name, Frage und Linkname kommen von außen.
     /// </summary>
     public static class EinreichSeite
     {
-        public static string Formular(string code, string linkName, EinreichFormular f, IReadOnlyList<string> fehler)
+        public static IResult Formular(string code, string linkName, EinreichFormular f, IReadOnlyList<string> fehler, int status = StatusCodes.Status200OK)
         {
             var html = new StringBuilder();
-            html.Append($"<h1>Frage einreichen</h1><p>Für: <strong>{E(linkName)}</strong>. Der Spielleiter sieht deine Frage durch und entscheidet, ob sie ins Quiz kommt.</p>");
+            html.Append($"<p>Für <strong>{E(linkName)}</strong>. Der Spielleiter sieht deine Frage durch und entscheidet, ob sie ins Quiz kommt.</p>");
             html.Append("<nav class=\"arten\" aria-label=\"Art der Frage\">");
 
             foreach (var art in EinreichFormular.Arten)
@@ -32,7 +32,7 @@ namespace Quizzer.Server.Einreichung
                     .Append(f.NimmtBild ? "<p>Ein Bild musst du noch einmal auswählen.</p>" : string.Empty)
                     .Append("</div>");
 
-            html.Append($"<form method=\"post\" action=\"{Pfad(code)}\" enctype=\"multipart/form-data\">");
+            html.Append($"<form class=\"feld-form\" method=\"post\" action=\"{Pfad(code)}\" enctype=\"multipart/form-data\">");
             html.Append($"<input type=\"hidden\" name=\"art\" value=\"{f.Gewaehlt.Schluessel}\">");
             html.Append(Feld("name", "Dein Name", f.Name, EinreichGrenzen.MaxName, pflicht: true));
             html.Append($"<label for=\"frage\">{(f.Gewaehlt.Typ == QuestionType.TrueFalse ? "Überschrift, etwa „Was stimmt über Wien?“" : "Frage")}</label>");
@@ -41,7 +41,7 @@ namespace Quizzer.Server.Einreichung
             if (f.NimmtBild)
                 html.Append($"<label for=\"bild\">{(f.Gewaehlt.Typ == QuestionType.Reveal ? "Bild, das nach und nach aufgedeckt wird" : "Bild (optional)")}</label>")
                     .Append($"<input type=\"file\" id=\"bild\" name=\"bild\" accept=\"image/jpeg,image/png,image/webp\"{(f.Gewaehlt.Typ == QuestionType.Reveal ? " required" : string.Empty)}>")
-                    .Append($"<p class=\"hinweis\">JPEG, PNG oder WebP, höchstens {EinreichGrenzen.MaxBildBytes / 1024 / 1024} MB. Bitte nur Bilder, die du verwenden darfst.</p>");
+                    .Append($"<p class=\"zusatz\">JPEG, PNG oder WebP, höchstens {EinreichGrenzen.MaxBildBytes / 1024 / 1024} MB. Bitte nur Bilder, die du verwenden darfst.</p>");
 
             Zeilen(html, f);
 
@@ -63,16 +63,17 @@ namespace Quizzer.Server.Einreichung
             html.Append(Feld("quelle", "Woher weißt du das? (optional)", f.Quelle, 300));
             html.Append("<button type=\"submit\">Frage einreichen</button></form>");
 
-            return html.ToString();
+            return WebSeite.Ergebnis("Frage einreichen", html.ToString(), status: status);
         }
 
-        public static string Danke(string code, string linkName, string artSchluessel)
-            => $"<h1>Danke!</h1><p>Deine Frage für <strong>{E(linkName)}</strong> ist angekommen und wartet auf die Freigabe.</p>"
-                + $"<p><a class=\"knopf\" href=\"{Pfad(code)}?art={EinreichFormular.ArtZu(artSchluessel).Schluessel}\">Noch eine Frage einreichen</a></p>";
+        public static IResult Danke(string code, string linkName, string artSchluessel)
+            => WebSeite.Ergebnis("Danke!", $"<p>Deine Frage für <strong>{E(linkName)}</strong> ist angekommen und wartet auf die Freigabe.</p>"
+                + $"<p><a class=\"knopf\" href=\"{Pfad(code)}?art={EinreichFormular.ArtZu(artSchluessel).Schluessel}\">Noch eine Frage einreichen</a></p>");
 
         /// <summary>Unbekannt, abgelaufen und beendet sehen gleich aus.</summary>
-        public static string LinkUngueltig()
-            => "<h1>Dieser Link gilt nicht (mehr)</h1><p>Er ist abgelaufen, wurde beendet oder ist unvollständig kopiert. Bitte den Spielleiter um einen neuen.</p>";
+        public static IResult LinkUngueltig() => WebSeite.Ergebnis("Dieser Link gilt nicht",
+            "<p>Er ist abgelaufen, wurde beendet oder ist unvollständig kopiert. Bitte den Spielleiter um einen neuen.</p>",
+            status: StatusCodes.Status404NotFound);
 
         private static void Zeilen(StringBuilder html, EinreichFormular f)
         {
@@ -137,6 +138,6 @@ namespace Quizzer.Server.Einreichung
 
         private static string Wenn(bool bedingung, string text) => bedingung ? text : string.Empty;
 
-        private static string E(string text) => HtmlEncoder.Default.Encode(text);
+        private static string E(string text) => WebSeite.Text(text);
     }
 }

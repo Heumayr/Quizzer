@@ -47,14 +47,16 @@ namespace Quizzer.Server.Einreichung
 
             seiten.MapGet("/{code}", async (string code, string? art, EinreichungSpeicher speicher, CancellationToken ct) =>
                 await GueltigAsync(speicher, code, ct) is { } link
-                    ? Seite(EinreichSeite.Formular(code, link.Name, EinreichFormular.Leer(EinreichFormular.ArtZu(art)), []))
-                    : Ungueltig());
+                    ? EinreichSeite.Formular(code, link.Name, EinreichFormular.Leer(EinreichFormular.ArtZu(art)), [])
+                    : EinreichSeite.LinkUngueltig());
 
             seiten.MapGet("/{code}/danke", async (string code, string? art, EinreichungSpeicher speicher, CancellationToken ct) =>
                 await GueltigAsync(speicher, code, ct) is { } link
-                    ? Seite(EinreichSeite.Danke(code, link.Name, art ?? string.Empty))
-                    : Ungueltig());
+                    ? EinreichSeite.Danke(code, link.Name, art ?? string.Empty)
+                    : EinreichSeite.LinkUngueltig());
 
+            // Ohne den Filter NurEigeneHerkunft: hier gibt es keine Anmeldung, die eine fremde Seite ausnutzen könnte,
+            // und ältere iPhones nennen beim Absenden keine Herkunft - sie kämen nie durch.
             seiten.MapPost("/{code}", EinreichenAsync);
         }
 
@@ -62,10 +64,10 @@ namespace Quizzer.Server.Einreichung
         {
             // Erst der Link, dann der Körper: wer keinen gültigen hat, schickt gar kein Bild herein.
             if (await GueltigAsync(speicher, code, ct) is not { } link)
-                return Ungueltig();
+                return EinreichSeite.LinkUngueltig();
 
             if (await LiesFormularAsync(http, ct) is not { } felder)
-                return Seite(EinreichSeite.Formular(code, link.Name, EinreichFormular.Leer(EinreichFormular.ArtZu(null)), [ZuGross]), StatusCodes.Status413PayloadTooLarge);
+                return EinreichSeite.Formular(code, link.Name, EinreichFormular.Leer(EinreichFormular.ArtZu(null)), [ZuGross], StatusCodes.Status413PayloadTooLarge);
 
             var formular = EinreichFormular.Lies(felder);
             var fehler = new List<string>();
@@ -77,7 +79,7 @@ namespace Quizzer.Server.Einreichung
                 fehler.AddRange(gescheitert.Hinweise);
 
             if (entwurf == null || fehler.Count > 0)
-                return Seite(EinreichSeite.Formular(code, link.Name, formular, fehler), StatusCodes.Status400BadRequest);
+                return EinreichSeite.Formular(code, link.Name, formular, fehler, StatusCodes.Status400BadRequest);
 
             var einreichung = new EinreichungDto { Von = formular.Name, Entwurf = entwurf, BildTyp = bildTyp };
 
@@ -85,9 +87,9 @@ namespace Quizzer.Server.Einreichung
             {
                 // Umleiten statt antworten: Neuladen der Dankeseite schickt nichts noch einmal ab.
                 EinreichungSpeicher.Ablage.Angenommen => new Weiterleitung($"{EinreichGrenzen.Seitenpfad}/{link.Code}/danke?art={formular.Gewaehlt.Schluessel}"),
-                EinreichungSpeicher.Ablage.Voll => Seite(EinreichSeite.Formular(code, link.Name, formular,
-                    ["Gerade warten zu viele Fragen auf die Durchsicht. Bitte später noch einmal versuchen."]), StatusCodes.Status503ServiceUnavailable),
-                _ => Ungueltig(),
+                EinreichungSpeicher.Ablage.Voll => EinreichSeite.Formular(code, link.Name, formular,
+                    ["Gerade warten zu viele Fragen auf die Durchsicht. Bitte später noch einmal versuchen."], StatusCodes.Status503ServiceUnavailable),
+                _ => EinreichSeite.LinkUngueltig(),
             };
         }
 
@@ -145,11 +147,6 @@ namespace Quizzer.Server.Einreichung
         }
 
         private static Guid Konto(HttpContext http) => CurrentAccount.From(http.User).AccountId;
-
-        private static IResult Ungueltig() => Seite(EinreichSeite.LinkUngueltig(), StatusCodes.Status404NotFound);
-
-        private static IResult Seite(string rumpf, int status = StatusCodes.Status200OK)
-            => Results.Content("<!DOCTYPE html><html lang=\"de\"><body>" + rumpf + "</body></html>", "text/html; charset=utf-8", statusCode: status);
 
         /// <summary>303 - der Browser holt das Ziel mit GET.</summary>
         private sealed class Weiterleitung(string ziel) : IResult

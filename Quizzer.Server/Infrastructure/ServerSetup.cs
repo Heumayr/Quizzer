@@ -74,6 +74,8 @@ namespace Quizzer.Server.Infrastructure
                     };
                 });
 
+            Web.WebAnmeldung.ConfigureServices(services);
+
             var totpForAdmin = new TotpForAdminRequirement();
             var signedIn = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().AddRequirements(totpForAdmin).Build();
             services.AddSingleton<IAuthorizationMiddlewareResultHandler, TotpForbiddenResultHandler>();
@@ -90,6 +92,7 @@ namespace Quizzer.Server.Infrastructure
             services.AddRateLimiter(options =>
             {
                 options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+                options.OnRejected = (context, _) => Web.WebSeiten.ZuVieleAnfragenAsync(context.HttpContext);
                 options.AddPolicy(AuthRateLimit, http => JeAdresse(http, builder.Configuration.GetValue("Quizzer:AuthRequestsPerMinute", 10)));
                 options.AddPolicy(EinreichRateLimit, http => JeAdresse(http, builder.Configuration.GetValue("Quizzer:EinreichRequestsPerMinute", 30)));
             });
