@@ -20,26 +20,31 @@ namespace Quizzer.Logic.Controller.TypedControllers
         }
 
         /// <summary>
-        /// Liefert die Bezeichnungen der Spiele, die von der genannten Person geleitet werden.
+        /// Liefert je Person die Bezeichnungen der Spiele, die sie leitet - eine Abfrage für alle (AP18). Wer keines leitet, fehlt.
         /// <para>
         /// Gebraucht wird das vor dem Loeschen eines Mitspielers: <c>Game.ModeratorPlayerId</c>
         /// steht auf NO ACTION (Migration <c>20260414180046_Moderator</c> legt den
         /// Fremdschluessel ohne <c>onDelete</c> an), das Loeschen scheitert also in der
         /// Datenbank. Ohne diese Abfrage bekaeme der Spielleiter einen rohen
         /// Fremdschluesselfehler zu sehen - dieselbe Stelle, die bei den Fragen schon
-        /// <see cref="GameGridCoordinatesController.GameNamesUsingQuestionAsync"/> abfaengt.
+        /// <see cref="GameGridCoordinatesController.GameNamesUsingQuestionsAsync"/> abfaengt.
         /// </para>
         /// </summary>
-        public async Task<List<string>> GameNamesModeratedByAsync(Guid playerId)
+        public async Task<Dictionary<Guid, List<string>>> GameNamesModeratedByAsync(IEnumerable<Guid> playerIds)
         {
-            if (playerId == Guid.Empty)
+            var ids = playerIds.Where(id => id != Guid.Empty).Distinct().ToList();
+
+            if (ids.Count == 0)
                 return [];
 
-            return await EntitySet
-                .Where(g => g.ModeratorPlayerId == playerId)
-                .Select(g => g.Designation)
+            var treffer = await EntitySet
+                .Where(g => g.ModeratorPlayerId != null && ids.Contains(g.ModeratorPlayerId.Value))
+                .Select(g => new { PlayerId = g.ModeratorPlayerId!.Value, g.Designation })
                 .Distinct()
+                .OrderBy(t => t.Designation)
                 .ToListAsync();
+
+            return treffer.GroupBy(t => t.PlayerId).ToDictionary(g => g.Key, g => g.Select(t => t.Designation).ToList());
         }
 
         protected override IQueryable<Game> SetQueryAttributes(IQueryable<Game> query, Actions action)

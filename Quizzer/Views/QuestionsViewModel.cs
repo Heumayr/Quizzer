@@ -193,15 +193,12 @@ namespace Quizzer.Views
         {
             using var ctrlZellen = new GameGridCoordinatesController();
 
-            var belegt = new List<string>();
+            var spiele = await ctrlZellen.GameNamesUsingQuestionsAsync(toRemove.Select(q => q.Id));
 
-            foreach (var frage in toRemove)
-            {
-                var spiele = await ctrlZellen.GameNamesUsingQuestionAsync(frage.Id);
-
-                if (spiele.Count > 0)
-                    belegt.Add($"{frage.Designation} - liegt in: {string.Join(", ", spiele)}");
-            }
+            var belegt = toRemove
+                .Where(q => spiele.ContainsKey(q.Id))
+                .Select(q => $"{q.Designation} - liegt in: {string.Join(", ", spiele[q.Id])}")
+                .ToList();
 
             if (belegt.Count > 0)
             {
