@@ -192,6 +192,9 @@ Gemessen 2026-10-21 gegen den Stapel mit Caddy: bestanden (alle 8 Fragetypen, L�
 .\restore.ps1 backups\20261021-193006     # hält die API an und startet sie danach wieder
 ```
 
+**Vor „Alle Daten löschen“** (Startfenster, nur Admin, M64) eine Sicherung machen: das Zurücksetzen leert
+Datenbank und Medien, zurück führt nur `restore.ps1`. Konten bleiben, je nach Haken nur das eigene.
+
 Beides ist am 2026-10-21 gegen den laufenden Stapel durchgespielt worden (ein nach der Sicherung
 angelegtes Konto war nach dem Zurückspielen wieder weg). **Die Sicherungen sind nicht
 verschlüsselt** — auf ein BitLocker-Laufwerk oder einen zweiten Rechner legen.
@@ -238,6 +241,23 @@ git pull
 docker compose up -d --build    # der Migrator bringt das Schema mit
 docker compose restart caddy    # nur wenn sich die Caddyfile geändert hat - "up" übernimmt sie nicht
 ```
+
+### Ganz neu aufsetzen, Tunnel bleibt
+
+Löscht alle Daten und Konten dieses Stapels. In `.env` nur `QUIZZER_ADMIN_USER` (dein Anmeldename) und
+`QUIZZER_ADMIN_PASSWORD` setzen: beide wirken **nur beim ersten Start mit leerer Datenbank**. Unverändert bleiben
+`TUNNEL_TOKEN`, `COMPOSE_PROFILES`, `QUIZZER_ACCESS_CLIENT_ID`, `QUIZZER_ACCESS_CLIENT_SECRET`, der Ordner `certs\`
+(der Tunnel prüft Caddy gegen `server.crt`) und alles in Cloudflare. Kein `new-secrets`, kein `zertifikat-lokal`.
+
+```powershell
+.\backup.ps1                      # der einzige Weg zurück
+docker compose down -v            # -v löscht Datenbank und Medien
+docker compose up -d --build
+.\wpf-paket.ps1 -Bereitstellen -ServerUrl https://quizzer.<domain>   # das Paket lag im gelöschten Volume
+```
+
+Danach im WPF anmelden, die Zwei-Faktor-Anmeldung einrichten und das Kennwort ändern. Die KI-Einstellungen lagen auch
+im Volume und müssen neu eingetragen werden.
 
 **Das WPF der Freunde (M36 A7)** holt sich neue Versionen selbst über den Server: das Anmeldefenster
 bietet ein neueres Paket an, auch wenn der Server das Programm als zu alt abweist. Bereitstellen:

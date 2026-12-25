@@ -13,6 +13,9 @@ namespace Quizzer.Client
     {
         public Guid AccountId { get; set; }
 
+        /// <summary>Der Datenstand des Servers beim letzten Abholen (M64); leer, solange er nie zurueckgesetzt wurde.</summary>
+        public string DataEpoch { get; set; } = string.Empty;
+
         public DateTimeOffset? LastPullAt { get; set; }
 
         public DateTimeOffset? LastPushAt { get; set; }
@@ -53,7 +56,8 @@ namespace Quizzer.Client
         private sealed record Rejection(string Type, Guid Id, SyncRejectReason Reason, string Message);
 
         // Rejections fehlt in Dateien von vor 2026-10-22 - dann eben ohne Grund.
-        private sealed record Document(Guid AccountId, DateTimeOffset? LastPullAt, DateTimeOffset? LastPushAt, List<Entry> Manifest, List<Entry> Suppressed, List<Rejection>? Rejections = null);
+        private sealed record Document(Guid AccountId, DateTimeOffset? LastPullAt, DateTimeOffset? LastPushAt, List<Entry> Manifest, List<Entry> Suppressed, List<Rejection>? Rejections = null,
+            string? DataEpoch = null);
 
         public string Path { get; } = path;
 
@@ -85,7 +89,8 @@ namespace Quizzer.Client
             state.AccountId, state.LastPullAt, state.LastPushAt,
             state.Manifest.Select(m => new Entry(m.Key.Type, m.Key.Id, m.Value)).ToList(),
             state.Suppressed.Select(m => new Entry(m.Key.Type, m.Key.Id, m.Value)).ToList(),
-            state.Rejections.Select(r => new Rejection(r.Key.Type, r.Key.Id, r.Value.Reason, r.Value.Message)).ToList()));
+            state.Rejections.Select(r => new Rejection(r.Key.Type, r.Key.Id, r.Value.Reason, r.Value.Message)).ToList(),
+            state.DataEpoch));
 
         internal static SyncState Deserialize(string json)
         {
@@ -94,6 +99,7 @@ namespace Quizzer.Client
             return new SyncState
             {
                 AccountId = document.AccountId,
+                DataEpoch = document.DataEpoch ?? string.Empty,
                 LastPullAt = document.LastPullAt,
                 LastPushAt = document.LastPushAt,
                 Manifest = document.Manifest.ToDictionary(e => new SyncKey(e.Type, e.Id), e => e.Hash),

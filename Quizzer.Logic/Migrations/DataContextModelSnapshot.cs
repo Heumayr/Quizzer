@@ -156,6 +156,27 @@ namespace Quizzer.Logic.Migrations
                     b.ToTable("RefreshToken", "auth");
                 });
 
+            modelBuilder.Entity("Quizzer.DataModels.Models.Auth.ServerDataState", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DataEpoch")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<DateTimeOffset>("ResetAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("ResetByAccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ServerDataState", "auth");
+                });
+
             modelBuilder.Entity("Quizzer.DataModels.Models.Base.Category", b =>
                 {
                     b.Property<Guid>("Id")
