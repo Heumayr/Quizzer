@@ -177,6 +177,7 @@ namespace Quizzer.LogicUnitTests.Logic
 
                 var dateien = frage.Steps.Select(s => s.ResourceFileName)
                     .Append((frage as RevealQuestion)?.ImageFileName)
+                    .Append((frage as LocationQuestion)?.ImageFileName)
                     .Where(n => !string.IsNullOrWhiteSpace(n));
 
                 foreach (var datei in dateien)
@@ -185,6 +186,12 @@ namespace Quizzer.LogicUnitTests.Logic
 
                     if (!File.Exists(pfad))
                         maengel.Add($"{frage.Designation}: {datei} fehlt");
+                    else if (pfad.EndsWith(".wav", StringComparison.Ordinal))
+                    {
+                        // Die längste Stufe eines Lieds spielt zehn Sekunden - so lang muss die Datei mindestens sein.
+                        if (new FileInfo(pfad).Length < 44 + 10 * 22050 * 2)
+                            maengel.Add($"{frage.Designation}: {datei} ist zu kurz");
+                    }
                     else if (!File.ReadAllBytes(pfad).AsSpan(0, 8).SequenceEqual(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A }))
                         maengel.Add($"{frage.Designation}: {datei} ist kein PNG");
                 }

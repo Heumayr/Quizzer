@@ -19,7 +19,7 @@ namespace Quizzer.Logic.Demo
         internal const int Breite = 600;
         internal const int Hoehe = 400;
 
-        private readonly record struct Farbe(byte R, byte G, byte B);
+        internal readonly record struct Farbe(byte R, byte G, byte B);
 
         private static readonly Farbe Weiss = new(255, 255, 255);
         private static readonly Farbe Schwarz = new(0, 0, 0);
@@ -50,7 +50,7 @@ namespace Quizzer.Logic.Demo
         internal static string Dateiname(string flagge) => $"demo-flagge-{flagge}.png";
 
         /// <summary>
-        /// Schreibt alle Flaggen in den Ressourcenordner, soweit sie fehlen.
+        /// Schreibt alle Bilder und Lieder der Typenschau in den Ressourcenordner, soweit sie fehlen.
         /// </summary>
         /// <returns>
         /// <c>false</c>, wenn der Ordner nicht anlegbar ist (etwa weil das Laufwerk aus
@@ -67,13 +67,18 @@ namespace Quizzer.Logic.Demo
             {
                 Directory.CreateDirectory(ordner);
 
-                foreach (var (name, zeichne) in Flaggen)
+                var dateien = Flaggen
+                    .Select(f => (Name: Dateiname(f.Key), Baue: new Func<byte[]>(() => Png(f.Value()))))
+                    .Append((DemoSternenhimmel.Dateiname, () => Png(DemoSternenhimmel.Zeichne())))
+                    .Concat(DemoLieder.Alle.Select(l => (l.Dateiname, new Func<byte[]>(() => DemoLieder.Wav(l)))));
+
+                foreach (var (name, baue) in dateien)
                 {
-                    var pfad = Path.Combine(ordner, Dateiname(name));
+                    var pfad = Path.Combine(ordner, name);
 
                     // Nie ueberschreiben: liegt dort schon etwas, hat es jemand hingelegt.
                     if (!File.Exists(pfad))
-                        File.WriteAllBytes(pfad, Png(zeichne()));
+                        File.WriteAllBytes(pfad, baue());
                 }
 
                 return true;
@@ -158,7 +163,7 @@ namespace Quizzer.Logic.Demo
         }
 
         /// <summary>Ein PNG ohne Transparenz: Kopf, ein Datenblock, Ende.</summary>
-        private static byte[] Png(Farbe[,] bild)
+        internal static byte[] Png(Farbe[,] bild)
         {
             var breite = bild.GetLength(0);
             var hoehe = bild.GetLength(1);
