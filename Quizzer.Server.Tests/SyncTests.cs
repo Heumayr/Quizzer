@@ -65,6 +65,7 @@ namespace Quizzer.Server.Tests
             var (bob, bobTokens) = await ServerTestHost.NewMemberAsync(factory, "Bob");
 
             var set = SyncTestData.NewGame("Gemeinsam");
+            set.Cell.IsDone = true; // gespielt - vorher sieht Bob die Frage nicht (M68, MitspielerSichtTests)
             var push = set.AsNewPush();
             var seat = new PlayerXGame { Id = Guid.NewGuid(), GameId = set.Game.Id, PlayerId = bobTokens.Account.PlayerId };
             push.Upserts.Add(SyncTestData.New(seat));
@@ -72,7 +73,7 @@ namespace Quizzer.Server.Tests
 
             var snapshot = await SnapshotAsync(bob);
             var gameRow = snapshot.Rows.Single(r => r.Id == set.Game.Id);
-            Assert.IsTrue(snapshot.Rows.Any(r => r.Id == set.Question.Id), "Die Frage im Spiel muss mitkommen.");
+            Assert.IsTrue(snapshot.Rows.Any(r => r.Id == set.Question.Id), "Die Frage im gespielten Spiel muss mitkommen.");
 
             // Bob versucht, das Spiel umzubenennen und die Frage zu aendern.
             set.Game.Designation = "Von Bob umbenannt";
