@@ -1,4 +1,5 @@
 ﻿using Quizzer.Base;
+using Quizzer.Views.StaticRessources;
 using Quizzer.DataModels;
 using Quizzer.DataModels.Models.Base;
 using System;
@@ -112,7 +113,7 @@ namespace Quizzer.Views.GameViews.Sub
             }
         }
 
-        public string PlayerImagePath => string.IsNullOrEmpty(Player?.UserPictureFileName) ? Settings.PlaceholderPlayerImagePath : Path.Combine(Settings.FilePathQuizzer, Player.UserPictureFileName);
+        public string PlayerImagePath => string.IsNullOrEmpty(Player?.UserPictureFileName) ? ThemeBrushes.Current.SpielerPlatzhalterPfad : Path.Combine(Settings.FilePathQuizzer, Player.UserPictureFileName);
 
         /// <summary>
         /// Der Name, wie er auf dem Beamer steht: der frei gewaehlte, sonst die Bezeichnung.

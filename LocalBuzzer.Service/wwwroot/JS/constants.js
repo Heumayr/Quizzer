@@ -82,7 +82,9 @@ export const AnimationSchemes = Object.freeze({
     Party: 0,
     DarkFantasy: 1,
     Neon: 2,
-    Elegant: 3
+    Elegant: 3,
+    ShadowRift: 4,
+    StarCathedral: 5
 });
 
 // Seit der Sicherheitspruefung 2026-10-21 der Zugangsschluessel, nicht mehr die Spieler-Id.

@@ -35,7 +35,9 @@ namespace Quizzer.Views.GameViews.Sub
         }
 
         /// <summary>Feuerschein am Boden, an den Raendern hoeher als in der Mitte; er flackert langsam und nie im Takt.</summary>
-        private void Glut(DrawingContext dc, double zeit, double staerke)
+        private void Glut(DrawingContext dc, double zeit, double staerke) => Glut(dc, zeit, staerke, Ember, Glutrot);
+
+        private void Glut(DrawingContext dc, double zeit, double staerke, Color eine, Color andere)
         {
             for (var i = 0; i < 7; i++)
             {
@@ -44,7 +46,7 @@ namespace Quizzer.Views.GameViews.Sub
                 var mitte = new Point(ActualWidth * (i / 6.0), ActualHeight * 1.04);
 
                 Schein(dc, mitte, ActualWidth * 0.2, ActualHeight * (0.2 + 0.2 * rand) * (0.85 + 0.3 * flackern),
-                    i % 2 == 0 ? Ember : Glutrot, (0.35 + 0.4 * flackern) * staerke);
+                    i % 2 == 0 ? eine : andere, (0.35 + 0.4 * flackern) * staerke);
             }
         }
 

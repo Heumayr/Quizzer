@@ -26,6 +26,10 @@
 		<Content Include="Grunddesign\*.png">
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 		</Content>
+		<!-- Weitere fertige Designs; das Design-Fenster kopiert sie auf Wunsch in den Datenordner (MitgelieferteDesigns). -->
+		<Content Include="Designs\**\*.png">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Content>
 	</ItemGroup>
 
 	<!-- Testnaehte (UiInvokerOverride, LoadForTestAsync, StaticManager.Reset) sind internal. -->

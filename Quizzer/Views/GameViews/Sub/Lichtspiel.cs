@@ -27,7 +27,7 @@ namespace Quizzer.Views.GameViews.Sub
             set => SetValue(VorlaufProperty, value);
         }
 
-        /// <summary>Statt der Siegerehrung nur die Glut am Boden, ohne Ende - für den Grund hinter dem Spielfeld, nur in Dark Fantasy.</summary>
+        /// <summary>Statt der Siegerehrung nur das Licht am Boden, ohne Ende - für den Grund hinter dem Spielfeld, in den düsteren Stilen.</summary>
         public bool NurGlut { get; set; }
 
         /// <summary>Beginnt nicht von selbst, nur mit <see cref="Spiele"/> - für die Vorschau.</summary>
@@ -64,7 +64,7 @@ namespace Quizzer.Views.GameViews.Sub
         {
             Halte();
 
-            if (!IsLoaded || !IsVisible || NurGlut && stil != AnimationScheme.DarkFantasy)
+            if (!IsLoaded || !IsVisible || NurGlut && !HatGlut(stil))
                 return;
 
             schema = stil;
@@ -106,7 +106,7 @@ namespace Quizzer.Views.GameViews.Sub
 
             if (NurGlut)
             {
-                Glut(dc, zeit, 0.3 * Weich(zeit / 2));
+                Grundglut(dc, zeit, Weich(zeit / 2));
                 return;
             }
 
@@ -116,6 +116,9 @@ namespace Quizzer.Views.GameViews.Sub
             // Der Saal wird dunkel, solange die uebrigen kommen; mit dem Sieger hebt sich das Dunkel wieder etwas.
             Voll(dc, Colors.Black, 0.62 * Weich(zeit / 0.7) - 0.22 * licht);
 
+            if (schema == AnimationScheme.StarCathedral)
+                Tor(dc, zeit, seit, licht);
+
             if (seit <= 0)
                 return;
 
@@ -124,6 +127,8 @@ namespace Quizzer.Views.GameViews.Sub
                 case AnimationScheme.DarkFantasy: Feuerschein(dc, seit, licht); break;
                 case AnimationScheme.Neon: Leuchtroehren(dc, seit, licht); break;
                 case AnimationScheme.Elegant: Scheinwerfer(dc, seit, licht); break;
+                case AnimationScheme.ShadowRift: Spalt(dc, seit, licht); break;
+                case AnimationScheme.StarCathedral: Fensterrose(dc, seit, licht); break;
                 default: Sonne(dc, seit, licht); break;
             }
         }

@@ -472,3 +472,371 @@ html[data-stil="elegant"] {
     0%, 100% { transform: translateY(0); }
     50%      { transform: translateY(-7px); }
 }
+
+/* ==================== Schattenriss: schwarzer Stein, aus dem rotes Licht bricht - ploetzlich und bedrohlich ==================== */
+html[data-stil="schatten"] {
+    --bg: #08060b;
+    --panel: rgba(190, 150, 230, 0.05);
+    --primary: #8c1230;
+    --secondary: #1f1a27;
+    --disabled: #1a1620;
+    --border-soft: rgba(255, 60, 95, 0.3);
+    --border-input: rgba(255, 60, 95, 0.4);
+    --radius-sm: 2px;
+    --radius-md: 3px;
+    --radius-lg: 4px;
+    --radius-xl: 5px;
+    --auftritt-layout: hervorbrechen;
+    --auftritt-layout-dauer: 0.42s;
+    --auftritt-taste: hervorbrechen;
+    --auftritt-taste-dauer: 0.36s;
+    --auftritt-kurve: cubic-bezier(0.1, 0.9, 0.3, 1.15);
+    --gewaehlt: riss-gluht;
+    --gewinner: spalt-auf;
+    --gewinner-dauer: 0.7s;
+    --verloren: versinken;
+    --warten: schatten-atmet;
+    --warten-dauer: 4s;
+}
+
+    html[data-stil="schatten"] body {
+        --licht-a: #4a1a86;
+        --licht-b: #5c0c22;
+    }
+
+        html[data-stil="schatten"] body[data-stimmung="bereit"] {
+            --licht-a: #6a26c0;
+            --licht-b: #b3123a;
+        }
+
+        html[data-stil="schatten"] body[data-stimmung="dran"] {
+            --licht-a: #ff2a4a;
+            --licht-b: #8a2be2;
+        }
+
+        html[data-stil="schatten"] body[data-stimmung="vorbei"] {
+            --licht-a: #221c2c;
+            --licht-b: #1a1218;
+        }
+
+    /* Risse im Hintergrund, die langsam aufgluehen: eine einzige Zeichnung, bewegt wird nur die Deckkraft. */
+    html[data-stil="schatten"]::before {
+        content: "";
+        position: fixed;
+        z-index: -1;
+        inset: 0;
+        pointer-events: none;
+        background: center / cover no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 800' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='none' stroke-linejoin='bevel'%3E%3Cg stroke='%23ff2a4a' stroke-opacity='.22' stroke-width='9'%3E%3Cpath d='M330-10 306 60 326 104 288 168 304 214 262 270M326 104 372 132 410 118M288 168 240 176 206 150M-10 560 44 584 60 636 112 664 118 720 164 760 172 810M60 636 26 680 34 730M112 664 160 646 190 660'/%3E%3C/g%3E%3Cpath stroke='%23ff8aa0' stroke-width='1.6' d='M330-10 306 60 326 104 288 168 304 214 262 270M326 104 372 132 410 118M288 168 240 176 206 150M-10 560 44 584 60 636 112 664 118 720 164 760 172 810M60 636 26 680 34 730M112 664 160 646 190 660'/%3E%3C/g%3E%3C/svg%3E");
+        animation: risse-gluehen 6s ease-in-out infinite;
+    }
+
+    html[data-stil="schatten"] .key-btn,
+    html[data-stil="schatten"] .memory-verdeckt,
+    html[data-stil="schatten"] .spielerwahl-taste,
+    html[data-stil="schatten"] .blitzrunde-falsch,
+    html[data-stil="schatten"] .kartoffel-falsch {
+        background: linear-gradient(155deg, #2e2838, #15121b);
+        box-shadow: inset 0 0 0 1px rgba(255, 60, 95, 0.4), inset 0 -10px 22px rgba(179, 18, 58, 0.18);
+        color: #f3e9f2;
+    }
+
+        html[data-stil="schatten"] .key-btn.selected,
+        html[data-stil="schatten"] .key-btn.selected:disabled {
+            background: linear-gradient(155deg, #9c1636, #4b0b2c);
+            outline-color: #ff8aa0;
+            box-shadow: 0 0 28px rgba(255, 42, 74, 0.6);
+        }
+
+    html[data-stil="schatten"] .commit-btn:not(:disabled) {
+        background: linear-gradient(180deg, #a3163a, #6c0e2c);
+        box-shadow: 0 0 20px rgba(255, 42, 74, 0.4);
+    }
+
+    html[data-stil="schatten"] .layout-empty::before {
+        border-radius: 46% 54% 52% 48% / 55% 45% 56% 44%;
+        color: #ff8aa0;
+        background: radial-gradient(circle, #2c0a1e 0%, #0b080f 72%);
+        box-shadow: inset 0 0 0 3px #b3123a, 0 0 46px rgba(122, 44, 224, 0.6);
+    }
+
+    html[data-stil="schatten"] .layout-buzzer .buzz-btn {
+        background: radial-gradient(circle at 50% 50%, #5a0c26 0%, #1b0e1f 48%, #09070c 100%);
+        box-shadow: inset 0 0 0 3px #8c1230, inset 0 0 70px rgba(0, 0, 0, 0.85), 0 0 36px rgba(122, 44, 224, 0.5);
+        color: #ffe3ea;
+    }
+
+        html[data-stil="schatten"] .layout-buzzer .buzz-btn[data-zustand="bereit"] {
+            text-shadow: 0 0 28px #ff2a4a, 0 0 8px #ff8aa0;
+        }
+
+            /* Zwei unrunde Ringe, die gegeneinander drehen - der Umriss lebt, ohne dass sich eine Form aendert. */
+            html[data-stil="schatten"] .layout-buzzer .buzz-btn[data-zustand="bereit"]::before,
+            html[data-stil="schatten"] .layout-buzzer .buzz-btn[data-zustand="bereit"]::after {
+                width: 82vmin;
+                height: 82vmin;
+                margin: -41vmin 0 0 -41vmin;
+                border: 5px solid #ff2a4a;
+                border-radius: 43% 57% 53% 47% / 56% 44% 57% 43%;
+                opacity: 0.8;
+                animation: rad-drehen 11s linear infinite;
+            }
+
+            html[data-stil="schatten"] .layout-buzzer .buzz-btn[data-zustand="bereit"]::after {
+                border: 12px solid #7a2ce0;
+                border-radius: 57% 43% 46% 54% / 44% 56% 43% 57%;
+                opacity: 0.45;
+                animation: rad-drehen 17s linear infinite reverse;
+            }
+
+        html[data-stil="schatten"] .layout-buzzer .buzz-btn[data-zustand="gesperrt"]:disabled,
+        html[data-stil="schatten"] .layout-buzzer .buzz-btn[data-zustand="vorbei"]:disabled {
+            background: radial-gradient(circle, #1a1620, #0a080d);
+            box-shadow: inset 0 0 0 2px #332b3f;
+            opacity: 0.85;
+        }
+
+        html[data-stil="schatten"] .layout-buzzer .buzz-btn[data-zustand="dran"],
+        html[data-stil="schatten"] .layout-buzzer .buzz-btn[data-zustand="dran"]:disabled {
+            color: #22000a;
+            background: radial-gradient(circle, #ffe9ef 0%, #ff8aa0 38%, #ff2a4a 72%, #a3123a 100%);
+            box-shadow: 0 0 80px rgba(255, 42, 74, 0.85);
+        }
+
+    html[data-stil="schatten"] .effekt-welle {
+        border-color: #ff2a4a;
+        border-radius: 43% 57% 53% 47% / 56% 44% 57% 43%;
+        background: radial-gradient(circle, rgba(10, 2, 8, 0.7) 30%, rgba(255, 42, 74, 0.35));
+    }
+
+    html[data-stil="schatten"] .effekt-konfetti {
+        width: 16px;
+        height: 22px;
+        border-radius: 0;
+        clip-path: polygon(50% 0, 100% 38%, 68% 100%, 12% 74%);
+    }
+
+    html[data-stil="schatten"] .effekt-zahl {
+        color: #ffe3ea;
+        text-shadow: 0 0 16px #ff2a4a, 0 0 60px #7a2ce0;
+    }
+
+@keyframes risse-gluehen {
+    0%, 100% { opacity: 0.35; }
+    50%      { opacity: 0.8; }
+}
+
+@keyframes hervorbrechen {
+    from { opacity: 0; transform: translateY(26px) scale(0.72); }
+    to   { opacity: 1; transform: none; }
+}
+
+@keyframes riss-gluht {
+    0%   { transform: scale(0.96); filter: brightness(2.4); }
+    100% { transform: none; filter: brightness(1); }
+}
+
+@keyframes spalt-auf {
+    0%   { transform: scaleX(0.05); filter: brightness(3); }
+    60%  { transform: scaleX(1.04); filter: brightness(1.3); }
+    100% { transform: none; filter: brightness(1); }
+}
+
+@keyframes versinken {
+    0%   { transform: translateY(-14px); filter: brightness(1.8); }
+    100% { transform: none; filter: brightness(1); }
+}
+
+@keyframes schatten-atmet {
+    0%, 100% { transform: scale(0.94) rotate(-3deg); }
+    50%      { transform: scale(1.06) rotate(3deg); }
+}
+
+/* ==================== Sternenkathedrale: Gold und Dunkelrot im Kerzenlicht - feierlich und schwer ==================== */
+html[data-stil="kathedrale"] {
+    --bg: #0d0b12;
+    --panel: rgba(226, 168, 72, 0.06);
+    --primary: #7a1a1c;
+    --secondary: #1f1a26;
+    --disabled: #1d1a22;
+    --border-soft: rgba(226, 168, 72, 0.35);
+    --border-input: rgba(226, 168, 72, 0.45);
+    --auftritt-layout: tor-auf;
+    --auftritt-layout-dauer: 0.7s;
+    --auftritt-taste: siegel-setzt-sich;
+    --auftritt-taste-dauer: 0.42s;
+    --auftritt-kurve: cubic-bezier(0.5, 0, 0.3, 1);
+    --gewaehlt: siegel-setzt-sich;
+    --gewinner: tor-auf;
+    --gewinner-dauer: 1s;
+    --verloren: kerze-erlischt;
+    --warten: kerze-flackert;
+    --warten-dauer: 5s;
+}
+
+    html[data-stil="kathedrale"] body {
+        font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+        --licht-a: #5a3a14;
+        --licht-b: #4a0e14;
+    }
+
+        html[data-stil="kathedrale"] body[data-stimmung="bereit"] {
+            --licht-a: #a86f22;
+            --licht-b: #7a1a1c;
+        }
+
+        html[data-stil="kathedrale"] body[data-stimmung="dran"] {
+            --licht-a: #ffcf70;
+            --licht-b: #c2701c;
+        }
+
+        html[data-stil="kathedrale"] body[data-stimmung="vorbei"] {
+            --licht-a: #26222c;
+            --licht-b: #1c1820;
+        }
+
+    html[data-stil="kathedrale"] button {
+        font-family: inherit;
+    }
+
+    /* Lichtbahnen aus dem Fenster oben, die kaum merklich schwenken. */
+    html[data-stil="kathedrale"]::before {
+        content: "";
+        position: fixed;
+        z-index: -1;
+        left: -60vmax;
+        right: -60vmax;
+        top: -12vmax;
+        height: 130vmax;
+        pointer-events: none;
+        transform-origin: 50% 0;
+        background: conic-gradient(from 138deg at 50% 0, transparent 0deg, rgba(255, 207, 112, 0.2) 6deg, transparent 13deg,
+            transparent 20deg, rgba(255, 176, 74, 0.16) 27deg, transparent 35deg, rgba(255, 226, 160, 0.22) 43deg, transparent 51deg,
+            transparent 57deg, rgba(255, 176, 74, 0.16) 65deg, transparent 72deg, rgba(255, 207, 112, 0.18) 79deg, transparent 84deg);
+        animation: licht-schwenkt 19s ease-in-out infinite alternate;
+    }
+
+    html[data-stil="kathedrale"] .key-btn,
+    html[data-stil="kathedrale"] .memory-verdeckt,
+    html[data-stil="kathedrale"] .spielerwahl-taste,
+    html[data-stil="kathedrale"] .blitzrunde-falsch,
+    html[data-stil="kathedrale"] .kartoffel-falsch {
+        background: linear-gradient(165deg, #4a1218, #260a10);
+        box-shadow: inset 0 0 0 2px #a87a34, inset 0 0 0 5px #260a10, inset 0 0 0 6px rgba(226, 168, 72, 0.45);
+        color: #ffefcf;
+    }
+
+        html[data-stil="kathedrale"] .key-btn.selected,
+        html[data-stil="kathedrale"] .key-btn.selected:disabled {
+            color: #2a1503;
+            background: linear-gradient(165deg, #ffe2a0, #d99a3c);
+            outline-color: #ffecbe;
+            box-shadow: 0 0 26px rgba(255, 190, 90, 0.55);
+        }
+
+    html[data-stil="kathedrale"] .commit-btn:not(:disabled) {
+        color: #2a1503;
+        background: linear-gradient(180deg, #f3cd80, #cf9438);
+        box-shadow: 0 0 18px rgba(255, 190, 90, 0.35);
+    }
+
+    html[data-stil="kathedrale"] .layout-empty::before {
+        border-radius: 50%;
+        color: #ffdf9c;
+        background: radial-gradient(circle, #4a1218 0%, #1a0a10 72%);
+        box-shadow: inset 0 0 0 3px #e2a848, inset 0 0 0 8px #1a0a10, inset 0 0 0 9px #a87a34, 0 0 40px rgba(255, 176, 74, 0.4);
+    }
+
+    html[data-stil="kathedrale"] .layout-buzzer .buzz-btn {
+        background: radial-gradient(circle at 50% 42%, #7a1a1c 0%, #3c0d14 55%, #16080e 100%);
+        box-shadow: inset 0 0 0 4px #c98f3c, inset 0 0 0 10px #1a0a10, inset 0 0 0 11px rgba(226, 168, 72, 0.6), 0 0 36px rgba(255, 176, 74, 0.3);
+        color: #ffe9bd;
+    }
+
+        html[data-stil="kathedrale"] .layout-buzzer .buzz-btn[data-zustand="bereit"] {
+            text-shadow: 0 0 24px #e2a848, 0 2px 4px rgba(0, 0, 0, 0.6);
+            font-size: clamp(56px, 17vw, 120px);
+        }
+
+            /* Die Fensterrose: zwoelf Felder in einem Ring, darum ein feiner Goldreif. */
+            html[data-stil="kathedrale"] .layout-buzzer .buzz-btn[data-zustand="bereit"]::before,
+            html[data-stil="kathedrale"] .layout-buzzer .buzz-btn[data-zustand="bereit"]::after {
+                width: 84vmin;
+                height: 84vmin;
+                margin: -42vmin 0 0 -42vmin;
+                border: 0;
+                opacity: 0.6;
+                background: repeating-conic-gradient(#ffb04a 0deg 21deg, transparent 23deg 28deg, #ffb04a 30deg);
+                -webkit-mask: radial-gradient(circle closest-side, transparent 80%, #000 81% 97%, transparent 98%);
+                mask: radial-gradient(circle closest-side, transparent 80%, #000 81% 97%, transparent 98%);
+                animation: rad-drehen 60s linear infinite;
+            }
+
+            html[data-stil="kathedrale"] .layout-buzzer .buzz-btn[data-zustand="bereit"]::after {
+                opacity: 0.9;
+                background: #ffe2a0;
+                -webkit-mask: radial-gradient(circle closest-side, transparent 76%, #000 76.6% 77.6%, transparent 78.2% 98%, #000 98.6% 99.4%, transparent 100%);
+                mask: radial-gradient(circle closest-side, transparent 76%, #000 76.6% 77.6%, transparent 78.2% 98%, #000 98.6% 99.4%, transparent 100%);
+                animation: kerze-flackert 5s ease-in-out infinite;
+            }
+
+        html[data-stil="kathedrale"] .layout-buzzer .buzz-btn[data-zustand="gesperrt"]:disabled,
+        html[data-stil="kathedrale"] .layout-buzzer .buzz-btn[data-zustand="vorbei"]:disabled {
+            background: radial-gradient(circle, #211b26, #100d14);
+            box-shadow: inset 0 0 0 2px #4d4130;
+            opacity: 0.85;
+        }
+
+        html[data-stil="kathedrale"] .layout-buzzer .buzz-btn[data-zustand="dran"],
+        html[data-stil="kathedrale"] .layout-buzzer .buzz-btn[data-zustand="dran"]:disabled {
+            color: #2a1503;
+            background: radial-gradient(circle at 50% 30%, #fff6dc 0%, #ffd98a 45%, #d08f30 100%);
+            box-shadow: inset 0 0 0 5px #fff0c8, 0 0 80px rgba(255, 200, 100, 0.75);
+        }
+
+    html[data-stil="kathedrale"] .effekt-welle {
+        border: 3px solid #ffe2a0;
+        background: radial-gradient(circle, rgba(255, 236, 190, 0.45), rgba(226, 168, 72, 0.08) 70%);
+    }
+
+    html[data-stil="kathedrale"] .effekt-konfetti {
+        width: 90px;
+        height: 4px;
+        border-radius: 2px;
+        transform-origin: left center;
+        box-shadow: 0 0 12px currentColor;
+    }
+
+    html[data-stil="kathedrale"] .effekt-zahl {
+        color: #ffe9bd;
+        text-shadow: 0 0 22px #e2a848, 0 4px 0 #6b3d10;
+    }
+
+@keyframes licht-schwenkt {
+    from { transform: rotate(-7deg); }
+    to   { transform: rotate(7deg); }
+}
+
+/* Zwei Torfluegel: der Ausschnitt geht aus der Mitte auf. */
+@keyframes tor-auf {
+    from { opacity: 0.4; clip-path: inset(-20% 50%); }
+    to   { opacity: 1; clip-path: inset(-20% -20%); }
+}
+
+@keyframes siegel-setzt-sich {
+    0%   { opacity: 0; transform: scale(1.28); }
+    65%  { opacity: 1; transform: scale(0.97); }
+    100% { opacity: 1; transform: none; }
+}
+
+@keyframes kerze-erlischt {
+    0%   { filter: brightness(1.9); }
+    40%  { filter: brightness(0.5); }
+    100% { filter: brightness(1); }
+}
+
+@keyframes kerze-flackert {
+    0%, 100% { opacity: 0.95; }
+    30%      { opacity: 0.75; }
+    55%      { opacity: 1; }
+    80%      { opacity: 0.82; }
+}

@@ -65,6 +65,9 @@ namespace Quizzer.Views.StaticRessources
         public Brush SpielerkarteSieger { get; }
         public Brush SpielerPlatzhalter { get; }
 
+        /// <summary>Dasselbe Platzhalterbild als Pfad - die Karten binden ein <c>Image</c>, keinen Pinsel.</summary>
+        public string SpielerPlatzhalterPfad => ThemeAssets.Resolve(ordner, "PlaceholderPlayer.png");
+
         /// <summary>Die Wappen je Platz in der Teampalette; <c>null</c>, wo kein Bild liegt.</summary>
         public IReadOnlyList<Brush?> Teamwappen { get; }
 
