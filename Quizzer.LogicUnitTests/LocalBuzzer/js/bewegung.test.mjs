@@ -115,7 +115,7 @@ pruefe(gesehen.size === Object.keys(AnimationSchemes).length, "Zwei Animationsst
 for (const unbekannt of [99, undefined, null]) {
     setzeStil(AnimationSchemes.Neon);
     setzeStil(unbekannt);
-    pruefe(gesetzt() === "party", `Ein unbekannter Stil (${unbekannt}) bekommt nicht den Auslieferungsstand, sondern: ${gesetzt()}`);
+    pruefe(gesetzt() === "fantasy", `Ein unbekannter Stil (${unbekannt}) bekommt nicht den Auslieferungsstand, sondern: ${gesetzt()}`);
 }
 
 if (fehler > 0) {

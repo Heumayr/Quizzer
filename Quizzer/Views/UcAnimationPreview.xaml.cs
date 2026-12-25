@@ -1,5 +1,6 @@
 using Quizzer.Base;
 using Quizzer.DataModels.Enumerations;
+using Quizzer.DataModels.Models.Base;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -7,7 +8,8 @@ using System.Windows.Media;
 namespace Quizzer.Views
 {
     /// <summary>
-    /// Die Vorschau eines Animationsstils im Design-Fenster: eine Karte tritt auf, danach die Teilchen für den Sieger - mit
+    /// Die Vorschau eines Animationsstils im Design-Fenster: der Auftritt des Siegers mit seinem Licht -
+    /// mit
     /// demselben Code wie am Beamer. Spielt bei jeder neuen Auswahl von selbst. Der Stil des laufenden Programms
     /// (<see cref="Bewegung.Schema"/>) bleibt dabei, wie er ist.
     /// </summary>
@@ -15,7 +17,7 @@ namespace Quizzer.Views
     {
         public static readonly DependencyProperty SchemaProperty = DependencyProperty.Register(
             nameof(Schema), typeof(AnimationScheme), typeof(UcAnimationPreview),
-            new PropertyMetadata(AnimationScheme.Party, (d, _) => ((UcAnimationPreview)d).Zeige()));
+            new PropertyMetadata(GameTheme.ShippedAnimationScheme, (d, _) => ((UcAnimationPreview)d).Zeige()));
 
         public AnimationScheme Schema
         {
@@ -49,8 +51,8 @@ namespace Quizzer.Views
             if (!IsLoaded)
                 return;
 
-            Bewegung.Auftritt(Karte, BewegungsStil.Springen, schema: Schema);
-            Teilchen.Spiele(Schema);
+            Bewegung.Auftritt(Karte, BewegungsStil.Kroenen, schema: Schema);
+            Licht.Spiele(Schema);
         }
 
         private static SolidColorBrush Pinsel(string farbe) => new((Color)ColorConverter.ConvertFromString(farbe));

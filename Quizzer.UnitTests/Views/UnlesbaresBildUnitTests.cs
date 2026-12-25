@@ -176,18 +176,9 @@ namespace Quizzer.UnitTests.Views
             Assert.IsNotNull(hinweis, "Das Vorschaufenster bleibt schwarz und sagt nichts.");
         }
         /// <summary>
-        /// <b>Was die Einstellungsmaske über fehlende Bilder sagt, muss stimmen.</b>
-        /// <para>
-        /// Bis 2026-09-07 stand dort: „Fehlt eine Datei, weicht die Anzeige auf den
-        /// Auslieferungsstand aus." <b>Das ist falsch</b> - der Auslieferungsstand <i>sind</i>
-        /// genau diese Dateien; es gibt im Programm kein zweites Bild, auf das ausgewichen
-        /// werden könnte. Fehlt eines, bleibt die Fläche <b>schwarz</b>. Nur umgekehrt stimmt es:
-        /// einem Design, dem eine Textur fehlt, hilft der Auslieferungsstand aus.
-        /// </para>
-        /// <para>
-        /// Diese Zusicherung hält die <i>Behauptung</i> an der <i>Messung</i> fest. Ändert jemand
-        /// den Rückfall, wird sie rot - und der Satz in der Maske kommt wieder auf den Tisch.
-        /// </para>
+        /// Der letzte Rückfall des Bildladers: kommt ein Bild nicht zustande, steht genau der
+        /// übergebene Pinsel da. Dass für eine fehlende Grundtextur zuvor das mitgelieferte
+        /// Design einspringt (M44, der Satz der Einstellungsmaske), hält <c>GrunddesignUnitTests</c>.
         /// </summary>
         [TestMethod]
         public void AMissingBackgroundStaysBlack()
@@ -213,8 +204,7 @@ namespace Quizzer.UnitTests.Views
             });
 
             Assert.AreSame(Brushes.Black, ohneDatei,
-                "Eine fehlende Datei ergibt nicht mehr Schwarz. Dann stimmt der Satz in der "
-                + "Einstellungsmaske nicht mehr - er gehoert nachgezogen.");
+                "Eine fehlende Datei ergibt nicht mehr den uebergebenen Rueckfall.");
 
             Assert.AreSame(Brushes.Red, mitRueckfall,
                 "Der Rueckfall wird nicht benutzt - dann koennte ein Design seine fehlende "

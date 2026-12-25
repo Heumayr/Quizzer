@@ -73,7 +73,7 @@ namespace Quizzer.Views
                 var gewaehlt = Game?.GameTheme;
 
                 if (gewaehlt == null || gewaehlt.Id == Guid.Empty)
-                    return "Das mitgelieferte Design mit seinen Texturen, Animationen: Party. Für einen anderen Animationsstil ein eigenes Design anlegen.";
+                    return $"Das mitgelieferte Design. Animationen: {GameTheme.ShippedAnimationScheme.DescriptionOrString()}.";
 
                 var teile = new List<string> { $"Animationen: {gewaehlt.AnimationScheme.DescriptionOrString()}" };
 

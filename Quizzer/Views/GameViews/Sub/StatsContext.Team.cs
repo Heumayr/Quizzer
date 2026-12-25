@@ -56,6 +56,8 @@ namespace Quizzer.Views.GameViews.Sub
             foreach (var kachel in teamKacheln)
                 kachel.Aktualisieren(kachel.Team is { } team ? plaetze.GetValueOrDefault(team.Id) : 0, siegerehrung);
 
+            Siegerehrungsablauf.Verteile(teamKacheln.Where(k => k.Platz > 0).ToList(), k => k.Platz, (k, versatz) => k.AuftrittVersatz = versatz);
+
             OnPropertyChanged(nameof(IstTeamspiel));
             OnPropertyChanged(nameof(EinzelkachelnVisibility));
             OnPropertyChanged(nameof(TeamkachelnVisibility));

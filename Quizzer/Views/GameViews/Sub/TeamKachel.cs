@@ -66,6 +66,9 @@ namespace Quizzer.Views.GameViews.Sub
         /// <summary>Der Platz in der Siegerehrung; 0 während des Spiels und für „Ohne Team".</summary>
         public int Platz { get; private set; }
 
+        /// <summary>Wartezeit vor dem Auftritt in der Siegerehrung, in Millisekunden (<see cref="Siegerehrungsablauf"/>).</summary>
+        public int AuftrittVersatz { get; internal set; }
+
         public string PlatzText => Platz == 0 ? string.Empty : $"{Platz}.";
 
         /// <summary>„+300" bzw. „−100" nach einer Frage, einige Sekunden lang - wie bei der Spielerkachel.</summary>

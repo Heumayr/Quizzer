@@ -10,10 +10,10 @@ namespace Quizzer.Views
 
         public string Beschreibung => Schema switch
         {
-            AnimationScheme.Party => "Bunt und verspielt: alles springt federnd herein, für den Sieger regnet es Konfetti.",
-            AnimationScheme.DarkFantasy => "Düster und schwer: alles tritt langsam aus dem Schatten, Glut steigt auf, der Buzzer am Handy ist ein glühender Runenkreis.",
-            AnimationScheme.Neon => "Schnell und grell: Leuchtröhren in Cyan und Magenta schalten sich flackernd ein, Splitter fliegen auseinander.",
-            AnimationScheme.Elegant => "Ruhig und edel: Gold auf Nachtblau, alles blendet sanft ein, Goldstaub statt Konfetti.",
+            AnimationScheme.Party => "Bunt und verspielt: alles springt federnd herein, hinter dem Sieger dreht sich ein Strahlenkranz.",
+            AnimationScheme.DarkFantasy => "Düster und schwer: alles tritt langsam aus dem Schatten, der Sieger erscheint in Feuerschein und Lichtsäulen, der Buzzer am Handy ist ein glühender Runenkreis.",
+            AnimationScheme.Neon => "Schnell und grell: Leuchtröhren in Cyan und Magenta schalten sich flackernd ein, hinter dem Sieger laufen Leuchtrahmen.",
+            AnimationScheme.Elegant => "Ruhig und edel: Gold auf Nachtblau, alles blendet sanft ein, ein Scheinwerfer findet den Sieger.",
             _ => string.Empty,
         };
     }

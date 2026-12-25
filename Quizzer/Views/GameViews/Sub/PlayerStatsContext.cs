@@ -53,6 +53,9 @@ namespace Quizzer.Views.GameViews.Sub
             }
         }
 
+        /// <summary>Wartezeit vor dem Auftritt in der Siegerehrung, in Millisekunden (<see cref="Siegerehrungsablauf"/>).</summary>
+        public int AuftrittVersatz { get; internal set; }
+
         public string PlacementText => Placement == 0 ? string.Empty : $"{Placement}.";
 
         public bool IsWinner => Placement == 1;
