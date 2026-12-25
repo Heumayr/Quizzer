@@ -66,9 +66,8 @@ namespace Quizzer.Server.Auth
                     return await CountFailureAsync(context, account, now, ct);
             }
 
-            account.FailedLoginCount = 0;
-            account.LockedUntil = null;
-            account.LastLoginAt = now;
+            if (!await RecordSuccessAsync(context, account, now, ct))
+                return LoginResult.Failed;
 
             var response = await IssueAsync(context, account, Guid.NewGuid(), now, ct);
             await context.SaveChangesAsync(ct);
@@ -80,18 +79,65 @@ namespace Quizzer.Server.Auth
         /// <summary>Ein falsches Kennwort oder ein falscher Code - beides zaehlt zur Sperre.</summary>
         private async Task<LoginResult> CountFailureAsync(DataContext context, Account account, DateTimeOffset now, CancellationToken ct)
         {
-            account.FailedLoginCount++;
-
-            if (account.FailedLoginCount >= settings.LockoutThreshold)
+            await SaveAccountAsync(context, account, a => a.LockedUntil is not { } until || until <= now, a =>
             {
-                account.LockedUntil = now + settings.LockoutDuration;
-                account.FailedLoginCount = 0;
-                log.LogWarning("Konto {AccountId} nach zu vielen Fehlversuchen kurz gesperrt", account.Id);
-            }
+                a.FailedLoginCount++;
 
-            await context.SaveChangesAsync(ct);
+                if (a.FailedLoginCount >= settings.LockoutThreshold)
+                {
+                    a.LockedUntil = now + settings.LockoutDuration;
+                    a.FailedLoginCount = 0;
+                    log.LogWarning("Konto {AccountId} nach zu vielen Fehlversuchen kurz gesperrt", a.Id);
+                }
+            }, ct);
             log.LogInformation("Anmeldung fehlgeschlagen: Konto {AccountId}", account.Id);
             return LoginResult.Failed;
+        }
+
+        /// <summary>
+        /// Vermerkt die geglueckte Anmeldung. <c>false</c>: das Konto wurde inzwischen gesperrt, deaktiviert oder geloescht,
+        /// oder Kennwort bzw. Zwei-Faktor haben sich geaendert - geprueft war dann der alte Stand.
+        /// </summary>
+        private Task<bool> RecordSuccessAsync(DataContext context, Account account, DateTimeOffset now, CancellationToken ct)
+        {
+            var (hash, totp) = (account.PasswordHash, account.TotpEnabled);
+
+            return SaveAccountAsync(context, account,
+                a => !a.IsDisabled && (a.LockedUntil is not { } until || until <= now) && a.PasswordHash == hash && a.TotpEnabled == totp,
+                a =>
+                {
+                    a.FailedLoginCount = 0;
+                    a.LockedUntil = null;
+                    a.LastLoginAt = now;
+                }, ct);
+        }
+
+        /// <summary>
+        /// Schreibt in die Kontozeile, auch wenn eine gleichzeitige Anmeldung schneller war: neu laden, <paramref name="gilt"/>
+        /// pruefen, noch einmal. Ohne das bekam der Verlierer 500, und sein Fehlversuch zaehlte nicht zur Sperre.
+        /// </summary>
+        private static async Task<bool> SaveAccountAsync(DataContext context, Account account, Func<Account, bool> gilt, Action<Account> aendern, CancellationToken ct)
+        {
+            const int Versuche = 20;
+
+            for (var versuch = 1; ; versuch++)
+            {
+                aendern(account);
+
+                try
+                {
+                    await context.SaveChangesAsync(ct);
+                    return true;
+                }
+                catch (DbUpdateConcurrencyException) when (versuch < Versuche)
+                {
+                    var eintrag = context.Entry(account);
+                    await eintrag.ReloadAsync(ct);
+
+                    if (eintrag.State == EntityState.Detached || !gilt(account))
+                        return false;
+                }
+            }
         }
 
         /// <summary>
