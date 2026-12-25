@@ -135,8 +135,7 @@ namespace Quizzer.Views.QuestionTypes
 
             // Die Typmaske haelt ihr eigenes Bild der Schritte, gelesen beim Oeffnen. Ohne
             // Neuaufbau schreibt SchreibZurueck die gerade entfernten Zeilen beim Speichern
-            // wieder hin - und diese Rueckfrage waere wirkungslos. Derselbe Griff wie in
-            // RemoveStepCommnadAsync, und aus demselben Grund.
+            // wieder hin - und diese Rueckfrage waere wirkungslos.
             BaueZeileneditor();
 
             Revalidate();
