@@ -262,9 +262,10 @@ namespace Quizzer.Logic.Sync
                 var verfolgt = context.ChangeTracker.Entries<QuestionBase>().FirstOrDefault(e => e.Entity.Id == question.Id);
                 var geprueft = verfolgt?.OriginalValues.GetValue<byte[]?>(nameof(ModelBase.RowVersion));
 
+                await HoldCheckedStepsAsync(question.Id, cancellationToken);
                 await QuestionBasesController.ConvertRowsAsync(context, question.Id, question.Typ, target.Typ, geprueft, cancellationToken);
 
-                // Nimmt ihre verfolgten Schritte mit (gemessen) - die liest das Einspielen frisch.
+                // Nimmt ihre verfolgten Schritte mit (gemessen) - die liest das Einspielen frisch, gehalten von HoldCheckedStepsAsync.
                 verfolgt?.State = EntityState.Detached;
             }
         }

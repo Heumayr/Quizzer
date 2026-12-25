@@ -249,6 +249,64 @@ namespace Quizzer.Server.Tests
         }
 
         /// <summary>
+        /// P9-3: dieselbe Lage an einem Schritt der umgewandelten Frage. Die Umwandlung vergisst die verfolgten Schritte, das
+        /// Einspielen liest sie frisch - ohne eigene Prüfung hielte die RowVersion ihrer Prüfung nichts mehr. Gebremst wird der
+        /// Push an der Basiszeile der Frage, derweil ändert ein zweiter Schreiber den schon geprüften Schritt.
+        /// </summary>
+        [TestMethod]
+        [DataRow(true, DisplayName = "Schritt geändert")]
+        [DataRow(false, DisplayName = "Schritt gelöscht")]
+        public async Task AConcurrentStepChangeDuringATypeConversionIsNotOverwritten(bool aendern)
+        {
+            await using var factory = ServerTestHost.CreateFactory();
+            var abend = await AbendAsync(factory);
+            var alt = abend.Spiel.Question;
+            var schritt = new QuestionStepResource { Id = Guid.NewGuid(), QuestionBaseId = alt.Id, StepText = "A", SequenceNumber = 7 };
+            var anlegen = new SyncPushRequest { Upserts = [SyncTestData.New(schritt)] };
+            Assert.AreEqual(HttpStatusCode.OK, (await abend.Gina.PostAsJsonAsync("/api/v1/sync/push", anlegen)).StatusCode);
+
+            var neu = new MultipleChoiceQuestion
+            {
+                Id = alt.Id, Designation = "Vom PC", QuestionText = alt.QuestionText, CategoryId = alt.CategoryId, Points = alt.Points,
+            };
+            var push = new SyncPushRequest { Upserts = [SyncTestData.Changed(neu, await HashAsync(abend.Gina, alt.Id))] };
+
+            if (aendern)
+            {
+                var hash = await HashAsync(abend.Gina, schritt.Id);
+                schritt.StepText = "Vom PC";
+                push.Upserts.Add(SyncTestData.Changed(schritt, hash));
+            }
+            else
+            {
+                push.Deletes.Add(await LoeschenAsync(abend.Gina, nameof(QuestionStepResource), schritt.Id));
+            }
+
+            var antwort = await PushImWettlaufAsync(abend.Gina, push, Halten("[question].[QuestionBase]", alt.Id),
+                new("UPDATE [question].[QuestionStepResource] SET [StepText] = @fremd WHERE [Id] = @id", schritt.Id));
+
+            var zeile = (await SnapshotAsync(abend.Gina)).Rows.SingleOrDefault(r => r.Id == schritt.Id);
+            Assert.AreEqual(Fremd, zeile?.Values["StepText"].GetString(),
+                "Die Änderung des zweiten Schreibers am Schritt ging verloren. " + await BeschreibeAsync(antwort));
+            Assert.AreEqual(HttpStatusCode.Conflict, antwort.StatusCode, await BeschreibeAsync(antwort));
+        }
+
+        /// <summary>
+        /// P9-4: auf READ_COMMITTED_SNAPSHOT ruht, dass Lesen nie wartet. Angelegt wird die Datenbank im Docker wie hier von
+        /// der Migration, die Einstellung kommt von EF Core - fiele sie weg, hielte ein Push jeden Leser an.
+        /// </summary>
+        [TestMethod]
+        public async Task TheMigratedDatabaseReadsWithoutWaiting()
+        {
+            await using var factory = ServerTestHost.CreateFactory();
+            await using var verbindung = new SqlConnection(ServerTestHost.ConnectionString);
+            await verbindung.OpenAsync();
+            await using var befehl = new SqlCommand("SELECT is_read_committed_snapshot_on FROM sys.databases WHERE database_id = DB_ID()", verbindung);
+
+            Assert.IsTrue((bool)(await befehl.ExecuteScalarAsync())!, "Die Datenbank läuft ohne READ_COMMITTED_SNAPSHOT.");
+        }
+
+        /// <summary>
         /// Ohne Wettlauf: Multiple Choice mit zwei Lösungen wird zur Schätzfrage, der PC schickt die Frage und den Schritt, dem
         /// seine Umwandlung die Markierung nahm. Die Umwandlung am Server nimmt sie in derselben Transaktion noch einmal; der
         /// verfolgte Schritt geht mit der vergessenen Frage (gemessen) und wird frisch gelesen - sonst scheiterte der Push an
