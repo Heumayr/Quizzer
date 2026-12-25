@@ -85,7 +85,7 @@ namespace Quizzer.UnitTests.PlayThrough
             Assert.AreEqual(ScoreSuggestion.None, karten[2].Suggestion, "Die kleinere Gruppe bekommt einen Vorschlag.");
             Assert.IsTrue(karten[0].CurrentScoreManipulation > 0);
             Assert.AreEqual(world.Coordinate.CurrentPoints, karten[0].CurrentScoreManipulation, "Nicht die Feldpunkte.");
-            StringAssert.Contains(karten[2].ReihenfolgeText, "nicht in der größten Gruppe");
+            StringAssert.Contains(karten[2].Antworten.Satz, "nicht in der größten Gruppe");
         }
 
         /// <summary>
@@ -119,7 +119,7 @@ namespace Quizzer.UnitTests.PlayThrough
                 [Wahl(karten[0], tasten[0]), Wahl(karten[1], tasten[0])]);
 
             Assert.AreEqual(ScoreSuggestion.None, karten[2].Suggestion, "Ohne Abgabe ein Vorschlag.");
-            Assert.AreEqual(0, karten[2].KeyViews.Count);
+            Assert.AreEqual(0, karten[2].Antworten.Tasten.Count);
             Assert.AreEqual(ScoreSuggestion.Right, karten[0].Suggestion);
         }
 
@@ -135,7 +135,7 @@ namespace Quizzer.UnitTests.PlayThrough
 
             Assert.AreEqual(ScoreSuggestion.Right, karten[2].Suggestion);
             Assert.AreEqual(ScoreSuggestion.None, karten[0].Suggestion);
-            StringAssert.Contains(karten[2].ReihenfolgeText, "in der kleinsten Gruppe");
+            StringAssert.Contains(karten[2].Antworten.Satz, "in der kleinsten Gruppe");
         }
     }
 }

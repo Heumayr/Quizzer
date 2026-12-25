@@ -7,6 +7,7 @@ using Quizzer.DataModels.Models.QuestionTypes;
 using Quizzer.DataModels.Questions.Minispiele;
 using Quizzer.TestShared;
 using Quizzer.UnitTests.PlayThrough;
+using Quizzer.Views.GameViews.Spielerkarte;
 using Quizzer.Views.GameViews;
 using static Quizzer.Views.GameViews.Sub.PlayerResultContext;
 
@@ -70,7 +71,7 @@ namespace Quizzer.UnitTests.Views.GameViews
         public async Task TheRopeMovesOnTheBeamerAndTheStrongerTeamSplitsTheFieldValue()
         {
             var vm = await OeffneAsync();
-            var feld = PunkteJetzt(world!.Coordinate, vm);
+            var feld = Hinweispunkte.PunkteJetzt(world!.Coordinate, vm);
 
             await StarteAsync(vm);
             StringAssert.Contains(vm.Reaktion.Kopfzeile, "Tauziehen läuft");
@@ -112,9 +113,9 @@ namespace Quizzer.UnitTests.Views.GameViews
                 "Rot bekommt nicht genau den Feldwert.");
             Assert.AreEqual((ScoreSuggestion.Correction, ScoreSuggestion.Correction), (Karte(vm, 0).Suggestion, Karte(vm, 1).Suggestion));
             StringAssert.Contains(Karte(vm, 1).Grund, "Rot gewinnt das Tauziehen");
-            StringAssert.Contains(Karte(vm, 1).ReihenfolgeText, "20 Tipps");
+            StringAssert.Contains(Karte(vm, 1).Antworten.Satz, "20 Tipps");
             Assert.AreEqual((ScoreSuggestion.None, ScoreSuggestion.None), (Karte(vm, 2).Suggestion, Karte(vm, 3).Suggestion), "Blau bekommt etwas.");
-            StringAssert.Contains(Karte(vm, 2).ReihenfolgeText, "nicht stärker");
+            StringAssert.Contains(Karte(vm, 2).Antworten.Satz, "nicht stärker");
             Assert.IsTrue(await WarteAsync(() => vm.ShowResultWindowCalls > 0), "Nach dem Ende geht das Bewertungsfenster nicht auf.");
 
             // Wiederholen: die gewertete Runde zählt nicht mehr.

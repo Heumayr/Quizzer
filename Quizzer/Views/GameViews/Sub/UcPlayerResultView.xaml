@@ -98,7 +98,7 @@
                 </StackPanel>
             </Grid>
 
-            <StackPanel Grid.Row="4" Visibility="{Binding ShowKeySelections}">
+            <StackPanel Grid.Row="4" Visibility="{Binding Antworten.Sichtbarkeit}">
 
                 <TextBlock Text="Tastenwahl"
                Margin="6,6,6,2"
@@ -107,13 +107,13 @@
                Foreground="White" />
 
                 <!-- Reihenfolgefrage: die Wertung in einem Satz, die Plaetze darunter -->
-                <TextBlock Text="{Binding ReihenfolgeText}"
-                           Visibility="{Binding ReihenfolgeVisibility}"
+                <TextBlock Text="{Binding Antworten.Satz}"
+                           Visibility="{Binding Antworten.SatzVisibility}"
                            Margin="6,0,6,2"
                            FontSize="14"
                            Foreground="White" />
 
-                <ItemsControl ItemsSource="{Binding KeyViews}">
+                <ItemsControl ItemsSource="{Binding Antworten.Tasten}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <WrapPanel />
@@ -145,8 +145,7 @@
                                     <TextBlock Text="{Binding Designation}"
                                    Foreground="White"
                                    TextWrapping="Wrap"
-                                   HorizontalAlignment="Center"
-                                   Visibility="{Binding ShowDesignationVisibility}" />
+                                   HorizontalAlignment="Center" />
                                 </StackPanel>
                             </Border>
                         </DataTemplate>
@@ -157,13 +156,13 @@
             <!-- Schaetzfrage: der abgegebene Tipp und wie weit er daneben liegt -->
             <Border Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2"
                     Margin="6,4" Padding="8,5" CornerRadius="6"
-                    Background="{Binding AppreciateGuessBrush}"
-                    Visibility="{Binding ShowAppreciateGuess}">
+                    Background="{Binding Schaetztipp.Hintergrund}"
+                    Visibility="{Binding Schaetztipp.Sichtbarkeit}">
                 <StackPanel>
                     <TextBlock Text="Geschätzt" FontWeight="Bold" Foreground="White" />
-                    <TextBlock Text="{Binding AppreciateGuessText}" FontSize="18"
+                    <TextBlock Text="{Binding Schaetztipp.Text}" FontSize="18"
                                Foreground="White" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding AppreciateDistanceText}" Opacity="0.8"
+                    <TextBlock Text="{Binding Schaetztipp.Abstandstext}" Opacity="0.8"
                                Foreground="White" TextWrapping="Wrap" />
                 </StackPanel>
             </Border>

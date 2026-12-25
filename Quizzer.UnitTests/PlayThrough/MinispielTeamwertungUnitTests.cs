@@ -6,6 +6,7 @@ using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Models.QuestionTypes;
 using Quizzer.DataModels.Questions.Minispiele;
 using Quizzer.Logic.Controller.TypedControllers;
+using Quizzer.Views.GameViews.Spielerkarte;
 using Quizzer.Views.GameViews;
 using Quizzer.Views.GameViews.Sub;
 using System.Collections.Concurrent;
@@ -74,7 +75,7 @@ namespace Quizzer.UnitTests.PlayThrough
 
             var fenster = vm.PlayersResultViewModel!;
             ((MinigameQuestion)fenster.Coordinate!.QuestionBase!).Kind = art;
-            feld = PlayerResultContext.PunkteJetzt(fenster.Coordinate, vm);
+            feld = Hinweispunkte.PunkteJetzt(fenster.Coordinate, vm);
             Assert.IsTrue(feld > 0 && feld % 4 == 0, $"Die Zelle ist {feld} wert - die Anteile unten gehen nicht ohne Rest auf.");
 
             return fenster;
@@ -119,7 +120,7 @@ namespace Quizzer.UnitTests.PlayThrough
             Assert.AreEqual((ScoreSuggestion.Correction, feld / 4), Stand(fenster, 1), "Spieler 2 bekommt keinen Anteil am Teamwert.");
             Assert.AreEqual((ScoreSuggestion.Correction, feld), Stand(fenster, 2), "Blau allein bekommt nicht den Feldwert.");
             Assert.AreEqual($"Rot – Durchschnitt +{feld / 2}: Anteil +{feld / 4}", Karte(fenster, 1).Grund);
-            StringAssert.Contains(Karte(fenster, 1).ReihenfolgeText, "nicht in der größten Gruppe", "Der eigene Satz fehlt auf der Karte.");
+            StringAssert.Contains(Karte(fenster, 1).Antworten.Satz, "nicht in der größten Gruppe", "Der eigene Satz fehlt auf der Karte.");
         }
 
         [TestMethod]
