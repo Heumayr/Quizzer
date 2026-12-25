@@ -118,6 +118,7 @@ namespace Quizzer.Views.GameViews
             OnPropertyChanged(nameof(CurrentMinusPoints));
 
             OnPropertyChanged(nameof(QuestionOrderedSteps));
+            RaiseStepFlow();
 
             OnPropertyChanged(nameof(CurrentStep));
             OnPropertyChanged(nameof(FinishStep));
@@ -149,6 +150,7 @@ namespace Quizzer.Views.GameViews
             // eine vorige Zeitsperre frei. Läuft er ab, sperren die Telefone wieder.
             var buzzer = BuzzerControlsViewModel;
             _ = buzzer?.GibEingabenFreiAsync();
+            beratungszeitLaeuft = false; // P4-2: ab jetzt läuft die Uhr der Spielleitung - die Sprecher beenden sie nicht
             Countdown?.Starte(sekunden, () => _ = buzzer?.SperreWegenZeitAsync());
         });
 
@@ -211,21 +213,7 @@ namespace Quizzer.Views.GameViews
             {
                 Coordinate?.SetDone(value, DateTimeOffset.Now);
                 OnPropertyChanged();
-                OnPropertyChanged(nameof(IsDoneBrush));
                 OnPropertyChanged(nameof(DoneStateText));
-            }
-        }
-
-        public Brush IsDoneBrush
-        {
-            get
-            {
-                if (IsDone)
-                {
-                    return Brushes.DarkRed;
-                }
-
-                return Brushes.Black;
             }
         }
 

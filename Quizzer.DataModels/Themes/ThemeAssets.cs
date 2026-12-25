@@ -1,3 +1,4 @@
+using Quizzer.DataModels.Questions.Teams;
 using System.IO;
 
 namespace Quizzer.DataModels.Themes
@@ -22,6 +23,22 @@ namespace Quizzer.DataModels.Themes
         /// <param name="Erklaerung">Wo die Textur im Spiel auftaucht.</param>
         public sealed record Textur(string Schluessel, string Dateiname, string Beschriftung, string Erklaerung);
 
+        /// <summary>
+        /// Die Dateien der Teamwappen, je Platz in <see cref="TeamFarben.Alle"/>. Der Platz steht als Zahl am Team, der
+        /// Dateiname nennt die Farbe - so trifft ihn auch, wer die Bilder von Hand in den Ordner legt.
+        /// </summary>
+        private static readonly string[] WappenDateien =
+        [
+            "TeamCrestOrange.png", "TeamCrestSkyBlue.png", "TeamCrestGreen.png", "TeamCrestYellow.png",
+            "TeamCrestBlue.png", "TeamCrestRed.png", "TeamCrestPink.png", "TeamCrestBlack.png",
+        ];
+
+        /// <summary>Die Wappen der Teams, eines je Teamfarbe und in derselben Reihenfolge.</summary>
+        public static IReadOnlyList<Textur> Teamwappen { get; } =
+            TeamFarben.Alle.Select(f => new Textur(
+                $"Teamwappen{f.Index}", WappenDateien[f.Index], $"Teamwappen {f.Name}",
+                $"Das Wappen des Teams mit der Farbe {f.Name} am Beamer. Am besten ein PNG mit durchsichtigem Grund.")).ToList();
+
         /// <summary>Alle austauschbaren Texturen, in der Reihenfolge des Editors.</summary>
         public static IReadOnlyList<Textur> Texturen { get; } =
         [
@@ -42,13 +59,14 @@ namespace Quizzer.DataModels.Themes
             new("AuswahlfeldRichtig", "GridBackgroundResult.png", "Antwortfeld als Lösung",
                 "Die aufgedeckte richtige Antwort."),
             new("Schrittleiste", "HorizontalBackground.png", "Schrittleiste",
-                "Der Grund hinter den Frageschritten."),
+                "Der Grund hinter den Hinweisen. Ohne eigene Textur stehen sie auf dem Antwortfeld."),
             new("Spielerkarte", "PlayerCardBackground.png", "Spielerkarte",
                 "Die Karte eines Mitspielers im Punktestand."),
             new("SpielerkarteSieger", "PlayerCardBackgroundWinner.png", "Spielerkarte des Siegers",
                 "Die Karte dessen, der die Runde gewonnen hat."),
             new("SpielerPlatzhalter", "PlaceholderPlayer.png", "Platzhalterbild",
                 "Steht für einen Mitspieler ohne eigenes Bild."),
+            .. Teamwappen,
         ];
 
         /// <summary>Das Verzeichnis, unter dem alle Designs liegen.</summary>
@@ -83,6 +101,15 @@ namespace Quizzer.DataModels.Themes
 
             return Settings.ResolveGrundtextur(dateiname);
         }
+
+        /// <summary>
+        /// Der Pfad des Bildes, das im Spiel wirklich erscheint. Wie <see cref="Resolve"/> - nur die Schrittleiste nimmt ohne
+        /// eigene Textur das Antwortfeld des Designs, denn die mitgelieferte Leiste ist fast schwarz (M45).
+        /// </summary>
+        public static string ResolveShown(string? folderName, string dateiname)
+            => Resolve(folderName, dateiname == "HorizontalBackground.png" && !IsOwn(folderName, dateiname)
+                ? "GridBackground.png"
+                : dateiname);
 
         /// <summary>
         /// Liefert zu jeder Textur, ob das Design sie selbst mitbringt. Der Editor zeigt damit

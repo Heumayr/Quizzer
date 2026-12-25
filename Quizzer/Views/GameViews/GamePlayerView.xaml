@@ -59,6 +59,9 @@
             <ColumnDefinition Width="{Binding ShowLeftStats, Converter={StaticResource MainContentRowHeightConverter}}" />
         </Grid.ColumnDefinitions>
 
+        <!-- Als Erstes, also hinter Raster und Frage: der Feuerschein am Boden, nur im Animationsstil Dark Fantasy. -->
+        <sub:Lichtspiel NurGlut="True" Grid.RowSpan="2" Grid.ColumnSpan="2" />
+
         <!-- MAIN AREA -->
         <Grid Grid.Row="0" Grid.Column="1" Visibility="{Binding ShowMainContent}">
             <Grid.RowDefinitions>
@@ -70,6 +73,8 @@
                  Kategorie verdeckt. Auch bei ausgeblendetem Punktestand; waehrend einer Frage und
                  nach dem Spiel nicht. -->
             <Border Grid.Row="0" HorizontalAlignment="Center" Margin="0,8,0,2" Padding="18,6"
+                    base:Bewegung.Einblenden="True" base:Bewegung.Stil="Springen"
+                    base:Bewegung.PulsBeiWechsel="{Binding WaehlerHinweis}"
                     CornerRadius="10" Background="#CC111111" BorderBrush="#4FC3F7" BorderThickness="2">
                 <Border.Style>
                     <Style TargetType="Border">
@@ -94,7 +99,8 @@
                            Foreground="WhiteSmoke" TextWrapping="Wrap" TextAlignment="Center" />
             </Border>
 
-            <!-- Zurueck zum Raster: ruhig einblenden, kein Schwung - der Blick sucht die naechste Zelle -->
+            <!-- Zurueck zum Raster: die Zellen laufen diagonal herein (AuftrittVersatz), gleiten aber nur - der Blick
+                 sucht die naechste Zelle -->
             <Viewbox Grid.Row="1" Visibility="{Binding ShowGameGridView}" Margin="5"
                  base:Bewegung.Einblenden="True" base:Bewegung.Stil="Blenden"
                  Stretch="Uniform"
@@ -126,7 +132,7 @@
                                          VerticalContentAlignment="Center"
                                          HorizontalAlignment="Stretch"
                                          VerticalAlignment="Stretch"
-                                         Padding="4"
+                                         Padding="12,8"
                                          HorizontalScrollBarVisibility="Disabled"
                                          VerticalScrollBarVisibility="Disabled"
                                          base:AutoFitTextBox.IsEnabled="True"
@@ -162,7 +168,7 @@
                                          VerticalContentAlignment="Center"
                                          HorizontalAlignment="Stretch"
                                          VerticalAlignment="Stretch"
-                                         Padding="4"
+                                         Padding="12,8"
                                          HorizontalScrollBarVisibility="Disabled"
                                          VerticalScrollBarVisibility="Disabled"
                                          base:AutoFitTextBox.IsEnabled="True"
@@ -187,7 +193,9 @@
                                      wird im Spielleiter-Fenster. Die Bindung zeigte auf
                                      CellClickCommand, das es auf dem GamePlayerViewModel gar nicht
                                      gibt - eine tote Bindung, gemessen 2026-09-06. -->
-                                <helper:UcCellViewPlay Margin="2" />
+                                <helper:UcCellViewPlay Margin="2"
+                                                       base:Bewegung.Einblenden="True" base:Bewegung.Stil="Gleiten"
+                                                       base:Bewegung.Versatz="{Binding AuftrittVersatz}" />
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
@@ -255,6 +263,8 @@
           Grid.Column="0"
           Grid.ColumnSpan="2"
           Visibility="{Binding ShowFullscreenStats}">
+            <sub:Lichtspiel Visibility="{Binding StatsContext.LichtVisibility, FallbackValue=Collapsed}"
+                            Vorlauf="{Binding StatsContext.SiegerVersatz, FallbackValue=0}" />
             <Viewbox Stretch="Uniform">
                 <sub:UcStatsView DataContext="{Binding StatsContext}" />
             </Viewbox>
@@ -282,7 +292,18 @@
             </Border.Style>
             <StackPanel>
                 <TextBlock Text="{Binding Text}" FontSize="96" FontWeight="Bold" Foreground="WhiteSmoke"
-                           HorizontalAlignment="Center" FontFamily="Segoe UI" />
+                           HorizontalAlignment="Center" FontFamily="Segoe UI">
+                    <!-- In den letzten Sekunden pocht die Zahl mit jedem Wechsel. -->
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Knapp}" Value="True">
+                                    <Setter Property="base:Bewegung.PulsBeiWechsel" Value="{Binding Text}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
                 <!-- Der Balken schrumpft von rechts nach links; nur Skalierung, kein Layout. -->
                 <Border Height="10" CornerRadius="5" Background="#33FFFFFF" Margin="0,4,0,0">
                     <Border CornerRadius="5" Background="WhiteSmoke" HorizontalAlignment="Stretch" RenderTransformOrigin="0,0.5">
@@ -303,7 +324,7 @@
                 MinWidth="520" Padding="36,24" CornerRadius="18"
                 Background="#E6101010" BorderBrush="WhiteSmoke" BorderThickness="2"
                 IsHitTestVisible="False" Panel.ZIndex="900"
-                base:Bewegung.Einblenden="True" base:Bewegung.Stil="Zoomen">
+                base:Bewegung.Einblenden="True" base:Bewegung.Stil="Springen">
             <StackPanel>
                 <TextBlock Text="Punkte dieser Frage" FontSize="34" FontWeight="Bold"
                            Foreground="Wheat" HorizontalAlignment="Center" Margin="0,0,0,16" />

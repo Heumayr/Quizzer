@@ -263,5 +263,9 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
         /// <summary>M37 P8, P6-8: index.js reicht die Team-Abstimmung aus dem Stand des Servers als Kontext an das Layout weiter.</summary>
         [TestMethod]
         public void TheIndexPagePassesTheTeamVoteToTheLayout() => LaufeMit("indexVerdrahtung.test.mjs");
+
+        /// <summary>Die Effekte (2026-12-24): räumen sich weg, sind gedeckelt, folgen „Bewegung reduzieren", und Konfetti kommt nur beim Wechsel zum eigenen Sieg.</summary>
+        [TestMethod]
+        public void TheEffectsNeverGetInTheWay() => LaufeMit("bewegung.test.mjs");
     }
 }

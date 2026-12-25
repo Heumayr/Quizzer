@@ -21,6 +21,9 @@ namespace Quizzer.Server
         /// <summary>Wird als Letztes geschrieben - ohne ihn gilt ein Ordner nicht als vollstaendig.</summary>
         internal const string CompleteMarker = "quizzer-paket.ok";
 
+        /// <summary>Kennzeichnet einen Versionsordner, der gerade geloescht wird.</summary>
+        internal const string RemovedSuffix = ".alt";
+
         internal const string ChecksumMismatch = "Die heruntergeladene Datei ist unvollständig oder verändert (Prüfsumme stimmt nicht). Bitte noch einmal versuchen.";
 
         internal const string PathEscape = "Das Paket enthält einen Pfad außerhalb seines Ordners und wird nicht entpackt.";
@@ -139,6 +142,64 @@ namespace Quizzer.Server
             finally
             {
                 TryDelete(file, partial);
+            }
+        }
+
+        /// <summary>
+        /// Loescht beim Start aeltere Versionen (F-M36-11): die laufende und die letzte vollstaendige davor bleiben.
+        /// Fasst nur Ordner mit gueltigem Versionsnamen an, nie neuere; ein Entwicklungsbau loescht nichts.
+        /// </summary>
+        internal static void RemoveOldVersions(string root, string? running)
+        {
+            if (PackageVersion.TryParse(running) is not { } current)
+                return;
+
+            try
+            {
+                if (!Directory.Exists(root))
+                    return;
+
+                // Reste eines Laufs, der nach dem Umbenennen abbrach.
+                foreach (var rest in Directory.EnumerateDirectories(root, "*" + RemovedSuffix).ToList())
+                {
+                    if (PackageVersion.TryParseExact(Path.GetFileName(rest)[..^RemovedSuffix.Length]) != null)
+                        RemoveFolder(rest);
+                }
+
+                var older = Directory.EnumerateDirectories(root)
+                    .Select(folder => (Folder: folder, Version: PackageVersion.TryParseExact(Path.GetFileName(folder))))
+                    .Where(v => v.Version != null && current.IsNewerThan(v.Version))
+                    .OrderByDescending(v => v.Version!.Stamp)
+                    .ToList();
+
+                var previous = older.FirstOrDefault(v => IsComplete(v.Folder)).Folder;
+
+                foreach (var (folder, _) in older.Where(v => v.Folder != previous))
+                    RemoveFolder(folder);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Trace.TraceWarning("Alte Quizzer-Versionen nicht aufgeräumt: " + ex.Message);
+            }
+        }
+
+        /// <summary>Erst umbenennen: laeuft die Version noch, scheitert schon das - und nichts wird halb geloescht.</summary>
+        private static void RemoveFolder(string folder)
+        {
+            try
+            {
+                if (!folder.EndsWith(RemovedSuffix, StringComparison.Ordinal))
+                {
+                    var renamed = folder + RemovedSuffix;
+                    Directory.Move(folder, renamed);
+                    folder = renamed;
+                }
+
+                Directory.Delete(folder, recursive: true);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Trace.TraceWarning("Alte Quizzer-Version nicht gelöscht: " + ex.Message);
             }
         }
 

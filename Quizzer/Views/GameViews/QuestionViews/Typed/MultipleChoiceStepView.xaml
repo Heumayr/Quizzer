@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:Quizzer.Views.GameViews.QuestionViews.Typed"
+             xmlns:beamer="clr-namespace:Quizzer.Base.Beamer"
              xmlns:base="clr-namespace:Quizzer.Base"
              xmlns:qv="clr-namespace:Quizzer.DataModels.Enumerations;assembly=Quizzer.DataModels"
              mc:Ignorable="d"
@@ -18,21 +19,16 @@
         </Style>
 
         <!--
-            Die Kachel einer Antwort (M11-Nachtrag 2026-10-21: "text immer gut lesbar und nicht
-            abgeschnitten ... bilder passender platziert ... text in den plaketten ... auswahl
-            buchstaben gut lesbar").
-
-            Bis hierher lag der Text in einer Viewbox mit einer *-Spalte: in einer Viewbox ist die
-            Breite unendlich, der Text brach nie um und wurde als eine Zeile winzig gerechnet;
-            kurzer Text dagegen wurde riesig. Jetzt bricht er bei einer FESTEN Entwurfsbreite um
-            und wird nur verkleinert (StretchDirection=DownOnly) - damit tragen alle Kacheln
-            dieselbe Schriftgroesse, solange der Text passt, und keine schneidet ab.
+            Die Kachel einer Antwort: Taste als Plakette, daneben Medium und Text. Alle Kacheln tragen dieselbe
+            Schriftgroesse (PassGruppe am ItemsControl), und noch verdeckte Antworten zaehlen dabei schon mit (Messtext) -
+            sonst spraengen die stehenden Kacheln, sobald eine lange dazukommt.
         -->
         <DataTemplate x:Key="StepItemTemplate">
-            <Border base:Bewegung.EinblendenWenn="{Binding IstNeu}" base:Bewegung.Stil="Zoomen"
-                    Margin="8"
-                    Padding="14"
-                    CornerRadius="12"
+            <Border base:Bewegung.EinblendenWenn="{Binding IstNeu}" base:Bewegung.Stil="Springen"
+                    base:Bewegung.PulsWenn="{Binding IstAufgeloest}" base:Bewegung.BlendeVon="{Binding BlendeVon}"
+                    Margin="10"
+                    Padding="34,28"
+                    CornerRadius="20"
                     Background="{Binding GridBackground}"
                     BorderBrush="{Binding RichtigRahmen}"
                     BorderThickness="{Binding RichtigRahmenDicke}"
@@ -49,10 +45,11 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
 
-                    <!-- Taste als Plakette: dunkler Grund, weisse Schrift - lesbar auf jedem Design -->
-                    <StackPanel Grid.Column="0"
+                    <!-- Taste als Plakette: dunkler Grund, weisse Schrift - lesbar auf jedem Design. MinWidth: so breit wie das
+                         Schild "richtig" darunter, sonst ruckt die Antwort beim Aufloesen zur Seite. -->
+                    <StackPanel Grid.Column="0" MinWidth="112"
                                 VerticalAlignment="Center"
-                                Margin="0,0,14,0">
+                                Margin="0,0,16,0">
                         <Border Width="84"
                                 Height="84"
                                 CornerRadius="42"
@@ -76,69 +73,25 @@
                                 Margin="0,8,0,0"
                                 HorizontalAlignment="Center">
                             <TextBlock Text="{Binding SolutionBadge}"
-                                       FontSize="22"
+                                       FontSize="26"
                                        FontWeight="Bold"
                                        Foreground="White" />
                         </Border>
                     </StackPanel>
 
-                    <Grid Grid.Column="1">
-
-                        <!-- Bild und Text: Bild oben, so gross es geht; Text darunter -->
-                        <Grid Visibility="{Binding TextAndMediaVisibility}">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="*" MinHeight="60" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-
-                            <local:ResourceViewerControl Grid.Row="0"
-                                HorizontalAlignment="Stretch"
-                                VerticalAlignment="Stretch"
+                    <beamer:MedienTextPanel MindestTextbreite="60" Grid.Column="1" Abstand="20" HorizontalAlignment="{Binding InhaltAusrichtung}">
+                        <Grid Visibility="{Binding HasResourceVisibility}">
+                            <local:ResourceViewerControl HorizontalAlignment="Center" VerticalAlignment="Center"
                                 DataContext="{Binding Step}"
                                 RootFolder="{Binding DataContext.ResourceRootFolder, RelativeSource={RelativeSource AncestorType={x:Type local:UserControlStepViewBase}}}"
                                 IsMasterView="{Binding DataContext.IsMasterView, RelativeSource={RelativeSource AncestorType={x:Type local:UserControlStepViewBase}}}"
                                 AudioPlaceholderFile="{Binding DataContext.AudioPlaceholderFile, RelativeSource={RelativeSource AncestorType={x:Type local:UserControlStepViewBase}}}" />
-
-                            <Viewbox Grid.Row="1"
-                                     Margin="0,8,0,0"
-                                     MaxHeight="140"
-                                     Stretch="Uniform"
-                                     StretchDirection="DownOnly">
-                                <TextBlock Text="{Binding DisplayText}"
-                                           Width="760"
-                                           FontSize="40"
-                                           FontWeight="SemiBold"
-                                           Foreground="WhiteSmoke"
-                                           TextWrapping="Wrap"
-                                           TextAlignment="Center" />
-                            </Viewbox>
                         </Grid>
 
-                        <!-- Nur Text -->
-                        <Viewbox Visibility="{Binding TextOnlyVisibility}"
-                                 Stretch="Uniform"
-                                 StretchDirection="DownOnly"
-                                 HorizontalAlignment="Left"
-                                 VerticalAlignment="Center">
-                            <TextBlock Text="{Binding DisplayText}"
-                                       Width="760"
-                                       FontSize="46"
-                                       FontWeight="SemiBold"
-                                       Foreground="WhiteSmoke"
-                                       TextWrapping="Wrap"
-                                       TextAlignment="Left"
-                                       LineHeight="54" />
-                        </Viewbox>
-
-                        <!-- Nur Bild: fuellt die Kachel, Seitenverhaeltnis bleibt -->
-                        <local:ResourceViewerControl Visibility="{Binding MediaOnlyVisibility}"
-                            HorizontalAlignment="Stretch"
-                            VerticalAlignment="Stretch"
-                            DataContext="{Binding Step}"
-                            RootFolder="{Binding DataContext.ResourceRootFolder, RelativeSource={RelativeSource AncestorType={x:Type local:UserControlStepViewBase}}}"
-                            IsMasterView="{Binding DataContext.IsMasterView, RelativeSource={RelativeSource AncestorType={x:Type local:UserControlStepViewBase}}}"
-                            AudioPlaceholderFile="{Binding DataContext.AudioPlaceholderFile, RelativeSource={RelativeSource AncestorType={x:Type local:UserControlStepViewBase}}}" />
-                    </Grid>
+                        <beamer:PassText Visibility="{Binding KacheltextVisibility}"
+                                         Text="{Binding DisplayText}" Messtext="{Binding Messtext}"
+                                         MaxSchrift="64" Ausrichtung="Left" VerticalAlignment="Center" />
+                    </beamer:MedienTextPanel>
                 </Grid>
             </Border>
         </DataTemplate>
@@ -153,27 +106,21 @@
                         Padding="16,10"
                         CornerRadius="12"
                         Background="#D9101010">
-                    <Viewbox Stretch="Uniform" StretchDirection="DownOnly" MaxHeight="90">
-                        <TextBlock Text="{Binding MinispielRegeltext}"
-                                   Width="1400"
-                                   FontSize="40"
-                                   FontWeight="SemiBold"
-                                   Foreground="WhiteSmoke"
-                                   TextWrapping="Wrap"
-                                   TextAlignment="Center" />
-                    </Viewbox>
+                    <beamer:PassText Text="{Binding MinispielRegeltext}" MaxSchrift="38" MaxHeight="110" />
                 </Border>
+
+                <local:AbschlussBanner DockPanel.Dock="Bottom" Visibility="{Binding AbschlussBannerVisibility}" />
 
                 <!-- Zuordnung: die festen Begriffe links, nummeriert; das Raster rechts traegt
                      die gemischten Gegenstuecke. Bei allen anderen Typen zusammengeklappt. -->
                 <Border DockPanel.Dock="Left"
                         Visibility="{Binding ZuordnungVisibility}"
-                        Width="460"
-                        Margin="8"
-                        Padding="16"
-                        CornerRadius="12"
+                        Width="520"
+                        Margin="10"
+                        Padding="28,16"
+                        CornerRadius="20"
                         Background="#D9101010">
-                    <ItemsControl ItemsSource="{Binding ZuordnungBegriffe}">
+                    <ItemsControl ItemsSource="{Binding ZuordnungBegriffe}" beamer:PassGruppe.Aktiv="True">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <UniformGrid Columns="1" />
@@ -181,21 +128,16 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Viewbox Stretch="Uniform" StretchDirection="DownOnly"
-                                         HorizontalAlignment="Left" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding}"
-                                               Width="420"
-                                               FontSize="40"
-                                               FontWeight="SemiBold"
-                                               Foreground="WhiteSmoke"
-                                               TextWrapping="Wrap" />
-                                </Viewbox>
+                                <beamer:PassText Text="{Binding}" MaxSchrift="48" Ausrichtung="Left"
+                                                 HorizontalAlignment="Left" VerticalAlignment="Center" />
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </Border>
 
                 <ItemsControl ItemsSource="{Binding DisplaySteps}"
+                              beamer:PassGruppe.Aktiv="True"
+                              Margin="22,14"
                               ItemTemplate="{StaticResource StepItemTemplate}"
                               ItemContainerStyle="{StaticResource StretchItemContainerStyle}">
                     <ItemsControl.ItemsPanel>

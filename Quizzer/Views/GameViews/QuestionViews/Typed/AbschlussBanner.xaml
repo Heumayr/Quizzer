@@ -1,0 +1,24 @@
+<UserControl x:Class="Quizzer.Views.GameViews.QuestionViews.Typed.AbschlussBanner"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:beamer="clr-namespace:Quizzer.Base.Beamer"
+             xmlns:local="clr-namespace:Quizzer.Views.GameViews.QuestionViews.Typed">
+    <!-- DataContext ist der QuestionStepViewContext der Ansicht; die Sichtbarkeit setzt der Aufrufer. -->
+    <Grid Margin="32,0,32,24" MaxHeight="260">
+        <beamer:MedienTextPanel>
+            <Grid Visibility="{Binding FinishDisplayItem.HasResourceVisibility, FallbackValue=Collapsed}">
+                <local:ResourceViewerControl HorizontalAlignment="Center" VerticalAlignment="Center"
+                    DataContext="{Binding FinishDisplayItem.Step}"
+                    RootFolder="{Binding DataContext.ResourceRootFolder, RelativeSource={RelativeSource AncestorType={x:Type local:UserControlStepViewBase}}}"
+                    IsMasterView="{Binding DataContext.IsMasterView, RelativeSource={RelativeSource AncestorType={x:Type local:UserControlStepViewBase}}}"
+                    AudioPlaceholderFile="{Binding DataContext.AudioPlaceholderFile, RelativeSource={RelativeSource AncestorType={x:Type local:UserControlStepViewBase}}}" />
+            </Grid>
+
+            <Border Style="{StaticResource BeamerLoesung}" Padding="40,20"
+                    Visibility="{Binding FinishDisplayItem.SeitentextVisibility, FallbackValue=Collapsed}">
+                <beamer:PassText x:Name="AbschlussText" Text="{Binding FinishDisplayItem.DisplayText}"
+                                 MaxSchrift="56" MaxBreite="1400" Farbe="Wheat" />
+            </Border>
+        </beamer:MedienTextPanel>
+    </Grid>
+</UserControl>

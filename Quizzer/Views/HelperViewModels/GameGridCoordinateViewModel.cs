@@ -75,6 +75,12 @@ namespace Quizzer.ViewModels
         public int GridRow => Y + 1;
         public int GridColumn => X + 1;
 
+        /// <summary>
+        /// Wann die Zelle am Beamer hereinkommt, in Millisekunden: diagonal von links oben. Gedeckelt - auch ein großes
+        /// Raster steht nach gut einer halben Sekunde, denn der Blick sucht die nächste Frage.
+        /// </summary>
+        public int AuftrittVersatz => Math.Clamp((X + Y) * 40, 0, 360);
+
         public int X
         {
             get => _coordinate.X;
@@ -301,7 +307,7 @@ namespace Quizzer.ViewModels
             : Player.DisplayName;
 
         public string PlayerImagePath => string.IsNullOrEmpty(Player?.UserPictureFileName)
-            ? Settings.PlaceholderPlayerImagePath
+            ? ThemeBrushes.Current.SpielerPlatzhalterPfad
             : Path.Combine(Settings.FilePathQuizzer, Player.UserPictureFileName);
     }
 }

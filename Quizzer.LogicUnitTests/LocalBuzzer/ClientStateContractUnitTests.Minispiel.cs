@@ -14,8 +14,9 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
     /// </summary>
     public partial class ClientStateContractUnitTests
     {
+        /// <summary>Das Skript ohne Kommentare: ein Feldname im Kommentar hielte die Zusicherungen sonst gruen (gemessen an rahmen.js, M35 C3a).</summary>
         private static string ReadScript(params string[] teile) =>
-            File.ReadAllText(Path.Combine([ScriptFolder, .. teile]));
+            Regex.Replace(File.ReadAllText(Path.Combine([ScriptFolder, .. teile])), @"/\*.*?\*/|(?<=^|\s)//[^\r\n]*", string.Empty, RegexOptions.Singleline | RegexOptions.Multiline);
 
         private static IEnumerable<string> Felder(Type typ) =>
             typ.GetProperties(BindingFlags.Public | BindingFlags.Instance).Select(p => CamelCase(p.Name));
@@ -137,6 +138,7 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
         [DataRow(typeof(SchereSteinPapier), "SchereSteinPapier")]
         [DataRow(typeof(global::LocalBuzzer.Service.Base.States.Joker.MinigamePrePhase), "PrePhases")]
         [DataRow(typeof(CellSpecialRule), "SpecialRules")]
+        [DataRow(typeof(AnimationScheme), "AnimationSchemes")]
         public void TheConstantsMirrorTheServerEnums(Type aufzaehlung, string name)
         {
             var konstanten = ReadScript("constants.js");

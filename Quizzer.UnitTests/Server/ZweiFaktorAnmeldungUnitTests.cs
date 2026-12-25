@@ -120,6 +120,25 @@ namespace Quizzer.UnitTests.Server
             Assert.IsTrue(api.Account!.TotpEnabled, "Die neuen Ausweise mit dem Anspruch wurden nicht übernommen.");
         }
 
+        /// <summary>F-M36-08: nach einem Schluesselwechsel oeffnet der Dialog die Einrichtung, obwohl TOTP eingeschaltet ist.</summary>
+        [TestMethod]
+        public async Task AfterAKeyChangeTheDialogStartsTheSetupAgain()
+        {
+            var tokens = Tokens(AccountRole.Admin, totp: true);
+            tokens = tokens with { Account = tokens.Account with { TotpRenewal = true } };
+            var server = new ErsatzServer((pfad, _) => pfad == "/api/v1/auth/login"
+                ? ErsatzServer.Json(HttpStatusCode.OK, tokens)
+                : ErsatzServer.Json(HttpStatusCode.OK, new TotpSetupResponse("JBSWY3DPEHPK3PXP", "otpauth://totp/Quizzer%3Aanna?secret=JBSWY3DPEHPK3PXP&issuer=Quizzer")));
+            var api = Api(server);
+            await api.LoginAsync("anna", "Kennwort-123456", "AAAA-BBBB-CCCC-DDDD");
+
+            var vm = new TwoFactorViewModel();
+            await vm.LoadForTestAsync();
+
+            Assert.AreEqual(TwoFactorViewModel.Stage.Setup, vm.Current, vm.Message);
+            StringAssert.Contains(vm.Intro, "neuen Schlüssel");
+        }
+
         [TestMethod]
         [DataRow(AccountRole.Member, TwoFactorViewModel.Stage.Disable)]
         [DataRow(AccountRole.Admin, TwoFactorViewModel.Stage.Required)]

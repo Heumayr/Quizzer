@@ -1,9 +1,12 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Quizzer.Base;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Models.QuestionTypes;
 using Quizzer.DataModels.Themes;
 using Quizzer.ViewModels;
+using Quizzer.Views;
+using Quizzer.Views.GameViews.Sub;
 using Quizzer.Views.StaticRessources;
 using System.IO;
 using System.Windows.Media;
@@ -114,6 +117,25 @@ namespace Quizzer.UnitTests.Views
         }
 
         /// <summary>
+        /// Das Wappen eines Teams kommt aus dem Design, je Teamfarbe eines; die übrigen bleiben beim mitgelieferten.
+        /// </summary>
+        [TestMethod]
+        public void AThemeWithItsOwnCrestChangesOnlyThatTeam()
+        {
+            LegeBildAn(Path.Combine("Themes", "Probe", ThemeAssets.Teamwappen[5].Dateiname));
+            ThemeBrushes.SetCurrent(new GameTheme { Id = Guid.NewGuid(), Designation = "Probe", FolderName = "Probe" });
+
+            var spiel = new Game { Id = Guid.NewGuid(), IsTeamGame = true };
+            var rot = new TeamKachel(spiel, new GameTeam { Id = Guid.NewGuid(), Name = "Rot", ColorIndex = 5 }, []);
+            var blau = new TeamKachel(spiel, new GameTeam { Id = Guid.NewGuid(), Name = "Blau", ColorIndex = 4 }, []);
+
+            Assert.IsInstanceOfType<ImageBrush>(rot.Wappen, "Das eigene Wappen kommt nicht an.");
+            Assert.AreNotSame(ThemeBrushes.Standard.Teamwappen[5], rot.Wappen, "Rot trägt weiter das mitgelieferte Wappen.");
+            Assert.AreSame(ThemeBrushes.Standard.Teamwappen[4], blau.Wappen, "Blau hat sein mitgeliefertes Wappen verloren.");
+            Assert.IsNull(new TeamKachel(spiel, null, []).Wappen, "„Ohne Team\" trägt das Wappen eines Teams.");
+        }
+
+        /// <summary>
         /// Der Kern: bringt das Design eine eigene Zelltextur mit, zeichnet die Zelle damit -
         /// und zwar mit einem <b>anderen</b> Pinsel als ohne Design.
         /// </summary>
@@ -192,6 +214,38 @@ namespace Quizzer.UnitTests.Views
             Assert.AreSame(ThemeBrushes.Standard.Zelle, ThemeBrushes.Current.Zelle,
                 "Nach der Rueckkehr zeichnet das Programm nicht wieder mit dem "
                 + "Auslieferungsstand.");
+        }
+
+        /// <summary>
+        /// Der Animationsstil wechselt auch zwischen Designs, die sich die Pinsel teilen (ohne Ordner), und nach dem Speichern
+        /// eines schon geladenen Designs - der Zwischenspeicher der Pinsel haengt nur am Ordner.
+        /// </summary>
+        [TestMethod]
+        [DataRow("")]
+        [DataRow("Probe")]
+        public void TheAnimationSchemeFollowsTheDesignEvenWhenTheBrushesStay(string ordner)
+        {
+            ThemeBrushes.SetCurrent(new GameTheme { FolderName = ordner, AnimationScheme = AnimationScheme.DarkFantasy });
+            Assert.AreEqual(AnimationScheme.DarkFantasy, Bewegung.Schema);
+
+            Assert.IsFalse(ThemeBrushes.SetCurrent(new GameTheme { FolderName = ordner, AnimationScheme = AnimationScheme.Neon }),
+                "Dieselben Pinsel melden eine Aenderung.");
+            Assert.AreEqual(AnimationScheme.Neon, Bewegung.Schema);
+
+            ThemeBrushes.SetCurrent(null);
+            Assert.AreEqual(GameTheme.ShippedAnimationScheme, Bewegung.Schema, "Ohne Design bleibt der Stil des letzten haengen.");
+        }
+
+        /// <summary>Jeder Stil hat einen eigenen Ablauf und im Design-Fenster einen Namen samt Beschreibung.</summary>
+        [TestMethod]
+        public void EveryAnimationSchemeMovesDifferentlyAndIsDescribed()
+        {
+            var stile = Enum.GetValues<AnimationScheme>();
+
+            Assert.AreEqual(stile.Length, stile.Select(Bewegungsablauf.Zu).Distinct().Count(), "Zwei Stile bewegen sich gleich.");
+
+            foreach (var auswahl in new GameThemesViewModel().AnimationSchemes)
+                Assert.IsTrue(auswahl.Name.Length > 0 && auswahl.Beschreibung.Length > 0, $"{auswahl.Schema} ist nicht beschrieben.");
         }
     }
 }

@@ -40,6 +40,15 @@ namespace Quizzer.Views.GameViews.Sub
 
         public Visibility VerlaufVisibility => Zeigt(SiegerehrungTafel.Verlauf);
 
+        /// <summary>Das Licht hinter den Karten - bei den beiden Tafeln, auf denen ein Sieger auftritt, nicht hinter Tabelle und Verlauf.</summary>
+        public Visibility LichtVisibility =>
+            SiegerVisibility == Visibility.Visible || TeamSiegerVisibility == Visibility.Visible ? Visibility.Visible : Visibility.Collapsed;
+
+        /// <summary>Wann auf der laufenden Tafel der Sieger kommt, in Millisekunden - dann geht das Licht auf.</summary>
+        public int SiegerVersatz => TeamSiegerVisibility == Visibility.Visible
+            ? SiegerTeams.FirstOrDefault()?.AuftrittVersatz ?? 0
+            : FirstPlacePlayers.FirstOrDefault()?.AuftrittVersatz ?? 0;
+
         /// <summary>Die Tafeln mit Inhalt, in ihrer Reihenfolge.</summary>
         public IReadOnlyList<SiegerehrungTafel> Tafeln
         {
@@ -110,6 +119,8 @@ namespace Quizzer.Views.GameViews.Sub
         {
             OnPropertyChanged(nameof(SiegerVisibility));
             OnPropertyChanged(nameof(TeamSiegerVisibility));
+            OnPropertyChanged(nameof(SiegerVersatz));
+            OnPropertyChanged(nameof(LichtVisibility));
             OnPropertyChanged(nameof(RueckblickVisibility));
             OnPropertyChanged(nameof(VerlaufVisibility));
             OnPropertyChanged(nameof(NaechsteTafelText));

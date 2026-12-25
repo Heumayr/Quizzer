@@ -233,9 +233,10 @@ namespace Quizzer.UnitTests.Views
 
                     var ueber = Descendants<FrameworkElement>(inhalt)
                         .Where(e => e.ActualWidth > 0 && e.ActualHeight > 0)
-                        .Select(e => new { e, x = e.TranslatePoint(new Point(0, 0), inhalt).X })
-                        .Where(a => a.x + a.e.ActualWidth > breite + 1)
-                        .Select(a => $"{a.e.GetType().Name} bis {a.x + a.e.ActualWidth:0}")
+                        // Die rechte Kante selbst umrechnen: auf der Buehne des Beamers ist eine Einheit kein Bildpunkt.
+                        .Select(e => new { e, rechts = e.TranslatePoint(new Point(e.ActualWidth, 0), inhalt).X })
+                        .Where(a => a.rechts > breite + 1)
+                        .Select(a => $"{a.e.GetType().Name} bis {a.rechts:0}")
                         .Distinct()
                         .Take(3)
                         .ToList();

@@ -10,8 +10,11 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
     /// <param name="Closed">Gesetzt, wenn die Abgabe die Runde geschlossen hat.</param>
     /// <param name="Restarted">Die Abgabe hat eine neue Stufe geoeffnet (Spielerwahl, M35 C2) - alle bekommen ihren Zustand.</param>
     /// <param name="ForAll">Die Abgabe aendert, was alle sehen (M35 C5) - alle bekommen ihren Zustand, im selben Durchgang.</param>
+    /// <param name="Round">Die Runde, in der sie zaehlt - unter der Sperre gelesen, nicht erst danach.</param>
+    /// <param name="Lauf">Der Lauf, in dem sie zaehlt (P13-2).</param>
     public sealed record MinigameSubmitResult(
-        bool Accepted, object? Value = null, MinigameRoundClosed? Closed = null, bool Restarted = false, bool ForAll = false)
+        bool Accepted, object? Value = null, MinigameRoundClosed? Closed = null, bool Restarted = false, bool ForAll = false,
+        int Round = 0, int Lauf = 0)
     {
         public static readonly MinigameSubmitResult Rejected = new(false);
     }
@@ -39,6 +42,10 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
 
         /// <summary>Seit wann der laufende Durchgang gilt, an der Serveruhr - daraus der Rest des Countdowns (V24).</summary>
         private TimeSpan durchgangSeit;
+
+        // Ein Lauf ist eine gespielte Runde; anders als der Durchgang wechselt er nicht mit einer Stufe in der Runde (P13-2).
+        private int lauf;
+        private readonly HashSet<int> gueltigeLaeufe = [0];
 
         private readonly Func<TeamRoster> teams;
 
@@ -74,6 +81,15 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
         {
             get { lock (gate) return durchgang; }
         }
+
+        /// <summary>Ob <paramref name="nummer"/> der Lauf ist, der gerade gilt - nur dann zaehlt eine Einzelabgabe noch (P13-2).</summary>
+        public bool IstLaufend(int nummer) { lock (gate) return nummer == lauf; }
+
+        /// <summary>
+        /// Ob ein Lauf zaehlt: weder wiederholt noch zurueckgesetzt. Das Ende einer Runde gilt auch dann, wenn die naechste schon
+        /// laeuft (P13-2).
+        /// </summary>
+        public bool IstGueltig(int nummer) { lock (gate) return gueltigeLaeufe.Contains(nummer); }
 
         /// <summary>Stellt Art und Runden ein - vor dem Ausspielen der Frage.</summary>
         public void Configure(MinigameSetup neu)
@@ -225,6 +241,7 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
                 if (!KannWiederholen)
                     return false;
 
+                gueltigeLaeufe.Remove(lauf);
                 StartRun();
                 return true;
             }
@@ -246,7 +263,7 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
                 Phase = letzte ? MinigamePhase.Finished : MinigamePhase.RoundOver;
                 Locked = true;
 
-                return new(Round, setup.TotalRounds, letzte, false, abgaben);
+                return new(Round, setup.TotalRounds, letzte, false, abgaben, lauf);
             }
         }
 
@@ -263,7 +280,7 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
                 Aborted = true;
                 Locked = true;
 
-                return new(Round, setup.TotalRounds, true, true, new Dictionary<Guid, object>());
+                return new(Round, setup.TotalRounds, true, true, new Dictionary<Guid, object>(), lauf);
             }
         }
 
@@ -295,14 +312,14 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
                 if (wert is IMinigameStageChange)
                 {
                     NeuerDurchgang();
-                    return new(true, wert, Restarted: true);
+                    return new(true, wert, Restarted: true, Round: Round, Lauf: lauf);
                 }
 
                 var fuerAlle = wert is MinigameSeenByAll;
                 if (wert is MinigameSeenByAll alle)
                     wert = alle.Value;
 
-                return new(true, wert, AlleHabenAbgegeben() ? CloseRound() : null, ForAll: fuerAlle);
+                return new(true, wert, AlleHabenAbgegeben() ? CloseRound() : null, ForAll: fuerAlle, Round: Round, Lauf: lauf);
             }
         }
 
@@ -378,8 +395,11 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
                 : ganz;
         }
 
+        private void NeuerLauf() => gueltigeLaeufe.Add(++lauf);
+
         private void StartRun()
         {
+            NeuerLauf();
             NeuerDurchgang();
             rules!.StartRound(Round);
             Phase = MinigamePhase.Running;
@@ -390,6 +410,8 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
         {
             rules?.Clear();
             gesperrt.Clear();
+            gueltigeLaeufe.Clear();
+            NeuerLauf();
             Phase = MinigamePhase.Waiting;
             Round = 0;
             Aborted = false;

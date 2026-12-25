@@ -1,0 +1,33 @@
+<!-- Was die Frageanzeigen am Beamer gemeinsam haben. Alle Masse gelten auf der Buehne (900 Einheiten hoch). -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Dunkler Grund unter jedem Text: lesbar auf jedem Hintergrundbild. -->
+    <SolidColorBrush x:Key="BeamerKarteGrund" Color="#D9101010" />
+    <SolidColorBrush x:Key="BeamerKarteRand" Color="#33FFFFFF" />
+
+    <Style x:Key="BeamerKarte" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource BeamerKarteGrund}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BeamerKarteRand}" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="CornerRadius" Value="20" />
+        <Setter Property="Padding" Value="48,32" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- Die Loesung: heller Rand, dazu traegt der Text Weizengelb. -->
+    <Style x:Key="BeamerLoesung" TargetType="Border" BasedOn="{StaticResource BeamerKarte}">
+        <Setter Property="BorderBrush" Value="Wheat" />
+        <Setter Property="BorderThickness" Value="4" />
+    </Style>
+
+    <!-- Der Text eines Schritts - als Loesung hervorgehoben, wenn der Schritt eine ist. -->
+    <Style x:Key="BeamerSchritttext" TargetType="Border" BasedOn="{StaticResource BeamerKarte}">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Step.IsResult}" Value="True">
+                <Setter Property="BorderBrush" Value="Wheat" />
+                <Setter Property="BorderThickness" Value="4" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+</ResourceDictionary>

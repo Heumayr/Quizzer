@@ -77,6 +77,16 @@ export const DuelDisciplines = Object.freeze({
     Reaction: 1
 });
 
+// Die Zahlen von AnimationScheme am Server: der Animationsstil des Designs.
+export const AnimationSchemes = Object.freeze({
+    Party: 0,
+    DarkFantasy: 1,
+    Neon: 2,
+    Elegant: 3,
+    ShadowRift: 4,
+    StarCathedral: 5
+});
+
 // Seit der Sicherheitspruefung 2026-10-21 der Zugangsschluessel, nicht mehr die Spieler-Id.
 // Neuer Name, damit ein altes Cookie mit einer Id einfach nicht mehr gelesen wird.
 export const COOKIE_NAME = "zugang";

@@ -97,7 +97,8 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
     /// <param name="Player">Wer abgegeben hat - aus der Verbindung.</param>
     /// <param name="Round">In welcher Runde des Minispiels.</param>
     /// <param name="Value">Was die Art daraus gemacht hat, bei der Reaktion ein <c>ReactionAttempt</c>.</param>
-    public sealed record MinigameSubmission(Player Player, int Round, object Value);
+    /// <param name="Lauf">In welchem Lauf sie zaehlt (<see cref="MinigameState.IstLaufend"/>, P13-2).</param>
+    public sealed record MinigameSubmission(Player Player, int Round, object Value, int Lauf);
 
     /// <summary>Eine Runde ist zu (oder das Minispiel abgebrochen).</summary>
     /// <param name="Round">Die Runde, 1-basiert.</param>
@@ -105,8 +106,9 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
     /// <param name="Finished">Ob es die letzte war.</param>
     /// <param name="Aborted">Ob der Spielleiter abgebrochen hat - dann zaehlt die laufende Runde nicht.</param>
     /// <param name="Submissions">Die Abgaben dieser Runde je Spieler; wer fehlt, hat nichts abgegeben.</param>
+    /// <param name="Lauf">Welcher Lauf zu ist (<see cref="MinigameState.IstGueltig"/>, P13-2).</param>
     public sealed record MinigameRoundClosed(
-        int Round, int TotalRounds, bool Finished, bool Aborted, IReadOnlyDictionary<Guid, object> Submissions);
+        int Round, int TotalRounds, bool Finished, bool Aborted, IReadOnlyDictionary<Guid, object> Submissions, int Lauf);
 
     /// <summary>Was die Spielleiterseite vor der ersten Runde einstellt.</summary>
     /// <param name="DurationSeconds">Dauer des Tippsprints bzw. Zielzeit der Stoppuhr (M35 C1); sonst ungenutzt.</param>

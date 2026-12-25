@@ -273,6 +273,15 @@ namespace Quizzer.Server
         /// </summary>
         private async Task<bool> EnsureTwoFactorAsync(QuizzerApiClient api)
         {
+            // F-M36-08: nach einem Schluesselwechsel gleich neu einrichten. Wer abbricht, ist trotzdem angemeldet -
+            // Kennwort und Wiederherstellungscode haben gestimmt, die naechste Anmeldung damit fragt wieder.
+            if (api.Account is { TotpRenewal: true })
+            {
+                Busy = "Zwei-Faktor-Anmeldung wird neu eingerichtet …";
+                ShowTwoFactorSetup();
+                return true;
+            }
+
             if (api.Account is not { Role: AccountRole.Admin, TotpEnabled: false })
                 return true;
 

@@ -115,6 +115,17 @@ namespace Quizzer.UnitTests.Views
             Assert.IsNull(hinweis, "An einem gueltigen Feld haengt ein Fehlertext: " + hinweis);
         }
 
+        /// <summary>F-M37-30: Zeilen und Spalten nehmen höchstens 30 an; ohne Angabe bleibt die Regel unbegrenzt.</summary>
+        [TestMethod]
+        public void AMaximumLimitsTheNumber()
+        {
+            var regel = new PositiveIntValidationRule { Maximum = 30 };
+
+            Assert.IsTrue(regel.Validate("30", CultureInfo.CurrentCulture).IsValid);
+            Assert.IsFalse(regel.Validate("31", CultureInfo.CurrentCulture).IsValid);
+            Assert.IsTrue(new PositiveIntValidationRule().Validate("31", CultureInfo.CurrentCulture).IsValid);
+        }
+
         /// <summary>
         /// Die Begründungen sind deutsch. <b>Sichtbarer Text trägt echte Umlaute</b>
         /// (standards-allgemein §1) - bis 2026-09-07 waren es englische Brocken.
@@ -135,12 +146,13 @@ namespace Quizzer.UnitTests.Views
             Sammle(new PositiveIntValidationRule(), string.Empty);
             Sammle(new PositiveIntValidationRule(), "abc");
             Sammle(new PositiveIntValidationRule(), "-3");
+            Sammle(new PositiveIntValidationRule { Maximum = 30 }, "31");
             Sammle(new PositiveDoubleValidationRule(), string.Empty);
             Sammle(new PositiveDoubleValidationRule(), "abc");
             Sammle(new PositiveDoubleValidationRule(), "-3");
 
-            Assert.AreEqual(6, texte.Count,
-                "Es wurden nicht alle sechs Faelle als ungueltig erkannt - dann prueft der Rest "
+            Assert.AreEqual(7, texte.Count,
+                "Es wurden nicht alle sieben Faelle als ungueltig erkannt - dann prueft der Rest "
                 + "die falsche Menge. Gesammelt: " + string.Join(" | ", texte));
 
             foreach (var text in texte)

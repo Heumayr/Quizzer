@@ -1,7 +1,10 @@
 ﻿using Quizzer.DataModels;
+using Quizzer.DataModels.Themes;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -21,7 +24,8 @@ namespace Quizzer.Views.StaticRessources
         /// Auslieferungsstand zurueck statt auf Schwarz.
         /// </para>
         /// </summary>
-        internal static Brush CreateImageBrushOrFallback(string? path, Stretch stretch, Brush fallback)
+        [return: NotNullIfNotNull(nameof(fallback))]
+        internal static Brush? CreateImageBrushOrFallback(string? path, Stretch stretch, Brush? fallback)
         {
             if (string.IsNullOrWhiteSpace(path))
                 return fallback;
@@ -71,7 +75,6 @@ namespace Quizzer.Views.StaticRessources
             public static readonly Brush Kopf = Farbe(0x2E, 0x2E, 0x2E);
             public static readonly Brush Auswahlfeld = Farbe(0x1C, 0x26, 0x33);
             public static readonly Brush AuswahlfeldRichtig = Farbe(0x1F, 0x5C, 0x2E);
-            public static readonly Brush Schrittleiste = Farbe(0x1C, 0x1C, 0x1C);
             public static readonly Brush Platzhalter = Farbe(0x33, 0x33, 0x33);
             public static readonly Brush Spielerkarte = Farbe(0x1E, 0x1E, 0x1E);
             public static readonly Brush SpielerkarteSieger = Farbe(0x5A, 0x46, 0x10);
@@ -105,9 +108,6 @@ namespace Quizzer.Views.StaticRessources
         public static readonly Brush ChoiceBackgroundResultImageBrush =
             CreateImageBrushOrFallback(Settings.GridBackgroundResultImagePath, Stretch.Fill, Ersatz.AuswahlfeldRichtig);
 
-        public static readonly Brush HorizontalBackgroundImageBrush =
-            CreateImageBrushOrFallback(Settings.HorizontalBackgroundImagePath, Stretch.Fill, Ersatz.Schrittleiste);
-
         public static readonly Brush PlayerPlaceHolderImageBrush =
             CreateImageBrushOrFallback(Settings.PlaceholderPlayerImagePath, Stretch.Fill, Ersatz.Platzhalter);
 
@@ -116,6 +116,10 @@ namespace Quizzer.Views.StaticRessources
 
         public static readonly Brush PlayerCardWinnerImageBrush =
             CreateImageBrushOrFallback(Settings.PlayerCardBackgroundWinnerImagePath, Stretch.Fill, Ersatz.SpielerkarteSieger);
+
+        /// <summary>Die Wappen je Teamfarbe; <c>null</c>, wo keines liegt - dann zeichnet <c>UcTeamWappen</c> sein Schild.</summary>
+        public static readonly IReadOnlyList<Brush?> TeamCrestBrushes =
+            ThemeAssets.Teamwappen.Select(t => CreateImageBrushOrFallback(Settings.ResolveGrundtextur(t.Dateiname), Stretch.Uniform, null)).ToList();
 
         public static readonly Brush PlayGroundBackGround =
             CreateImageBrushOrBlack(Settings.BackgroundImagePath, Stretch.UniformToFill);

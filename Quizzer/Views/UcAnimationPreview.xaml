@@ -1,0 +1,25 @@
+<UserControl x:Class="Quizzer.Views.UcAnimationPreview"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:base="clr-namespace:Quizzer.Base"
+             xmlns:sub="clr-namespace:Quizzer.Views.GameViews.Sub"
+             Width="300">
+    <StackPanel>
+        <Border Height="120" CornerRadius="4" Background="#0B0D14" ClipToBounds="True"
+                BorderBrush="{StaticResource BorderBrushLight}" BorderThickness="1">
+            <Grid>
+                <sub:Lichtspiel x:Name="Licht" Vorlauf="500" VonHand="True" />
+                <Border x:Name="Karte" Width="150" Height="60" CornerRadius="6" BorderThickness="2"
+                        base:Bewegung.Versatz="500"
+                        HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock x:Name="Schrift" Text="Sieger" FontSize="22" FontWeight="Bold"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+            </Grid>
+        </Border>
+        <Button Content="Vorspielen" Click="Vorspielen_Click" Height="28" Margin="0,4,0,0"
+                ToolTip="Zeigt noch einmal, wie der Sieger in diesem Stil am Beamer erscheint." />
+        <TextBlock x:Name="Abgeschaltet" Visibility="Collapsed" TextWrapping="Wrap" FontSize="12" Margin="0,4,0,0"
+                   Text="Animationen sind in den Einstellungen oder in Windows abgeschaltet - hier bewegt sich deshalb nichts." />
+    </StackPanel>
+</UserControl>

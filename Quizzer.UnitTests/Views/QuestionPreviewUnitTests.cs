@@ -125,7 +125,8 @@ namespace Quizzer.UnitTests.Views
         [TestMethod]
         public void AQuestionWithoutStepsSaysSo()
         {
-            var leer = new DefaultQuestion { Id = Guid.NewGuid(), Designation = "Leer" };
+            // Multiple Choice: die Standardfrage ist seit M41 (F4) auch ohne Schritte spielbar.
+            var leer = new MultipleChoiceQuestion { Id = Guid.NewGuid(), Designation = "Leer" };
 
             var vm = new QuestionPreviewViewModel();
 

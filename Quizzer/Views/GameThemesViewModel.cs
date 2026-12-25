@@ -1,4 +1,5 @@
 using Quizzer.Base;
+using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Themes;
 using Quizzer.Logic.Controller.TypedControllers;
@@ -60,6 +61,10 @@ namespace Quizzer.Views
             }
         }
 
+        /// <summary>Die wählbaren Animationsstile, in der Reihenfolge der Enum.</summary>
+        public IReadOnlyList<AnimationSchemeOption> AnimationSchemes { get; } =
+            Enum.GetValues<AnimationScheme>().Select(s => new AnimationSchemeOption(s)).ToList();
+
         public bool HasSelection => SelectedTheme != null;
 
         public System.Windows.Visibility SelectionVisibility =>
@@ -83,7 +88,7 @@ namespace Quizzer.Views
 
         private ObservableCollection<ThemeTextureItem> texturen = new();
 
-        /// <summary>Die zwölf austauschbaren Texturen des gewählten Designs.</summary>
+        /// <summary>Die austauschbaren Texturen des gewählten Designs.</summary>
         public ObservableCollection<ThemeTextureItem> Textures
         {
             get => texturen;
@@ -178,6 +183,50 @@ namespace Quizzer.Views
             await LadeAsync();
 
             SelectedTheme = Themes.FirstOrDefault(t => t.Id == design.Id);
+        }
+
+        private AsyncRelayCommand? addShippedCommand;
+        public ICommand AddShippedThemesCommand => addShippedCommand ??= new AsyncRelayCommand(FertigeHinzufuegenAsync);
+
+        /// <summary>Legt die mitgelieferten Designs an, die es hier noch nicht gibt, samt Kopie ihrer Texturen.</summary>
+        private async Task FertigeHinzufuegenAsync(object? _)
+        {
+            // Aus der Datenbank, nicht aus der Liste: ein Abgleich im Hintergrund kann sie inzwischen gebracht haben.
+            using var ctrl = new GameThemesController();
+            var fehlende = MitgelieferteDesigns.Fehlende(await ctrl.GetAllAsync());
+
+            if (fehlende.Count == 0)
+            {
+                UserPrompt.Inform("Die fertigen Designs sind schon alle in der Liste.", "Fertige Designs");
+                return;
+            }
+
+            var neue = fehlende.Select(v => v.AlsDesign()).ToList();
+
+            try
+            {
+                foreach (var vorlage in fehlende)
+                    MitgelieferteDesigns.KopiereTexturen(vorlage);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                UserPrompt.Inform(
+                    "Die Bilder der fertigen Designs ließen sich nicht kopieren." + Environment.NewLine + Environment.NewLine + ex.Message,
+                    "Fertige Designs");
+                return;
+            }
+
+            foreach (var design in neue)
+                await ctrl.InsertAsync(design);
+
+            await ctrl.SaveChangesAsync();
+
+            // Unter demselben Ordnernamen koennen noch Pinsel von vor dem Kopieren liegen.
+            ThemeBrushes.Forget();
+
+            await LadeAsync();
+
+            SelectedTheme = Themes.FirstOrDefault(t => t.Id == neue[0].Id);
         }
 
         private AsyncRelayCommand? removeCommand;

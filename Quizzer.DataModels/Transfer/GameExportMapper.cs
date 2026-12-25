@@ -227,6 +227,7 @@ namespace Quizzer.DataModels.Transfer
                 ForegroundColor = design.ForegroundColor,
                 CellTextColor = design.CellTextColor,
                 HeaderTextColor = design.HeaderTextColor,
+                AnimationScheme = design.AnimationScheme,
             };
 
             return daten;
@@ -305,6 +306,9 @@ namespace Quizzer.DataModels.Transfer
                 ForegroundColor = dokument.Design.ForegroundColor,
                 CellTextColor = dokument.Design.CellTextColor,
                 HeaderTextColor = dokument.Design.HeaderTextColor,
+
+                // Eine Zahl aus fremder Hand oder einer neueren Fassung: lieber der Auslieferungsstand als ein Wert ohne Namen.
+                AnimationScheme = Enum.IsDefined(dokument.Design.AnimationScheme) ? dokument.Design.AnimationScheme : GameTheme.ShippedAnimationScheme,
             };
 
             // Die Teams haengen am Spiel; der Importeur legt sie mit neuen Ids an. Der Sprecher beginnt beim ersten.

@@ -1,4 +1,5 @@
 ﻿using Quizzer.Base;
+using Quizzer.Views.StaticRessources;
 using Quizzer.DataModels;
 using Quizzer.DataModels.Models.Base;
 using System;
@@ -49,22 +50,17 @@ namespace Quizzer.Views.GameViews.Sub
                 OnPropertyChanged(nameof(ScaleFactor));
                 OnPropertyChanged(nameof(CardWidth));
                 OnPropertyChanged(nameof(CardHeight));
-                OnPropertyChanged(nameof(DesignationBrush));
             }
         }
+
+        /// <summary>Wartezeit vor dem Auftritt in der Siegerehrung, in Millisekunden (<see cref="Siegerehrungsablauf"/>).</summary>
+        public int AuftrittVersatz { get; internal set; }
 
         public string PlacementText => Placement == 0 ? string.Empty : $"{Placement}.";
 
         public bool IsWinner => Placement == 1;
 
-        public Brush DesignationBrush => Placement switch
-        {
-            1 => IsGameFinished ? Brushes.Black : (Brush)new BrushConverter().ConvertFrom("#C8A96B")!,
-            2 => (Brush)new BrushConverter().ConvertFrom("#C8A96B")!,
-            3 => (Brush)new BrushConverter().ConvertFrom("#C8A96B")!,
-            4 => (Brush)new BrushConverter().ConvertFrom("#C8A96B")!,
-            _ => (Brush)new BrushConverter().ConvertFrom("#C8A96B")!
-        };
+        public Brush DesignationBrush { get; } = (Brush)new BrushConverter().ConvertFrom("#E8C87A")!;
 
         public double ScaleFactor => Placement switch
         {
@@ -117,7 +113,7 @@ namespace Quizzer.Views.GameViews.Sub
             }
         }
 
-        public string PlayerImagePath => string.IsNullOrEmpty(Player?.UserPictureFileName) ? Settings.PlaceholderPlayerImagePath : Path.Combine(Settings.FilePathQuizzer, Player.UserPictureFileName);
+        public string PlayerImagePath => string.IsNullOrEmpty(Player?.UserPictureFileName) ? ThemeBrushes.Current.SpielerPlatzhalterPfad : Path.Combine(Settings.FilePathQuizzer, Player.UserPictureFileName);
 
         /// <summary>
         /// Der Name, wie er auf dem Beamer steht: der frei gewaehlte, sonst die Bezeichnung.

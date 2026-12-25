@@ -21,7 +21,8 @@ namespace Quizzer.Views.QuestionTypes
         private RelayCommand? previewCommand;
 
         public ICommand PreviewCommand => previewCommand ??= new RelayCommand(
-            _ => PreviewHandler(Question!),
+            // Der Stand der MASKE, nicht der gespeicherte (M41, F5) - derselbe, den die Prüfung sieht.
+            _ => PreviewHandler(Zeileneditor?.Vorschau(Question!) ?? Question!),
             _ => Question != null);
 
         /// <summary>

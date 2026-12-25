@@ -16,6 +16,7 @@ namespace Quizzer.Views
     public class ThemeTextureItem : ViewCommonBase
     {
         private readonly string ordner;
+        private readonly Stretch stretch;
 
         public ThemeTextureItem(ThemeAssets.Textur textur, string ordner)
         {
@@ -25,6 +26,8 @@ namespace Quizzer.Views
             Dateiname = textur.Dateiname;
             Beschriftung = textur.Beschriftung;
             Erklaerung = textur.Erklaerung;
+            // Ein Wappen ist hochformatig: ganz zeigen statt den Ausschnitt
+            stretch = ThemeAssets.Teamwappen.Contains(textur) ? Stretch.Uniform : Stretch.UniformToFill;
         }
 
         public string Schluessel { get; }
@@ -44,7 +47,7 @@ namespace Quizzer.Views
         /// <summary>Das Bild, das im Spiel erscheinen würde.</summary>
         public Brush Vorschau =>
             StaticResources.CreateImageBrushOrFallback(
-                ThemeAssets.Resolve(ordner, Dateiname), Stretch.UniformToFill, Brushes.DimGray);
+                ThemeAssets.ResolveShown(ordner, Dateiname), stretch, Brushes.DimGray);
 
         /// <summary>Nach einem Austausch: alles neu abfragen lassen.</summary>
         public void Aktualisieren()

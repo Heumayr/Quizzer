@@ -3,7 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:typed="clr-namespace:Quizzer.Views.GameViews.QuestionViews.Typed"
              xmlns:questions="clr-namespace:Quizzer.Views.GameViews.QuestionViews"
-             xmlns:base="clr-namespace:Quizzer.Base">
+             xmlns:base="clr-namespace:Quizzer.Base"
+             xmlns:beamer="clr-namespace:Quizzer.Base.Beamer">
     <!--
         Die Frageanzeige des Beamers - Fragenart, Frage, Schrittinhalt.
 
@@ -40,93 +41,62 @@
         </DataTemplate>
     </UserControl.Resources>
 
-        <Grid Visibility="{Binding ShowQuestionView}">
+    <!-- Alle Masse gelten auf der Buehne: 900 Einheiten hoch, egal wie gross Beamer oder Vorschau sind. -->
+    <beamer:Buehne>
+        <Grid x:Name="Flaeche" Visibility="{Binding ShowQuestionView}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <!-- Die Frage als schmale Kopfzeile - erst ab dem dritten Bildschirm. Davor
-                 steht auf dem Startbildschirm nur die Fragenart und auf dem ersten
-                 Inhaltsbildschirm die Frage gross in der Mitte; zweimal dieselbe Frage auf
-                 einem Bildschirm ist unschoen. Collapsed statt Hidden: sonst bliebe die
-                 Zeile als leerer Streifen stehen. -->
-            <Grid Grid.Row="0" Background="Black" MaxHeight="100"
-                  Visibility="{Binding ShowQuestionTop}"
-                  base:Bewegung.Einblenden="True" base:Bewegung.Stil="Blenden">
-                <Viewbox Margin="5" Stretch="Uniform">
-                    <TextBlock Text="{Binding QuestionText}"
-                           Foreground="WhiteSmoke"
-                           FontWeight="Bold"
-                           TextWrapping="Wrap"
-                           MaxWidth="900"
-                           TextAlignment="Center"
-                           VerticalAlignment="Center"
-                           HorizontalAlignment="Center" />
-                </Viewbox>
-            </Grid>
+            <!-- Die Frage als Kopfzeile - erst ab dem dritten Bildschirm. Davor steht auf dem Startbildschirm nur die
+                 Fragenart und auf dem naechsten die Frage gross in der Mitte. Collapsed statt Hidden: sonst bliebe die Zeile
+                 als leerer Streifen stehen. Der Text bleibt 1300 breit, rechts oben steht der Countdown. -->
+            <Border x:Name="Kopf" Grid.Row="0" Style="{StaticResource BeamerKarte}" HorizontalAlignment="Stretch"
+                    Margin="32,20,32,0" Padding="40,14"
+                    Visibility="{Binding ShowQuestionTop}">
+                <beamer:PassText x:Name="KopfText" Text="{Binding QuestionText}" Staerke="Bold" MaxSchrift="50"
+                                 MaxHeight="136" MaxBreite="1300" />
+            </Border>
 
             <Grid Grid.Row="1">
-                <!-- Jeder neue Schritt blendet kurz auf (Bewegung.BeiWechsel) - die neue Kachel
-                     selbst gleitet dazu herein (StepDisplayItem.IstNeu). -->
-                <ContentControl Content="{Binding QuestionStepViewContext}"
-                            ContentTemplateSelector="{StaticResource QuestionStepTemplateSelector}"
-                            base:Bewegung.BeiWechsel="{Binding QuestionStepViewContext.Step}" />
+                <!-- Was beim Blaettern geht und kommt. Kopfzeile und Einblendungen darunter bleiben dabei stehen. -->
+                <Grid x:Name="Inhalt" RenderTransformOrigin="0.5,0.5">
+                    <Grid.RenderTransform>
+                        <TransformGroup>
+                            <ScaleTransform x:Name="InhaltGroesse" />
+                            <TranslateTransform x:Name="InhaltWeg" />
+                        </TransformGroup>
+                    </Grid.RenderTransform>
 
-                <!-- Bildschirm 1: nur die Fragenart, gross und mittig. KEIN Fragetext -
-                     der Spielleiter liest die Frage vor, und wer buzzert, bevor sie zu Ende
-                     gelesen ist, darf sie nicht lesen koennen (Nutzerwort vom 2026-09-06).
+                    <!-- Nicht verdeckt, sondern nicht gezeichnet, solange Fragenart oder Frage allein stehen (ShowStepContent):
+                         wer buzzert, bevor die Frage zu Ende gelesen ist, darf sie nicht lesen koennen (Nutzerwort 2026-09-06). -->
+                    <ContentControl Content="{Binding QuestionStepViewContext}"
+                                    ContentTemplateSelector="{StaticResource QuestionStepTemplateSelector}"
+                                    Visibility="{Binding ShowStepContent}" />
 
-                     Deckend schwarz, nicht durchscheinend: darunter liegt der Startschritt,
-                     und dessen Text ist bei jeder Demofrage der Fragetext selbst. Bei 80
-                     Prozent Deckung waere er lesbar - und die Spielregel waere ausgehebelt,
-                     ohne dass es jemandem auffiele. -->
-                <Border Visibility="{Binding ShowQuestionTypeCentered}"
-                        Background="Black"
-                        Padding="40"
-                        base:Bewegung.Einblenden="True" base:Bewegung.Stil="Zoomen">
-                    <!--
-                        Deutlich kleiner als der Fragetext darunter: der Name einer Fragenart
-                        ist EIN Wort, und eine Viewbox zieht ein Wort auf die volle Hoehe auf.
-                        Bis 2026-09-06 stand er in demselben Rahmen wie ein ganzer Fragesatz
-                        und fuellte den Beamer - gemeldet als "etwas zu gross".
-                    -->
-                    <Viewbox Stretch="Uniform" MaxHeight="200" MaxWidth="900">
-                        <TextBlock Text="{Binding QuestionTypeName}"
-                                   Foreground="WhiteSmoke"
-                                   FontWeight="Bold"
-                                   TextWrapping="Wrap"
-                                   MaxWidth="1100"
-                                   TextAlignment="Center"
-                                   VerticalAlignment="Center"
-                                   HorizontalAlignment="Center" />
-                    </Viewbox>
-                </Border>
+                    <!-- Bildschirm 1: nur die Fragenart, KEIN Fragetext. -->
+                    <Border Visibility="{Binding ShowQuestionTypeCentered}" Style="{StaticResource BeamerKarte}"
+                            Margin="60" Padding="100,56" CornerRadius="32">
+                        <StackPanel>
+                            <beamer:PassText Text="{Binding QuestionTypeName}" Staerke="Bold" MaxSchrift="120" MaxBreite="1300" />
+                            <Rectangle Width="180" Height="6" RadiusX="3" RadiusY="3" Fill="Wheat" Margin="0,24,0,0" />
+                        </StackPanel>
+                    </Border>
 
-                <!-- Bildschirm 2: die Frage gross und mittig - der Augenblick, in dem der
-                     Spielleiter sie freigibt. Ab dem naechsten Bildschirm steht sie oben. -->
-                <Border Visibility="{Binding ShowQuestionCentered}"
-                        Background="Black"
-                        Padding="40"
-                        base:Bewegung.Einblenden="True" base:Bewegung.Stil="Gleiten">
-                    <Viewbox Stretch="Uniform" MaxHeight="620">
-                        <TextBlock Text="{Binding QuestionText}"
-                                   Foreground="WhiteSmoke"
-                                   FontWeight="Bold"
-                                   TextWrapping="Wrap"
-                                   MaxWidth="1100"
-                                   TextAlignment="Center"
-                                   VerticalAlignment="Center"
-                                   HorizontalAlignment="Center" />
-                    </Viewbox>
-                </Border>
+                    <!-- Bildschirm 2: die Frage gross und mittig - der Augenblick, in dem der Spielleiter sie freigibt. -->
+                    <Border Visibility="{Binding ShowQuestionCentered}" Style="{StaticResource BeamerKarte}"
+                            Margin="60" Padding="80,56" CornerRadius="32">
+                        <beamer:PassText x:Name="FrageText" Text="{Binding QuestionText}" Staerke="Bold" MaxSchrift="96" MaxBreite="1450" />
+                    </Border>
+                </Grid>
 
                 <!-- M35 C3: Vorphase einer Sonderregel - deckend ueber allem, wie Bildschirm 1: die Frage
                      darf noch nicht zu lesen sein. Gezeigt wird nur, wie viele abgegeben haben, nie was. -->
                 <Border Visibility="{Binding QuestionStepViewContext.Sonderregel.BeamerVisibility, FallbackValue=Collapsed}"
-                        Background="Black" Padding="40"
-                        base:Bewegung.Einblenden="True" base:Bewegung.Stil="Zoomen">
-                    <Viewbox Stretch="Uniform" MaxHeight="700" MaxWidth="1200">
+                        Background="Black" Padding="40">
+                    <Viewbox Stretch="Uniform" MaxHeight="700" MaxWidth="1200"
+                             base:Bewegung.Einblenden="True" base:Bewegung.Stil="Springen">
                         <StackPanel Width="1100">
                             <TextBlock Text="{Binding QuestionStepViewContext.Sonderregel.Titel}"
                                        Foreground="WhiteSmoke" FontWeight="Bold" FontSize="64"
@@ -164,5 +134,9 @@
                     </ItemsControl>
                 </Border>
             </Grid>
+
+            <!-- Das Bild des alten Schritts, solange es geht (QuestionScreenView.xaml.cs). -->
+            <Canvas x:Name="Abgang" Grid.RowSpan="2" IsHitTestVisible="False" />
         </Grid>
+    </beamer:Buehne>
 </UserControl>

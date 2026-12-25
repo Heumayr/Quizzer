@@ -26,6 +26,9 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
         private Player anna = null!, bert = null!, carl = null!;
         private readonly List<HubConnection> telefone = new();
 
+        /// <summary>Läuft beim nächsten Lesen des Spiels - das tut der Zustand mitten in jeder Abgabe, beim Zählen der Mitspieler.</summary>
+        private Action? beimZaehlen;
+
         [TestInitialize]
         public async Task StartServer()
         {
@@ -35,7 +38,14 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
             foreach (var p in new[] { anna, bert, carl })
                 game.PlayerXGames.Add(new PlayerXGame { Id = Guid.NewGuid(), GameId = game.Id, PlayerId = p.Id, Player = p });
 
-            server = new BuzzerServer { GetGame = () => game };
+            server = new BuzzerServer
+            {
+                GetGame = () =>
+                {
+                    Interlocked.Exchange(ref beimZaehlen, null)?.Invoke();
+                    return game;
+                },
+            };
             await HubTest.StartAsync(server, TestPort);
 
             Steuerung.StateManager.BuzzerInputState.Infos = new BuzzerInputState.BuzzerInputInfo { InputType = "number" };
@@ -175,6 +185,37 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
             lock (angekommen)
                 CollectionAssert.AreEqual(new[] { $"B@{Steuerung.StateManager.ResetCount}" }, angekommen,
                     "Die Spielleitung hörte von der Stimme der alten Runde - oder ohne die Marke der Runde, in der sie zählt (P12-1).");
+        }
+
+        /// <summary>
+        /// P13-3: kommt „Runde zurücksetzen“ zwischen Annahme und Meldung, trägt die Meldung die Runde, in der die Abgabe zählte -
+        /// nicht den Stand beim Melden. Das Zurücksetzen läuft in der Abgabe selbst, auf ihrem Faden (die Sperren sind
+        /// wiedereintrittsfähig): <c>TrySubmit</c> hat die Marke da schon gelesen, gemeldet ist noch nichts.
+        /// </summary>
+        [TestMethod]
+        [DataRow(BuzzerControlsLayout.Input)]
+        [DataRow(BuzzerControlsLayout.KeySelect)]
+        public async Task ASubmissionIsReportedWithTheRoundItCountedInNotTheCurrentOne(BuzzerControlsLayout layout)
+        {
+            var a = await VerbindeAsync(anna);
+            var marken = new List<int>();
+            Steuerung.EventBus.PlayerSubmittedInput += (_, marke) => { lock (marken) marken.Add(marke); };
+            Steuerung.EventBus.PlayerSelectedKeys += (_, marke) => { lock (marken) marken.Add(marke); };
+
+            await Steuerung.ResetRoundAsync(1, layout);
+            var zustand = Steuerung.StateManager;
+            var gezaehltIn = zustand.ResetCount;
+
+            beimZaehlen = () => zustand.ResetLayouts(1, layout);
+
+            if (layout == BuzzerControlsLayout.Input)
+                await a.InvokeAsync("SubmitInput", new { value = "41", resetCount = gezaehltIn });
+            else
+                await a.InvokeAsync("SelectionResults", new { selectedKeys = new[] { "A" }, resetCount = gezaehltIn });
+
+            Assert.AreEqual(gezaehltIn + 1, zustand.ResetCount, "Es wurde nicht genau einmal in der Abgabe zurückgesetzt - dann misst der Test nichts.");
+            lock (marken)
+                CollectionAssert.AreEqual(new[] { gezaehltIn }, marken, "Die Abgabe der alten Runde trägt die Marke der neuen.");
         }
     }
 }

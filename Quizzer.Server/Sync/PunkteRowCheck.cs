@@ -21,17 +21,17 @@ namespace Quizzer.Server.Sync
                 : SyncModel.TryGet(row.Type, out var eintrag) && SyncModel.IsQuestion(eintrag) ? Punktegrenzen.FrageFelder
                 : null;
 
-            return felder == null ? null : NegativesFeld(row, felder);
+            return felder == null ? null : ErstesProblem(row, felder.Keys, (feld, zahl) => Punktegrenzen.Problem(felder[feld], zahl));
         }
 
-        /// <summary>Das erste negative der Felder, wie <see cref="Punktegrenzen.Problem"/> es nennt - auch für Raster und Phasen (P5-4).</summary>
-        internal static string? NegativesFeld(SyncRow row, IReadOnlyDictionary<string, string> felder)
+        /// <summary>Die erste Beanstandung unter den Feldern - auch für Raster und Phasen (P5-4).</summary>
+        internal static string? ErstesProblem(SyncRow row, IEnumerable<string> felder, Func<string, double, string?> pruefe)
         {
-            foreach (var (feld, beschriftung) in felder)
+            foreach (var feld in felder)
             {
                 // Fehlt ein Feld, bleibt der Stand der Zeile - geprüft wird, was kommt (wie TeamRowCheck).
                 if (row.Values.TryGetValue(feld, out var wert) && wert.ValueKind == JsonValueKind.Number && wert.TryGetDouble(out var zahl)
-                    && Punktegrenzen.Problem(beschriftung, zahl) is { } problem)
+                    && pruefe(feld, zahl) is { } problem)
                     return problem;
             }
 

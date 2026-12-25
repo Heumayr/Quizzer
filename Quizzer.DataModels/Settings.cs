@@ -59,6 +59,12 @@ namespace Quizzer.DataModels
         public static string GrunddesignRoot { get; set; } = Path.Combine(AppContext.BaseDirectory, "Grunddesign");
 
         /// <summary>
+        /// Der Ordner neben dem Programm mit den weiteren mitgelieferten Designs, je Design ein Unterordner
+        /// (<see cref="Themes.MitgelieferteDesigns"/>). Für Tests umlenkbar.
+        /// </summary>
+        public static string DesignsRoot { get; set; } = Path.Combine(AppContext.BaseDirectory, "Designs");
+
+        /// <summary>
         /// Wo eine Grundtextur liegt: im Datenordner, sonst im mitgelieferten Design. Gibt es sie
         /// an keinem der beiden Orte, bleibt es beim Pfad im Datenordner - dorthin gehört eine eigene.
         /// </summary>
@@ -108,7 +114,6 @@ namespace Quizzer.DataModels
         public static string GridBackgroundResultImagePath => ResolveGrundtextur("GridBackgroundResult.png");
 
         /// <summary>Hintergrundbild für horizontale Layouts (z.B. Fragen-Anzeige im Landscape-Modus).</summary>
-        public static string HorizontalBackgroundImagePath => ResolveGrundtextur("HorizontalBackground.png");
 
         /// <summary>SQL Server-Verbindungsstring. Aus <c>AppSettings:MsSqlConString</c>.</summary>
         public static string ConnectionString { get; set; } = string.Empty;

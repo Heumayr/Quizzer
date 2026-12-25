@@ -12,6 +12,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <!-- Relativ zu DIESER Datei, die selbst in Styles/ liegt. -->
                 <ResourceDictionary Source="Buttons.xaml" />
+                <ResourceDictionary Source="Beamer.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
             <!-- Palette -->

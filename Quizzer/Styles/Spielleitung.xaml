@@ -1,0 +1,106 @@
+<!--
+    Gestaltung der beiden Fenster, mit denen der Spielleiter den Abend steuert (M44).
+
+    Bewusst NICHT in AppResources: der Rollbalken-Stil hier ist implizit und soll nur diese
+    beiden Fenster treffen. Eingebunden wird die Datei in den Fenster-Ressourcen.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <SolidColorBrush x:Key="LeitungGrund" Color="#0B0D10" />
+    <SolidColorBrush x:Key="LeitungKarte" Color="#171A1F" />
+    <SolidColorBrush x:Key="LeitungRand" Color="#343A43" />
+    <SolidColorBrush x:Key="LeitungAkzent" Color="Wheat" />
+    <SolidColorBrush x:Key="LeitungGedaempft" Color="#B4BAC2" />
+
+    <!-- Eine Karte je Aufgabe - der Rahmen gruppiert, die Ueberschrift sagt, worum es geht. -->
+    <Style x:Key="LeitungKarteStil" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource LeitungKarte}" />
+        <Setter Property="BorderBrush" Value="{StaticResource LeitungRand}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="10,8" />
+    </Style>
+
+    <Style x:Key="LeitungTitel" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="WhiteSmoke" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontSize" Value="14" />
+    </Style>
+
+    <Style x:Key="LeitungHinweis" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource LeitungGedaempft}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style x:Key="LeitungKnopf" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Background" Value="#262B33" />
+        <Setter Property="Margin" Value="0,3" />
+        <Setter Property="Padding" Value="10,5" />
+        <Setter Property="MinHeight" Value="32" />
+    </Style>
+
+    <!-- Der naechste Handgriff: heller Rahmen, groessere Schrift. Die gruene Flaeche bleibt "Bewerten". -->
+    <Style x:Key="LeitungHauptknopf" TargetType="Button" BasedOn="{StaticResource LeitungKnopf}">
+        <Setter Property="BorderBrush" Value="{StaticResource LeitungAkzent}" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="FontSize" Value="15" />
+    </Style>
+
+    <!-- Schmaler dunkler Rollbalken - der helle Windows-Balken war das Auffaelligste im Fenster. -->
+    <Style x:Key="LeitungRollgriff" TargetType="Thumb">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Thumb">
+                    <Border x:Name="griff" Background="#7A828D" CornerRadius="4" Margin="2" />
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="griff" Property="Background" Value="#A9B0BA" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="LeitungRollflaeche" TargetType="RepeatButton">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RepeatButton">
+                    <Border Background="Transparent" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="ScrollBar">
+        <Style.Triggers>
+            <Trigger Property="Orientation" Value="Vertical">
+                <Setter Property="Width" Value="12" />
+                <Setter Property="MinWidth" Value="12" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ScrollBar">
+                            <Border Background="#20FFFFFF" CornerRadius="6">
+                                <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                    <Track.DecreaseRepeatButton>
+                                        <RepeatButton Command="ScrollBar.PageUpCommand" Style="{StaticResource LeitungRollflaeche}" />
+                                    </Track.DecreaseRepeatButton>
+                                    <Track.Thumb>
+                                        <Thumb Style="{StaticResource LeitungRollgriff}" />
+                                    </Track.Thumb>
+                                    <Track.IncreaseRepeatButton>
+                                        <RepeatButton Command="ScrollBar.PageDownCommand" Style="{StaticResource LeitungRollflaeche}" />
+                                    </Track.IncreaseRepeatButton>
+                                </Track>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+</ResourceDictionary>

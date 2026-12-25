@@ -43,7 +43,7 @@ namespace Quizzer.Server
             {
                 var (grund, hilfe) = Erklaere(r.Reason, r.ErstAnlage);
                 var eintrag = r.Loeschung ? "(lokal gelöscht)" : r.Bezeichnung.Length > 0 ? r.Bezeichnung : "-";
-                Rows.Add(new Row(Art(r.Type), eintrag, grund, hilfe, r.Message));
+                Rows.Add(new Row(Art(r.Type), eintrag, grund, hilfe, r.Message.Length > 0 ? $"Server: {r.Message}" : string.Empty));
             }
 
             Summary = offen.Count switch
@@ -130,10 +130,10 @@ namespace Quizzer.Server
                 "Ein anderer Rechner war schneller. „Serverstand übernehmen\", dann die Änderung noch einmal machen."),
             SyncRejectReason.Forbidden => (
                 "Keine Berechtigung",
-                "Gehört einem anderen Konto - nur dessen Besitzer oder der Admin darf es ändern. „Serverstand übernehmen\"."),
+                "Meist gehört der Eintrag einem anderen Konto, sonst steht der Grund darunter. „Serverstand übernehmen\"."),
             SyncRejectReason.Invalid => (
                 "Vom Server als fehlerhaft abgewiesen",
-                "Oft fehlte ein Eintrag, auf den dieser verweist. „Erneut senden\"; hilft das nicht, „Serverstand übernehmen\"."),
+                "Oft fehlte ein Eintrag, auf den dieser verweist, oder der Server ist älter als dieses Programm. „Erneut senden\"; hilft das nicht, „Serverstand übernehmen\"."),
             _ => (
                 "Grund unbekannt",
                 "„Erneut senden\" zeigt den Grund, falls er wieder abgewiesen wird."),
