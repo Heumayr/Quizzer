@@ -72,6 +72,18 @@ namespace Quizzer.DataModels.Questions
         /// </summary>
         public bool FinishShowsSolution { get; init; }
 
+        /// <summary>
+        /// Ob der Beamer ein Medium am Abschluss zeigt. Nur dann bietet die Maske es dort an - die
+        /// Aufdeckfrage und die Tafel der Minispiele zeigen auf dem Abschluss keines (M41, F7).
+        /// </summary>
+        public bool FinishShowsMedium { get; init; }
+
+        /// <summary>
+        /// Ob die Frage auch ohne einen einzigen Schritt gespielt wird: Startbildschirm, Frage,
+        /// Abschluss (M41, F4). Sonst gibt es ohne Schritte nichts zu zeigen.
+        /// </summary>
+        public bool PlayableWithoutSteps { get; init; }
+
         // --- Regeln fuer das Schrittmodell, gelesen von der Pruefung ---
 
         /// <summary>Wie viele normale Schritte dieser Typ mindestens braucht.</summary>

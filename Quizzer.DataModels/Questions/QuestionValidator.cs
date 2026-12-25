@@ -255,7 +255,8 @@ namespace Quizzer.DataModels.Questions
                 || (normalCount > 0 && question.BuzzerMaxAllowedKeySelect > normalCount))
                 issues.Add(new(KeySelectOutOfRange, ValidationSeverity.Error,
                     $"Es dürfen zwischen 1 und {Math.Max(normalCount, 1)} Antworten gewählt "
-                    + $"werden, eingestellt sind {question.BuzzerMaxAllowedKeySelect}.",
+                    + $"werden, gespeichert sind {question.BuzzerMaxAllowedKeySelect}. "
+                    + TastenzahlAbhilfe,
                     nameof(question.BuzzerMaxAllowedKeySelect)));
 
             // PlayerResultContext wertet nur dann als richtig, wenn die Anzahl der gewaehlten
@@ -263,10 +264,18 @@ namespace Quizzer.DataModels.Questions
             // kann die Frage nie richtig beantwortet werden.
             if (resultCount > 0 && question.BuzzerMaxAllowedKeySelect != resultCount)
                 issues.Add(new(KeySelectCountMismatch, ValidationSeverity.Error,
-                    $"{resultCount} Lösungen markiert, aber {question.BuzzerMaxAllowedKeySelect} "
-                    + "wählbare Antworten eingestellt. So kann die Frage nie richtig beantwortet "
-                    + "werden.", nameof(question.BuzzerMaxAllowedKeySelect)));
+                    $"Als richtig markierte Antworten: {resultCount}, am Telefon wählbar: "
+                    + $"{question.BuzzerMaxAllowedKeySelect}. So kann die Frage nie richtig "
+                    + "beantwortet werden. " + TastenzahlAbhilfe,
+                    nameof(question.BuzzerMaxAllowedKeySelect)));
         }
+
+        /// <summary>
+        /// Einstellen lässt sich die Zahl nirgends (M41, F8) - die Maske leitet sie aus den Haken ab.
+        /// Beanstandet wird sie deshalb nur an Fragen, die lange nicht im Editor waren.
+        /// </summary>
+        private const string TastenzahlAbhilfe =
+            "Die Frage einmal im Frageneditor öffnen und speichern - die Zahl folgt dann den Haken.";
 
         private static void ValidateExpectedValue(QuestionBase question, List<ValidationIssue> issues)
         {
