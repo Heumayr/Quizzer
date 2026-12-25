@@ -81,7 +81,7 @@ namespace Quizzer.DataModels.Models.Base
         /// Ob an dieser Rasterstelle überhaupt eine Frage hängt.
         /// <para>
         /// <b>Der Rasteraufbau legt für jede Position eine Zeile an</b>, auch für die leeren
-        /// (<c>GridBuilder</c>, „Ensure full matrix exists"). Eine unbelegte Stelle ist damit
+        /// (<c>Rasterabgleich</c>). Eine unbelegte Stelle ist damit
         /// ein vollwertiger Datensatz - und wer Zellen zählt, zählt sie mit.
         /// </para>
         /// <para>
