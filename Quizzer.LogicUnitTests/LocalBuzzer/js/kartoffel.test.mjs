@@ -106,6 +106,7 @@ pruefe(gesendet.length === 2 && gesendet[1].statementNumber === 4 && gesendet[1]
 modul.aktualisiere(stand({ isHolder: true, statementNumber: 4, choosing: true,
     options: [{ id: "id-bert", name: "Bert" }, { id: "id-carl", name: "Carl" }] }));
 pruefe(tasten().hidden === true, "Beim Weitergeben stehen wahr/falsch noch da.");
+pruefe(text("kartoffel-aussage") === "", "Beim Weitergeben steht noch eine Aussage oder ein Platzhalter da.");
 pruefe(ziele().length === 2 && ziele()[0].textContent.includes("Bert"), "Die Ziele des Servers fehlen.");
 pruefe(text("kartoffel-hinweis").includes("Richtig"), "Dass es richtig war, steht nicht da: " + text("kartoffel-hinweis"));
 wahr().click();

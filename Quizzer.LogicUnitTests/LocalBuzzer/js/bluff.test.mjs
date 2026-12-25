@@ -63,6 +63,11 @@ pruefe(tasten()[1] === taste, "Ein neuer Stand tauscht die Tasten unter dem Fing
 taste.click();
 await ruhe();
 pruefe(gesendet.length === 1 && gesendet[0].choice === 1, "Eine nachgereichte Antwort laesst sich nicht waehlen.");
+
+// Wiederholt der Spielleiter die Wahl, stehen ihre Antworten da, nicht die der alten.
+modul.starte(stand({ stage: 2 }), senden);
+modul.aktualisiere(stand({ stage: 2, options: [{ number: 1, text: "Bern" }] }));
+pruefe(tasten().length === 1 && tasten()[0].textContent === "Bern", "Nach dem Wiederholen stehen noch die alten Antworten da.");
 modul.leeren();
 
 // --- Phase 2: je Antwort eine Taste, gesendet wird die Nummer des Servers ---

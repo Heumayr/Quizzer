@@ -50,8 +50,10 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer.Base
             Assert.IsFalse(erste.WithholdsStart, "Nach dem Countdown haelt der Zustand noch etwas zurueck.");
 
             // Beim Bluff schreibt in Phase 1 jeder selbst - seine Antworten zur Wahl prueft BluffStateUnitTests.
-            if (haeltZurueck && art != MinigameKind.Bluff)
-                Assert.IsTrue(Alle.Any(p => Json(erste, p) != Json(zweite, p)), "Nach dem Start unterscheiden sich die Runden nicht - die Probe misst nichts.");
+            if (art != MinigameKind.Bluff)
+                Assert.AreEqual(haeltZurueck, Alle.Any(p => Json(erste, p) != Json(zweite, p)),
+                    "Entweder unterscheiden sich die Runden auch nach dem Start nicht, dann misst die Probe nichts - oder die Art haelt "
+                    + "Inhalt zurueck, ohne IMinigameHiddenStartRules zu sein: dann schickt ihn niemand zum Start.");
         }
 
         /// <summary>Bestimmt der Spielleiter mitten in der Runde einen anderen, zaehlen die Telefone noch einmal herunter - auch dann vorher nichts.</summary>
