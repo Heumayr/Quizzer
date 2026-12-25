@@ -44,8 +44,14 @@ namespace Quizzer.DataModels.Models.Base
         /// <summary>Kurze Beschreibung für die Auswahlliste.</summary>
         public string Notes { get; set; } = string.Empty;
 
+        /// <summary>
+        /// Der Animationsstil des mitgelieferten Designs (<c>Quizzer/Grunddesign</c>, seit M44 „Dark Fantasy"). Gilt für Spiele ohne
+        /// eigenes Design und als Vorgabe für neue Designs - die zeigen ohne eigene Texturen ja das mitgelieferte.
+        /// </summary>
+        public const AnimationScheme ShippedAnimationScheme = AnimationScheme.DarkFantasy;
+
         /// <summary>Wie sich Beamer und Telefone mit diesem Design bewegen.</summary>
-        public AnimationScheme AnimationScheme { get; set; } = AnimationScheme.Party;
+        public AnimationScheme AnimationScheme { get; set; } = ShippedAnimationScheme;
 
         /// <summary>Die Spiele, die dieses Design verwenden.</summary>
         public List<Game> Games { get; set; } = new();

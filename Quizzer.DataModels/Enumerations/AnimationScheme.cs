@@ -12,10 +12,10 @@ namespace Quizzer.DataModels.Enumerations
     /// </summary>
     public enum AnimationScheme
     {
-        /// <summary>Der Auslieferungsstand - auch für ein Spiel ohne eigenes Design.</summary>
         [Description("Party")]
         Party = 0,
 
+        /// <summary>Der Stil des mitgelieferten Designs (<c>GameTheme.ShippedAnimationScheme</c>).</summary>
         [Description("Dark Fantasy")]
         DarkFantasy = 1,
 

@@ -213,7 +213,7 @@ namespace Quizzer.UnitTests.Views
             Assert.AreEqual(AnimationScheme.Neon, Bewegung.Schema);
 
             ThemeBrushes.SetCurrent(null);
-            Assert.AreEqual(AnimationScheme.Party, Bewegung.Schema, "Ohne Design bleibt der Stil des letzten haengen.");
+            Assert.AreEqual(GameTheme.ShippedAnimationScheme, Bewegung.Schema, "Ohne Design bleibt der Stil des letzten haengen.");
         }
 
         /// <summary>Jeder Stil hat einen eigenen Ablauf und im Design-Fenster einen Namen samt Beschreibung.</summary>

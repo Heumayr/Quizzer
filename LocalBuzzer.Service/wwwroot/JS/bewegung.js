@@ -14,7 +14,7 @@ const STILE = new Map([
     [AnimationSchemes.Elegant, { name: "elegant", farben: ["#e8c87a", "#f6e7bd", "#c9a24b"], anzahl: 30, bahn: staub }]
 ]);
 
-let stil = STILE.get(AnimationSchemes.Party);
+let stil = STILE.get(AnimationSchemes.DarkFantasy);
 
 // Tippspiele druecken bis zu 20-mal je Sekunde - mehr Wellen zugleich sieht niemand, sie kosten nur.
 const MAX_WELLEN = 8;
@@ -24,7 +24,7 @@ let wellen = 0;
 
 // Eine unbekannte Zahl (neuere Fassung am PC) bekommt den Auslieferungsstand, nie eine Seite ohne Stil.
 export function setzeStil(schema) {
-    stil = STILE.get(schema) ?? STILE.get(AnimationSchemes.Party);
+    stil = STILE.get(schema) ?? STILE.get(AnimationSchemes.DarkFantasy);
     if (document.documentElement?.dataset) document.documentElement.dataset.stil = stil.name;
 }
 

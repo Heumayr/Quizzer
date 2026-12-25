@@ -1,5 +1,4 @@
 using Quizzer.Base;
-using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Themes;
 using System.Collections.Concurrent;
@@ -90,7 +89,7 @@ namespace Quizzer.Views.StaticRessources
         {
             // Vor dem Vergleich und nicht aus dem Zwischenspeicher: der haengt am Ordner. Zwei Designs ohne Ordner teilen
             // sich die Pinsel, nicht aber den Animationsstil.
-            Bewegung.Schema = theme?.AnimationScheme ?? AnimationScheme.Party;
+            Bewegung.Schema = theme?.AnimationScheme ?? GameTheme.ShippedAnimationScheme;
 
             var neu = For(theme);
 
@@ -110,7 +109,7 @@ namespace Quizzer.Views.StaticRessources
         {
             Zwischenspeicher.Clear();
             Current = Standard;
-            Bewegung.Schema = AnimationScheme.Party;
+            Bewegung.Schema = GameTheme.ShippedAnimationScheme;
         }
 
         private Brush Lade(string dateiname, Stretch stretch, Brush rueckfall)

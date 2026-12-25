@@ -64,13 +64,13 @@
 
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <!-- Siegerehrung: erst die uebrigen, dann springt der Sieger herein (Bewegung - folgt dem Schalter) -->
+                        <!-- Siegerehrung: erst die uebrigen vom letzten Platz an, dann der Sieger (Siegerehrungsablauf) -->
                         <Border Margin="20,0,20,0"
                                 Width="{Binding CardWidth}"
                                 Height="{Binding CardHeight}"
                                 base:Bewegung.Einblenden="True"
-                                base:Bewegung.Stil="Springen"
-                                base:Bewegung.Versatz="700">
+                                base:Bewegung.Stil="Kroenen"
+                                base:Bewegung.Versatz="{Binding AuftrittVersatz}">
                             <Viewbox Stretch="Uniform">
                                 <local:UcPlayerStatsView Width="220" Height="340" />
                             </Viewbox>
@@ -96,7 +96,7 @@
                                 Width="{Binding CardWidth}"
                                 Height="{Binding CardHeight}"
                                 base:Bewegung.Einblenden="True"
-                                base:Bewegung.Stil="Gleiten">
+                                base:Bewegung.Stil="Gleiten" base:Bewegung.Versatz="{Binding AuftrittVersatz}">
                             <Viewbox Stretch="Uniform">
                                 <local:UcPlayerStatsView Width="220" Height="340" />
                             </Viewbox>
@@ -122,8 +122,8 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Border Margin="20,0" Width="560" Height="300"
-                                    base:Bewegung.Einblenden="True" base:Bewegung.Stil="Springen"
-                                    base:Bewegung.Versatz="700">
+                                    base:Bewegung.Einblenden="True" base:Bewegung.Stil="Kroenen"
+                                    base:Bewegung.Versatz="{Binding AuftrittVersatz}">
                                 <local:UcTeamScoreTile />
                             </Border>
                         </DataTemplate>
@@ -139,7 +139,7 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Border Margin="12,0" Width="400" Height="200"
-                                    base:Bewegung.Einblenden="True" base:Bewegung.Stil="Gleiten">
+                                    base:Bewegung.Einblenden="True" base:Bewegung.Stil="Gleiten" base:Bewegung.Versatz="{Binding AuftrittVersatz}">
                                 <local:UcTeamScoreTile />
                             </Border>
                         </DataTemplate>

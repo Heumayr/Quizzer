@@ -59,8 +59,8 @@
             <ColumnDefinition Width="{Binding ShowLeftStats, Converter={StaticResource MainContentRowHeightConverter}}" />
         </Grid.ColumnDefinitions>
 
-        <!-- Als Erstes, also hinter Raster und Frage: Glut oder Goldstaub, wenn der Animationsstil des Designs das hat. -->
-        <sub:Konfetti Dauerhaft="True" Grid.RowSpan="2" Grid.ColumnSpan="2" />
+        <!-- Als Erstes, also hinter Raster und Frage: der Feuerschein am Boden, nur im Animationsstil Dark Fantasy. -->
+        <sub:Lichtspiel NurGlut="True" Grid.RowSpan="2" Grid.ColumnSpan="2" />
 
         <!-- MAIN AREA -->
         <Grid Grid.Row="0" Grid.Column="1" Visibility="{Binding ShowMainContent}">
@@ -263,10 +263,11 @@
           Grid.Column="0"
           Grid.ColumnSpan="2"
           Visibility="{Binding ShowFullscreenStats}">
+            <sub:Lichtspiel Visibility="{Binding StatsContext.LichtVisibility, FallbackValue=Collapsed}"
+                            Vorlauf="{Binding StatsContext.SiegerVersatz, FallbackValue=0}" />
             <Viewbox Stretch="Uniform">
                 <sub:UcStatsView DataContext="{Binding StatsContext}" />
             </Viewbox>
-            <sub:Konfetti />
         </Grid>
 
         <!-- V5: COUNTDOWN oben rechts, ueber Raster und Frage. Rot in den letzten Sekunden. -->

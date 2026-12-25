@@ -1,4 +1,5 @@
 using Quizzer.DataModels.Enumerations;
+using Quizzer.DataModels.Models.Base;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -19,6 +20,9 @@ namespace Quizzer.Base
 
         /// <summary>Deutlich kleiner herein, über die volle Größe hinaus und zurück - für die Augenblicke, auf die alle schauen.</summary>
         Springen,
+
+        /// <summary>Der Sieger der Siegerehrung: der eine große, langsame Auftritt, zu dem das <c>Lichtspiel</c> aufgeht.</summary>
+        Kroenen,
     }
 
     /// <summary>
@@ -43,7 +47,7 @@ namespace Quizzer.Base
         /// Der Animationsstil des Designs, mit dem gerade gezeichnet wird. Gesetzt von <c>ThemeBrushes</c> zusammen mit
         /// dessen Pinseln - wie sich etwas je Stil bewegt, steht in <see cref="Bewegungsablauf"/>.
         /// </summary>
-        public static AnimationScheme Schema { get; set; } = AnimationScheme.Party;
+        public static AnimationScheme Schema { get; set; } = GameTheme.ShippedAnimationScheme;
 
         private static readonly IEasingFunction Auslaufend = Gefroren(new CubicEase { EasingMode = EasingMode.EaseOut });
 
@@ -232,7 +236,12 @@ namespace Quizzer.Base
                 return;
 
             var ablauf = Bewegungsablauf.Zu(schema ?? Schema);
-            var zeit = dauer ?? (stil == BewegungsStil.Springen ? ablauf.SprungDauer : ablauf.Dauer);
+            var zeit = dauer ?? stil switch
+            {
+                BewegungsStil.Springen => ablauf.SprungDauer,
+                BewegungsStil.Kroenen => ablauf.KroenungDauer,
+                _ => ablauf.Dauer,
+            };
             var versatz = TimeSpan.FromMilliseconds(Math.Max(0, GetVersatz(element)));
             var ziel = element.Opacity;
 
@@ -261,9 +270,9 @@ namespace Quizzer.Base
                         break;
                     }
 
-                case BewegungsStil.Springen when Skala(element) is { } skala:
+                case BewegungsStil.Springen or BewegungsStil.Kroenen when Skala(element) is { } skala:
                     {
-                        var sprung = Verlauf(ablauf.SprungVon, 1, versatz, zeit, ablauf.SprungKurve);
+                        var sprung = Verlauf(stil == BewegungsStil.Kroenen ? ablauf.KroenungVon : ablauf.SprungVon, 1, versatz, zeit, ablauf.SprungKurve);
                         skala.BeginAnimation(ScaleTransform.ScaleXProperty, sprung);
                         skala.BeginAnimation(ScaleTransform.ScaleYProperty, sprung);
                         break;

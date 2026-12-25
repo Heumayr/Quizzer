@@ -199,7 +199,7 @@ namespace LocalBuzzer.Service.Base
                 LayoutInfo = CurrentState?.InfoFor(player),
                 Winner = BuzzerState.Winner?.CalculatedDisplayName,
                 Team = TeamFor(player),
-                AnimationScheme = _gameAccessor.GetGame?.Invoke()?.GameTheme?.AnimationScheme ?? AnimationScheme.Party
+                AnimationScheme = _gameAccessor.GetGame?.Invoke()?.GameTheme?.AnimationScheme ?? GameTheme.ShippedAnimationScheme
             };
         }
 

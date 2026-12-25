@@ -16,7 +16,7 @@ namespace Quizzer.Logic.Migrations
                 table: "GameTheme",
                 type: "int",
                 nullable: false,
-                defaultValue: 0);
+                defaultValue: 1);
         }
 
         /// <inheritdoc />
