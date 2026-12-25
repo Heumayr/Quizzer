@@ -23,23 +23,10 @@ namespace Quizzer.Views.GameViews
         private void OnAntwortRundeReset()
         {
             // Erst die Regel, dann die Karten - jede Karte wertet beim Zurücksetzen die Zelle neu, und das soll ohne Altes geschehen.
-            GleichGedachtRegel?.VerwirfAntworten();
-            TeamAbstimmung?.VerwirfStimmen();
-            LeereFinale();
-            LeereGleichGedacht();
-            LeereTeamAbstimmung();
-            ClearAppreciateOutcome();
-            Sonderregel.ZeigeAufloesung([]);
-
+            Regeln.VerwirfAntworten();
+            Schaetzung.Leere();
             LeereKarten();
-
-            if (Finale != null)
-                ZeigeFinale();
-            else if (Teamregel is { } regel)
-                ZeigeTeamregel(regel);
-
-            WerteSonderregel();
-            BeratungszeitNachZuruecksetzen();
+            Regeln.BeginneAntwortenNeu();
         }
 
         /// <summary>Antworten und Bewertungen der alten Runde - auch eine von Hand: sie galt einer Antwort, die es nicht mehr gibt.</summary>

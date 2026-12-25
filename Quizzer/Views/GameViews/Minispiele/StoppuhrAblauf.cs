@@ -13,8 +13,8 @@ namespace Quizzer.Views.GameViews.Minispiele
         /// <summary>Die Versuche der gezaehlten Runde; ein Abbruch danach behaelt sie.</summary>
         private Dictionary<Guid, StoppuhrVersuch> abgaben = new();
 
-        public StoppuhrAblauf(CurrentQuestionViewModel fenster)
-            : base(fenster, MinigameKind.Stopwatch)
+        public StoppuhrAblauf(MinispielSteuerung steuerung)
+            : base(steuerung, MinigameKind.Stopwatch)
         {
         }
 

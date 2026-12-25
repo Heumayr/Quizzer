@@ -14,8 +14,8 @@ namespace Quizzer.Views.GameViews.Minispiele
         private readonly HashSet<Guid> abgegeben = new();
         private BluffErgebnis? ergebnis;
 
-        public BluffAblauf(CurrentQuestionViewModel fenster)
-            : base(fenster, MinigameKind.Bluff)
+        public BluffAblauf(MinispielSteuerung steuerung)
+            : base(steuerung, MinigameKind.Bluff)
         {
         }
 
@@ -28,7 +28,7 @@ namespace Quizzer.Views.GameViews.Minispiele
                 : "Bluff – Phase 1: Denkt euch eine falsche Antwort aus, die echt klingt!";
 
             Anzeige.Zeige(kopf, BluffTafel.Eingang(abgegeben, Phase, Spieler()));
-            Fenster.BluffGeaendert();
+            Steuerung.Bluff.Geaendert();
         }
 
         public override void Abgabe(MinigameSubmission abgabe)
@@ -47,7 +47,7 @@ namespace Quizzer.Views.GameViews.Minispiele
             if (!runde.Aborted && runde.Round == 1)
             {
                 Anzeige.Zeige("Bluff – Phase 1 vorbei: gleich wird gewählt");
-                Fenster.BluffGeaendert();
+                Steuerung.Bluff.Geaendert();
                 return;
             }
 
@@ -58,7 +58,7 @@ namespace Quizzer.Views.GameViews.Minispiele
                 Karten?.WerteVorschlaege(wertung.Vorschlaege, id => BluffEvaluator.Karte(wertung, id));
             }
 
-            Fenster.BluffGeaendert();
+            Steuerung.Bluff.Geaendert();
 
             if (ergebnis == null)
             {
@@ -77,7 +77,7 @@ namespace Quizzer.Views.GameViews.Minispiele
         public override void SetzeZurueck()
         {
             abgegeben.Clear();
-            Fenster.BluffGeaendert();
+            Steuerung.Bluff.Geaendert();
 
             if (ergebnis == null)
                 return;

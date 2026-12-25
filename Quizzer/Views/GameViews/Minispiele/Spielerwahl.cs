@@ -2,17 +2,28 @@ using LocalBuzzer.Service.Base.States.Minispiele;
 using Quizzer.Base;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Questions.Minispiele;
+using Quizzer.Views.BuzzerViews;
 using System.Windows;
 using System.Windows.Input;
 
-namespace Quizzer.Views.GameViews
+namespace Quizzer.Views.GameViews.Minispiele
 {
     /// <summary>
     /// Spielerwahl im Fragefenster (M35 C2): beim Duell und bei Teilen oder Nehmen waehlt der Ausloeser am
     /// Telefon. Fehlt er, waehlt hier der Spielleiter; er kann das Paar auch jederzeit ueberschreiben (E1).
     /// </summary>
-    public partial class CurrentQuestionViewModel
+    public sealed class Spielerwahl : UcViewModelBase
     {
+        private readonly MinispielSteuerung minispiel;
+
+        internal Spielerwahl(MinispielSteuerung minispiel) => this.minispiel = minispiel;
+
+        private BuzzerControlsViewModel? BuzzerControlsViewModel => minispiel.BuzzerControlsViewModel;
+
+        private GameGridCoordinate? Coordinate => minispiel.Coordinate;
+
+        private bool Teamspiel => Coordinate?.Game?.IsTeamGame == true;
+
         private const string SpielerwahlCaption = "Wer spielt";
 
         /// <summary>Die Mitspieler zur Auswahl - dieselbe Liste je Frage, sonst verloere die Auswahlliste ihre Wahl.</summary>
@@ -25,10 +36,10 @@ namespace Quizzer.Views.GameViews
         public Player? PaarPartner { get; set; }
 
         private MinigameProfile? SpielerwahlArt
-            => Minispiel is { } frage && MinigameProfiles.TryFor(frage.Kind, out var art) && art.ShowsPairChoice ? art : null;
+            => minispiel.Minispiel is { } frage && MinigameProfiles.TryFor(frage.Kind, out var art) && art.ShowsPairChoice ? art : null;
 
         public Visibility MinispielPaarVisibility
-            => MinispielSteuerungVisibility == Visibility.Visible && SpielerwahlArt != null ? Visibility.Visible : Visibility.Collapsed;
+            => minispiel.SteuerungVisibility == Visibility.Visible && SpielerwahlArt != null ? Visibility.Visible : Visibility.Collapsed;
 
         /// <summary>„Gegner" bzw. „Partner (leer: wählt der Auslöser am Telefon)".</summary>
         public string PaarPartnerBeschriftung => $"{SpielerwahlArt?.PartnerLabel ?? "Partner"} (leer: wählt der Auslöser)";
@@ -45,23 +56,36 @@ namespace Quizzer.Views.GameViews
             => setMinigamePairCommand ??= new AsyncRelayCommand(_ => SetzePaarAsync());
 
         /// <summary>Der Ausloeser, wenn er im Spiel mitspielt - sonst waehlt der Spielleiter.</summary>
-        private Guid? Ausloeser
-            => Coordinate?.Game is { } spiel && spiel.Players.Any(p => p.Id == spiel.CurrentChoosingPlayerId)
+        internal static Guid? AusloeserVon(Game? spielstand)
+            => spielstand is { } spiel && spiel.Players.Any(p => p.Id == spiel.CurrentChoosingPlayerId)
                 ? spiel.CurrentChoosingPlayerId
                 : null;
 
         /// <summary>Stellt die Auswahl auf die neue Frage ein - aus <c>PrepareMinigame</c>.</summary>
-        private void BereitePaarVor()
+        internal void BereiteVor()
         {
             PaarSpieler = Coordinate?.Game?.Players.Where(p => p != null).ToList() ?? [];
-            PaarWaehler = PaarSpieler.FirstOrDefault(p => p.Id == Ausloeser);
+            PaarWaehler = PaarSpieler.FirstOrDefault(p => p.Id == AusloeserVon(Coordinate?.Game));
             PaarPartner = null;
 
             OnPropertyChanged(nameof(PaarSpieler));
             OnPropertyChanged(nameof(PaarWaehler));
             OnPropertyChanged(nameof(PaarPartner));
             OnPropertyChanged(nameof(MinispielPaarVisibility));
-            PaarwahlGeaendert();
+            Geaendert();
+            minispiel.Erklaerbaer.Geaendert();
+        }
+
+        /// <summary>Ein Gegenueber waehlt der Spielleiter nur, wo die Art eines hat - beim Erklaerbaer nicht.</summary>
+        public Visibility PaarPartnerVisibility => SpielerwahlArt?.ChooserOnly == true ? Visibility.Collapsed : Visibility.Visible;
+
+        /// <summary>Beschriftungen der Paarwahl - aus <see cref="BereiteVor"/> und aus dem Ablauf.</summary>
+        internal void Geaendert()
+        {
+            OnPropertyChanged(nameof(PaarPartnerBeschriftung));
+            OnPropertyChanged(nameof(PaarWaehlerBeschriftung));
+            OnPropertyChanged(nameof(PaarPartnerVisibility));
+            OnPropertyChanged(nameof(PaarKnopfBeschriftung));
         }
 
         internal async Task SetzePaarAsync()
@@ -83,11 +107,11 @@ namespace Quizzer.Views.GameViews
             }
 
             if (BuzzerControlsViewModel.MinigameState.Phase == MinigamePhase.Running)
-                ZeigeLaeuft();
+                minispiel.ZeigeLaeuft();
         }
 
         /// <summary>Ohne jemanden, der waehlt, liefe die Runde ins Leere - dann sagt es das Fenster.</summary>
-        private bool PaarBereit()
+        internal bool PaarBereit()
         {
             if (SpielerwahlArt == null || BuzzerControlsViewModel?.MinigameState?.Rules is not IMinigamePairRules paar
                 || paar.ChooserId != null)

@@ -52,7 +52,7 @@ namespace Quizzer.Views.GameViews.Teamregeln
         }
 
         /// <summary>Der Platzhalter der Texteingabe am Telefon.</summary>
-        public virtual string Eingabehinweis => CurrentQuestionViewModel.TeamregelEingabe;
+        public virtual string Eingabehinweis => TeamregelSteuerung.TeamregelEingabe;
 
         /// <summary>Was Beamer und Spielleiter unter dem Titel lesen, solange geantwortet wird.</summary>
         public virtual string Standtext => "Nur die Sprecher antworten";

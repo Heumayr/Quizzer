@@ -14,8 +14,8 @@ namespace Quizzer.Views.GameViews.Minispiele
         /// <summary>Die gezaehlten Runden; eine Wiederholung ersetzt ihre Runde.</summary>
         private readonly SortedDictionary<int, IReadOnlyDictionary<Guid, object>> runden = new();
 
-        public DuellAblauf(CurrentQuestionViewModel fenster)
-            : base(fenster, MinigameKind.Duel)
+        public DuellAblauf(MinispielSteuerung steuerung)
+            : base(steuerung, MinigameKind.Duel)
         {
         }
 

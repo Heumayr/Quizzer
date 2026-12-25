@@ -45,19 +45,19 @@ namespace Quizzer.UnitTests.Views.GameViews
             var reihenfolge = vm.PlayersResultViewModel!.PlayerResultContextList.Select(k => k.Player.Id).ToList();
             Assert.IsTrue(await WarteAsync(() => steuerung.StateManager.AnswerLock.Answerers?.SequenceEqual([reihenfolge[0]]) == true),
                 "Bei Gleichstand antwortet nicht der erste in der Spielerreihenfolge.");
-            Assert.AreEqual(3, vm.SonderregelKandidaten.Count, "Der Spielleiter sieht nicht alle Gleichauf.");
-            Assert.AreEqual(Visibility.Visible, vm.SonderregelKandidatVisibility);
+            Assert.AreEqual(3, vm.Regeln.SonderregelKandidaten.Count, "Der Spielleiter sieht nicht alle Gleichauf.");
+            Assert.AreEqual(Visibility.Visible, vm.Regeln.SonderregelKandidatVisibility);
 
             // --- Der Spielleiter waehlt den zweiten: Sperre, Telefon und Beamer folgen ---
             var experte = ids.IndexOf(reihenfolge[1]);
             var waehler = (experte + 2) % 3;           // 0 waehlte 1, 1 waehlte 2, 2 waehlte 0
             var dritter = 3 - experte - waehler;
-            await vm.WaehleKandidatAsync(ids[experte]);
+            await vm.Regeln.WaehleKandidatAsync(ids[experte]);
             Assert.IsTrue(await WarteAsync(() => steuerung.StateManager.AnswerLock.Answerers?.SequenceEqual([ids[experte]]) == true),
                 "Die Sperre am Server folgt der Wahl des Spielleiters nicht.");
             Assert.IsTrue(await WarteAsync(() => Stand(waehler)?.ExcludedFromQuestion == true), "Nach dem Umwaehlen ist ein anderes Telefon nicht gesperrt.");
             StringAssert.Contains(vm.Sonderregel.Hinweis, world.Players[experte].CalculatedDisplayName, "Der Beamer nennt den neuen Experten nicht.");
-            Assert.AreEqual(ids[experte], vm.GewaehlterKandidat?.Id);
+            Assert.AreEqual(ids[experte], vm.Regeln.GewaehlterKandidat?.Id);
 
             // --- Der Experte richtig: nur wer ihn waehlte, bekommt den Anteil ---
             var bonus = Punkteanteil.Von(feld, 20);

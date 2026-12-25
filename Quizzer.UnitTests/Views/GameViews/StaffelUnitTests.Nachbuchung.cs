@@ -23,13 +23,13 @@ namespace Quizzer.UnitTests.Views.GameViews
         {
             var vm = await OeffneAsync();
             var feld = PunkteJetzt(world!.Coordinate, vm);
-            await vm.StartMinispielRundeAsync();
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
 
             // Wie oben: das erste Team löst Teil 1 (gelten lassen), das andere Teil 2, beide verfehlen Teil 3 - Gleichstand.
             var a = await LaufeAsync("Hinweis 11");
-            Assert.IsTrue(await WarteAsync(() => vm.StaffelGeltenVisibility == System.Windows.Visibility.Visible));
-            await vm.LasseStaffelAntwortGeltenAsync();
-            await vm.GibStaffelWeiterAsync();
+            Assert.IsTrue(await WarteAsync(() => vm.Minispielsteuerung.Staffel.StaffelGeltenVisibility == System.Windows.Visibility.Visible));
+            await vm.Minispielsteuerung.Staffel.LasseStaffelAntwortGeltenAsync();
+            await vm.Minispielsteuerung.Staffel.GibStaffelWeiterAsync();
             await LaufeAsync("Hinweis 2");
             await LaufeAsync("x");
             await LaufeAsync("Hinweis drei");
@@ -41,8 +41,8 @@ namespace Quizzer.UnitTests.Views.GameViews
             var fenster = vm.ShowResultWindowCalls;
 
             // Nach der Buchung: die letzte Antwort gilt doch - das erste Team gewinnt allein.
-            Assert.IsTrue(await WarteAsync(() => vm.StaffelGeltenVisibility == System.Windows.Visibility.Visible), "Nach dem Ende fehlt der Knopf zum Gelten lassen.");
-            await vm.LasseStaffelAntwortGeltenAsync();
+            Assert.IsTrue(await WarteAsync(() => vm.Minispielsteuerung.Staffel.StaffelGeltenVisibility == System.Windows.Visibility.Visible), "Nach dem Ende fehlt der Knopf zum Gelten lassen.");
+            await vm.Minispielsteuerung.Staffel.LasseStaffelAntwortGeltenAsync();
             Assert.AreEqual($"Ergebnis – {Titel(a)} gewinnt die Staffel", vm.Reaktion.Kopfzeile);
 
             var verlierer = Plaetze(IstRot(a) ? 2 : 0);

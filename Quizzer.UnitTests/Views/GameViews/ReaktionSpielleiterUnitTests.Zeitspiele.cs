@@ -31,7 +31,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             var aussen = (MinigameClientInfo)serverVm.BuzzerControlsViewModel.MinigameState.InfoFor(null);
             Assert.AreEqual(5, ((TapSprintClientInfo)aussen.KindInfo!).DurationSeconds, "Die Dauer kommt nicht beim Server an.");
 
-            await vm.StartMinispielRundeAsync();
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
             Assert.IsTrue(Gespielt("Buzzer"), "Beim Start kam kein Ton.");
             StringAssert.Contains(vm.Reaktion.Kopfzeile, "Tippsprint läuft");
 
@@ -65,7 +65,7 @@ namespace Quizzer.UnitTests.Views.GameViews
                 "Die Uebersicht des Spielleiters zeigt die Tipps nicht.");
 
             // --- Wiederholen: die gewertete Runde zaehlt nicht mehr ---
-            await vm.WiederholeMinispielRundeAsync();
+            await vm.Minispielsteuerung.WiederholeMinispielRundeAsync();
 
             Assert.AreEqual(ScoreSuggestion.None, Karte(anna).Suggestion, "Nach dem Wiederholen bleibt der Vorschlag stehen.");
             Assert.IsNull(Karte(anna).Messwert, "Nach dem Wiederholen bleibt der Messwert der verworfenen Runde stehen.");
@@ -82,7 +82,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             var karten = vm.PlayersResultViewModel!.PlayerResultContextList;
             PlayerResultContext Karte(Player p) => karten.Single(k => k.Player.Id == p.Id);
 
-            await vm.StartMinispielRundeAsync();
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
             StringAssert.Contains(vm.Reaktion.Kopfzeile, "10 Sekunden", "Der Beamer nennt die Zielzeit nicht.");
 
             await AbgebenAsync(0, new { milliseconds = 10230 }, MinigameKind.Stopwatch);

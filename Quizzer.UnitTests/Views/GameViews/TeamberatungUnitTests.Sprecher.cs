@@ -34,7 +34,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             world.Coordinate.QuestionResults = vm.PlayersResultViewModel.Results;
             await vm.ClosedForTestAsync();
 
-            Assert.IsTrue(vm.TeamregelGespielt);
+            Assert.IsTrue(vm.Regeln.Team.Vorbereitet);
             await leiter.NachTeamregelAsync(vm, merk);
 
             Assert.AreEqual((1, 1), (await StandInDerDatenbankAsync(rot.Id), await StandInDerDatenbankAsync(blau.Id)), "Der Sprecherstand steht nicht in der Datenbank.");
@@ -72,7 +72,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             world.Coordinate.QuestionResults = vm.PlayersResultViewModel.Results;
             await leiter.NachTeamregelAsync(vm, merk);
 
-            Assert.IsFalse(vm.TeamregelGespielt);
+            Assert.IsFalse(vm.Regeln.Team.Vorbereitet);
             Assert.AreEqual(0, await StandInDerDatenbankAsync(rot.Id));
         }
 

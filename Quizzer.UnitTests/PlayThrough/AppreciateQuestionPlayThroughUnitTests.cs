@@ -85,7 +85,7 @@ namespace Quizzer.UnitTests.PlayThrough
             });
             await using var _ = world;
 
-            var outcome = vm.EvaluateGuesses(Inputs(world, "3000", "3750", "5000"));
+            var outcome = vm.Schaetzung.EvaluateGuesses(Inputs(world, "3000", "3750", "5000"));
             vm.PlayersResultViewModel!.ApplyAppreciateOutcome(
                 outcome, Inputs(world, "3000", "3750", "5000"));
 
@@ -107,7 +107,7 @@ namespace Quizzer.UnitTests.PlayThrough
             await using var _ = world;
 
             var inputs = Inputs(world, "99", "500", "900");
-            vm.PlayersResultViewModel!.ApplyAppreciateOutcome(vm.EvaluateGuesses(inputs), inputs);
+            vm.PlayersResultViewModel!.ApplyAppreciateOutcome(vm.Schaetzung.EvaluateGuesses(inputs), inputs);
 
             var losers = vm.PlayersResultViewModel.PlayerResultContextList
                 .Where(c => !c.IsAppreciateWinner).ToList();
@@ -123,7 +123,7 @@ namespace Quizzer.UnitTests.PlayThrough
             await using var _ = world;
 
             var inputs = Inputs(world, "90", "110", "400");
-            vm.PlayersResultViewModel!.ApplyAppreciateOutcome(vm.EvaluateGuesses(inputs), inputs);
+            vm.PlayersResultViewModel!.ApplyAppreciateOutcome(vm.Schaetzung.EvaluateGuesses(inputs), inputs);
 
             var winners = vm.PlayersResultViewModel.PlayerResultContextList
                 .Where(c => c.IsAppreciateWinner).ToList();
@@ -139,7 +139,7 @@ namespace Quizzer.UnitTests.PlayThrough
             await using var _ = world;
 
             var inputs = Inputs(world, "keine Ahnung", "150", "900");
-            vm.PlayersResultViewModel!.ApplyAppreciateOutcome(vm.EvaluateGuesses(inputs), inputs);
+            vm.PlayersResultViewModel!.ApplyAppreciateOutcome(vm.Schaetzung.EvaluateGuesses(inputs), inputs);
 
             var contexts = vm.PlayersResultViewModel.PlayerResultContextList;
             var unreadable = contexts.Single(c => c.Player.Id == world.Players[0].Id);
@@ -161,7 +161,7 @@ namespace Quizzer.UnitTests.PlayThrough
             await using var _ = world;
 
             var inputs = Inputs(world, "1969-01-01", "1969-07-25", "1970-07-20");
-            vm.PlayersResultViewModel!.ApplyAppreciateOutcome(vm.EvaluateGuesses(inputs), inputs);
+            vm.PlayersResultViewModel!.ApplyAppreciateOutcome(vm.Schaetzung.EvaluateGuesses(inputs), inputs);
 
             var winner = vm.PlayersResultViewModel.PlayerResultContextList
                 .Single(c => c.IsAppreciateWinner);
@@ -182,7 +182,7 @@ namespace Quizzer.UnitTests.PlayThrough
 
             // Getippt wird in km: 1,9 liegt naeher an 2 als 2,5.
             var inputs = Inputs(world, "1,9", "2,5", "10");
-            vm.PlayersResultViewModel!.ApplyAppreciateOutcome(vm.EvaluateGuesses(inputs), inputs);
+            vm.PlayersResultViewModel!.ApplyAppreciateOutcome(vm.Schaetzung.EvaluateGuesses(inputs), inputs);
 
             var winner = vm.PlayersResultViewModel.PlayerResultContextList
                 .Single(c => c.IsAppreciateWinner);
@@ -204,8 +204,8 @@ namespace Quizzer.UnitTests.PlayThrough
             var inputs = Inputs(world, "3750", "9000", "10");
             await vm.SubmitAllForTestAsync(inputs);
 
-            StringAssert.Contains(vm.AppreciateSummary, "3798");
-            StringAssert.Contains(vm.AppreciateSummary, world.Players[0].CalculatedDisplayName);
+            StringAssert.Contains(vm.Schaetzung.AppreciateSummary, "3798");
+            StringAssert.Contains(vm.Schaetzung.AppreciateSummary, world.Players[0].CalculatedDisplayName);
         }
 
         [TestMethod]

@@ -22,11 +22,11 @@ namespace Quizzer.UnitTests.Views.GameViews
             Assert.AreEqual((0, feld), await GebuchtAsync(), "Bert hat die Runde nicht gebucht - der Test misst nichts.");
 
             await ((AsyncRelayCommand)vm.BuzzerControlsViewModel!.ResetRoundCommand).ExecuteAsync(vm.CurrentBuzzerLayout);
-            Assert.IsFalse(vm.StartMinigameRoundCommand.CanExecute(null), "Nach Buchung und Zurücksetzen ist „Runde starten“ nicht gesperrt.");
-            StringAssert.Contains(vm.StartMinigameRoundToolTip, "Erst die Wertung zurücknehmen");
+            Assert.IsFalse(vm.Minispielsteuerung.StartMinigameRoundCommand.CanExecute(null), "Nach Buchung und Zurücksetzen ist „Runde starten“ nicht gesperrt.");
+            StringAssert.Contains(vm.Minispielsteuerung.StartMinigameRoundToolTip, "Erst die Wertung zurücknehmen");
 
             // Der Weg, der zweimal buchte: starten, Anna gewinnt, das Schließen bucht ihren Vorschlag dazu.
-            await vm.StartMinispielRundeAsync();
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
             await AbgebenAsync(0, new { falseStart = false, milliseconds = 200 });
             await AbgebenAsync(1, new { falseStart = false, milliseconds = 400 });
             await WarteAsync(() => KarteVon(vm, 0).Suggestion == ScoreSuggestion.Right);

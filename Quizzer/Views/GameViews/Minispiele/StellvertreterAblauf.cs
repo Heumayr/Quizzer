@@ -9,7 +9,7 @@ namespace Quizzer.Views.GameViews.Minispiele
     /// Stellvertreter-Duell im Fragefenster (M37 T10): erst stehen am Beamer die Teams und wen sie schicken - gelesen am Server
     /// unter der Sperre des Rahmens, damit Beamer und Telefone dasselbe zeigen -, dann zählen die Runden der Stellvertreter.
     /// Das Team des Siegers bekommt die Feldpunkte aufgeteilt als Vorschlag (E1, F-M37-06), die anderen nichts. Wählt ein
-    /// Team nicht, lost der Spielleiter (<see cref="CurrentQuestionViewModel.LoseStellvertreterAsync"/>).
+    /// Team nicht, lost der Spielleiter (<see cref="StellvertreterAuslosung.LoseStellvertreterAsync"/>).
     /// </summary>
     internal sealed class StellvertreterAblauf : MinispielAblauf
     {
@@ -19,8 +19,8 @@ namespace Quizzer.Views.GameViews.Minispiele
         /// <summary>Stellvertreter und Disziplin, wie der Server sie nach der Wahl hielt - gewertet wird damit.</summary>
         private Lage? gewaehlt;
 
-        public StellvertreterAblauf(CurrentQuestionViewModel fenster)
-            : base(fenster, MinigameKind.ProxyDuel)
+        public StellvertreterAblauf(MinispielSteuerung steuerung)
+            : base(steuerung, MinigameKind.ProxyDuel)
         {
         }
 
@@ -34,7 +34,7 @@ namespace Quizzer.Views.GameViews.Minispiele
 
         public override void ZeigeLaeuft()
         {
-            Fenster.StellvertreterGeaendert();
+            Steuerung.Stellvertreter.Geaendert();
 
             if (Server is not { Teams.Count: > 0 } lage)
             {
@@ -75,7 +75,7 @@ namespace Quizzer.Views.GameViews.Minispiele
                 gewaehlt = lage;
 
             var ergebnis = Werte();
-            Fenster.StellvertreterGeaendert();
+            Steuerung.Stellvertreter.Geaendert();
 
             if (ergebnis == null)
                 Anzeige.Zeige("Stellvertreter-Duell abgebrochen – es stand noch nicht fest, wer spielt");
@@ -98,7 +98,7 @@ namespace Quizzer.Views.GameViews.Minispiele
             runden.Clear();
             gewaehlt = null;
             Werte();
-            Fenster.StellvertreterGeaendert();
+            Steuerung.Stellvertreter.Geaendert();
         }
 
         private void ZeigeEnde(StellvertreterErgebnis ergebnis, bool abgebrochen)
@@ -145,7 +145,7 @@ namespace Quizzer.Views.GameViews.Minispiele
         }
 
         /// <summary>Symbol und Name aus dem Spielaufbau, wie Beamer und Karten das Team kennen.</summary>
-        private string Teamname(Guid teamId) => TauziehenAblauf.TeamTitel(Fenster.Coordinate?.Game?.GameTeams.FirstOrDefault(t => t.Id == teamId));
+        private string Teamname(Guid teamId) => TauziehenAblauf.TeamTitel(Steuerung.Coordinate?.Game?.GameTeams.FirstOrDefault(t => t.Id == teamId));
 
         private static IReadOnlyDictionary<Guid, SchereSteinPapier> Zuege(IReadOnlyDictionary<Guid, object> abgaben)
             => abgaben.Where(a => a.Value is SchereSteinPapier).ToDictionary(a => a.Key, a => (SchereSteinPapier)a.Value);
