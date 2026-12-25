@@ -13,9 +13,6 @@ namespace Quizzer.Base.Beamer
         /// <summary>Um so viel größer muss das Medium untereinander werden - sonst gewinnt nebeneinander, dort hat der Text mehr Platz.</summary>
         private const double Vorsprung = 1.2;
 
-        /// <summary>Weniger bleibt neben dem Medium nicht für den Text - sonst würde die Auflösung in einer schmalen Spalte winzig.</summary>
-        private const double MindestTextbreite = 360;
-
         private const double AnteilNebeneinander = 0.6;
         private const double AnteilUntereinander = 0.7;
 
@@ -26,6 +23,12 @@ namespace Quizzer.Base.Beamer
             new FrameworkPropertyMetadata(32d, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
         public double Abstand { get => (double)GetValue(AbstandProperty); set => SetValue(AbstandProperty, value); }
+
+        /// <summary>
+        /// Weniger bleibt neben dem Medium nicht für den Text - sonst würde die Auflösung in einer schmalen Spalte winzig.
+        /// Antwortkacheln setzen es klein, damit alle gleich angeordnet sind.
+        /// </summary>
+        public double MindestTextbreite { get; set; } = 360;
 
         private UIElement[] Sichtbar => InternalChildren.Cast<UIElement>().Where(k => k.Visibility != Visibility.Collapsed).ToArray();
 

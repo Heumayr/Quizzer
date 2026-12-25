@@ -27,7 +27,7 @@
             <Border base:Bewegung.EinblendenWenn="{Binding IstNeu}" base:Bewegung.Stil="Springen"
                     base:Bewegung.PulsWenn="{Binding IstAufgeloest}" base:Bewegung.BlendeVon="{Binding BlendeVon}"
                     Margin="10"
-                    Padding="24,18"
+                    Padding="34,28"
                     CornerRadius="20"
                     Background="{Binding GridBackground}"
                     BorderBrush="{Binding RichtigRahmen}"
@@ -79,7 +79,7 @@
                         </Border>
                     </StackPanel>
 
-                    <beamer:MedienTextPanel Grid.Column="1" Abstand="20" HorizontalAlignment="{Binding InhaltAusrichtung}">
+                    <beamer:MedienTextPanel MindestTextbreite="60" Grid.Column="1" Abstand="20" HorizontalAlignment="{Binding InhaltAusrichtung}">
                         <Grid Visibility="{Binding HasResourceVisibility}">
                             <local:ResourceViewerControl HorizontalAlignment="Center" VerticalAlignment="Center"
                                 DataContext="{Binding Step}"

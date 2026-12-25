@@ -32,7 +32,7 @@ namespace Quizzer.Base.Beamer
             Ms(420), 24, 1, Ms(120), Ms(640), 40, 1,
             Bewegung.Gefroren(new SineEase { EasingMode = EasingMode.EaseInOut }));
 
-        /// <summary>Der Ablauf zu einem Stil; eine unbekannte Zahl bekommt den Auslieferungsstand.</summary>
+        /// <summary>Der Ablauf zu einem Stil; eine unbekannte Zahl bekommt Party, wie in <see cref="Bewegungsablauf"/>.</summary>
         public static Schrittablauf Zu(AnimationScheme schema) => schema switch
         {
             AnimationScheme.DarkFantasy => DarkFantasy,
