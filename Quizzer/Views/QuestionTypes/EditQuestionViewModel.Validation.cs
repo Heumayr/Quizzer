@@ -74,7 +74,7 @@ namespace Quizzer.Views.QuestionTypes
                     Issues.Add(issue);
 
                 // M32: nur eine Warnung - sie sperrt das Speichern nicht.
-                foreach (var issue in Dubletten())
+                foreach (var issue in dubletten.Pruefe(Question!))
                     Issues.Add(issue);
             }
 
@@ -85,12 +85,8 @@ namespace Quizzer.Views.QuestionTypes
             OnPropertyChanged(nameof(TypeDisplayName));
             OnPropertyChanged(nameof(TypeHelpText));
             RaiseLayoutChanged();
-            RaiseAppreciateChanged();
-
-            // Der Verlauf haengt an Punktzahl UND Schrittzahl - beide aendern sich in der Maske,
-            // ohne dass die Frage es meldet.
-            OnPropertyChanged(nameof(ScoreReductionFactor));
-            OnPropertyChanged(nameof(ScoreReductionHintText));
+            Schaetzwert.MeldeAlles();
+            Punktekurve.MeldeAlles();
             CommandManager.InvalidateRequerySuggested();
         }
 
