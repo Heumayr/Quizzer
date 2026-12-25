@@ -24,18 +24,29 @@
                        Text="Neue Kategorie: in die letzte, leere Zeile tippen. Umbenennen geht in der Zeile selbst." />
 
             <!--
-                Die Entf-Taste raeumte die Zeile bis 2026-09-07 aus der Liste, und das Speichern
-                schrieb nur die verbliebenen - die Kategorie blieb in der Datenbank. Es sah aus
-                wie ein Loeschen und war keins.
+                Entf loescht nichts (CanUserDeleteRows): mit einer Kategorie verschwaenden ihre Fragen samt Schritten und
+                Ergebnissen. Entfernt wird nur ueber die beiden Knoepfe, und nur Leeres.
             -->
-            <TextBlock TextWrapping="Wrap" Opacity="0.75" FontSize="12" Margin="0,12,0,0"
-                       Text="Kategorien lassen sich hier nicht entfernen. Mit einer Kategorie verschwänden alle Fragen darin, samt ihren Schritten und den Punkten, die damit gespielt wurden." />
+            <StackPanel DataContext="{Binding Pflege}" Margin="0,16,0,0">
+                <TextBlock Text="Zusammenführen" FontWeight="Bold" />
+                <TextBlock TextWrapping="Wrap" Opacity="0.75" FontSize="12" Margin="0,4,0,4" Text="{Binding Anleitung}" />
+                <ComboBox ItemsSource="{Binding Ziele}" SelectedItem="{Binding Ziel}" DisplayMemberPath="Designation"
+                          IsEnabled="{Binding KannZusammenfuehren}" AutomationProperties.Name="Zielkategorie"
+                          ToolTip="Diese Kategorie bleibt und bekommt alle Fragen der anderen ausgewählten." />
+                <Button Content="Zusammenführen" Command="{Binding ZusammenfuehrenCommand}" MinWidth="150" Height="32" Margin="0,6,0,0"
+                        ToolTip="Legt die Fragen aller ausgewählten Kategorien in die gewählte. Die anderen sind danach leer und werden entfernt." />
+                <Button Content="Leere entfernen" Command="{Binding LeereEntfernenCommand}" MinWidth="150" Height="32" Margin="0,16,0,0"
+                        Style="{StaticResource DangerButton}"
+                        ToolTip="Entfernt Kategorien ohne Fragen. Sind Zeilen ausgewählt, nur die leeren darunter." />
+            </StackPanel>
         </StackPanel>
 
         <DataGrid Grid.Column="1" ItemsSource="{Binding Categories}" AutoGenerateColumns="False" Margin="5"
+                  base:DataGridSelectedItemsBehavior.SelectedItems="{Binding Pflege.Ausgewaehlte}"
                   CanUserAddRows="True" CanUserDeleteRows="False">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Bezeichnung" Binding="{Binding Designation}" Width="2*" />
+                <DataGridTextColumn Header="Fragen" Binding="{Binding Fragenzahl, Mode=OneWay}" Width="0.5*" IsReadOnly="True" />
             </DataGrid.Columns>
         </DataGrid>
     </Grid>

@@ -24,6 +24,10 @@ namespace Quizzer.DataModels.Models.Base
         [NotMapped]
         public List<QuestionBase> Questions { get; set; } = new List<QuestionBase>();
 
+        /// <summary>Wie viele Fragen in der Kategorie liegen - nur Anzeige, gefüllt von der Kategorienliste.</summary>
+        [NotMapped]
+        public int Fragenzahl { get; set; }
+
         /// <inheritdoc/>
         public override Category CloneWithoutReferences(bool copyIdentity = true)
         {

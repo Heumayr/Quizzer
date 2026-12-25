@@ -60,6 +60,7 @@ namespace Quizzer.UnitTests.Views
             typeof(Quizzer.Views.HelperViewModels.PromptView),
             typeof(Quizzer.Server.KiEinstellungenView),
             typeof(Quizzer.Views.QuestionTypes.KiEntwurfView),
+            typeof(Quizzer.Views.Fragenkatalog.SammelaenderungView),
         ];
 
         /// <summary>

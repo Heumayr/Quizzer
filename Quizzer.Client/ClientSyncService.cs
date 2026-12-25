@@ -236,7 +236,8 @@ namespace Quizzer.Client
                 // inzwischen geloeschte Zeile). Dann einzeln: was geht, geht hinein, was nicht geht,
                 // wird zurueckgestellt - sonst scheiterte derselbe Stapel bei jedem Versuch, und auch
                 // das Abholen bliebe blockiert (Durchsicht 2026-10-21, Fund 4).
-                response = await PushOneByOneAsync(request, ex.Message, ct);
+                response = await Kategorienachschub.PushAsync(api, request, await ReadLocalAsync(ct), ct)
+                    ?? await PushOneByOneAsync(request, ex.Message, ct);
             }
 
             // Erst die Zeilen, dann ihre Medien - und nur die der angenommenen Zeilen. Der Server
@@ -279,6 +280,12 @@ namespace Quizzer.Client
             stateStore.Save(state);
 
             return new PushResult(response.Accepted.Count, response.Deleted.Count, response.Rejected, uploaded, mediaProblems);
+        }
+
+        private async Task<List<SyncRow>> ReadLocalAsync(CancellationToken ct)
+        {
+            await using var store = openStore();
+            return await store.ReadAllAsync(ct);
         }
 
         private async Task<SyncPushResponse> PushOneByOneAsync(SyncPushRequest request, string reason, CancellationToken ct)
