@@ -46,6 +46,7 @@ namespace Quizzer.DataModels
             string? OtherServerCertificateSha256 = null,
             string? OtherLastUserName = null,
             string? EinreichAdresse = null,
+            Dictionary<string, int>? Demostand = null,
             double Zoom = 1);
 
         /// <summary>
@@ -224,6 +225,22 @@ namespace Quizzer.DataModels
             Directory.CreateDirectory(Folder);
 
             var werte = Load() with { EinreichAdresse = string.IsNullOrWhiteSpace(adresse) ? null : adresse.Trim() };
+
+            File.WriteAllText(
+                FilePath,
+                JsonSerializer.Serialize(werte, new JsonSerializerOptions { WriteIndented = true }));
+        }
+
+        /// <summary>
+        /// Merkt sich je Datenbank, welche Ausgabe der Demospiele dort ausgeliefert ist (M69) - damit gelöschte nicht
+        /// wiederkommen. Eine neu angelegte Datenbank beginnt wieder bei 0.
+        /// </summary>
+        public static void SaveDemostand(string datenbank, int stand)
+        {
+            Directory.CreateDirectory(Folder);
+
+            var alt = Load();
+            var werte = alt with { Demostand = new(alt.Demostand ?? []) { [datenbank] = stand } };
 
             File.WriteAllText(
                 FilePath,

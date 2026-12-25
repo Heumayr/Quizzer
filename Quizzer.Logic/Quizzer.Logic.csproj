@@ -9,6 +9,11 @@
     <ProjectReference Include="..\Quizzer.DataModels\Quizzer.DataModels.csproj" />
   </ItemGroup>
 
+  <!-- M69: erzeugt von tools/Demovideos -->
+  <ItemGroup>
+    <EmbeddedResource Include="Demo\Medien\*.mp4" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <!-- DataContext und ControllerBase.Context sind internal; die Tests brauchen sie. -->
   <ItemGroup>
     <InternalsVisibleTo Include="Quizzer.LogicUnitTests" />

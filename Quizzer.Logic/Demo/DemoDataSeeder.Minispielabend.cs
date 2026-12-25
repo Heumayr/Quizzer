@@ -30,52 +30,59 @@ namespace Quizzer.Logic.Demo
         /// </summary>
         public static async Task<MinispielabendErgebnis> CreateMinispielabendAsync()
         {
-            var kategorie = await AbendKategorieAsync(MinispielabendName);
             var spieler = await DemoSpielerAsync();
-            var spalten = BaueMinispielabend(kategorie.Id).ToList();
-
-            foreach (var zelle in spalten.SelectMany(s => s.Zellen))
-            {
-                zelle.Frage.OwnerPlayerId = spieler[^1].Id;
-                await SaveQuestionAsync(zelle.Frage);
-            }
-
-            var spiel = await AbendSpielAsync(MinispielabendName, spalten, spieler);
+            var spiel = await AbendAnlegenAsync(MinispielabendName, BaueMinispielabend, spieler);
             var joker = await DemoJokerAsync(spiel.Id, spieler[..^1]);
 
-            return new MinispielabendErgebnis(spiel, spalten.Sum(s => s.Zellen.Count), joker);
-        }
-
-        /// <summary>Die Kategorie eines Abends (Minispielabend, Teamabend M37 T12) - je Lauf eine neue, mit der Marke.</summary>
-        private static async Task<Category> AbendKategorieAsync(string name)
-        {
-            using var ctrl = new CategoriesController();
-
-            var kategorie = new Category { Id = Guid.NewGuid(), Designation = $"{Marke} {name}" };
-
-            await ctrl.InsertAsync(kategorie);
-            await ctrl.SaveChangesAsync();
-
-            return kategorie;
+            return new MinispielabendErgebnis(spiel, spiel.GameGridCoordinates.Count(z => z.HatFrage), joker);
         }
 
         /// <summary>
-        /// Das Raster eines Abends: je Thema eine Spalte, je Zeile 100 Punkte mehr; die Sonderregel steht an der Zelle. Alle außer
-        /// dem Letzten sitzen am Spiel, der Letzte leitet. Mit <paramref name="teamspiel"/> ein Teamspiel (M37 T12) - die Teams
-        /// teilt der Aufrufer danach zu.
+        /// Legt Kategorie, Fragen und Spiel eines Abends in <b>einem</b> Speichervorgang an: bricht das Programm dabei ab, bleibt
+        /// nichts Halbes zurück (M69 - die Demospiele entstehen beim Start von selbst). Alle außer dem Letzten sitzen am Spiel,
+        /// der Letzte leitet und besitzt die Fragen. Mit <paramref name="teamspiel"/> ein Teamspiel (M37 T12) - die Teams teilt
+        /// der Aufrufer danach zu.
         /// </summary>
-        private static async Task<Game> AbendSpielAsync(string name, List<AbendSpalte> spalten, List<Player> spieler, bool teamspiel = false)
+        internal static async Task<Game> AbendAnlegenAsync(
+            string name, Func<Guid, IEnumerable<AbendSpalte>> baue, List<Player> spieler, bool teamspiel = false)
+        {
+            using var ctrlFragen = new QuestionBasesController();
+            using var ctrlKategorien = new CategoriesController(ctrlFragen);
+
+            var spielId = Guid.NewGuid();
+            var kategorie = new Category { Id = Guid.NewGuid(), Designation = $"{Marke} {name}" };
+            var spalten = baue(kategorie.Id).ToList();
+
+            await ctrlKategorien.InsertAsync(kategorie);
+
+            foreach (var zelle in spalten.SelectMany(s => s.Zellen))
+            {
+                zelle.Frage.Id = DemoFragenId.Fuer(spielId, zelle.Frage.Designation);
+                zelle.Frage.OwnerPlayerId = spieler[^1].Id;
+                await ctrlFragen.SaveWithStepsAsync(zelle.Frage);
+            }
+
+            var spiel = await AbendSpielAsync(ctrlFragen, spielId, name, spalten, spieler, teamspiel);
+
+            await ctrlFragen.SaveChangesAsync();
+
+            return spiel;
+        }
+
+        /// <summary>Das Raster eines Abends: je Thema eine Spalte, je Zeile 100 Punkte mehr; die Sonderregel steht an der Zelle.</summary>
+        private static async Task<Game> AbendSpielAsync(
+            QuestionBasesController klammer, Guid spielId, string name, List<AbendSpalte> spalten, List<Player> spieler, bool teamspiel)
         {
             var zeilen = spalten.Max(s => s.Zellen.Count);
 
-            using var spieleCtrl = new GamesController();
+            using var spieleCtrl = new GamesController(klammer);
 
             var nummer = (await spieleCtrl.GetAllAsync())
                 .Count(g => g.Designation.StartsWith($"{Marke} {name}", StringComparison.Ordinal)) + 1;
 
             var spiel = new Game
             {
-                Id = Guid.NewGuid(),
+                Id = spielId,
                 Designation = $"{Marke} {name} {nummer}",
                 Width = spalten.Count,
                 Height = zeilen,
@@ -89,12 +96,11 @@ namespace Quizzer.Logic.Demo
                 IsTeamGame = teamspiel,
             };
 
-            await spieleCtrl.UpsertAsync(spiel);
-            await spieleCtrl.SaveChangesAsync();
+            await spieleCtrl.InsertAsync(spiel);
 
-            using var ctrlZellen = new GameGridCoordinatesController();
-            using var ctrlKopf = new HeadersController(ctrlZellen);
-            using var ctrlLink = new PlayerXGamesController(ctrlZellen);
+            using var ctrlZellen = new GameGridCoordinatesController(klammer);
+            using var ctrlKopf = new HeadersController(klammer);
+            using var ctrlLink = new PlayerXGamesController(klammer);
 
             for (var spalte = 0; spalte < spalten.Count; spalte++)
                 await ctrlKopf.InsertAsync(Kopf(spiel.Id, HeaderType.Column, spalte, spalten[spalte].Thema));
@@ -111,15 +117,13 @@ namespace Quizzer.Logic.Demo
             foreach (var p in spieler[..^1])
                 await ctrlLink.InsertAsync(new PlayerXGame { Id = Guid.NewGuid(), GameId = spiel.Id, PlayerId = p.Id });
 
-            await ctrlZellen.SaveChangesAsync();
-
             return spiel;
         }
 
-        private static Header Kopf(Guid spielId, HeaderType art, int index, string text)
+        internal static Header Kopf(Guid spielId, HeaderType art, int index, string text)
             => new() { Id = Guid.NewGuid(), GameId = spielId, HeaderType = art, Index = index + 1, Designation = text };
 
-        private static GameGridCoordinate AbendRasterzelle(Game spiel, int spalte, int zeile, AbendZelle? inhalt)
+        internal static GameGridCoordinate AbendRasterzelle(Game spiel, int spalte, int zeile, AbendZelle? inhalt)
         {
             var zelle = new GameGridCoordinate
             {

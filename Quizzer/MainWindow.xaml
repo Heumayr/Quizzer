@@ -60,6 +60,10 @@
                         FontWeight="Bold"
                         ToolTip="Spielfeld bauen, Mitspieler zuordnen und den Abend starten." />
 
+                <!-- M69: beim ersten Lauf entstehen die Demospiele von selbst. -->
+                <TextBlock Text="{Binding Demospiele.Hinweis}" Visibility="{Binding Demospiele.HinweisVisibility}"
+                           TextWrapping="Wrap" FontSize="12" Opacity="0.75" Margin="0,6,0,2" />
+
                 <!-- M37 E03: in jeder Betriebsart, ohne Server aus den Spielen auf diesem Rechner. -->
                 <Button Content="Bestenliste"
                         Command="{Binding BestenlisteCommand}"

@@ -50,11 +50,11 @@ namespace Quizzer.Logic.Demo
         internal static string Dateiname(string flagge) => $"demo-flagge-{flagge}.png";
 
         /// <summary>
-        /// Schreibt alle Bilder und Lieder der Typenschau in den Ressourcenordner, soweit sie fehlen.
+        /// Schreibt alle Bilder, Töne und Videos der Demospiele in den Ressourcenordner, soweit sie fehlen.
         /// </summary>
         /// <returns>
         /// <c>false</c>, wenn der Ordner nicht anlegbar ist (etwa weil das Laufwerk aus
-        /// <c>appsettings.json</c> fehlt) - dann legt die Typenschau die Bilderfragen nicht an.
+        /// <c>appsettings.json</c> fehlt) - dann legen die Demospiele keine Fragen mit Medien an.
         /// </returns>
         internal static bool SchreibeAlle()
         {
@@ -70,7 +70,9 @@ namespace Quizzer.Logic.Demo
                 var dateien = Flaggen
                     .Select(f => (Name: Dateiname(f.Key), Baue: new Func<byte[]>(() => Png(f.Value()))))
                     .Append((DemoSternenhimmel.Dateiname, () => Png(DemoSternenhimmel.Zeichne())))
-                    .Concat(DemoLieder.Alle.Select(l => (l.Dateiname, new Func<byte[]>(() => DemoLieder.Wav(l)))));
+                    .Concat(DemoLieder.Alle.Select(l => (l.Dateiname, new Func<byte[]>(() => DemoLieder.Wav(l)))))
+                    .Concat(DemoKlaenge.Alle)
+                    .Concat(DemoVideos.Alle.Select(v => (v, new Func<byte[]>(() => DemoVideos.Lies(v)))));
 
                 foreach (var (name, baue) in dateien)
                 {

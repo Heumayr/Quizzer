@@ -82,7 +82,7 @@ namespace Quizzer.Logic.Demo
         /// Die Demo-Mitspieler - vorhandene werden wiederverwendet, sonst angelegt. Zwei Läufe
         /// sollen nicht zweimal „Anna" in die Spielerliste schreiben.
         /// </summary>
-        private static async Task<List<Player>> DemoSpielerAsync() => (await CreatePlayersAsync()).Spieler;
+        internal static async Task<List<Player>> DemoSpielerAsync(Guid? leiterId = null) => (await CreatePlayersAsync(leiterId)).Spieler;
 
         private static IEnumerable<QuestionBase> BaueTypenschau(Guid kat, bool mitBildern)
         {
@@ -242,7 +242,7 @@ namespace Quizzer.Logic.Demo
         }
 
         /// <summary>Wahr oder falsch: je Aussage ein Schritt, der Haken heißt „wahr".</summary>
-        private static QuestionBase WahrFalsch(
+        internal static QuestionBase WahrFalsch(
             Guid kategorieId, string bezeichnung, string kurz, int punkte, Difficulty stufe,
             string frageText, (string Aussage, bool Wahr)[] aussagen)
         {
@@ -265,7 +265,7 @@ namespace Quizzer.Logic.Demo
         }
 
         /// <summary>Zuordnung: je Paar ein Schritt - links der Begriff, rechts das Gegenstück.</summary>
-        private static QuestionBase Zuordnung(
+        internal static QuestionBase Zuordnung(
             Guid kategorieId, string bezeichnung, string kurz, int punkte, Difficulty stufe,
             string frageText, (string Links, string Rechts)[] paare)
         {
@@ -288,7 +288,18 @@ namespace Quizzer.Logic.Demo
             return frage;
         }
 
-        private static void MitBild(QuestionStepResource schritt, string flagge)
+        /// <summary>Hängt das Medium an den ersten Hinweis der Frage (M69) - davor sieht der Raum nur den Fragetext.</summary>
+        internal static QuestionBase MitMedium(QuestionBase frage, string dateiname, ResourceType art)
+        {
+            var schritt = ErsterNormalerSchritt(frage)!;
+
+            schritt.ResourceFileName = dateiname;
+            schritt.ResourceTyp = art;
+
+            return frage;
+        }
+
+        internal static void MitBild(QuestionStepResource schritt, string flagge)
         {
             schritt.ResourceFileName = DemoBilder.Dateiname(flagge);
             schritt.ResourceTyp = ResourceType.Image;
@@ -298,7 +309,7 @@ namespace Quizzer.Logic.Demo
         /// Aufdeckfrage. Bei Flächen deckt Schritt n die Fläche n auf (ein Raster aus 3 × 2);
         /// bei Unschärfe wird das Bild über fünf Schritte scharf.
         /// </summary>
-        private static QuestionBase Aufdeckfrage(
+        internal static QuestionBase Aufdeckfrage(
             Guid kategorieId, string bezeichnung, string kurz, int punkte, Difficulty stufe,
             string frageText, string flagge, RevealMode modus, string loesung)
         {
@@ -339,7 +350,7 @@ namespace Quizzer.Logic.Demo
         }
 
         /// <summary>Reihenfolge: die Elemente in der richtigen Folge, wie die Maske sie stempelt.</summary>
-        private static QuestionBase Reihenfolge(
+        internal static QuestionBase Reihenfolge(
             Guid kategorieId, string bezeichnung, string kurz, int punkte, Difficulty stufe,
             string frageText, string[] elementeInReihenfolge)
         {

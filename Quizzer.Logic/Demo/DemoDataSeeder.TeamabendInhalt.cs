@@ -3,7 +3,7 @@ using Quizzer.DataModels.Enumerations;
 namespace Quizzer.Logic.Demo
 {
     /// <summary>
-    /// Der Inhalt des Teamabends (M37 T12): vier Themen-Spalten zu je vier Zellen. Jede Regel, die das Teamspiel anbietet, und
+    /// Der Inhalt des Teamabends (M37 T12): fünf Themen-Spalten zu je vier Zellen. Jede Regel, die das Teamspiel anbietet, und
     /// jede Art nur im Teamspiel steht genau einmal darin; dazu gewöhnliche Fragen (Team-Sperre, Joker-Runde) und Minispiele, die
     /// je Team zusammengefasst oder je Person werten (T8).
     /// <para>
@@ -14,9 +14,13 @@ namespace Quizzer.Logic.Demo
     public static partial class DemoDataSeeder
     {
         /// <summary>Die Spalten, links beginnend; je Zeile 100 Punkte mehr. Das Finale steht unten rechts - es kommt zuletzt.</summary>
-        private static IEnumerable<AbendSpalte> BaueTeamabend(Guid kat)
+        internal static IEnumerable<AbendSpalte> BaueTeamabend(Guid kat, bool mitMedien)
         {
             yield return new("Aufwärmen", TeamAufwaermen(kat));
+
+            if (mitMedien)
+                yield return new("Bild, Ton und Video", TeamMedien(kat));
+
             yield return new("Gemeinsam", Gemeinsam(kat));
             yield return new("Team gegen Team", TeamGegenTeam(kat));
             yield return new("Wer gegen wen", TeamWerGegenWen(kat));
@@ -45,6 +49,28 @@ namespace Quizzer.Logic.Demo
                 ["Er entspringt in der Schweiz.", "An ihm liegen Köln und Düsseldorf."],
                 "Der Rhein"),
                 CellSpecialRule.Stake, Angekuendigt: true),
+        ];
+
+        /// <summary>Gewöhnliche Fragen mit je einem Medium (M69): dieselben Regeln wie beim Aufwärmen.</summary>
+        private static List<AbendZelle> TeamMedien(Guid kat) =>
+        [
+            new(MitMedium(Standard(kat, Teamabend("Bildfrage"), "Bildfrage", 100, Difficulty.Level0,
+                "Zu welchem Land gehört diese Flagge?",
+                ["Schaut euch die Farben an.", "Es ist eine Insel, und ihre Farbe ist Grün."],
+                "Irland"),
+                DemoBilder.Dateiname("irland"), ResourceType.Image)),
+            new(MitMedium(Standard(kat, Teamabend("Tonfrage"), "Tonfrage", 200, Difficulty.Level0,
+                "Wie viel Uhr schlägt die Turmuhr?",
+                ["Zählt mit!", "Es sind mehr als fünf und weniger als neun Schläge."],
+                $"{DemoKlaenge.Glockenschlaege} Uhr"),
+                DemoKlaenge.Turmuhr, ResourceType.Audio)),
+            new(MitMedium(Standard(kat, Teamabend("Videofrage"), "Videofrage", 300, Difficulty.Level0,
+                "Unter welchem Becher liegt die Kugel am Ende?",
+                ["Lasst sie nicht aus den Augen!", "In der Mitte liegt sie nicht."],
+                "Unter dem rechten Becher"),
+                DemoVideos.Huetchen, ResourceType.Video)),
+            new(Aufdeckfrage(kat, Teamabend("Aufdeckfrage"), "Aufdeckfrage", 400, Difficulty.Level0,
+                "Welche Flagge wird hier aufgedeckt?", "belgien", RevealMode.Areas, "Belgien")),
         ];
 
         /// <summary>Die vier Teamregeln: das Team antwortet gemeinsam, der Wert geht aufgeteilt an die Mitglieder.</summary>

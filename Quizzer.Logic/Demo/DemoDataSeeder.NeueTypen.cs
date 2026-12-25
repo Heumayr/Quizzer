@@ -43,7 +43,7 @@ namespace Quizzer.Logic.Demo
                 "Wer hat die Mona Lisa gemalt?", ["Leonardo da Vinci | da Vinci | Leonardo"]);
         }
 
-        private static QuestionBase Ort(
+        internal static QuestionBase Ort(
             Guid kategorieId, string bezeichnung, string kurz, int punkte, Difficulty stufe,
             string frageText, Bildpunkt ziel, string aufloesung)
         {
@@ -56,7 +56,7 @@ namespace Quizzer.Logic.Demo
             return frage;
         }
 
-        private static QuestionBase Lied(
+        internal static QuestionBase Lied(
             Guid kategorieId, string bezeichnung, string kurz, int punkte, Difficulty stufe,
             string frageText, DemoLieder.Lied lied, string aufloesung)
         {
@@ -78,7 +78,7 @@ namespace Quizzer.Logic.Demo
             return frage;
         }
 
-        private static QuestionBase Top10(
+        internal static QuestionBase Top10(
             Guid kategorieId, string bezeichnung, string kurz, int punkte, Difficulty stufe, string frageText, string[] liste)
         {
             var frage = new TopListQuestion { Entries = string.Join(Environment.NewLine, liste) };
@@ -89,7 +89,7 @@ namespace Quizzer.Logic.Demo
             return frage;
         }
 
-        private static QuestionBase Freitext(
+        internal static QuestionBase Freitext(
             Guid kategorieId, string bezeichnung, string kurz, int punkte, Difficulty stufe, string frageText, string[] antworten)
         {
             var frage = new FreeTextQuestion { AcceptedAnswers = string.Join(Environment.NewLine, antworten) };

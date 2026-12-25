@@ -79,7 +79,7 @@ namespace Quizzer.Logic.Demo
         /// Der erste Schritt, der weder Start noch Abschluss ist - bei den Demofragen also der
         /// erste Hinweis.
         /// </summary>
-        private static QuestionStepResource? ErsterNormalerSchritt(QuestionBase frage)
+        internal static QuestionStepResource? ErsterNormalerSchritt(QuestionBase frage)
             => frage.Steps
                 .Where(s => !s.IsStart && !s.IsFinish)
                 .OrderBy(s => s.SequenceNumber)

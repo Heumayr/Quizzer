@@ -15,12 +15,15 @@ namespace Quizzer.Logic.Demo
     /// </summary>
     public static partial class DemoDataSeeder
     {
-        /// <summary>Eine Zelle des Minispielabends: die Frage und, bei einer gewöhnlichen, eine Sonderregel.</summary>
-        private sealed record AbendZelle(
-            QuestionBase Frage, CellSpecialRule Regel = CellSpecialRule.None, bool Angekuendigt = false, int Spielweise = 0);
+        /// <summary>
+        /// Eine Zelle: die Frage und, bei einer gewöhnlichen, eine Sonderregel. <paramref name="Seit"/> ist die Ausgabe der
+        /// Demospiele, ab der es sie gibt - was neuer ist als das vorhandene Spiel, trägt <see cref="Demospielpflege"/> nach (M69).
+        /// </summary>
+        internal sealed record AbendZelle(
+            QuestionBase Frage, CellSpecialRule Regel = CellSpecialRule.None, bool Angekuendigt = false, int Spielweise = 0, int Seit = 1);
 
         /// <summary>Eine Spalte des Minispielabends: das Thema steht im Spaltenkopf.</summary>
-        private sealed record AbendSpalte(string Thema, IReadOnlyList<AbendZelle> Zellen);
+        internal sealed record AbendSpalte(string Thema, IReadOnlyList<AbendZelle> Zellen);
 
         /// <summary>Die Spalten, links beginnend; je Zeile 100 Punkte mehr.</summary>
         private static IEnumerable<AbendSpalte> BaueMinispielabend(Guid kat)

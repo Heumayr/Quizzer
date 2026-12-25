@@ -21,6 +21,7 @@ if (args.Length == 0)
     Console.WriteLine("Quizzer.EF - Startprojekt fuer die EF-Werkzeuge.");
     Console.WriteLine();
     Console.WriteLine("  demo-anlegen     legt den Demo-Quizabend, 'Alle Fragetypen' und den Minispielabend an");
+    Console.WriteLine("  demo-alles       legt 'Alles einmal' (jeder Fragetyp, jedes Minispiel, jede Sonderregel, Bild, Ton, Video) und den Teamabend an");
     Console.WriteLine("  demo-typen       legt nur das Spiel 'Alle Fragetypen' an (je Typ eine Spalte)");
     Console.WriteLine("  demo-minispiele  legt nur den Minispielabend an (jede Minispiel-Art und Sonderregel)");
     Console.WriteLine("  demo-teams       legt den Teamabend an (sechs Mitspieler in drei Teams, jede Teamregel und Teamart)");
@@ -64,6 +65,23 @@ switch (args[0])
             return await MinispielabendAsync();
         }
 
+    case "demo-alles":
+        {
+            var a = await DemoRundgang.CreateAsync();
+
+            if (a == null)
+            {
+                Console.Error.WriteLine($"Nichts angelegt: der Ressourcenordner ist nicht beschreibbar ({Settings.ResourceRootFolder}).");
+                return 1;
+            }
+
+            Console.WriteLine($"Angelegt: \"{a.Spiel.Designation}\"");
+            Console.WriteLine($"  Fragen:      {a.Fragen}");
+            Console.WriteLine();
+
+            return await TeamabendAsync();
+        }
+
     case "demo-typen":
         return await TypenschauAsync();
 
@@ -71,18 +89,7 @@ switch (args[0])
         return await MinispielabendAsync();
 
     case "demo-teams":
-        {
-            var t = await DemoDataSeeder.CreateTeamabendAsync();
-
-            Console.WriteLine($"Angelegt: \"{t.Spiel.Designation}\" (Teamspiel)");
-            Console.WriteLine($"  Fragen:      {t.Fragen}");
-
-            foreach (var team in t.Teams.Teams.OrderBy(x => x.SortOrder))
-                Console.WriteLine($"  Team {team.Name}: {t.Teams.Plaetze.Count(p => p.GameTeamId == team.Id)} Mitspieler");
-
-            Console.WriteLine($"  Joker:       {t.Joker.Count} offen (Grund \"{DemoDataSeeder.DemoJokerGrund}\")");
-            return 0;
-        }
+        return await TeamabendAsync();
 
     case "demo-vorrat":
         {
@@ -145,6 +152,20 @@ static async Task<int> TypenschauAsync()
         Console.WriteLine("  Hinweis: der Ressourcenordner war nicht beschreibbar - Bilderfragen und "
             + "Aufdeckfragen fehlen. Pfad steht in appsettings.json (FilePathQuizzer).");
 
+    return 0;
+}
+
+static async Task<int> TeamabendAsync()
+{
+    var t = await DemoDataSeeder.CreateTeamabendAsync();
+
+    Console.WriteLine($"Angelegt: \"{t.Spiel.Designation}\" (Teamspiel)");
+    Console.WriteLine($"  Fragen:      {t.Fragen}");
+
+    foreach (var team in t.Teams.Teams.OrderBy(x => x.SortOrder))
+        Console.WriteLine($"  Team {team.Name}: {t.Teams.Plaetze.Count(p => p.GameTeamId == team.Id)} Mitspieler");
+
+    Console.WriteLine($"  Joker:       {t.Joker.Count} offen (Grund \"{DemoDataSeeder.DemoJokerGrund}\")");
     return 0;
 }
 
