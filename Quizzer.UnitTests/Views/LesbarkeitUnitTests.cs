@@ -62,6 +62,7 @@ namespace Quizzer.UnitTests.Views
             typeof(Quizzer.Views.GameViews.JokerView),
             typeof(Quizzer.Views.Teams.TeamsView),
             typeof(Quizzer.Server.AccountsView),
+            typeof(Quizzer.Server.ResetDataView),
             typeof(Quizzer.Server.ChangePasswordView),
             typeof(Quizzer.Server.TwoFactorView),
             typeof(Quizzer.Server.ServerLoginView),

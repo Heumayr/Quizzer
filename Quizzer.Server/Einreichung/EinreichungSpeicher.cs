@@ -164,6 +164,15 @@ namespace Quizzer.Server.Einreichung
             return true;
         }, ct);
 
+        /// <summary>Alle Links und Einreichungen aller Konten entfernen - nur beim Zuruecksetzen des Servers (M64).</summary>
+        public Task LeereAsync(CancellationToken ct) => ImGateAsync(() =>
+        {
+            if (Directory.Exists(Ordner))
+                Directory.Delete(Ordner, recursive: true);
+
+            return Task.FromResult(true);
+        }, ct);
+
         private async Task<Guid?> EigenerLinkAsync(Guid konto, Guid id, CancellationToken ct)
         {
             foreach (var link in (await LiesLinksAsync(ct)).Where(l => l.Konto == konto))

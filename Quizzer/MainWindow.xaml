@@ -130,6 +130,9 @@
                     <Button Content="KI einrichten" Command="{Binding KiCommand}" Visibility="{Binding AdminVisibility}"
                             Height="32" Margin="0,4,0,0"
                             ToolTip="Nur für den Admin: welche KI Fragen entwirft (Claude, OpenAI oder lokal) und wer sie benutzen darf." />
+                    <Button Content="Alle Daten löschen" Command="{Binding ResetDataCommand}" Visibility="{Binding AdminVisibility}"
+                            Height="32" Margin="0,4,0,0"
+                            ToolTip="Nur für den Admin: setzt den Server auf den Auslieferungsstand zurück, ohne Spiele, Fragen und Demospiele. Fragt nach Kennwort und Code." />
                 </StackPanel>
             </StackPanel>
             </ScrollViewer>

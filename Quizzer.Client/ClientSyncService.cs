@@ -44,6 +44,9 @@ namespace Quizzer.Client
 
         public QuizzerApiClient Api => api;
 
+        /// <summary>Ob der Server beim letzten Abholen schon einmal zurueckgesetzt war (M64) - dann legt nichts von selbst Daten an.</summary>
+        public bool ServerWasReset => LoadState().DataEpoch.Length > 0;
+
         /// <summary>
         /// Holt den vollstaendigen Stand und spielt ihn lokal ein. <b>Vorher wird zurueckgeschickt</b>,
         /// was lokal noch offen ist - sonst ueberschriebe das Abholen eigene Aenderungen.
@@ -58,7 +61,17 @@ namespace Quizzer.Client
                 var state = LoadState();
 
                 if (state.Manifest.Count > 0)
-                    await PushCoreAsync(state, approved, ct);
+                {
+                    try
+                    {
+                        await PushCoreAsync(state, approved, ct);
+                    }
+                    catch (DataResetException)
+                    {
+                        // M64: Offenes stammt von vor dem Zuruecksetzen und darf nicht zurueck an den Server. Das Abholen
+                        // unten nimmt lokal weg, was dort fehlt.
+                    }
+                }
 
                 var snapshot = await GetSnapshotAsync(ct);
 
@@ -89,6 +102,7 @@ namespace Quizzer.Client
                 state.Manifest = snapshot.Rows.ToDictionary(r => r.Key, r => r.Hash);
                 state.Suppressed.Clear();
                 state.Rejections.Clear();
+                state.DataEpoch = snapshot.DataEpoch ?? string.Empty;
                 state.LastPullAt = DateTimeOffset.UtcNow;
                 stateStore.Save(state);
 
@@ -206,6 +220,7 @@ namespace Quizzer.Client
                 local = await store.ReadAllAsync(ct);
 
             var request = SyncDiff.Compute(local, state.Manifest);
+            request.DataEpoch = state.DataEpoch;
 
             // Was der Server abgewiesen hat, geht erst wieder mit, wenn es sich lokal erneut aendert.
             request.Upserts.RemoveAll(u => state.Suppressed.TryGetValue(u.Row.Key, out var hash) && hash == u.Row.Hash);
@@ -296,10 +311,10 @@ namespace Quizzer.Client
             // Reihenfolge, die der Server selbst verwendet.
             var singles = request.Deletes
                 .OrderByDescending(d => SyncModel.TryGet(d.Type, out var e) ? e.Rank : 0)
-                .Select(d => new SyncPushRequest { Deletes = [d] })
+                .Select(d => new SyncPushRequest { DataEpoch = request.DataEpoch, Deletes = [d] })
                 .Concat(request.Upserts
                     .OrderBy(u => SyncModel.TryGet(u.Row.Type, out var e) ? e.Rank : 0)
-                    .Select(u => new SyncPushRequest { Upserts = [u] }));
+                    .Select(u => new SyncPushRequest { DataEpoch = request.DataEpoch, Upserts = [u] }));
 
             foreach (var single in singles)
             {

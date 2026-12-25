@@ -192,6 +192,9 @@ Gemessen 2026-10-21 gegen den Stapel mit Caddy: bestanden (alle 8 Fragetypen, L�
 .\restore.ps1 backups\20261021-193006     # hält die API an und startet sie danach wieder
 ```
 
+**Vor „Alle Daten löschen“** (Startfenster, nur Admin, M64) eine Sicherung machen: das Zurücksetzen leert
+Datenbank und Medien, zurück führt nur `restore.ps1`. Konten bleiben, je nach Haken nur das eigene.
+
 Beides ist am 2026-10-21 gegen den laufenden Stapel durchgespielt worden (ein nach der Sicherung
 angelegtes Konto war nach dem Zurückspielen wieder weg). **Die Sicherungen sind nicht
 verschlüsselt** — auf ein BitLocker-Laufwerk oder einen zweiten Rechner legen.

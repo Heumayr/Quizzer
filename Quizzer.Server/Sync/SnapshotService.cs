@@ -13,6 +13,9 @@ namespace Quizzer.Server.Sync
             await using var store = new SyncStore();
             var context = store.Context;
 
+            // Vor den Zeilen: wird waehrenddessen zurueckgesetzt, traegt der Client den alten Stand und holt neu ab (M64).
+            var epoch = await DataEpochGate.CurrentAsync(context, ct);
+
             var games = Visibility.GameIds(context, account);
             var questions = Visibility.QuestionIds(context, account);
 
@@ -31,7 +34,7 @@ namespace Quizzer.Server.Sync
             await store.AddAsync(rows, context.QuestionResults.Where(r => games.Contains(r.GameId)), ct);
             await store.AddAsync(rows, context.PlayerJokers.Where(j => games.Contains(j.GameId)), ct);
 
-            return new SyncSnapshot { CreatedAt = time.GetUtcNow(), Rows = rows };
+            return new SyncSnapshot { DataEpoch = epoch, CreatedAt = time.GetUtcNow(), Rows = rows };
         }
     }
 }

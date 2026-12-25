@@ -17,6 +17,9 @@ namespace Quizzer.Client
     /// <summary>Admin-Konto ohne Zwei-Faktor-Anmeldung: der Server erlaubt nur die Einrichtung.</summary>
     public sealed class TotpSetupRequiredException(string message) : ApiException(HttpStatusCode.Forbidden, message);
 
+    /// <summary>Der Server wurde zurueckgesetzt (M64): was lokal noch offen ist, gehoert zum alten Stand und verfaellt beim Abholen.</summary>
+    public sealed class DataResetException(string message) : ApiException(HttpStatusCode.Gone, message);
+
     /// <summary>Der Server ist nicht erreichbar (Netz, Zertifikat, Zeitueberschreitung).</summary>
     public sealed class ServerUnreachableException(string message, Exception inner) : Exception(message, inner);
 
