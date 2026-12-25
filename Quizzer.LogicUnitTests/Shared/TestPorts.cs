@@ -60,6 +60,7 @@ namespace Quizzer.TestShared
         public const int Publikumsjoker = 5503;
         public const int Antwortzeit = 5505;
         public const int NeueTypen = 5525;
+        public const int Antwortaufdeckung = 5527;
 
         // Quizzer.Server.Tests: keine festen Ports (In-Memory-Server, sonst Port 0).
     }

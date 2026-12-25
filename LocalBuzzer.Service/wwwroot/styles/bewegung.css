@@ -252,6 +252,11 @@ body {
         transform: scale(0.95);
     }
 
+    /* Stand schon da, als die naechste Antwort dazukam (M62). */
+    .key-btn.key-steht {
+        --auftritt-taste: kein-auftritt;
+    }
+
     .key-btn.selected {
         animation: var(--auftritt-taste) var(--auftritt-taste-dauer) var(--auftritt-kurve) calc(var(--i, 0) * 45ms) backwards,
                    var(--gewaehlt) 0.28s ease-out;
