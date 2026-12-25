@@ -16,6 +16,19 @@
             <Setter Property="Margin" Value="0,10,0,2" />
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
+
+        <!-- Eigene Vorlage: die des Systems färbt die Auswahl je nach Windows-Design hell, der Text darauf bleibt es auch. -->
+        <Style x:Key="Eintrag" TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border Background="{TemplateBinding Background}" Padding="8,4">
+                            <ContentPresenter />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </base:WindowBase.Resources>
 
     <Grid Background="{StaticResource AppBgBrush}" Margin="16">
@@ -51,17 +64,17 @@
                 </DockPanel>
             </StackPanel>
 
-            <ListBox ItemsSource="{Binding Links}" BorderThickness="0" Margin="0,16,0,0" HorizontalContentAlignment="Stretch">
+            <ListBox ItemsSource="{Binding Links}" BorderThickness="0" Margin="0,16,0,0" ItemContainerStyle="{StaticResource Eintrag}">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
                         <StackPanel Margin="0,4">
                             <TextBlock Text="{Binding Name}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
                             <TextBlock Text="{Binding Stand}" FontSize="12" Opacity="0.75" />
                             <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                                <Button Content="Kopieren" Margin="0,0,6,0" CommandParameter="{Binding}"
+                                <Button Content="Kopieren" Height="30" Margin="0,0,6,0" CommandParameter="{Binding}"
                                         Command="{Binding DataContext.KopierenCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
                                         ToolTip="Kopiert diesen Link noch einmal." />
-                                <Button Content="Beenden" CommandParameter="{Binding}"
+                                <Button Content="Beenden" Height="30" CommandParameter="{Binding}"
                                         Command="{Binding DataContext.BeendenCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
                                         ToolTip="Der Link gilt sofort nicht mehr. Schon Eingereichtes bleibt." />
                             </StackPanel>
@@ -75,7 +88,7 @@
             <TextBlock DockPanel.Dock="Top" Text="Warten auf dich" Style="{StaticResource SectionHeader}" />
             <TextBlock DockPanel.Dock="Top" Text="Gerade wartet keine Frage." Visibility="{Binding LeerVisibility}" Opacity="0.75" />
             <ListBox ItemsSource="{Binding Einreichungen}" SelectedItem="{Binding Auswahl}" BorderThickness="0"
-                     HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                     ItemContainerStyle="{StaticResource Eintrag}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
                         <StackPanel Margin="0,4">

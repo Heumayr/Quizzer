@@ -15,8 +15,11 @@ namespace Quizzer.Server.Einreichung
     /// </summary>
     public static class EinreichEndpoints
     {
-        /// <summary>Bild plus Textfelder; begrenzt den Körper, bevor er gelesen wird.</summary>
-        private const long MaxKoerper = EinreichGrenzen.MaxBildBytes + 256 * 1024;
+        /// <summary>
+        /// Begrenzt den Körper, bevor er gelesen wird. Größer als ein erlaubtes Bild: bei einem etwas zu großen soll
+        /// die Seite mit allen Texten zurückkommen, dafür muss sie den Körper gelesen haben.
+        /// </summary>
+        internal const long MaxKoerper = 30L * 1024 * 1024;
 
         public static void MapApi(RouteGroupBuilder api)
         {
@@ -86,7 +89,7 @@ namespace Quizzer.Server.Einreichung
             return await speicher.LegeAbAsync(code, einreichung, bild, ct) switch
             {
                 // Umleiten statt antworten: Neuladen der Dankeseite schickt nichts noch einmal ab.
-                EinreichungSpeicher.Ablage.Angenommen => new Weiterleitung($"{EinreichGrenzen.Seitenpfad}/{link.Code}/danke?art={formular.Gewaehlt.Schluessel}"),
+                EinreichungSpeicher.Ablage.Angenommen => new Weiterleitung($"{EinreichGrenzen.Seitenpfad}/{link.Code}/danke?art={formular.Frageart.Schluessel}"),
                 EinreichungSpeicher.Ablage.Voll => EinreichSeite.Formular(code, link.Name, formular,
                     ["Gerade warten zu viele Fragen auf die Durchsicht. Bitte später noch einmal versuchen."], StatusCodes.Status503ServiceUnavailable),
                 _ => EinreichSeite.LinkUngueltig(),

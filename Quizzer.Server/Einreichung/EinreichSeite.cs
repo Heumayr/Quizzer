@@ -21,7 +21,7 @@ namespace Quizzer.Server.Einreichung
             html.Append("<nav class=\"arten\" aria-label=\"Art der Frage\">");
 
             foreach (var art in EinreichFormular.Arten)
-                html.Append($"<a href=\"{Pfad(code)}?art={art.Schluessel}\"{(art == f.Gewaehlt ? " aria-current=\"page\"" : string.Empty)}>{E(art.Name)}</a>");
+                html.Append($"<a href=\"{Pfad(code)}?art={art.Schluessel}\"{(art == f.Frageart ? " aria-current=\"page\"" : string.Empty)}>{E(art.Name)}</a>");
 
             html.Append("</nav>");
 
@@ -33,26 +33,26 @@ namespace Quizzer.Server.Einreichung
                     .Append("</div>");
 
             html.Append($"<form class=\"feld-form\" method=\"post\" action=\"{Pfad(code)}\" enctype=\"multipart/form-data\">");
-            html.Append($"<input type=\"hidden\" name=\"art\" value=\"{f.Gewaehlt.Schluessel}\">");
+            html.Append($"<input type=\"hidden\" name=\"art\" value=\"{f.Frageart.Schluessel}\">");
             html.Append(Feld("name", "Dein Name", f.Name, EinreichGrenzen.MaxName, pflicht: true));
-            html.Append($"<label for=\"frage\">{(f.Gewaehlt.Typ == QuestionType.TrueFalse ? "Überschrift, etwa „Was stimmt über Wien?“" : "Frage")}</label>");
-            html.Append($"<textarea id=\"frage\" name=\"frage\" rows=\"3\" maxlength=\"{KiEntwurfUebersetzer.MaxFragetext}\" required>{E(f.Fragetext)}</textarea>");
+            html.Append($"<label for=\"frage\">{(f.Frageart.Typ == QuestionType.TrueFalse ? "Überschrift, etwa „Was stimmt über Wien?“" : "Frage")}</label>");
+            html.Append($"<textarea id=\"frage\" name=\"frage\" rows=\"3\" maxlength=\"{EinreichFormular.MaxFragetext}\" required>{E(f.Fragetext)}</textarea>");
 
             if (f.NimmtBild)
-                html.Append($"<label for=\"bild\">{(f.Gewaehlt.Typ == QuestionType.Reveal ? "Bild, das nach und nach aufgedeckt wird" : "Bild (optional)")}</label>")
-                    .Append($"<input type=\"file\" id=\"bild\" name=\"bild\" accept=\"image/jpeg,image/png,image/webp\"{(f.Gewaehlt.Typ == QuestionType.Reveal ? " required" : string.Empty)}>")
+                html.Append($"<label for=\"bild\">{(f.Frageart.Typ == QuestionType.Reveal ? "Bild, das nach und nach aufgedeckt wird" : "Bild (optional)")}</label>")
+                    .Append($"<input type=\"file\" id=\"bild\" name=\"bild\" accept=\"image/jpeg,image/png,image/webp\"{(f.Frageart.Typ == QuestionType.Reveal ? " required" : string.Empty)}>")
                     .Append($"<p class=\"zusatz\">JPEG, PNG oder WebP, höchstens {EinreichGrenzen.MaxBildBytes / 1024 / 1024} MB. Bitte nur Bilder, die du verwenden darfst.</p>");
 
             Zeilen(html, f);
 
-            if (f.Gewaehlt.Typ == QuestionType.Appreciate)
+            if (f.Frageart.Typ == QuestionType.Appreciate)
                 Schaetzwert(html, f);
 
             // Reihenfolge und Wahr oder falsch: die Auflösung steckt schon in den Zeilen.
-            if (f.Gewaehlt.Typ is QuestionType.Default or QuestionType.Reveal)
-                html.Append(Feld("antwort", "Antwort", f.Antwort, KiEntwurfUebersetzer.MaxZeile, pflicht: true));
-            else if (f.Gewaehlt.Typ is QuestionType.MultipleChoice or QuestionType.Appreciate)
-                html.Append(Feld("antwort", "Text zur Auflösung (optional)", f.Antwort, KiEntwurfUebersetzer.MaxZeile));
+            if (f.Frageart.Typ is QuestionType.Default or QuestionType.Reveal)
+                html.Append(Feld("antwort", "Antwort", f.Antwort, EinreichFormular.MaxZeile, pflicht: true));
+            else if (f.Frageart.Typ is QuestionType.MultipleChoice or QuestionType.Appreciate)
+                html.Append(Feld("antwort", "Text zur Auflösung (optional)", f.Antwort, EinreichFormular.MaxZeile));
 
             html.Append("<label for=\"schwierigkeit\">Schwierigkeit</label><select id=\"schwierigkeit\" name=\"schwierigkeit\">");
             foreach (var (wert, name) in new[] { ("1", "leicht"), ("2", "mittel"), ("3", "schwer") })
@@ -80,12 +80,12 @@ namespace Quizzer.Server.Einreichung
             if (f.Zeilen.Count == 0)
                 return;
 
-            var (ueberschrift, name) = f.Gewaehlt.Typ switch
+            var (ueberschrift, name) = f.Frageart.Typ switch
             {
-                QuestionType.MultipleChoice => ("Antworten - die richtigen ankreuzen", "Antwort"),
-                QuestionType.TrueFalse => ("Aussagen", "Aussage"),
-                QuestionType.Ordering => ("In der richtigen Reihenfolge eintragen", "Platz"),
-                _ => ("Hinweise (optional) - vom schweren zum leichten", "Hinweis"),
+                QuestionType.MultipleChoice => ("Antworten, die richtigen ankreuzen", "Antwort"),
+                QuestionType.TrueFalse => ("Aussagen, mindestens zwei", "Aussage"),
+                QuestionType.Ordering => ("In der richtigen Reihenfolge, mindestens drei", "Platz"),
+                _ => ("Hinweise (optional), der schwerste zuerst", "Hinweis"),
             };
 
             html.Append($"<fieldset><legend>{ueberschrift}</legend>");
@@ -93,13 +93,13 @@ namespace Quizzer.Server.Einreichung
             for (var i = 0; i < f.Zeilen.Count; i++)
             {
                 var (text, marke) = f.Zeilen[i];
-                html.Append($"<div class=\"zeile\">{Feld($"zeile{i + 1}", $"{name} {i + 1}", text, KiEntwurfUebersetzer.MaxZeile, pflicht: i < f.Gewaehlt.MinZeilen)}");
+                html.Append($"<div class=\"zeile\">{Feld($"zeile{i + 1}", $"{name} {i + 1}", text, EinreichFormular.MaxZeile, pflicht: i < f.Frageart.MinZeilen)}");
 
-                if (f.Gewaehlt.Typ == QuestionType.MultipleChoice)
+                if (f.Frageart.Typ == QuestionType.MultipleChoice)
                     html.Append($"<label class=\"wahl\"><input type=\"checkbox\" name=\"marke{i + 1}\" value=\"ja\"{Wenn(marke == "ja", " checked")}> Antwort {i + 1} ist richtig</label>");
-                else if (f.Gewaehlt.Typ == QuestionType.TrueFalse)
-                    html.Append($"<label class=\"wahl\"><input type=\"radio\" name=\"marke{i + 1}\" value=\"ja\"{Wenn(marke == "ja", " checked")}> wahr</label>")
-                        .Append($"<label class=\"wahl\"><input type=\"radio\" name=\"marke{i + 1}\" value=\"nein\"{Wenn(marke == "nein", " checked")}> falsch</label>");
+                else if (f.Frageart.Typ == QuestionType.TrueFalse)
+                    html.Append($"<label class=\"wahl\"><input type=\"radio\" name=\"marke{i + 1}\" value=\"ja\" aria-label=\"Aussage {i + 1} ist wahr\"{Wenn(marke == "ja", " checked")}> wahr</label>")
+                        .Append($"<label class=\"wahl\"><input type=\"radio\" name=\"marke{i + 1}\" value=\"nein\" aria-label=\"Aussage {i + 1} ist falsch\"{Wenn(marke == "nein", " checked")}> falsch</label>");
 
                 html.Append("</div>");
             }
@@ -109,8 +109,8 @@ namespace Quizzer.Server.Einreichung
 
         private static void Schaetzwert(StringBuilder html, EinreichFormular f)
         {
-            html.Append("<fieldset><legend>Richtiger Wert - eine Zahl oder ein Datum</legend>");
-            html.Append(Feld("wert", "Zahl, etwa 3798 oder 3,5", f.Wert, 30, zusatz: " inputmode=\"decimal\""));
+            html.Append("<fieldset><legend>Richtiger Wert</legend>");
+            html.Append(Feld("wert", "Eine Zahl, etwa 3798 oder 3,5", f.Wert, 30, zusatz: " inputmode=\"decimal\""));
             html.Append("<label for=\"einheit\">Einheit zur Zahl</label><select id=\"einheit\" name=\"einheit\">");
 
             foreach (var gruppe in AppreciateUnits.All.Where(u => u.Kind != AppreciateValueKind.Date).GroupBy(u => u.Kind))
@@ -128,8 +128,8 @@ namespace Quizzer.Server.Einreichung
         private static string Feld(string name, string beschriftung, string wert, int max, bool pflicht = false, string zusatz = "")
             => $"<label for=\"{name}\">{E(beschriftung)}</label><input type=\"text\" id=\"{name}\" name=\"{name}\" value=\"{E(wert)}\" maxlength=\"{max}\"{zusatz}{Wenn(pflicht, " required")}>";
 
-        private static string Option(string wert, string name, string gewaehlt)
-            => $"<option value=\"{E(wert)}\"{Wenn(wert == gewaehlt, " selected")}>{E(name)}</option>";
+        private static string Option(string wert, string name, string auswahl)
+            => $"<option value=\"{E(wert)}\"{Wenn(wert == auswahl, " selected")}>{E(name)}</option>";
 
         private static string Beschreibung(AppreciateValueKind art)
             => typeof(AppreciateValueKind).GetField(art.ToString())?.GetCustomAttribute<DescriptionAttribute>()?.Description ?? art.ToString();

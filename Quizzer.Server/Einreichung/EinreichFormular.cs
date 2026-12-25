@@ -23,18 +23,22 @@ namespace Quizzer.Server.Einreichung
             new("frage", "Frage mit Antwort", QuestionType.Default, 0, 4),
             new("auswahl", "Multiple Choice", QuestionType.MultipleChoice, 2, 6),
             new("wahr", "Wahr oder falsch", QuestionType.TrueFalse, 2, 6),
-            new("schaetzen", "Schätzfrage", QuestionType.Appreciate, 0, 0),
+            new("zahl", "Schätzfrage", QuestionType.Appreciate, 0, 0),
             new("reihenfolge", "Reihenfolge", QuestionType.Ordering, 3, 8),
             new("bild", "Bilderrätsel", QuestionType.Reveal, 0, 0),
         ];
 
         private static readonly CultureInfo Deutsch = CultureInfo.GetCultureInfo("de-DE");
 
+        internal const int MaxFragetext = KiEntwurfUebersetzer.MaxFragetext;
+
+        internal const int MaxZeile = KiEntwurfUebersetzer.MaxZeile;
+
         private const int MaxQuelle = 300;
 
         private const int MaxThema = 60;
 
-        public required Art Gewaehlt { get; init; }
+        public required Art Frageart { get; init; }
 
         public string Name { get; init; } = string.Empty;
 
@@ -58,13 +62,13 @@ namespace Quizzer.Server.Einreichung
         public IReadOnlyList<(string Text, string Markierung)> Zeilen { get; init; } = [];
 
         /// <summary>Ob es für diese Art ein Bildfeld gibt.</summary>
-        public bool NimmtBild => Gewaehlt.Typ is QuestionType.Default or QuestionType.Reveal;
+        public bool NimmtBild => Frageart.Typ is QuestionType.Default or QuestionType.Reveal;
 
         public static Art ArtZu(string? schluessel) => Arten.FirstOrDefault(a => a.Schluessel == schluessel) ?? Arten[0];
 
         public static EinreichFormular Leer(Art art) => new()
         {
-            Gewaehlt = art,
+            Frageart = art,
             Zeilen = Enumerable.Repeat((string.Empty, string.Empty), art.Zeilen).ToList(),
         };
 
@@ -74,7 +78,7 @@ namespace Quizzer.Server.Einreichung
 
             return new EinreichFormular
             {
-                Gewaehlt = art,
+                Frageart = art,
                 Name = Feld(felder, "name"),
                 Fragetext = Feld(felder, "frage"),
                 Antwort = Feld(felder, "antwort"),
@@ -93,13 +97,13 @@ namespace Quizzer.Server.Einreichung
         {
             Laenge(fehler, "Dein Name", Name, EinreichGrenzen.MaxName, pflicht: true);
             Laenge(fehler, "Die Frage", Fragetext, KiEntwurfUebersetzer.MaxFragetext, pflicht: true);
-            Laenge(fehler, "Die Antwort", Antwort, KiEntwurfUebersetzer.MaxZeile, pflicht: Gewaehlt.Typ is QuestionType.Default or QuestionType.Reveal);
+            Laenge(fehler, "Die Antwort", Antwort, KiEntwurfUebersetzer.MaxZeile, pflicht: Frageart.Typ is QuestionType.Default or QuestionType.Reveal);
             Laenge(fehler, "Das Thema", Thema, MaxThema);
             Laenge(fehler, "Die Quelle", Quelle, MaxQuelle);
 
             var entwurf = new KiFrageEntwurf
             {
-                Typ = Gewaehlt.Typ,
+                Typ = Frageart.Typ,
                 Fragetext = Fragetext,
                 Aufloesung = Antwort,
                 Schwierigkeit = Schwierigkeit switch { "2" => 2, "3" => 3, _ => 1 },
@@ -110,10 +114,10 @@ namespace Quizzer.Server.Einreichung
 
             PruefeZeilen(entwurf, fehler);
 
-            if (Gewaehlt.Typ == QuestionType.Appreciate)
+            if (Frageart.Typ == QuestionType.Appreciate)
                 PruefeSchaetzwert(entwurf, fehler);
 
-            if (Gewaehlt.Typ == QuestionType.Reveal && !mitBild)
+            if (Frageart.Typ == QuestionType.Reveal && !mitBild)
                 fehler.Add("Ein Bilderrätsel braucht ein Bild.");
 
             return fehler.Count == 0 ? entwurf : null;
@@ -123,8 +127,8 @@ namespace Quizzer.Server.Einreichung
         {
             var belegt = Zeilen.Where(z => z.Text.Length > 0).ToList();
 
-            if (belegt.Count < Gewaehlt.MinZeilen)
-                fehler.Add($"Bitte mindestens {Gewaehlt.MinZeilen} Zeilen ausfüllen.");
+            if (belegt.Count < Frageart.MinZeilen)
+                fehler.Add($"Bitte mindestens {Frageart.MinZeilen} Zeilen ausfüllen.");
 
             if (belegt.Any(z => z.Text.Length > KiEntwurfUebersetzer.MaxZeile))
                 fehler.Add($"Eine Zeile darf höchstens {KiEntwurfUebersetzer.MaxZeile} Zeichen haben.");
@@ -134,10 +138,10 @@ namespace Quizzer.Server.Einreichung
 
             entwurf.Zeilen = belegt.Select(z => new KiZeile { Text = z.Text, Richtig = z.Markierung == "ja" }).ToList();
 
-            if (Gewaehlt.Typ == QuestionType.TrueFalse && belegt.Any(z => z.Markierung is not ("ja" or "nein")))
+            if (Frageart.Typ == QuestionType.TrueFalse && belegt.Any(z => z.Markierung is not ("ja" or "nein")))
                 fehler.Add("Bitte bei jeder Aussage „wahr“ oder „falsch“ wählen.");
 
-            if (Gewaehlt.Typ != QuestionType.MultipleChoice || belegt.Count < Gewaehlt.MinZeilen)
+            if (Frageart.Typ != QuestionType.MultipleChoice || belegt.Count < Frageart.MinZeilen)
                 return;
 
             var richtige = entwurf.Zeilen.Where(z => z.Richtig).Select(z => z.Text).ToList();

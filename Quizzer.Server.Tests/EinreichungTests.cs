@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Transfer.Einreichung;
 using Quizzer.DataModels.Transfer.Server;
+using Quizzer.Server.Einreichung;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -186,8 +187,10 @@ namespace Quizzer.Server.Tests
             Png.CopyTo(knappZuGross, 0);
 
             Assert.AreEqual(HttpStatusCode.BadRequest, (await browser.PostAsync(pfad, Einfache(bild: "<svg onload=alert(1)>"u8.ToArray()))).StatusCode);
-            Assert.AreEqual(HttpStatusCode.BadRequest, (await browser.PostAsync(pfad, Einfache(bild: knappZuGross))).StatusCode);
-            Assert.AreEqual(HttpStatusCode.RequestEntityTooLarge, (await browser.PostAsync(pfad, Einfache(bild: new byte[2 * EinreichGrenzen.MaxBildBytes]))).StatusCode);
+            var zuGross = await browser.PostAsync(pfad, Einfache(bild: knappZuGross));
+            Assert.AreEqual(HttpStatusCode.BadRequest, zuGross.StatusCode);
+            StringAssert.Contains(await zuGross.Content.ReadAsStringAsync(), "glockner", "Die Texte gingen verloren.");
+            Assert.AreEqual(HttpStatusCode.RequestEntityTooLarge, (await browser.PostAsync(pfad, Einfache(bild: new byte[EinreichEndpoints.MaxKoerper + 1]))).StatusCode);
             Assert.AreEqual(0, (await StandAsync(konto)).Einreichungen.Count);
         }
 

@@ -130,6 +130,13 @@ Frage *Mit KI entwerfen …*: Thema, Links, Text oder Bilder hinein, Entwürfe h
   (geprüft beim Verbinden, auch nach Weiterleitungen), höchstens 2 MB und 10 s je Seite. Abschaltbar.
 - **Datenschutz:** bei Claude oder OpenAI gehen Thema, Text, Linkinhalte und Bilder an den Anbieter.
   Gespeichert wird am Server davon nichts.
+
+### Fragen von Freunden
+
+Im WPF unter *Einreichungen* entsteht ein Einladungslink `https://<adresse>/einreichen/<code>`. Er funktioniert nur, wenn
+Freunde den Server erreichen, also über den Tunnel oder Tailscale. Einzustellen ist nichts. Wartende Einreichungen und die Links
+liegen als Dateien in `/data/media/.einreichungen` im Volume `quizzer-media`, also in derselben Sicherung. Jede Adresse
+darf 30 Seitenaufrufe je Minute, änderbar über `Quizzer__EinreichRequestsPerMinute`.
 - **Kosten bremsen:** Tageslimit je Konto (Vorgabe 20 Aufrufe, je bis zu 5 Entwürfe). Gescheiterte
   Aufrufe zählen nicht. Die Probe in *KI einrichten* zählt nicht.
 
@@ -261,6 +268,8 @@ Applications* die Anwendung bearbeiten, *Destinations → Public path overrides 
 | Muster | Wofür |
 |---|---|
 | `/api/v1/*` | das WPF: Anmeldung, Abgleich, Medien, Aktualisierung (eigene Anmeldung am Server) |
+| `/einreichen/*` | Freunde reichen Fragen ein - nur mit einem gültigen Einladungslink, ohne Konto |
+| `/web/*` | die CSS-Datei dieser Seite, ohne sie erscheint sie ungestaltet |
 
 Alles übrige (`/`, `/download`, `/anmelden`) bleibt geschützt. Ein Muster gilt nur genau so, wie es dasteht; das `/*`
 gehört dazu. Prüfen in einem privaten Fenster: `/api/v1/version` antwortet sofort mit JSON, `/download` zeigt zuerst

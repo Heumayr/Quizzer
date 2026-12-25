@@ -15,7 +15,7 @@ namespace Quizzer.DataModels.Transfer.Einreichung
         public const int MaxGueltigTage = 180;
         public const int MaxOffenJeLink = 50;
         public const int MaxOffenGesamt = 500;
-        public const int MaxBildBytes = 5 * 1024 * 1024;
+        public const int MaxBildBytes = 12 * 1024 * 1024; // ein Handyfoto in voller Größe
         public const long MaxAblageBytes = 500L * 1024 * 1024;
         public const int MaxName = 40;
     }
