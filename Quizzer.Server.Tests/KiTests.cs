@@ -354,6 +354,19 @@ namespace Quizzer.Server.Tests
             Assert.AreEqual("http://ollama:11434/v1/chat/completions", handler.Letzte.RequestUri!.ToString());
         }
 
+        /// <summary>Das Schema bietet genau die Typen an, die der Auftrag erklärt - „Minigame“ stand ohne Erklärung darin, der Entwurf scheiterte danach.</summary>
+        [TestMethod]
+        public void TheSchemaOffersExactlyTheTypesTheInstructionExplains()
+        {
+            var angeboten = KiAuftragsbau.Schema().GetProperty("properties").GetProperty("entwuerfe").GetProperty("items")
+                .GetProperty("properties").GetProperty("typ").GetProperty("enum").EnumerateArray().Select(t => t.GetString()!).ToList();
+            var erklaert = Enum.GetNames<QuestionType>()
+                .Where(n => System.Text.RegularExpressions.Regex.IsMatch(KiAuftragsbau.System, $@"^- {n}\b", System.Text.RegularExpressions.RegexOptions.Multiline)).ToList();
+
+            Assert.IsTrue(erklaert.Count > 0, "Kein Typ im Auftrag gefunden - das Muster greift nicht.");
+            CollectionAssert.AreEquivalent(erklaert, angeboten);
+        }
+
         [TestMethod]
         public async Task OpenAiCompatibleReportsACutOffAnswer()
         {
