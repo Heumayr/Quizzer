@@ -38,6 +38,7 @@ namespace Quizzer.Views.HelperViewModels
                 Coordinate?.QuestionBaseId = value != null ? value.Id : (Guid?)null;
 
                 OnPropertyChanged(nameof(SelectedQuestion));
+                OnPropertyChanged(nameof(Markierung));
                 OnPropertyChanged(nameof(CurrentSelectedQuestionDisplay));
                 SonderregelGeaendert();
                 TeamartGeaendert();
@@ -50,8 +51,19 @@ namespace Quizzer.Views.HelperViewModels
 
             // Derselbe Filter wie in der Fragenliste: was der angemeldete Spielleiter nicht
             // sieht, darf er auch nicht auf eine Zelle legen.
-            AllQuestion = QuestionOwnership.VisibleTo(await qCtrl.GetAllAsync()).ToArray();
+            var sichtbar = QuestionOwnership.VisibleTo(await qCtrl.GetAllAsync());
+
+            using (var ctrlErgebnisse = new QuestionResultsController(qCtrl))
+            {
+                var statistik = await ctrlErgebnisse.StatistikJeFrageAsync();
+
+                foreach (var frage in sichtbar)
+                    frage.Statistik = statistik.GetValueOrDefault(frage.Id, DataModels.Anzeige.FragenStatistik.Nie);
+            }
+
+            AllQuestion = sichtbar.ToArray();
             CalculateAvailableQuestions();
+            await WaehleSpalteAsync();
         }
 
         /// <summary>
@@ -129,7 +141,8 @@ namespace Quizzer.Views.HelperViewModels
             //{
             //    choices.Prepend(SelectedQuestion);
             //}
-            AvailableQuestions = choices;
+            freie = choices;
+            Filter.SetzeFragen(freie);
         }
 
         private AsyncRelayCommand? openQuestionCommand;
@@ -162,6 +175,7 @@ namespace Quizzer.Views.HelperViewModels
         private async Task AddQuestionAsync(object? commandParameter)
         {
             var question = AskForNewQuestion();
+            question?.CategoryId = spaltenkategorie ?? question.CategoryId;
 
             if (question == null)
                 return;

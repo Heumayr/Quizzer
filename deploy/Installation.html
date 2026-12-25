@@ -229,7 +229,7 @@
 
       <path class="linie" d="M250,98 L316,98" marker-end="url(#pfeil)"></path>
       <text class="klein" x="254" y="90">https</text>
-      <path class="linie" d="M500,99 L536,99" marker-end="url(#pfeil)"></path>
+      <path class="linie" d="M520,99 L536,99" marker-end="url(#pfeil)"></path>
       <path class="linie" d="M720,99 L756,99" marker-end="url(#pfeil)"></path>
       <path class="linie" d="M630,142 L630,246" marker-end="url(#pfeil)"></path>
       <path class="linie" d="M850,232 L850,246" marker-end="url(#pfeil)"></path>
@@ -787,6 +787,9 @@ Wege</strong> (Entscheidung F-M36-03); dieser Rechner selbst bleibt auf <code>ht
   <li>Im Dashboard den öffentlichen Hostnamen anlegen: Typ <strong>HTTPS</strong>, URL <strong><code>caddy:8443</code></strong>;
     unter TLS <strong>Origin Server Name <code>localhost</code></strong>, <strong>CA Pool <code>/certs/server.crt</code></strong>,
     <strong>No TLS Verify aus</strong>. Optional: Ratenregel für <code>/api/v1/auth/*</code> und die E-Mail-Benachrichtigung bei Tunnelausfall.</li>
+  <li><strong>Mit Cloudflare Access davor</strong> (freiwillig, schützt die Seiten im Browser): in der Access-Anwendung unter
+    <em>Destinations → Public path overrides</em> das Muster <code>/api/v1/*</code> eintragen. Ohne diese Ausnahme kommt das
+    WPF nicht mehr durch, denn es kann die Cloudflare-Anmeldung nicht. Einzelheiten: <code>README.md</code>.</li>
   <li>Prüfen: <code>./pruefstapel.ps1 absender</code> (echte Absenderadresse) und von einem zweiten Gerät
     <code>https://quizzer.&lt;deine-domain&gt;/api/v1/version</code>.</li>
   <li>Erst wenn die Härtung samt Zwei-Faktor im Betriebsstapel steht: Token und Profil aus <code>.env.pruef</code> nehmen,
@@ -822,8 +825,9 @@ Kontosperre je Konto wirkt unabhängig davon.</p>
     Zwischendatenbank (<code>Quizzer_Server_…</code>) dort an; das Paket bringt LocalDB nicht mit. Installiert wird sie über das
     Installationsprogramm von SQL Server Express („Medien herunterladen" → LocalDB). <em>Was das WPF ohne LocalDB meldet, ist
     UNVERIFIZIERT - auf diesem Rechner ist LocalDB installiert.</em></li>
-  <li><strong>Erste Installation:</strong> die ZIP aus <code>deploy\pakete\</code> weitergeben (USB-Stick, Cloud-Ordner);
-    beim Freund entpacken und <code>Quizzer.exe</code> starten. Windows zeigt beim ersten Start eine
+  <li><strong>Erste Installation:</strong> Der Freund öffnet <code>https://quizzer.&lt;deine-domain&gt;/download</code>, meldet
+    sich mit seinem Quizzer-Konto an und lädt die ZIP (M52); die Seite zeigt auch die Schritte. Oder die ZIP aus
+    <code>deploy\pakete\</code> weitergeben (USB-Stick, Cloud-Ordner). Dann entpacken und <code>Quizzer.exe</code> starten. Windows zeigt beim ersten Start eine
     SmartScreen-Warnung („Weitere Informationen" → „Trotzdem ausführen"): das Programm ist nicht signiert.</li>
   <li>Mit dem Konto anmelden, das du in der Kontenverwaltung angelegt hast, und das Kennwort ändern — <strong>eines, das
     der Freund nirgends sonst benutzt</strong>. Ohne vorbelegte Adresse vorher unter <em>Einstellungen → Server</em>

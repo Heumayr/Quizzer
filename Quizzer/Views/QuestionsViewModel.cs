@@ -6,6 +6,7 @@ using Quizzer.DataModels.Helpers;
 using Quizzer.DataModels.Models;
 using Quizzer.DataModels.Models.QuestionTypes;
 using Quizzer.Logic.Controller.TypedControllers;
+using Quizzer.Views.Fragenkatalog;
 using Quizzer.Views.QuestionTypes;
 using System;
 using System.Collections.Generic;
@@ -31,37 +32,25 @@ namespace Quizzer.Views
                 _questions = value;
                 OnPropertyChanged();
                 QuestionsView = CollectionViewSource.GetDefaultView(_questions);
-                WendeFilter();
+                Filter.SetzeFragen(_questions);
                 OnPropertyChanged(nameof(QuestionsView));
             }
         }
 
         public ICollectionView? QuestionsView { get; private set; }
 
-        private bool nurUngepruefte;
+        /// <summary>Suche und Filter über der Liste.</summary>
+        public FragenfilterViewModel Filter { get; } = new();
 
-        /// <summary>M32: nur KI-Entwürfe, deren Fakten noch niemand bestätigt hat.</summary>
-        public bool NurUngepruefte
-        {
-            get => nurUngepruefte;
-            set
-            {
-                nurUngepruefte = value;
-                OnPropertyChanged();
-                WendeFilter();
-            }
-        }
+        private SammelaenderungViewModel? sammelaenderung;
 
-        public string UngeprueftText => $"Nur ungeprüfte KI-Entwürfe ({Questions.Count(q => q.KiUngeprueft)})";
+        /// <summary>Mehrere ausgewählte Fragen auf einmal ändern.</summary>
+        public SammelaenderungViewModel Sammelaenderung
+            => sammelaenderung ??= new SammelaenderungViewModel(() => SelectedQuestions, OnloadAsync);
 
-        private void WendeFilter()
-        {
-            if (QuestionsView == null)
-                return;
+        public QuestionsViewModel() => Filter.Geaendert += WendeFilter;
 
-            QuestionsView.Filter = nurUngepruefte ? o => o is QuestionBase { KiUngeprueft: true } : null;
-            OnPropertyChanged(nameof(UngeprueftText));
-        }
+        private void WendeFilter() => QuestionsView?.Filter = o => o is QuestionBase frage && Filter.Filter.Passt(frage);
 
         public override async Task VMSaveAsync()
         {
@@ -97,8 +86,11 @@ namespace Quizzer.Views
                     frage.Statistik = statistik.GetValueOrDefault(frage.Id, DataModels.Anzeige.FragenStatistik.Nie);
             }
 
-            Questions = new ObservableCollection<QuestionBase>(QuestionOwnership.VisibleTo(questions));
+            Uebernimm(QuestionOwnership.VisibleTo(questions));
         }
+
+        /// <summary>Zeigt diese Fragen in der Liste.</summary>
+        internal void Uebernimm(IEnumerable<QuestionBase> fragen) => Questions = new ObservableCollection<QuestionBase>(fragen);
 
         public ObservableCollection<QuestionBase> SelectedQuestions { get; set; } = new();
 

@@ -1,0 +1,70 @@
+<base:WindowBase x:Class="Quizzer.Views.Fragenkatalog.SammelaenderungView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:base="clr-namespace:Quizzer.Base"
+        xmlns:local="clr-namespace:Quizzer.Views.Fragenkatalog"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=local:SammelaenderungViewModel}"
+        Title="Auswahl ändern" Width="520" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="WennAngehakt" />
+    </Window.Resources>
+    <StackPanel Background="{StaticResource AppBgBrush}">
+        <StackPanel Margin="16">
+            <TextBlock Text="{Binding Ueberschrift}" FontSize="16" FontWeight="Bold" />
+            <TextBlock Text="Geändert wird nur, was angehakt ist. Alles andere bleibt je Frage, wie es ist." Opacity="0.75"
+                       TextWrapping="Wrap" Margin="0,4,0,12" />
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="150" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="38" />
+                    <RowDefinition Height="38" />
+                    <RowDefinition Height="38" />
+                    <RowDefinition Height="38" />
+                    <RowDefinition Height="38" />
+                </Grid.RowDefinitions>
+
+                <CheckBox Grid.Row="0" Content="Kategorie" IsChecked="{Binding AendertKategorie}" VerticalAlignment="Center"
+                          ToolTip="Legt alle ausgewählten Fragen in diese Kategorie." />
+                <ComboBox Grid.Row="0" Grid.Column="1" ItemsSource="{Binding Kategorien}" SelectedItem="{Binding Kategorie}"
+                          DisplayMemberPath="Designation" Visibility="{Binding AendertKategorie, Converter={StaticResource WennAngehakt}}" VerticalAlignment="Center"
+                          AutomationProperties.Name="Neue Kategorie" />
+
+                <CheckBox Grid.Row="1" Content="Punkte" IsChecked="{Binding AendertPunkte}" VerticalAlignment="Center"
+                          ToolTip="Grundwert. Schwierigkeit und Spielphase rechnen ihn hoch." />
+                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Punkte, UpdateSourceTrigger=PropertyChanged}"
+                         Visibility="{Binding AendertPunkte, Converter={StaticResource WennAngehakt}}" VerticalAlignment="Center" AutomationProperties.Name="Neue Punkte" />
+
+                <CheckBox Grid.Row="2" Content="Minuspunkte" IsChecked="{Binding AendertMinuspunkte}" VerticalAlignment="Center"
+                          ToolTip="Abzug bei einer falschen Antwort. Reihenfolgefragen und Minispiele kennen keinen und bleiben, wie sie sind." />
+                <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Minuspunkte, UpdateSourceTrigger=PropertyChanged}"
+                         Visibility="{Binding AendertMinuspunkte, Converter={StaticResource WennAngehakt}}" VerticalAlignment="Center" AutomationProperties.Name="Neue Minuspunkte" />
+
+                <CheckBox Grid.Row="3" Content="Schwierigkeit" IsChecked="{Binding AendertSchwierigkeit}" VerticalAlignment="Center"
+                          ToolTip="Stufe 0 bis 15. Fließt in die Punkteberechnung ein." />
+                <ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{Binding Schwierigkeiten}" SelectedItem="{Binding Schwierigkeit}"
+                          Visibility="{Binding AendertSchwierigkeit, Converter={StaticResource WennAngehakt}}" VerticalAlignment="Center" AutomationProperties.Name="Neue Schwierigkeit" />
+
+                <CheckBox Grid.Row="4" Content="Teilen" IsChecked="{Binding AendertTeilen}" VerticalAlignment="Center"
+                          ToolTip="Ob andere Konten am Server die Fragen sehen und in ihre Spiele nehmen können. Ohne Server wirkt es nicht." />
+                <CheckBox Grid.Row="4" Grid.Column="1" Content="mit anderen geteilt" IsChecked="{Binding Geteilt}"
+                          Visibility="{Binding AendertTeilen, Converter={StaticResource WennAngehakt}}" VerticalAlignment="Center" />
+            </Grid>
+
+            <TextBlock Text="{Binding Hinweis}" Opacity="0.8" TextWrapping="Wrap" MinHeight="20" Margin="0,8,0,0" />
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                <Button Content="Abbrechen" Command="{Binding AbbrechenCommand}" MinWidth="110" Height="32" Margin="0,0,8,0"
+                        ToolTip="Schließt das Fenster, ohne etwas zu ändern." />
+                <Button Content="Übernehmen" Command="{Binding UebernehmenCommand}" MinWidth="130" Height="32" FontWeight="Bold"
+                        ToolTip="Schreibt die angehakten Werte in alle ausgewählten Fragen." />
+            </StackPanel>
+        </StackPanel>
+    </StackPanel>
+</base:WindowBase>
