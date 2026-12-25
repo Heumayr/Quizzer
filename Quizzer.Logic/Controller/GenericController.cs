@@ -130,6 +130,33 @@ namespace Quizzer.Logic.Controller
             return await query.FirstOrDefaultAsync(e => e.Id == id).ConfigureAwait(false);
         }
 
+        /// <summary>
+        /// Wie <see cref="FindForWriteAsync"/>, aber alle genannten Datensätze mit <b>einer</b> Abfrage (AP12). Was
+        /// schon verfolgt ist, wird nicht noch einmal gelesen; was es nicht gibt, fehlt im Ergebnis.
+        /// </summary>
+        /// <param name="ids">Die gesuchten Kennungen; leere und doppelte sind erlaubt.</param>
+        /// <param name="action">Bestimmt die Include-Kette, siehe <see cref="SetQueryAttributes"/>.</param>
+        /// <returns>Die verfolgten Datensätze nach Kennung.</returns>
+        internal async Task<Dictionary<Guid, TEntity>> LoadForWriteAsync(IEnumerable<Guid> ids, Actions action)
+        {
+            var wanted = ids.Where(id => id != Guid.Empty).ToHashSet();
+            var found = EntitySet.Local.Where(e => wanted.Contains(e.Id)).ToDictionary(e => e.Id);
+            var missing = wanted.Where(id => !found.ContainsKey(id)).ToList();
+
+            if (missing.Count == 0)
+                return found;
+
+            var loaded = await CreateWriteQuery(action)
+                .Where(e => missing.Contains(e.Id))
+                .ToListAsync()
+                .ConfigureAwait(false);
+
+            foreach (var entity in loaded)
+                found[entity.Id] = entity;
+
+            return found;
+        }
+
         public virtual async ValueTask<EntityEntry<TEntity>> InsertAsync(TEntity entity)
         {
             ArgumentNullException.ThrowIfNull(entity);
@@ -268,6 +295,23 @@ namespace Quizzer.Logic.Controller
             return true;
         }
 
+        /// <summary>
+        /// Löscht die genannten Datensätze und liest sie dafür mit einer Abfrage. Anders als
+        /// <see cref="DeleteAsync(IEnumerable{Guid})"/> werden Kennungen übergangen, die es nicht mehr gibt.
+        /// Schreibt nicht selbst.
+        /// </summary>
+        internal async Task DeleteExistingAsync(IEnumerable<Guid> ids)
+        {
+            var existing = await LoadForWriteAsync(ids, Actions.Delete).ConfigureAwait(false);
+
+            foreach (var entity in existing.Values)
+            {
+                await BeforeActionAsync(entity, Actions.Delete).ConfigureAwait(false);
+                EntitySet.Remove(entity);
+                await AfterActionAsync(entity, Actions.Delete).ConfigureAwait(false);
+            }
+        }
+
         public virtual async Task<int> SaveChangesAsync()
         {
             var result = await CurrentContext.SaveChangesAsync().ConfigureAwait(false);
@@ -280,16 +324,25 @@ namespace Quizzer.Logic.Controller
             return await EntitySet.CountAsync().ConfigureAwait(false);
         }
 
+        /// <summary>
+        /// Legt an oder aktualisiert mehrere Datensätze und liest die vorhandenen dafür mit <b>einer</b> Abfrage statt
+        /// je Zeile (AP12). Schreibt nicht selbst.
+        /// </summary>
         public virtual async Task<IEnumerable<TEntity>> UpsertAsync(IEnumerable<TEntity> entities)
         {
             ArgumentNullException.ThrowIfNull(entities);
 
-            var result = new List<TEntity>();
+            var list = entities.ToList();
+            var known = await LoadForWriteAsync(list.Select(e => e.Id), Actions.Update).ConfigureAwait(false);
+            var result = new List<TEntity>(list.Count);
 
-            foreach (var entity in entities)
+            foreach (var entity in list)
             {
-                var upserted = await UpsertAsync(entity).ConfigureAwait(false);
-                result.Add(upserted.Entity);
+                var (upserted, _) = await UpsertAsync(entity, known.GetValueOrDefault(entity.Id)).ConfigureAwait(false);
+
+                // Steht ein neuer Datensatz zweimal in der Liste, ist er beim zweiten Mal bekannt.
+                known[upserted.Id] = upserted;
+                result.Add(upserted);
             }
 
             return result;
@@ -309,6 +362,11 @@ namespace Quizzer.Logic.Controller
 
             var existing = await FindForWriteAsync(entity.Id, Actions.Update, include).ConfigureAwait(false);
 
+            return await UpsertAsync(entity, existing).ConfigureAwait(false);
+        }
+
+        private async Task<(TEntity Entity, bool Created)> UpsertAsync(TEntity entity, TEntity? existing)
+        {
             if (existing == null)
             {
                 var workingInsert = await BeforeActionAsync(entity, Actions.Insert).ConfigureAwait(false);

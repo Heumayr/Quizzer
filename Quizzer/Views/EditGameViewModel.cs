@@ -3,6 +3,7 @@ using Quizzer.DataModels;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.Logic.Controller.TypedControllers;
+using Quizzer.Logic.Raster;
 using Quizzer.ViewModels;
 using Quizzer.Views.Base;
 using Quizzer.Views.GameViews;

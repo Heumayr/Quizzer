@@ -70,6 +70,22 @@ namespace Quizzer.Logic.Controller.TypedControllers
                 .ToListAsync();
         }
 
+        /// <summary>
+        /// In wie vielen der genannten Zellen schon gespielt wurde - Ergebnis oder eingelöster Joker, beide hängen mit
+        /// NO ACTION an der Zelle (M35 C7) und verhindern ihr Löschen.
+        /// </summary>
+        public async Task<int> CountPlayedAsync(IEnumerable<Guid> cellIds)
+        {
+            var ids = cellIds?.Distinct().ToList() ?? [];
+
+            if (ids.Count == 0)
+                return 0;
+
+            return await EntitySet.CountAsync(c => ids.Contains(c.Id)
+                && (CurrentContext.QuestionResults.Any(r => r.GameGridCoordinateId == c.Id)
+                    || CurrentContext.PlayerJokers.Any(j => j.GameGridCoordinateId == c.Id)));
+        }
+
         public async Task<int> DeleteByGameIdAsync(Guid gameId)
         {
             return await EntitySet.Where(qr => qr.GameId == gameId)

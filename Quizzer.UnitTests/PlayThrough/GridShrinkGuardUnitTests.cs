@@ -3,6 +3,7 @@ using Quizzer.Base;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.Logic.Controller.TypedControllers;
+using Quizzer.Logic.Raster;
 using Quizzer.Views.HelperViewModels;
 
 namespace Quizzer.UnitTests.PlayThrough

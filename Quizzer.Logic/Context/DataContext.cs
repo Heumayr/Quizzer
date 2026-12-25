@@ -126,7 +126,7 @@ namespace Quizzer.Logic.Context
         /// <summary>
         /// M35 C7: Joker loeschen wie <see cref="QuestionResult"/> - mit dem Spieler CASCADE, an Spiel,
         /// Zelle und Ziel NO ACTION. Riegel je NO-ACTION-Weg: Spiel <c>GamesController.BeforeActionAsync</c>,
-        /// Zelle <c>GridBuilder.CountPlayedAsync</c>, Ziel <c>PlayersController.BeforeActionAsync</c>.
+        /// Zelle <c>GameGridCoordinatesController.CountPlayedAsync</c>, Ziel <c>PlayersController.BeforeActionAsync</c>.
         /// </summary>
         private static void ConfigurePlayerJoker(ModelBuilder modelBuilder)
         {
