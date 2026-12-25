@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Quizzer.Base;
+using Quizzer.DataModels.Enumerations;
 using Quizzer.UnitTests.PlayThrough;
 using Quizzer.Views.GameViews;
 
@@ -13,7 +14,7 @@ namespace Quizzer.UnitTests.Views.GameViews
     public partial class TeamberatungUnitTests
     {
         /// <summary>Teamberatung mit Beratungszeit, Spielfenster samt Countdown; die Frage ist offen, der Beamer zeigt noch nichts.</summary>
-        private async Task<TestableCurrentQuestionViewModel> OeffneMitBeratungszeitAsync(int sekunden)
+        private async Task<TestableCurrentQuestionViewModel> OeffneMitBeratungszeitAsync(int sekunden, QuestionType typ = QuestionType.Default)
         {
             beratungszeit = sekunden;
             FensterEinrichten = vm =>
@@ -22,7 +23,7 @@ namespace Quizzer.UnitTests.Views.GameViews
                 return Task.CompletedTask;
             };
 
-            return await OeffneTeamberatungAsync();
+            return await OeffneTeamberatungAsync(typ: typ);
         }
 
         /// <summary>Zwei Schritte weiter: erst der Startbildschirm (nur die Fragenart), dann der Fragebildschirm.</summary>
@@ -45,6 +46,19 @@ namespace Quizzer.UnitTests.Views.GameViews
 
             Assert.IsTrue(vm.Countdown.Laeuft, "Die Beratungszeit läuft nicht, obwohl die Frage am Beamer steht.");
             Assert.IsFalse(vm.CurrentStep!.IsStart);
+        }
+
+        /// <summary>M62: blättert die Frage Antworten auf, ginge deren Vorlesen sonst von der Beratung ab.</summary>
+        [TestMethod]
+        public async Task WithKeysTheCouncilTimeStartsWithTheLastAnswer()
+        {
+            var vm = await OeffneMitBeratungszeitAsync(30, QuestionType.MultipleChoice);
+            await ZurFrageAsync(vm);
+            await vm.NextStepCommnad!.ExecuteAsync(null);
+            Assert.IsFalse(vm.Countdown!.Laeuft, "Die Beratungszeit läuft, bevor alle Antworten stehen.");
+
+            await ZeigeAntwortenAsync(vm);
+            Assert.IsTrue(vm.Countdown.Laeuft, "Alle Antworten stehen, die Beratungszeit läuft nicht.");
         }
 
         [TestMethod]

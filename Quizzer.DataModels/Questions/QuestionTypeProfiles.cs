@@ -37,6 +37,7 @@ namespace Quizzer.DataModels.Questions
                      + "Lösung markiert sein.",
             TableName = nameof(MultipleChoiceQuestion),
             BuzzerControlsLayout = BuzzerControlsLayout.KeySelect,
+            RevealsKeysStepwise = true,
             StepDisplayLayoutMode = StepDisplayLayoutMode.Grid,
             QuestionViewKeyType = QuestionViewKeyType.Alphabetical,
             UseRandomSequenceOnNoneFinishSteps = true,
@@ -127,6 +128,7 @@ namespace Quizzer.DataModels.Questions
             // Dieselbe Tastenwahl wie Multiple Choice - nur zaehlt hier die Reihenfolge der
             // Klicks, und gewaehlt werden muessen alle (BuzzerKeySelectorInfo.Ordered).
             BuzzerControlsLayout = BuzzerControlsLayout.KeySelect,
+            RevealsKeysStepwise = true,
             StepDisplayLayoutMode = StepDisplayLayoutMode.Grid,
             QuestionViewKeyType = QuestionViewKeyType.Alphabetical,
             UseRandomSequenceOnNoneFinishSteps = true,
@@ -155,6 +157,7 @@ namespace Quizzer.DataModels.Questions
             // Dieselbe Mechanik wie die Reihenfolge: Platz i der Abgabe ist das Gegenstueck zu
             // Begriff i. Wertung und Telefon teilen sich deshalb den Weg (ReihenfolgeEvaluator).
             BuzzerControlsLayout = BuzzerControlsLayout.KeySelect,
+            RevealsKeysStepwise = true,
             StepDisplayLayoutMode = StepDisplayLayoutMode.Grid,
             QuestionViewKeyType = QuestionViewKeyType.Alphabetical,
             UseRandomSequenceOnNoneFinishSteps = true,
@@ -176,6 +179,7 @@ namespace Quizzer.DataModels.Questions
                      + "Aussage bringt ihren Anteil der Punkte.",
             TableName = nameof(TrueFalseQuestion),
             BuzzerControlsLayout = BuzzerControlsLayout.KeySelect,
+            RevealsKeysStepwise = true,
             StepDisplayLayoutMode = StepDisplayLayoutMode.Grid,
             QuestionViewKeyType = QuestionViewKeyType.Alphabetical,
             UseRandomSequenceOnNoneFinishSteps = true,

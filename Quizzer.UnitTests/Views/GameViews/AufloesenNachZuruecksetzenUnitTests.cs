@@ -75,6 +75,7 @@ namespace Quizzer.UnitTests.Views.GameViews
         public async Task KeysResolvedJustBeforeAResetAreNotResolvedInTheNewRound()
         {
             var vm = await OeffneAsync(CellSpecialRule.None, typ: QuestionType.MultipleChoice);
+            await ZeigeAntwortenAsync(vm);
 
             for (var telefon = 0; telefon < 2; telefon++)
             {

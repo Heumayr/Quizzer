@@ -74,7 +74,8 @@ namespace Quizzer.Views.GameViews
                         Question?.Id,
                         tasten.Reihenfolge,
                         tasten.Begriffe,
-                        tasten.WahrFalsch);
+                        tasten.WahrFalsch,
+                        Aufdeckung.Tasten);
 
                     BuzzerControlsViewModel.PlayerSelectedKeys = OnPlayerSelectedKeys;
                     BuzzerControlsViewModel.AllPlayersSelectedKeys = OnAllPlayersSelectedKeys;

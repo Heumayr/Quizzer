@@ -645,7 +645,7 @@
     <table>
       <tr><th>Typ</th><th>Am Handy</th><th>So läuft es</th></tr>
       <tr><td><strong>Standardfrage</strong></td><td>Buzzer</td><td>Du liest vor, der erste Buzzer darf antworten. Hinweise kommen in fester Reihenfolge.</td></tr>
-      <tr><td><strong>Multiple Choice</strong></td><td>Antworttasten</td><td>Die Antworten werden bei jedem Spielen neu gemischt. Mindestens eine ist als richtig angehakt.</td></tr>
+      <tr><td><strong>Multiple Choice</strong></td><td>Antworttasten</td><td>Die Antworten werden bei jedem Spielen neu gemischt. Tippen geht ab der ersten aufgedeckten Antwort. Mindestens eine ist als richtig angehakt.</td></tr>
       <tr><td><strong>Eigenschaftsfrage</strong></td><td>Buzzer</td><td>Hinweise werden nacheinander aufgedeckt, mit jedem sinken die Punkte.</td></tr>
       <tr><td><strong>Schätzfrage</strong></td><td>Eingabefeld</td><td>Zahl, Prozent, Länge, Masse, Volumen, Dauer, Datum oder Geldbetrag. Wer am nächsten liegt, wird vorgeschlagen, bei Gleichstand alle.</td></tr>
       <tr><td><strong>Aufdeckfrage</strong></td><td>Buzzer</td><td>Ein Bild wird Schritt für Schritt sichtbar: Flächen fallen weg, oder es wird schärfer. Wer früh rät, bekommt mehr.</td></tr>
@@ -886,7 +886,7 @@
         <div class="step-num">4</div>
         <div class="step-body">
           <h4>Frage spielen</h4>
-          <p><strong>Weiter</strong> (Enter) deckt den nächsten Schritt auf, <strong>Zurück</strong> (Rücktaste) nimmt ihn zurück. Der Beamer folgt.</p>
+          <p><strong>Weiter</strong> (Enter) deckt den nächsten Schritt auf, <strong>Zurück</strong> (Rücktaste) nimmt ihn zurück. Der Beamer folgt. Bei Multiple Choice, Reihenfolge, Zuordnung und Wahr oder falsch bekommen die Handys jede Antwort erst, wenn sie am Beamer steht.</p>
         </div>
       </div>
       <div class="step">
@@ -907,7 +907,7 @@
     <h3>Im Fragefenster</h3>
     <ul>
       <li><strong>10 s / 30 s / 60 s</strong> startet einen Countdown am Beamer. Wer buzzert, hält ihn an. Nach Ablauf nehmen die Handys nichts mehr an; <strong>Eingaben wieder erlauben</strong> gibt sie frei.</li>
-      <li>Soll der Countdown <strong>von selbst</strong> starten, trage im Spielaufbau bei <strong>Antwortzeit je Frage</strong> die Sekunden ein. Er läuft, sobald die Frage am Beamer lesbar ist, und beginnt mit jedem neuen Schritt von vorn. Er endet, wenn jemand buzzert, wenn alle geantwortet haben oder die Auflösung kommt. Nach <strong>Runde zurücksetzen</strong> gibt es wieder die volle Zeit. Minispiele und die Teamberatung haben ihre eigene Uhr.</li>
+      <li>Soll der Countdown <strong>von selbst</strong> starten, trage im Spielaufbau bei <strong>Antwortzeit je Frage</strong> die Sekunden ein. Er läuft, sobald die Frage am Beamer lesbar ist, und beginnt mit jedem neuen Schritt von vorn. Bei Fragen mit Antworttasten startet er erst, wenn die letzte Antwort aufgedeckt ist. Er endet, wenn jemand buzzert, wenn alle geantwortet haben oder die Auflösung kommt. Nach <strong>Runde zurücksetzen</strong> gibt es wieder die volle Zeit. Minispiele und die Teamberatung haben ihre eigene Uhr.</li>
       <li><strong>Runde jetzt schließen</strong> wertet mit den bisherigen Antworten aus, etwa wenn ein Handy ausfällt.</li>
       <li><strong>Runde zurücksetzen</strong> schickt die Runde neu auf die Handys.</li>
     </ul>
@@ -1129,7 +1129,7 @@
     <ul>
       <li>Hat ein Team bei einer Frage gebuzzert, ist es danach gesperrt. Nach einem Versehen hilft <strong>Team wieder freigeben</strong>.</li>
       <li>Bei Regeln mit Sprecher ist nach jeder gewerteten Frage der Nächste im Team dran. Von Hand geht es mit <strong>Sprecher weiter</strong> und <strong>Sprecher zurück</strong>.</li>
-      <li>Die <strong>Beratungszeit</strong> stellst du im Spielaufbau ein, 0 heißt ohne Countdown.</li>
+      <li>Die <strong>Beratungszeit</strong> stellst du im Spielaufbau ein, 0 heißt ohne Countdown. Bei Fragen mit Antworttasten läuft sie ab der letzten aufgedeckten Antwort.</li>
     </ul>
   </section>
 

@@ -24,6 +24,7 @@ namespace Quizzer.Views.GameViews
         private Fragenkopf? kopf;
         private Buzzerhinweis? buzzerhinweis;
         private AntwortzeitSteuerung? antwortzeit;
+        private Antwortaufdeckung? aufdeckung;
         private Top10Steuerung? top10;
 
         /// <summary>Die Joker an dieser Frage: Runde davor, Wirkung, Sperre aufheben.</summary>
@@ -52,6 +53,9 @@ namespace Quizzer.Views.GameViews
 
         /// <summary>Der Countdown, der von selbst startet (M52).</summary>
         internal AntwortzeitSteuerung Antwortzeit => antwortzeit ??= new AntwortzeitSteuerung(this);
+
+        /// <summary>Welche Antworten der Beamer schon gezeigt hat - mehr bekommen die Telefone nicht (M62).</summary>
+        internal Antwortaufdeckung Aufdeckung => aufdeckung ??= new Antwortaufdeckung(() => Question);
 
         /// <summary>„Top 10" (M54): wer nennt, was aufgedeckt ist, wer gewinnt.</summary>
         public Top10Steuerung Top10 => top10 ??= new Top10Steuerung(this);
@@ -114,7 +118,7 @@ namespace Quizzer.Views.GameViews
 
         IEnumerable<PlayerResultContext> IRegelFenster.Karten => Karten;
 
-        bool IRegelFenster.FrageLesbar => CurrentStep is { IsStart: false };
+        bool IRegelFenster.FrageLesbar => CurrentStep is { IsStart: false } && Aufdeckung.Vollstaendig;
 
         void IRegelFenster.TelefonlayoutGeaendert() => TelefonlayoutGeaendert();
 
@@ -133,6 +137,8 @@ namespace Quizzer.Views.GameViews
         Game? IAntwortzeitFenster.Spiel => Coordinate?.Game;
 
         bool IAntwortzeitFenster.FrageOffen => !IsDone && !VorphaseLaeuft && Regeln.Regel is not TeamberatungAblauf;
+
+        bool IAntwortzeitFenster.AntwortenVollstaendig => Aufdeckung.Vollstaendig;
 
         void IAntwortzeitFenster.GibEingabenFrei() => _ = BuzzerControlsViewModel?.GibEingabenFreiAsync();
 

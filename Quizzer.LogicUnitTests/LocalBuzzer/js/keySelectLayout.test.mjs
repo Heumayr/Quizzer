@@ -100,6 +100,66 @@ layout.update({ ...zustand(2), layoutInfo: { ...zustand(2).layoutInfo, showDesig
 pruefe(tasten()[1].classList.contains("selected") && knopf().disabled === false,
     "Neu gebaut ohne Zuruecksetzen (andere Beschriftung) - die angefangene Wahl ist weg.");
 
+// --- M62: die Antworten kommen mit dem Beamer - getippt werden darf ab der ersten ---
+{
+    const wurzel3 = baueDom().wurzel;
+    const gesendet = [];
+    const alle = { A: "Rom", B: "Paris", C: "Wien", D: "Bern" };
+
+    const stand = (anzahl, mehr = {}) => ({
+        playerId: "11111111-1111-1111-1111-111111111111",
+        resetCount: 1,
+        currentLayoutLocked: false,
+        allLocked: false,
+        layoutInfo: {
+            questionId: "44444444-4444-4444-4444-444444444444",
+            keysAndDesignations: Object.fromEntries(Object.entries(alle).slice(0, anzahl)),
+            showDesignations: true,
+            maxAllowedSelections: 1,
+            pending: 4 - anzahl,
+            ...mehr
+        }
+    });
+
+    const l = new KeySelectLayout({ submitSelection: async p => { gesendet.push(p.selectedKeys); } });
+    const t = () => wurzel3.querySelectorAll(".key-btn");
+    const k = () => wurzel3.querySelector(".commit-btn");
+    const satz = () => wurzel3.querySelector(".prompt-line");
+
+    l.render(wurzel3, stand(0));
+    pruefe(t().length === 0 && k().hidden === true, "Vor der ersten Antwort steht schon etwas zum Tippen da.");
+    pruefe(satz().hidden === false && satz().textContent === "Die Antworten kommen gleich …", "Es fehlt der Satz, dass die Antworten kommen: " + satz().textContent);
+
+    l.update(stand(2));
+    pruefe(t().length === 2 && k().hidden === false, "Zwei aufgedeckte Antworten, aber nicht zwei Tasten samt Knopf.");
+    pruefe(satz().textContent === "Noch 2 Antworten kommen …", "Der Satz nennt die ausstehenden Antworten nicht: " + satz().textContent);
+    pruefe(t().every(b => !b.classList.contains("key-steht")), "Neue Tasten gelten als schon gezeigt.");
+    t()[1].click();
+
+    l.update(stand(3));
+    pruefe(t()[1].classList.contains("selected") && k().disabled === false, "Die naechste Antwort nimmt die angefangene Wahl weg.");
+    pruefe(t()[1].classList.contains("key-steht") && !t()[2].classList.contains("key-steht"), "Schon gezeigte Tasten kommen noch einmal herein.");
+
+    await l.handleCommitClick();
+    pruefe(JSON.stringify(gesendet) === '[["B"]]', "Vor der letzten Antwort laesst sich nicht abgeben.");
+
+    l.update(stand(4));
+    pruefe(t().length === 4 && k().textContent === "Abgegeben ✓" && t().every(b => b.disabled), "Die letzte Antwort macht eine Abgabe wieder auf.");
+    pruefe(satz().hidden === false && satz().textContent === "Alle Antworten sind da.", "Mit der letzten Antwort steht der falsche Satz da: " + satz().textContent);
+
+    // Wahr oder falsch: erst mit der letzten Aussage - eine leere Abgabe hiesse sonst "der Rest ist falsch".
+    const wf = new KeySelectLayout({ submitSelection: async p => { gesendet.push(p.selectedKeys); } });
+    const wurzel4 = baueDom().wurzel;
+    const w = () => wurzel4.querySelectorAll(".key-btn");
+    wf.render(wurzel4, stand(3, { trueFalse: true, maxAllowedSelections: 4 }));
+    [0, 2, 4].forEach(i => w()[i].click());
+    pruefe(wurzel4.querySelector(".commit-btn").disabled === true, "Wahr/falsch laesst sich abgeben, bevor alle Aussagen stehen.");
+    wf.update(stand(4, { trueFalse: true, maxAllowedSelections: 4 }));
+    pruefe(w()[0].classList.contains("selected"), "Die naechste Aussage nimmt ein Urteil weg.");
+    w()[7].click();
+    pruefe(wurzel4.querySelector(".commit-btn").disabled === false, "Alle Aussagen beurteilt, der Knopf bleibt zu.");
+}
+
 // --- Reihenfolgefrage (M12): die Klickfolge ist die Antwort, abgegeben wird erst komplett ---
 {
     const wurzel2 = baueDom().wurzel;

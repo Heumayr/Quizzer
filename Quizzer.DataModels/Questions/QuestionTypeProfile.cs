@@ -85,6 +85,11 @@ namespace Quizzer.DataModels.Questions
         public bool FinishShowsMedium { get; init; }
 
         /// <summary>
+        /// Ob jeder Schritt eine Antworttaste ist, die Telefone und Zuschauer erst zusammen mit dem Beamer bekommen (M62).
+        /// </summary>
+        public bool RevealsKeysStepwise { get; init; }
+
+        /// <summary>
         /// Ob die Frage auch ohne einen einzigen Schritt gespielt wird: Startbildschirm, Frage,
         /// Abschluss (M41, F4). Sonst gibt es ohne Schritte nichts zu zeigen.
         /// </summary>

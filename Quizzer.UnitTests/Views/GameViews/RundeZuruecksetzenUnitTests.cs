@@ -173,6 +173,7 @@ namespace Quizzer.UnitTests.Views.GameViews
         public async Task TeamAbstimmungForgetsTheVote()
         {
             var vm = await OeffneAsync(CellSpecialRule.TeamVote, QuestionType.MultipleChoice);
+            await ZeigeAntwortenAsync(vm);
             MerkeAnfang(vm);
 
             await StimmeAsync(vm, 0, "A");
