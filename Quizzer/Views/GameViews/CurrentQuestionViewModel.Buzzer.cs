@@ -113,11 +113,13 @@ namespace Quizzer.Views.GameViews
 
             // V22: erst nach dem Ausspielen - das setzt selbst zurueck.
             MeldeAntwortRundeAn(layout);
+            Antwortzeit.FrageAusgespielt();
         }
 
         private async Task OnAllPlayersSelectedKeys(ConcurrentDictionary<Guid, BuzzerKeySelector.SelectionResult> dictionary)
         {
             Regeln.Beratungszeit.Abgegeben(); // R5-5
+            Antwortzeit.Beantwortet();
             PlayersResultViewModel?.SelectionResultsDic = dictionary;
             await Regeln.TeamAbstimmung.AbstimmungZuAsync(dictionary);
             await OpenResultsAsync();
@@ -140,6 +142,7 @@ namespace Quizzer.Views.GameViews
         private async Task OnAllPlayersSubmittedInput(ConcurrentDictionary<Guid, BuzzerInputState.InputResult> inputs)
         {
             Regeln.Beratungszeit.Abgegeben(); // R5-5
+            Antwortzeit.Beantwortet();
             Schaetzung.Werte(inputs);
 
             // M37 E4: erst jetzt darf das Finale aufgelöst werden - vorher läse jemand am Beamer ab. Ebenso der Vergleich (M37 T6).

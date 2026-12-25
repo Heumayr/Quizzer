@@ -1,4 +1,5 @@
 ﻿using Quizzer.DataModels.Enumerations;
+using Quizzer.DataModels.Questions;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -52,7 +53,7 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed.Media
 
             if (StartedMedia is ResourceViewerControl rvc)
             {
-                rvc.MediaPlayer.Stop();
+                rvc.HalteWiedergabe();
             }
 
             Melde(StartedMedia, false);
@@ -114,11 +115,11 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed.Media
             }
         }
 
-        public static void ShowOnAll(string filePath, ResourceType resourceType)
+        public static void ShowOnAll(string filePath, ResourceType resourceType, Medienausschnitt ausschnitt = default)
         {
             lock (SyncRoot)
             {
-                ShowInternal(RegisteredOwners, filePath, resourceType, RegisteredOwners.Count);
+                ShowInternal(RegisteredOwners, filePath, resourceType, RegisteredOwners.Count, ausschnitt);
             }
         }
 
@@ -160,7 +161,8 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed.Media
          IEnumerable<Window> owners,
          string filePath,
          ResourceType resourceType,
-         int count)
+         int count,
+         Medienausschnitt ausschnitt = default)
         {
             if (resourceType != ResourceType.Image && resourceType != ResourceType.Video)
                 return;
@@ -189,7 +191,10 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed.Media
                     activeGroupId,
                     filePath,
                     resourceType,
-                    isControlWindow);
+                    isControlWindow)
+                {
+                    Ausschnitt = ausschnitt
+                };
 
                 preview.WindowStartupLocation = WindowStartupLocation.Manual;
                 preview.WindowState = WindowState.Normal;

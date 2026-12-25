@@ -44,7 +44,7 @@ namespace Quizzer.Views.QuestionTypes.Typed
                 if (feld != null)
                     feld.PropertyChanged += (_, e) =>
                     {
-                        if (e.PropertyName == nameof(StepZeile.Text) && feld.Beruehrt)
+                        if ((e.PropertyName == nameof(StepZeile.Text) && feld.Beruehrt) || e.PropertyName == nameof(StepZeile.Ausschnitt))
                             Geaendert();
                     };
             }
@@ -260,7 +260,8 @@ namespace Quizzer.Views.QuestionTypes.Typed
         private void Beobachte(StepZeile zeile)
             => zeile.PropertyChanged += (_, e) =>
             {
-                if (e.PropertyName is nameof(StepZeile.Text) or nameof(StepZeile.IstRichtig) or nameof(StepZeile.Partner))
+                if (e.PropertyName is nameof(StepZeile.Text) or nameof(StepZeile.IstRichtig) or nameof(StepZeile.Partner)
+                    or nameof(StepZeile.Ausschnitt))
                     Geaendert();
             };
 
@@ -399,6 +400,7 @@ namespace Quizzer.Views.QuestionTypes.Typed
 
                 zeile.Schritt.ResourceFileName = string.Empty;
                 zeile.Schritt.ResourceTyp = DataModels.Enumerations.ResourceType.None;
+                zeile.Schritt.MediaStartMs = zeile.Schritt.MediaEndMs = 0;
 
                 zeile.MeldeAlles();
 
