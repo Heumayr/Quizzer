@@ -96,6 +96,9 @@ namespace Quizzer.Server.Infrastructure
                     }));
             });
 
+            // EnableForHttps: im Betrieb kommt die Anfrage ueber Caddy als https an (X-Forwarded-Proto).
+            services.AddResponseCompression(o => o.EnableForHttps = true);
+
             services.AddProblemDetails();
             services.ConfigureHttpJsonOptions(o =>
             {
@@ -154,6 +157,11 @@ namespace Quizzer.Server.Infrastructure
 
             if (!app.Environment.IsDevelopment())
                 app.UseHsts();
+
+            // AP17: nur der Snapshot. Er traegt keine Anmeldegeheimnisse - Antworten mit Ausweisen bleiben unkomprimiert (BREACH),
+            // Medien sind es schon.
+            app.UseWhen(http => http.Request.Path.Equals("/api/v1/sync/snapshot", StringComparison.OrdinalIgnoreCase),
+                zweig => zweig.UseResponseCompression());
 
             app.UseExceptionHandler();
             app.UseClientFormatGate();
