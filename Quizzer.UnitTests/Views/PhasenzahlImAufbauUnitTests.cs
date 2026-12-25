@@ -175,7 +175,7 @@ namespace Quizzer.UnitTests.Views
 
             Assert.IsNotNull(geladen, "Das Altspiel lädt nicht.");
             Assert.AreEqual(0, geladen.SuggestedPhases, "Die gespeicherte 0 ist beim Laden verändert.");
-            Assert.AreEqual($"Phase {geladen.Phase}", vm.PhaseHeadline, "Die Kopfzeile nennt eine Gesamtzahl.");
+            Assert.AreEqual($"Phase {geladen.Phase}", vm.Phasen.Kopfzeile, "Die Kopfzeile nennt eine Gesamtzahl.");
         }
     }
 }

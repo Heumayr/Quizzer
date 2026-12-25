@@ -65,9 +65,9 @@ namespace Quizzer.UnitTests.PlayThrough
             TestEnvironment.ThrowIfAnythingWasSwallowed();
             Assert.IsTrue(spaeterGebucht, "Die Bewertung wird gar nicht gebucht - dann misst der Test nichts.");
 
-            Assert.IsTrue(leiter.UndoCommand.CanExecute(null),
+            Assert.IsTrue(leiter.Ruecknahme.ZuruecknehmenCommand.CanExecute(null),
                 "Nach dem Schließen bietet die Rücknahme die gespielte Zelle nicht an - das Spielfenster rechnete vor der Buchung weiter.");
-            StringAssert.Contains(leiter.UndoToolTip, world.Coordinate.QuestionBase!.Designation);
+            StringAssert.Contains(leiter.Ruecknahme.ToolTip, world.Coordinate.QuestionBase!.Designation);
             Assert.IsTrue(gebuchtAlsEsWeiterging, "Als das Spielfenster fertig war, stand Berts Bewertung noch nicht in der Datenbank.");
         }
 

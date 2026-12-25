@@ -35,9 +35,9 @@ namespace Quizzer.Views.GameViews
             // Nur ein echter Zug ersetzt den gemerkten - ansehen und schliessen nimmt die
             // Rücknahme der vorigen Frage nicht weg.
             if (merk.HatSichGeaendert(Game))
-                LetzteWertungMerken(merk);
+                Ruecknahme.Merke(merk);
 
-            await NachTeamregelAsync(context, merk); // M37 T5: nach einer bewerteten Teamregel spricht der Nächste
+            await Teams.NachTeamregelAsync(context, merk); // M37 T5: nach einer bewerteten Teamregel spricht der Nächste
 
             cell.RefreshFromModel();
 
@@ -45,7 +45,7 @@ namespace Quizzer.Views.GameViews
 
             if (context.SetNextChoosingPlayer)
             {
-                await SetNextChoosingPlayer(context.CoordinateCorrectedAnsweredPlayers);
+                await Waehler.RueckeWeiterAsync(context.CoordinateCorrectedAnsweredPlayers);
             }
 
             await UpdateGameStateAsync();

@@ -71,7 +71,7 @@ namespace Quizzer.Views.GameViews
             //Buzzer
             await PrepareBuzzerlayoutAsync();
 
-            (Window as WindowBase)?.SetFullscreen(GameMasterViewModel?.IsFullScreen ?? false);
+            (Window as WindowBase)?.SetFullscreen(GameMasterViewModel?.Ansicht.IstVollbild ?? false);
         }
 
         private async Task OnModeldChanged()

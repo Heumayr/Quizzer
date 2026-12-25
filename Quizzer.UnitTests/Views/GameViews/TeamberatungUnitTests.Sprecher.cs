@@ -35,12 +35,12 @@ namespace Quizzer.UnitTests.Views.GameViews
             await vm.ClosedForTestAsync();
 
             Assert.IsTrue(vm.Regeln.Team.Vorbereitet);
-            await leiter.NachTeamregelAsync(vm, merk);
+            await leiter.Teams.NachTeamregelAsync(vm, merk);
 
             Assert.AreEqual((1, 1), (await StandInDerDatenbankAsync(rot.Id), await StandInDerDatenbankAsync(blau.Id)), "Der Sprecherstand steht nicht in der Datenbank.");
             Assert.IsTrue(await WarteAsync(() => Stand(0)?.Team?.Speaker == Name(1)), "Annas Telefon nennt nicht den neuen Sprecher von Rot.");
             Assert.IsTrue(await WarteAsync(() => Stand(2)?.Team?.Speaker == Name(3)), "Das Telefon von Blau nennt nicht den neuen Sprecher.");
-            StringAssert.Contains(leiter.SprecherText, $"Rot – {Name(1)}");
+            StringAssert.Contains(leiter.Teams.SprecherText, $"Rot – {Name(1)}");
             TestEnvironment.ThrowIfAnythingWasSwallowed();
         }
 
@@ -53,7 +53,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             var merk = LetzteWertung.Merke(world.Game, world.Coordinate);
 
             await vm.ClosedForTestAsync();
-            await leiter.NachTeamregelAsync(vm, merk);
+            await leiter.Teams.NachTeamregelAsync(vm, merk);
 
             Assert.AreEqual(0, await StandInDerDatenbankAsync(rot.Id), "Ansehen und schließen bewegte den Sprecher.");
             Assert.IsTrue(await WarteAsync(() => Stand(1)?.Team?.Speaker == Name(0)), "Nach dem Schließen nennt das Telefon nicht wieder den Sprecher des Stands.");
@@ -70,7 +70,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             Karte(vm, 0).Suggestion = ScoreSuggestion.Right;
             Assert.IsTrue(await vm.PlayersResultViewModel!.TrySaveAsync());
             world.Coordinate.QuestionResults = vm.PlayersResultViewModel.Results;
-            await leiter.NachTeamregelAsync(vm, merk);
+            await leiter.Teams.NachTeamregelAsync(vm, merk);
 
             Assert.IsFalse(vm.Regeln.Team.Vorbereitet);
             Assert.AreEqual(0, await StandInDerDatenbankAsync(rot.Id));
@@ -82,16 +82,16 @@ namespace Quizzer.UnitTests.Views.GameViews
             await OeffneTeamberatungAsync();
             var leiter = new GameMasterViewModel { Game = world!.Game };
 
-            Assert.IsTrue(leiter.SprecherZurueckCommand.CanExecute(null));
-            await ((AsyncRelayCommand)leiter.SprecherZurueckCommand).ExecuteAsync(null);
+            Assert.IsTrue(leiter.Teams.SprecherZurueckCommand.CanExecute(null));
+            await ((AsyncRelayCommand)leiter.Teams.SprecherZurueckCommand).ExecuteAsync(null);
 
             Assert.AreEqual(1, await StandInDerDatenbankAsync(rot.Id), "„Sprecher zurück“ vom Anfang trifft nicht den Letzten.");
             Assert.IsTrue(await WarteAsync(() => Stand(0)?.Team?.Speaker == Name(1)));
 
-            await ((AsyncRelayCommand)leiter.SprecherWeiterCommand).ExecuteAsync(null);
+            await ((AsyncRelayCommand)leiter.Teams.SprecherWeiterCommand).ExecuteAsync(null);
             Assert.IsTrue(await WarteAsync(() => Stand(0)?.Team?.Speaker == Name(0)), "Nach „Sprecher weiter“ nennt das Telefon den alten.");
 
-            await ((AsyncRelayCommand)leiter.SprecherWeiterCommand).ExecuteAsync(null);
+            await ((AsyncRelayCommand)leiter.Teams.SprecherWeiterCommand).ExecuteAsync(null);
             Assert.AreEqual((3, 3), (await StandInDerDatenbankAsync(rot.Id), await StandInDerDatenbankAsync(blau.Id)));
             Assert.IsTrue(await WarteAsync(() => Stand(0)?.Team?.Speaker == Name(1)), "Beim Stand 3 spricht in Rot nicht der Zweite.");
         }
@@ -102,7 +102,7 @@ namespace Quizzer.UnitTests.Views.GameViews
         {
             await OeffneTeamberatungAsync();
             var leiter = new GameMasterViewModel { Game = world!.Game };
-            await leiter.SprecherBewegenAsync(vor: true);
+            await leiter.Teams.SprecherBewegenAsync(vor: true);
             Assert.AreEqual(1, await StandInDerDatenbankAsync(rot.Id), "Die Vorbedingung fehlt - der Stand ging nicht hoch.");
 
             Assert.IsTrue(await EditGameViewModel.ResetGameResultsAsync(world.Game), "Das Zurücksetzen wurde nicht bestätigt.");

@@ -15,7 +15,7 @@ namespace Quizzer.Views.GameViews
             OnPropertyChanged(nameof(Players));
 
             // M37 T2: im Teamspiel ist der Neue ohne Team - der Knopf „Teams umsetzen“ sagt es.
-            TeamsAnzeigeAktualisieren();
+            Teams.AktualisiereAnzeige();
         }
 
         private void InitStatContext(Game game)

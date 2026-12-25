@@ -54,19 +54,19 @@ namespace Quizzer.UnitTests.Views.GameViews
             var leiter = Leiter(world);
             var stats = leiter.StatsContext;
 
-            Assert.IsFalse(leiter.NaechsteTafelCommand.CanExecute(null), "Vor dem Spielende gibt es nichts zu blättern.");
+            Assert.IsFalse(leiter.Tafeln.NaechsteTafelCommand.CanExecute(null), "Vor dem Spielende gibt es nichts zu blättern.");
 
             world.Coordinate.IsDone = true;
-            Assert.IsTrue(leiter.NaechsteTafelCommand.CanExecute(null));
+            Assert.IsTrue(leiter.Tafeln.NaechsteTafelCommand.CanExecute(null));
             Assert.AreEqual("Rückblick zeigen", stats.NaechsteTafelText);
 
-            await ((AsyncRelayCommand)leiter.NaechsteTafelCommand).ExecuteAsync(null);
+            await ((AsyncRelayCommand)leiter.Tafeln.NaechsteTafelCommand).ExecuteAsync(null);
 
             Assert.AreEqual(SiegerehrungTafel.Rueckblick, stats.Tafel);
             StringAssert.Contains(stats.Rueckblick?.RichtigeZeile, "2 richtige Antworten");
             Assert.AreEqual("Sieger zeigen", stats.NaechsteTafelText);
 
-            await ((AsyncRelayCommand)leiter.NaechsteTafelCommand).ExecuteAsync(null);
+            await ((AsyncRelayCommand)leiter.Tafeln.NaechsteTafelCommand).ExecuteAsync(null);
             Assert.AreEqual(SiegerehrungTafel.Sieger, stats.Tafel, "Nach dem Rückblick kommt wieder der Sieger.");
             Assert.AreEqual(0, prompt.Informs.Count);
         }
@@ -79,7 +79,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             var leiter = Leiter(world);
             world.Coordinate.IsDone = true;
 
-            await ((AsyncRelayCommand)leiter.NaechsteTafelCommand).ExecuteAsync(null);
+            await ((AsyncRelayCommand)leiter.Tafeln.NaechsteTafelCommand).ExecuteAsync(null);
 
             Assert.AreEqual(SiegerehrungTafel.Sieger, leiter.StatsContext.Tafel);
             Assert.AreEqual(1, prompt.Informs.Count, "Der Knopf tut nichts, und der Spielleiter erfährt nicht warum.");

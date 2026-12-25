@@ -1,38 +1,21 @@
 ﻿using Quizzer.Base;
-using Quizzer.DataModels;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.Logic.Controller.TypedControllers;
-using Quizzer.ViewModels;
 using Quizzer.Views.BuzzerViews;
-using Quizzer.Views.GameViews.QuestionViews;
-using Quizzer.Views.GameViews.QuestionViews.Typed.Media;
 using Quizzer.Views.GameViews.Sub;
 using Quizzer.Views.HelperViewModels;
 using Quizzer.Views.StaticRessources;
-using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Diagnostics.Eventing.Reader;
-using System.Text;
-using System.Windows;
 using System.Windows.Data;
-using System.Windows.Input;
 using System.Windows.Media;
 using static Quizzer.Views.HelperViewModels.GridBuilder;
-
-using Quizzer.Logic.Spielablauf;
 
 namespace Quizzer.Views.GameViews
 {
     public partial class GameMasterViewModel : ViewModelBase
     {
-        public List<Window> OpenGamePlayerViews { get; private set; } = new();
-
-        private List<Window> WindowsForMediaHandle = new();
-
         public GamePlayerViewModel GamePlayerViewModel { get; private set; } = new();
 
         /// <summary>V5: der Countdown - einer je Spiel, Fragefenster und Beamer teilen ihn.</summary>
@@ -47,11 +30,6 @@ namespace Quizzer.Views.GameViews
 
         public Brush PlayGroundBackGroundBrush => ThemeBrushes.Current.Hintergrund;
 
-        public GameMasterViewModel()
-        {
-            //StaticManager.BuzzerServerViewModel.PlayerConnectionStateChanged += OnPlayerConnectionStateChanged;
-        }
-
         protected override async Task OnloadAsync()
         {
             await OnModelChangedAsync();
@@ -62,10 +40,8 @@ namespace Quizzer.Views.GameViews
         protected override Task OnWindow_SourceInitializedAsync()
         {
             if (Window != null)
-            {
-                WindowsForMediaHandle.Add(Window);
-                MediaPreviewCoordinator.SetOwnerWindows(WindowsForMediaHandle);
-            }
+                Ansicht.NimmFuerMedien(Window);
+
             return base.OnWindow_SourceInitializedAsync();
         }
 
@@ -73,18 +49,7 @@ namespace Quizzer.Views.GameViews
         {
             try
             {
-                MediaPreviewCoordinator.SetOwnerWindows(new List<Window>());
-
-                foreach (var gpv in OpenGamePlayerViews)
-                {
-                    try
-                    {
-                        gpv?.Close();
-                    }
-                    catch
-                    {
-                    }
-                }
+                Ansicht.SchliesseAlle();
 
                 buzzerServerView?.Close();
 
@@ -102,20 +67,6 @@ namespace Quizzer.Views.GameViews
 
             return base.OnClosed();
         }
-
-        //private void OnPlayerConnectionStateChanged(object? sender, ServerState e)
-        //{
-        //    BackgroundBrush = e switch
-        //    {
-        //        ServerState.None => Brushes.White,
-        //        ServerState.Running => Brushes.Red,
-        //        ServerState.Stopped => Brushes.Wheat,
-        //        ServerState.AllConnected => Brushes.WhiteSmoke,
-        //        _ => Brushes.White
-        //    };
-
-        //    OnPropertyChanged(nameof(BackgroundBrush));
-        //}
 
         public Brush BackgroundBrush { get; set; } = Brushes.Wheat;
 
@@ -226,13 +177,13 @@ namespace Quizzer.Views.GameViews
             // gewaehltes Design bleibt es beim Auslieferungsstand.
             ThemeBrushes.SetCurrent(dbGame.GameTheme);
 
-            await SetPhaseAndSetCoordinatesPhaseAsync(null);
+            await Phasen.UebertrageAufZellenAsync();
             await OnModelChangedAsync();
 
             InitStatContext(Game);
             Game.CalculatetThreshold();
             await UpdateGameStateAsync();
-            InitChoosingPlayer();
+            Waehler.LegeFest();
 
             await VMSaveAsync();
             return Game;
@@ -242,8 +193,7 @@ namespace Quizzer.Views.GameViews
         {
             OnPropertyChanged(nameof(Game));
             OnPropertyChanged(nameof(Players));
-            OnPropertyChanged(nameof(GamePhase));
-            OnPropertyChanged(nameof(PhaseHeadline));
+            Phasen.Melde();
             OnPropertyChanged(nameof(Height));
             OnPropertyChanged(nameof(Width));
             OnPropertyChanged(nameof(CellHeight));

@@ -149,7 +149,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             var leiter = new GameMasterViewModel { Game = world.Game };
 
             world.Game.PlayerXGames.Single(x => x.PlayerId == world.Players[2].Id).GameTeamId = rot.Id;
-            await leiter.TeamsUmgesetztAsync();
+            await leiter.Teams.UmgesetztAsync();
 
             Assert.IsTrue(await WarteAsync(() => Stand(2)?.Team?.Name == "Rot"), "Nach dem Umsetzen zeigt das Telefon das alte Team.");
             TestEnvironment.ThrowIfAnythingWasSwallowed();

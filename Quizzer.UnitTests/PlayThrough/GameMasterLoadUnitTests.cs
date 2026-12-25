@@ -99,11 +99,11 @@ namespace Quizzer.UnitTests.PlayThrough
                 "Das Spiel gilt als offen, obwohl jede Zelle MIT Frage gespielt ist - dann "
                 + "kommt die Siegerehrung nie und der Spielerbildschirm bleibt beim Raster.");
 
-            Assert.AreEqual(2, vm.GameGridCoordinatesCount,
+            Assert.AreEqual(2, vm.Fortschritt.Gesamt,
                 "Die Leiste zaehlt die leeren Zellen mit und meldet dauerhaft offene Fragen.");
 
-            Assert.AreEqual("Alle Fragen gespielt", vm.OpenCellsText,
-                "Die Leiste meldet weiterhin offene Fragen: " + vm.OpenCellsText);
+            Assert.AreEqual("Alle Fragen gespielt", vm.Fortschritt.OffenText,
+                "Die Leiste meldet weiterhin offene Fragen: " + vm.Fortschritt.OffenText);
         }
 
         /// <summary>
@@ -134,8 +134,8 @@ namespace Quizzer.UnitTests.PlayThrough
             Assert.IsFalse(vm.IsGameFinished,
                 "Das Spiel gilt als fertig, obwohl eine belegte Zelle offen ist.");
 
-            Assert.AreEqual("Noch eine offen", vm.OpenCellsText,
-                "Die Leiste sagt nicht, dass noch etwas aussteht: " + vm.OpenCellsText);
+            Assert.AreEqual("Noch eine offen", vm.Fortschritt.OffenText,
+                "Die Leiste sagt nicht, dass noch etwas aussteht: " + vm.Fortschritt.OffenText);
         }
 
         /// <summary>

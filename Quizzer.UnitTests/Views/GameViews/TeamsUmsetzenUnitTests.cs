@@ -39,17 +39,17 @@ namespace Quizzer.UnitTests.Views.GameViews
         public void TheButtonShowsOnlyInATeamGame()
         {
             var vm = new GameMasterViewModel { Game = Teamspiel(alleZugeteilt: true) };
-            Assert.AreEqual(Visibility.Visible, vm.TeamsVisibility);
+            Assert.AreEqual(Visibility.Visible, vm.Teams.Sichtbarkeit);
 
             vm.Game!.IsTeamGame = false;
-            Assert.AreEqual(Visibility.Collapsed, vm.TeamsVisibility, "Ohne Teamspiel steht der Knopf im Spielfenster.");
+            Assert.AreEqual(Visibility.Collapsed, vm.Teams.Sichtbarkeit, "Ohne Teamspiel steht der Knopf im Spielfenster.");
         }
 
         [TestMethod]
         public void TheButtonSaysWhoIsWithoutTeam()
         {
-            Assert.AreEqual("Teams umsetzen …", new GameMasterViewModel { Game = Teamspiel(alleZugeteilt: true) }.TeamsUmsetzenText);
-            Assert.AreEqual("Teams umsetzen … (1 ohne Team)", new GameMasterViewModel { Game = Teamspiel(alleZugeteilt: false) }.TeamsUmsetzenText);
+            Assert.AreEqual("Teams umsetzen …", new GameMasterViewModel { Game = Teamspiel(alleZugeteilt: true) }.Teams.UmsetzenText);
+            Assert.AreEqual("Teams umsetzen … (1 ohne Team)", new GameMasterViewModel { Game = Teamspiel(alleZugeteilt: false) }.Teams.UmsetzenText);
         }
     }
 }
