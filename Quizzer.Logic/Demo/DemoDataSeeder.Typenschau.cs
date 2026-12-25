@@ -288,7 +288,7 @@ namespace Quizzer.Logic.Demo
             return frage;
         }
 
-        /// <summary>Hängt das Medium an den ersten Hinweis der Frage (M66) - davor sieht der Raum nur den Fragetext.</summary>
+        /// <summary>Hängt das Medium an den ersten Hinweis der Frage (M69) - davor sieht der Raum nur den Fragetext.</summary>
         internal static QuestionBase MitMedium(QuestionBase frage, string dateiname, ResourceType art)
         {
             var schritt = ErsterNormalerSchritt(frage)!;

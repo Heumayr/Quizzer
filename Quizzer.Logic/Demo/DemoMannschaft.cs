@@ -18,7 +18,7 @@ namespace Quizzer.Logic.Demo
     public sealed record DemoTeam(string Name, int Farbe, string[] Mitglieder, int Seit = 1);
 
     /// <summary>
-    /// Wer an den Demospielen sitzt, und das Nachtragen neuer Mitspieler und Teams in ein vorhandenes Spiel (M66). Wer hier eine
+    /// Wer an den Demospielen sitzt, und das Nachtragen neuer Mitspieler und Teams in ein vorhandenes Spiel (M69). Wer hier eine
     /// Person oder ein Team ergänzt, gibt ihr die nächste Ausgabe als <c>Seit</c>.
     /// </summary>
     internal static class DemoMannschaft

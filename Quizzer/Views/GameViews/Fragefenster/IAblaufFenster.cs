@@ -1,10 +1,11 @@
 using Quizzer.Base;
 using Quizzer.DataModels.Models;
 using Quizzer.DataModels.Models.Base;
+using Quizzer.Views.GameViews.Sub;
 
 namespace Quizzer.Views.GameViews.Fragefenster
 {
-    /// <summary>Was die Ablaufleiste vom Fragefenster liest (AP11).</summary>
+    /// <summary>Was Ablaufleiste und Vorlesetext vom Fragefenster lesen (AP11, M63).</summary>
     internal interface IAblaufFenster
     {
         QuestionBase? Question { get; }
@@ -18,5 +19,10 @@ namespace Quizzer.Views.GameViews.Fragefenster
         QuestionStepResource? NextStep { get; }
 
         AsyncRelayCommand? OpenStepCommand { get; }
+
+        GameGridCoordinate? Coordinate { get; }
+
+        /// <summary>Während der Vorphase steht am Beamer ihre Regel, nicht die Frage.</summary>
+        SonderregelAnzeige Sonderregel { get; }
     }
 }

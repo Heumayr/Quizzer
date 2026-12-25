@@ -3,7 +3,7 @@ using static Quizzer.Logic.Demo.DemoDataSeeder;
 namespace Quizzer.Logic.Demo
 {
     /// <summary>
-    /// Ein Demospiel, das <see cref="Demospielpflege"/> beim Start anlegt und erweitert (M66).
+    /// Ein Demospiel, das <see cref="Demospielpflege"/> beim Start anlegt und erweitert (M69).
     /// <para>
     /// <b>Neuer Inhalt bekommt die nächste Ausgabe als <c>Seit</c></b> - Zelle, Person, Team oder ganzes Spiel. Ohne sie steht er
     /// nur in neu angelegten Spielen und fehlt in den vorhandenen; <c>DemospielpflegeUnitTests</c> wird dann rot.

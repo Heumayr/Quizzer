@@ -8,7 +8,7 @@ using System.Windows;
 namespace Quizzer.Views.Demospiele
 {
     /// <summary>
-    /// Stößt beim Programmstart die <see cref="Demospielpflege"/> an und sagt im Startfenster, was dabei entstand (M66).
+    /// Stößt beim Programmstart die <see cref="Demospielpflege"/> an und sagt im Startfenster, was dabei entstand (M69).
     /// </summary>
     public sealed class Demospielstart : UcViewModelBase
     {

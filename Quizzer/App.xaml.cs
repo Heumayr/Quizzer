@@ -88,7 +88,7 @@ namespace Quizzer
             MainWindow = window;
             window.Show();
 
-            // M66: erst jetzt - das Anlegen dauert ein paar Sekunden, und der Start wartet nicht darauf.
+            // M69: erst jetzt - das Anlegen dauert ein paar Sekunden, und der Start wartet nicht darauf.
             _ = mainVm.Demospiele.PflegeAsync();
         }
 

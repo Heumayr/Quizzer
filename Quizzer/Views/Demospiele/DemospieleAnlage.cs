@@ -6,7 +6,7 @@ using System.Windows.Input;
 namespace Quizzer.Views.Demospiele
 {
     /// <summary>
-    /// Der Knopf „Demospiele anlegen …" in der Spieleliste (M66): „Alles einmal" und der Teamabend, geleitet von der
+    /// Der Knopf „Demospiele anlegen …" in der Spieleliste (M69): „Alles einmal" und der Teamabend, geleitet von der
     /// angemeldeten Person. Beim ersten Lauf entstehen sie von selbst (<see cref="Demospielstart"/>); der Knopf legt weitere,
     /// frische an - auch nach dem Zurücksetzen oder wenn sie jemand gelöscht hat.
     /// </summary>

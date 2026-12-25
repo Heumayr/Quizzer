@@ -1,7 +1,7 @@
 namespace Quizzer.Logic.Demo
 {
     /// <summary>
-    /// Die Töne der Demospiele (M66), selbst gerechnet wie die Lieder: ein Morsezeichen und eine Turmuhr. Die Dateinamen verraten
+    /// Die Töne der Demospiele (M69), selbst gerechnet wie die Lieder: ein Morsezeichen und eine Turmuhr. Die Dateinamen verraten
     /// die Lösung nicht.
     /// </summary>
     internal static class DemoKlaenge

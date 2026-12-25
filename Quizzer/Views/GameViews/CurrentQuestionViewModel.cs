@@ -55,7 +55,6 @@ namespace Quizzer.Views.GameViews
 
             Coordinate.QuestionBase?.CalculateOrderdSteps();
 
-            NextStep = Coordinate.QuestionBase?.OrderedSteps.FirstOrDefault();
             FinishStep = Coordinate.QuestionBase?.OrderedSteps.FirstOrDefault(s => s.IsFinish);
 
             PlayersResultViewModel = new PlayersResultViewModel
@@ -65,6 +64,9 @@ namespace Quizzer.Views.GameViews
             };
 
             await PlayersResultViewModel.SetCoordinateAsync(Coordinate);
+
+            // M63: die Fragenart steht sofort am Beamer - das erste Enter gibt schon die Frage frei.
+            await StartStepAsync(null);
 
             await OnModeldChanged();
 
@@ -78,6 +80,7 @@ namespace Quizzer.Views.GameViews
         {
             OnPropertyChanged(nameof(QuestionOrderedSteps));
             Leiste.RaiseStepFlow();
+            Vorlesen.Melde();
 
             OnPropertyChanged(nameof(CurrentStep));
             OnPropertyChanged(nameof(FinishStep));

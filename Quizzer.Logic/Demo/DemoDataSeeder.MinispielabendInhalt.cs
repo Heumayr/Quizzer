@@ -17,7 +17,7 @@ namespace Quizzer.Logic.Demo
     {
         /// <summary>
         /// Eine Zelle: die Frage und, bei einer gewöhnlichen, eine Sonderregel. <paramref name="Seit"/> ist die Ausgabe der
-        /// Demospiele, ab der es sie gibt - was neuer ist als das vorhandene Spiel, trägt <see cref="Demospielpflege"/> nach (M66).
+        /// Demospiele, ab der es sie gibt - was neuer ist als das vorhandene Spiel, trägt <see cref="Demospielpflege"/> nach (M69).
         /// </summary>
         internal sealed record AbendZelle(
             QuestionBase Frage, CellSpecialRule Regel = CellSpecialRule.None, bool Angekuendigt = false, int Spielweise = 0, int Seit = 1);

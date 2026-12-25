@@ -1,0 +1,18 @@
+<UserControl x:Class="Quizzer.Views.UcZoomwahl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:zoom="clr-namespace:Quizzer.Base.Zoom">
+    <!-- Die Stufe gilt im ganzen Programm, deshalb hängt die Wahl nicht am ViewModel des Fensters. -->
+    <StackPanel Orientation="Horizontal" DataContext="{x:Static zoom:Zoomstufe.Aktuell}">
+        <TextBlock Text="Zoom" VerticalAlignment="Center" Margin="0,0,8,0" />
+        <Button Content="−" Style="{StaticResource IconButton}" MinWidth="36" MinHeight="32"
+                Command="{Binding KleinerCommand}" IsEnabled="{Binding KannKleiner}"
+                AutomationProperties.Name="Zoom verkleinern" ToolTip="Alles kleiner anzeigen (Strg und Minus, oder Strg und Mausrad)." />
+        <Button Content="{Binding Text}" Style="{StaticResource IconButton}" MinWidth="72" MinHeight="32"
+                Command="{Binding ZuruecksetzenCommand}"
+                AutomationProperties.Name="Zoom zurücksetzen" ToolTip="Zurück auf Originalgröße (Strg und 0)." />
+        <Button Content="+" Style="{StaticResource IconButton}" MinWidth="36" MinHeight="32"
+                Command="{Binding GroesserCommand}" IsEnabled="{Binding KannGroesser}"
+                AutomationProperties.Name="Zoom vergrößern" ToolTip="Alles größer anzeigen (Strg und Plus, oder Strg und Mausrad)." />
+    </StackPanel>
+</UserControl>

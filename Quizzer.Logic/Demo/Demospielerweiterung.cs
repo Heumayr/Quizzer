@@ -7,7 +7,7 @@ using static Quizzer.Logic.Demo.DemoDataSeeder;
 namespace Quizzer.Logic.Demo
 {
     /// <summary>
-    /// Trägt in ein vorhandenes Demospiel nach, was seit seiner Ausgabe dazukam (M66). Schon gespielte Zellen und alles, was
+    /// Trägt in ein vorhandenes Demospiel nach, was seit seiner Ausgabe dazukam (M69). Schon gespielte Zellen und alles, was
     /// jemand am Spiel geändert hat, bleiben unberührt.
     /// </summary>
     internal static class Demospielerweiterung

@@ -8,7 +8,7 @@ using static Quizzer.Logic.Demo.DemoDataSeeder;
 
 namespace Quizzer.LogicUnitTests.Logic
 {
-    /// <summary>Die Demospiele entstehen beim ersten Lauf und wachsen mit dem Programm; Gelöschtes kommt nicht zurück (M66).</summary>
+    /// <summary>Die Demospiele entstehen beim ersten Lauf und wachsen mit dem Programm; Gelöschtes kommt nicht zurück (M69).</summary>
     [TestClass]
     public class DemospielpflegeUnitTests
     {

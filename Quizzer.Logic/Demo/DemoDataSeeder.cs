@@ -76,7 +76,7 @@ namespace Quizzer.Logic.Demo
         /// <summary>
         /// Die fuenf Demo-Personen, der Moderator zuletzt: vorhandene bleiben, nur Fehlende entstehen (V13).
         /// <para>
-        /// Mit <paramref name="leiterId"/> leitet diese Person statt des Demo-Moderators (M66): im Servermodus darf nur der
+        /// Mit <paramref name="leiterId"/> leitet diese Person statt des Demo-Moderators (M69): im Servermodus darf nur der
         /// Gamemaster starten, und wer den Knopf drueckt, will selbst spielen. Eine Demo-Person leitet nie - sie fehlte am Spiel.
         /// </para>
         /// </summary>

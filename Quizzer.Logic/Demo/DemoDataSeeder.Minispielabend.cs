@@ -39,7 +39,7 @@ namespace Quizzer.Logic.Demo
 
         /// <summary>
         /// Legt Kategorie, Fragen und Spiel eines Abends in <b>einem</b> Speichervorgang an: bricht das Programm dabei ab, bleibt
-        /// nichts Halbes zurück (M66 - die Demospiele entstehen beim Start von selbst). Alle außer dem Letzten sitzen am Spiel,
+        /// nichts Halbes zurück (M69 - die Demospiele entstehen beim Start von selbst). Alle außer dem Letzten sitzen am Spiel,
         /// der Letzte leitet und besitzt die Fragen. Mit <paramref name="teamspiel"/> ein Teamspiel (M37 T12) - die Teams teilt
         /// der Aufrufer danach zu.
         /// </summary>

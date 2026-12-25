@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Erzeugt die beiden Demovideos samt Ton (M66) nach Quizzer.Logic/Demo/Medien.
+"""Erzeugt die beiden Demovideos samt Ton (M69) nach Quizzer.Logic/Demo/Medien.
 
     python3 tools/Demovideos/erzeugen.py
 

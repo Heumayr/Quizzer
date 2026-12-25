@@ -6,7 +6,7 @@ using static Quizzer.Logic.Demo.DemoDataSeeder;
 namespace Quizzer.Logic.Demo
 {
     /// <summary>
-    /// Hält die Demospiele beim Programmstart aktuell (M66): beim ersten Lauf entstehen sie samt Mitspielern und Teams, später
+    /// Hält die Demospiele beim Programmstart aktuell (M69): beim ersten Lauf entstehen sie samt Mitspielern und Teams, später
     /// kommt in die vorhandenen, was eine neue Programmfassung mitbringt. Was jemand gelöscht hat, kommt nicht zurück.
     /// Ob angelegt werden darf - nicht nach dem Zurücksetzen der Datenbank -, entscheidet der Aufrufer.
     /// </summary>

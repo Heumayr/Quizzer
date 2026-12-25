@@ -6,7 +6,7 @@ using Quizzer.Logic.Demo;
 namespace Quizzer.Server.Tests
 {
     /// <summary>
-    /// Die Demospiele im Servermodus (M66): beim ersten Lauf entstehen sie auf einem Rechner, der Server weist nichts ab, auf
+    /// Die Demospiele im Servermodus (M69): beim ersten Lauf entstehen sie auf einem Rechner, der Server weist nichts ab, auf
     /// dem zweiten kommen sie samt Bild, Ton und Video an - und der legt keine eigenen dazu.
     /// </summary>
     [TestClass]

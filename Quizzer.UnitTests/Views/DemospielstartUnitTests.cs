@@ -7,7 +7,7 @@ using System.Windows;
 
 namespace Quizzer.UnitTests.Views
 {
-    /// <summary>Die Demospiele beim Programmstart (M66): wer anlegen darf, was gemerkt wird und was im Startfenster steht.</summary>
+    /// <summary>Die Demospiele beim Programmstart (M69): wer anlegen darf, was gemerkt wird und was im Startfenster steht.</summary>
     [TestClass]
     public class DemospielstartUnitTests
     {
