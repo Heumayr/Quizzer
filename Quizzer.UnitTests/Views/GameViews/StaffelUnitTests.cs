@@ -5,6 +5,7 @@ using Quizzer.Base;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.TestShared;
 using Quizzer.UnitTests.PlayThrough;
+using Quizzer.Views.GameViews.Spielerkarte;
 using Quizzer.Views.GameViews;
 using System.Windows;
 using static Quizzer.Views.GameViews.Sub.PlayerResultContext;
@@ -61,7 +62,7 @@ namespace Quizzer.UnitTests.Views.GameViews
         public async Task TheTeamWithTheMostPartsSplitsTheFieldValue()
         {
             var vm = await OeffneAsync();
-            var feld = PunkteJetzt(world!.Coordinate, vm);
+            var feld = Hinweispunkte.PunkteJetzt(world!.Coordinate, vm);
 
             await vm.Minispielsteuerung.StartMinispielRundeAsync();
             StringAssert.StartsWith(vm.Reaktion.Kopfzeile, "Staffel – Teil 1 von 3", "Die Staffel beginnt am Beamer nicht.");
@@ -99,15 +100,15 @@ namespace Quizzer.UnitTests.Views.GameViews
             Assert.AreEqual((ScoreSuggestion.Correction, ScoreSuggestion.Correction), (Karte(vm, s1).Suggestion, Karte(vm, s2).Suggestion));
             Assert.AreEqual((ScoreSuggestion.None, ScoreSuggestion.None), (Karte(vm, v1).Suggestion, Karte(vm, v2).Suggestion), "Der Verlierer bekommt etwas.");
             StringAssert.Contains(Karte(vm, s1).Grund, "gewinnt die Staffel");
-            Assert.AreEqual($"{Titel(andere)}: 2 Teile von 3 – gewonnen, selbst 1 gelöst", Karte(vm, s1).ReihenfolgeText);
-            Assert.AreEqual($"{Titel(erster)}: 1 Teil von 3 – verloren", Karte(vm, zweiter).ReihenfolgeText);
+            Assert.AreEqual($"{Titel(andere)}: 2 Teile von 3 – gewonnen, selbst 1 gelöst", Karte(vm, s1).Antworten.Satz);
+            Assert.AreEqual($"{Titel(erster)}: 1 Teil von 3 – verloren", Karte(vm, zweiter).Antworten.Satz);
             Assert.IsTrue(await WarteAsync(() => vm.ShowResultWindowCalls > 0), "Nach dem Ende geht das Bewertungsfenster nicht auf.");
             Assert.AreEqual(Visibility.Collapsed, vm.Minispielsteuerung.Staffel.StaffelWeitergebenVisibility, "Nach dem Ende steht der Knopf zum Weitergeben noch da.");
 
             // Wiederholen: die gewertete Staffel zählt nicht mehr.
             await vm.Minispielsteuerung.WiederholeMinispielRundeAsync();
             Assert.AreEqual(ScoreSuggestion.None, Karte(vm, s1).Suggestion, "Nach dem Wiederholen bleibt der Vorschlag stehen.");
-            Assert.AreEqual(string.Empty, Karte(vm, s1).ReihenfolgeText, "Nach dem Wiederholen steht der alte Satz noch da.");
+            Assert.AreEqual(string.Empty, Karte(vm, s1).Antworten.Satz, "Nach dem Wiederholen steht der alte Satz noch da.");
             StringAssert.StartsWith(vm.Reaktion.Kopfzeile, "Staffel – Teil 1 von 3", "Nach dem Wiederholen läuft die Staffel nicht von vorn.");
         }
 

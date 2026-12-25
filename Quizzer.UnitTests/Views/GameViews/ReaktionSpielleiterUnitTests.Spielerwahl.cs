@@ -5,6 +5,7 @@ using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Questions.Minispiele;
 using Quizzer.Logic.Spielablauf;
 using Quizzer.UnitTests.PlayThrough;
+using Quizzer.Views.GameViews.Spielerkarte;
 using Quizzer.Views.GameViews.Sub;
 using static Quizzer.Views.GameViews.Sub.PlayerResultContext;
 
@@ -17,7 +18,7 @@ namespace Quizzer.UnitTests.Views.GameViews
     /// </summary>
     public partial class ReaktionSpielleiterUnitTests
     {
-        private int Feldpunkte(TestableCurrentQuestionViewModel vm) => PunkteJetzt(world!.Coordinate, vm);
+        private int Feldpunkte(TestableCurrentQuestionViewModel vm) => Hinweispunkte.PunkteJetzt(world!.Coordinate, vm);
 
         [TestMethod]
         public async Task TheDuelIsChosenOnThePhoneAndProposesPlusAndMinusWithAReason()

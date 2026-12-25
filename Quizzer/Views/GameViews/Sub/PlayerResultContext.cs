@@ -1,17 +1,12 @@
 ﻿using Quizzer.Base;
-using Quizzer.Views.StaticRessources;
 using Quizzer.DataModels;
 using Quizzer.DataModels.Models;
 using Quizzer.DataModels.Models.Base;
-using System;
-using System.Collections.Generic;
+using Quizzer.Views.GameViews.Spielerkarte;
+using Quizzer.Views.StaticRessources;
 using System.IO;
-using System.Text;
-using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
-using static LocalBuzzer.Service.Base.States.BuzzerKeySelector;
-using static Quizzer.Views.GameViews.Sub.PlayerResultContext;
 
 namespace Quizzer.Views.GameViews.Sub
 {
@@ -35,27 +30,6 @@ namespace Quizzer.Views.GameViews.Sub
 
         public GameGridCoordinate? Coordinate => PlayersResultViewModel?.Coordinate;
 
-        // Der ergaenzte Fragebildschirm zaehlt nicht mit: er traegt keinen Hinweis, und der
-        // Punkteabzug je Hinweis wuerde sich sonst verschieben.
-        public int RegularStepCount => RegularStepCountOf(Coordinate);
-        public int PreviousStepsCount => CurrentQuestionViewModel?.CurrentStepContext?.PreviousStepsCount ?? 0;
-
-        /// <summary>
-        /// Wie viele Hinweise der Spieler <b>sieht</b>, während er antwortet.
-        /// <para>
-        /// <b>Gemessen 2026-09-07, nicht angenommen:</b> auf dem Bildschirm mit allen drei
-        /// Hinweisen gab das Spiel 68 von 200 Punkten, während der Frageneditor neben denselben
-        /// dritten Hinweis „danach noch 2" schrieb. Der Abzug hing genau einen Schritt
-        /// hinterher, weil <c>PreviousStepsCount</c> nur die Schritte <i>davor</i> zählt - der
-        /// gerade gezeigte steht aber sehr wohl auf dem Beamer.
-        /// </para>
-        /// <para>
-        /// Der Abschlussbildschirm zählt sich selbst nicht mit: er trägt die Lösung, keinen
-        /// Hinweis. Ebenso der Startbildschirm und der ergänzte Fragebildschirm.
-        /// </para>
-        /// </summary>
-        public int GezeigteSchritte => GezeigteSchritteOf(CurrentQuestionViewModel);
-
         public Player Player
         {
             get => player;
@@ -78,105 +52,6 @@ namespace Quizzer.Views.GameViews.Sub
             }
         }
 
-        public SelectionResult? SelectionResult
-        {
-            get => field;
-            set
-            {
-                if (value != null && value.PlayerId != Player.Id)
-                    throw new Exception("Invalid player for selection result");
-
-                field = value;
-                OnPropertyChanged();
-                CompareResults(value?.SelectedKeys);
-            }
-        }
-
-        private void CompareResults(List<string>? selectedKeys)
-        {
-            var keyViews = new List<KeyView>();
-            var question = PlayersResultViewModel?.Coordinate?.QuestionBase;
-
-            // Wahr oder falsch: eine leere Abgabe heisst "alles falsch" und wird gewertet - der
-            // Abbruch unten bei null Tasten gilt dort nicht.
-            if (selectedKeys != null
-                && question?.Typ == DataModels.Enumerations.QuestionType.TrueFalse)
-            {
-                WerteWahrFalsch(question, selectedKeys);
-                return;
-            }
-
-            // Minispiel (M35 B2): der Vorschlag haengt an allen Abgaben, nicht an dieser einen.
-            if (question?.Typ == DataModels.Enumerations.QuestionType.Minigame)
-            {
-                PlayersResultViewModel?.WerteMinispiel();
-                return;
-            }
-
-            if (selectedKeys == null || question == null || selectedKeys.Count == 0)
-            {
-                KeyViews = keyViews;
-                ShowKeySelections = Visibility.Collapsed;
-                OnPropertyChanged(nameof(KeyViews));
-                OnPropertyChanged(nameof(ShowKeySelections));
-                return;
-            }
-
-            if (question.Typ is DataModels.Enumerations.QuestionType.Ordering
-                    or DataModels.Enumerations.QuestionType.Matching
-                && WerteReihenfolge(question, selectedKeys))
-                return;
-
-            foreach (var key in selectedKeys)
-            {
-                if (string.IsNullOrEmpty(key))
-                    continue;
-
-                var step = question.Steps.FirstOrDefault(s => s.QuestionViewKey == key);
-
-                var keyView = new KeyView
-                {
-                    Key = key,
-                    Designation = step?.Designation ?? step?.StepText,
-                    IsCorrect = step != null && step.IsResult,
-                    ShowDesignation = true
-                };
-
-                keyViews.Add(keyView);
-            }
-
-            KeyViews = keyViews;
-
-            //alle richtig
-            if (keyViews.All(k => k.IsCorrect) && question.BuzzerMaxAllowedKeySelect == keyViews.Count)
-            {
-                Suggestion = ScoreSuggestion.Right;
-            }
-            else
-            {
-                Suggestion = ScoreSuggestion.None;
-            }
-
-            ShowKeySelections = Visibility.Visible;
-            OnPropertyChanged(nameof(KeyViews));
-            OnPropertyChanged(nameof(ShowKeySelections));
-        }
-
-        public class KeyView
-        {
-            public string Key { get; set; } = string.Empty;
-
-            public string? Designation { get; set; }
-
-            public bool IsCorrect { get; set; }
-
-            public bool ShowDesignation { get; set; } = false;
-
-            public Visibility ShowDesignationVisibility => ShowDesignation ? Visibility.Visible : Visibility.Collapsed;
-        }
-
-        public List<KeyView> KeyViews { get; set; } = new();
-
         public Player? CurrentBuzzerWinner
         {
             get => currentBuzzerWinner;
@@ -188,8 +63,6 @@ namespace Quizzer.Views.GameViews.Sub
                 OnPropertyChanged(nameof(BackgroundBrush));
             }
         }
-
-        public Visibility ShowKeySelections { get; set; } = Visibility.Collapsed;
 
         public bool IsBuzzerWinner => CurrentBuzzerWinner != null && Player.Id == CurrentBuzzerWinner.Id;
 
@@ -245,49 +118,7 @@ namespace Quizzer.Views.GameViews.Sub
             _ => "Noch nicht bewertet",
         };
 
-        private int GetCurrentPoints() => PunkteJetzt(Coordinate, CurrentQuestionViewModel);
-
-        /// <summary>
-        /// Was „richtig" in diesem Moment bringt. Statisch, damit das Fragefenster denselben Wert
-        /// zeigen kann, ohne eine Karte zu brauchen (M11) - eine zweite Abschrift liefe davon.
-        /// </summary>
-        internal static int PunkteJetzt(GameGridCoordinate? coordinate, CurrentQuestionViewModel? question)
-        {
-            var frage = coordinate?.QuestionBase;
-
-            if (frage?.UseProportionalScoreReductionOnStep == true)
-            {
-                // Der Aufloesungsschritt gibt nichts mehr (F16). Er ist der einzige Bildschirm,
-                // auf dem nicht mehr geraten werden kann - solange nur Hinweise stehen, sehr
-                // wohl, "auch wenn alles erkennbar ist".
-                if (question?.CurrentStep?.IsFinish == true)
-                    return 0;
-
-                // Die Rechnung steht in Punkteabzug, damit der Frageneditor beim Anlegen
-                // dieselbe anzeigen kann - eine zweite Abschrift liefe der ersten davon.
-                return DataModels.Questions.Punkteabzug.Verbleibend(
-                    coordinate?.CurrentPoints ?? 0,
-                    RegularStepCountOf(coordinate),
-                    GezeigteSchritteOf(question),
-                    frage.ScoreReductionMode,
-                    frage.ScoreReductionFactor);
-            }
-
-            return coordinate?.CurrentPoints ?? 0;
-        }
-
-        internal static int RegularStepCountOf(GameGridCoordinate? coordinate)
-            => coordinate?.QuestionBase?.OrderedSteps.Count(s => !s.IsStart && !s.IsFinish && !s.IsQuestionOnly) ?? 0;
-
-        internal static int GezeigteSchritteOf(CurrentQuestionViewModel? question)
-        {
-            var vorher = question?.CurrentStepContext?.PreviousStepsCount ?? 0;
-            var schritt = question?.CurrentStep;
-
-            var aktuellerZaehlt = schritt != null && !schritt.IsStart && !schritt.IsFinish && !schritt.IsQuestionOnly;
-
-            return aktuellerZaehlt ? vorher + 1 : vorher;
-        }
+        private int GetCurrentPoints() => Hinweispunkte.PunkteJetzt(Coordinate, CurrentQuestionViewModel);
 
         public bool CanNotEditManipulation => Suggestion != ScoreSuggestion.Correction;
 
@@ -413,31 +244,5 @@ namespace Quizzer.Views.GameViews.Sub
         {
             Suggestion = ScoreSuggestion.Correction;
         }
-
-        //public int Score
-        //{
-        //    get
-        //    {
-        //        return Result.Score;
-        //    }
-        //    set
-        //    {
-        //        Result.Score = value;
-        //        OnPropertyChanged();
-        //    }
-        //}
-
-        //public int MinusScore
-        //{
-        //    get
-        //    {
-        //        return Result.MinusScore;
-        //    }
-        //    set
-        //    {
-        //        Result.MinusScore = value;
-        //        OnPropertyChanged();
-        //    }
-        //}
     }
 }

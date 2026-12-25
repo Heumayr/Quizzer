@@ -40,7 +40,7 @@ namespace Quizzer.Views.GameViews
             MehrheitErgebnis = MehrheitEvaluator.Werte(abgaben, tasten, minderheit);
 
             foreach (var ctx in PlayerResultContextList)
-                ctx.UebernimmMehrheit(MehrheitErgebnis, frage, minderheit);
+                ctx.Minispiel.UebernimmMehrheit(MehrheitErgebnis, frage, minderheit);
 
             VerteileTeamanteile(MehrheitErgebnis.IstGewinner);
             OnPropertyChanged(nameof(MehrheitErgebnis));
@@ -50,7 +50,7 @@ namespace Quizzer.Views.GameViews
         internal void WerteTippsprint(TippsprintErgebnis ergebnis)
         {
             foreach (var ctx in PlayerResultContextList)
-                ctx.UebernimmTippsprint(ergebnis);
+                ctx.Minispiel.UebernimmTippsprint(ergebnis);
 
             VerteileTeamanteile(ergebnis.IstGewinner);
 
@@ -61,7 +61,7 @@ namespace Quizzer.Views.GameViews
         internal void WerteStoppuhr(StoppuhrErgebnis ergebnis)
         {
             foreach (var ctx in PlayerResultContextList)
-                ctx.UebernimmStoppuhr(ergebnis);
+                ctx.Minispiel.UebernimmStoppuhr(ergebnis);
 
             VerteileTeamanteile(ergebnis.IstGewinner);
 
@@ -74,7 +74,7 @@ namespace Quizzer.Views.GameViews
             ReaktionErgebnis = ergebnis;
 
             foreach (var ctx in PlayerResultContextList)
-                ctx.UebernimmReaktion(ergebnis);
+                ctx.Minispiel.UebernimmReaktion(ergebnis);
 
             VerteileTeamanteile(ergebnis.IstGewinner);
 
@@ -89,7 +89,7 @@ namespace Quizzer.Views.GameViews
         internal void MerkeMesswerte(IReadOnlyDictionary<Guid, int> werte)
         {
             foreach (var ctx in PlayerResultContextList)
-                ctx.UebernimmMesswert(werte.TryGetValue(ctx.Player.Id, out var wert) ? wert : null);
+                ctx.Bestwert.Uebernimm(werte.TryGetValue(ctx.Player.Id, out var wert) ? wert : null);
         }
 
         /// <summary>
@@ -99,7 +99,7 @@ namespace Quizzer.Views.GameViews
         internal void WerteVorschlaege(IReadOnlyDictionary<Guid, Punktevorschlag> vorschlaege, Func<Guid, string> satz)
         {
             foreach (var ctx in PlayerResultContextList)
-                ctx.UebernimmVorschlag(vorschlaege.GetValueOrDefault(ctx.Player.Id), satz(ctx.Player.Id));
+                ctx.Minispiel.UebernimmVorschlag(vorschlaege.GetValueOrDefault(ctx.Player.Id), satz(ctx.Player.Id));
 
             VerteileTeamanteile(vorschlaege.ToDictionary(v => v.Key, v => v.Value.Punkte));
         }

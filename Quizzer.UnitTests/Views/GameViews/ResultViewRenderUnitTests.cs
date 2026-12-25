@@ -4,8 +4,11 @@ using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Models.QuestionTypes;
 using Quizzer.Views.GameViews;
 using Quizzer.Views.GameViews.QuestionViews.Typed;
+using Quizzer.Views.GameViews.Spielerkarte;
 using Quizzer.Views.GameViews.Sub;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Threading;
 
 namespace Quizzer.UnitTests.Views.GameViews
@@ -58,8 +61,55 @@ namespace Quizzer.UnitTests.Views.GameViews
                 var view = new UcPlayerResultView { DataContext = context };
                 Build(view);
 
-                Assert.AreEqual(Visibility.Visible, context.ShowAppreciateGuess);
+                Assert.AreEqual(Visibility.Visible, context.Schaetztipp.Sichtbarkeit);
             });
+        }
+
+        /// <summary>
+        /// Tasten, Satz und Schätztipp kommen auf der Karte an. Die Karte entsteht erst mit Daten - der Aufbau aller Fenster
+        /// sieht sie nicht, und ein falscher Bindungspfad bliebe dort still (AP11).
+        /// </summary>
+        [TestMethod]
+        public void ThePlayerTileShowsKeysSentenceAndGuessWithoutDeadBindings()
+        {
+            OnUiThread(() =>
+            {
+                using var wache = new BindingErrorWatch();
+
+                var player = new Player { Id = Guid.NewGuid(), Designation = "Anna" };
+                var context = new PlayerResultContext
+                {
+                    Player = player,
+                    Result = new QuestionResult { Id = Guid.NewGuid(), PlayerId = player.Id },
+                };
+                var view = new UcPlayerResultView { DataContext = context };
+                Build(view);
+
+                // Erst nach dem Aufbau: so muss auch die Meldung der Änderung ankommen.
+                context.InputResult = new LocalBuzzer.Service.Base.States.BuzzerInputState.InputResult { PlayerId = player.Id, Player = player, Value = "3750" };
+                context.Antworten.Zeige([new Tastenantwort("B", "Wien", true)], Visibility.Visible, "1 von 4 Plätzen richtig");
+                Build(view);
+
+                var texte = SichtbareTexte(view).ToList();
+
+                foreach (var erwartet in new[] { "B", "Wien", "1 von 4 Plätzen richtig", "3750" })
+                    CollectionAssert.Contains(texte, erwartet, $"„{erwartet}“ fehlt auf der Karte. Sichtbar ist: " + string.Join(" | ", texte));
+
+                Assert.AreEqual(0, wache.Errors.Count, "Bindungen der Karte greifen ins Leere: " + string.Join(" || ", wache.Errors));
+            });
+        }
+
+        private static IEnumerable<string> SichtbareTexte(DependencyObject element)
+        {
+            if (element is UIElement { Visibility: not Visibility.Visible })
+                yield break;
+
+            if (element is TextBlock { Text: var text })
+                yield return text;
+
+            for (var i = 0; i < VisualTreeHelper.GetChildrenCount(element); i++)
+                foreach (var tiefer in SichtbareTexte(VisualTreeHelper.GetChild(element, i)))
+                    yield return tiefer;
         }
 
         [TestMethod]
@@ -77,7 +127,7 @@ namespace Quizzer.UnitTests.Views.GameViews
                 var view = new UcPlayerResultView { DataContext = context };
                 Build(view);
 
-                Assert.AreEqual(Visibility.Collapsed, context.ShowAppreciateGuess,
+                Assert.AreEqual(Visibility.Collapsed, context.Schaetztipp.Sichtbarkeit,
                     "Ohne Tipp bleibt die Kachel so wie bei jeder anderen Frage.");
             });
         }

@@ -3,6 +3,7 @@ using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Models.QuestionTypes;
+using Quizzer.Views.GameViews.Spielerkarte;
 
 namespace Quizzer.UnitTests.PlayThrough
 {
@@ -41,7 +42,7 @@ namespace Quizzer.UnitTests.PlayThrough
         /// <summary>
         /// Die Zahl der Hinweise, aus der sich der Punkteabzug ergibt.
         /// <para>
-        /// <b>Dies ist eine Nachbildung von <c>PlayerResultContext.RegularStepCount</c>, und das
+        /// <b>Dies ist eine Nachbildung von <c>Hinweispunkte.HinweiseVon</c>, und das
         /// ist eine bekannte Schwaeche</b> - sie prueft die Formel gegen sich selbst. Beide
         /// muessen dieselben Schritte zaehlen; weicht eine ab, faellt es hier nicht auf.
         /// </para>

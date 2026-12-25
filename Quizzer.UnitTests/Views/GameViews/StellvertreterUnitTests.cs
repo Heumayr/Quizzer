@@ -7,6 +7,7 @@ using Quizzer.DataModels.Models.QuestionTypes;
 using Quizzer.DataModels.Questions.Minispiele;
 using Quizzer.TestShared;
 using Quizzer.UnitTests.PlayThrough;
+using Quizzer.Views.GameViews.Spielerkarte;
 using Quizzer.Views.GameViews;
 using System.Windows;
 using static Quizzer.Views.GameViews.Sub.PlayerResultContext;
@@ -49,7 +50,7 @@ namespace Quizzer.UnitTests.Views.GameViews
         public async Task TheTeamsChooseOnTheBeamerAndTheWinnersTeamSplitsTheFieldValue()
         {
             var vm = await OeffneAsync();
-            var feld = PunkteJetzt(world!.Coordinate, vm);
+            var feld = Hinweispunkte.PunkteJetzt(world!.Coordinate, vm);
 
             await vm.Minispielsteuerung.StartMinispielRundeAsync();
             StringAssert.Contains(vm.Reaktion.Kopfzeile, "die Teams wählen");
@@ -82,15 +83,15 @@ namespace Quizzer.UnitTests.Views.GameViews
             Assert.AreEqual((ScoreSuggestion.Correction, ScoreSuggestion.Correction), (Karte(vm, 0).Suggestion, Karte(vm, 1).Suggestion));
             Assert.AreEqual((ScoreSuggestion.None, ScoreSuggestion.None), (Karte(vm, 2).Suggestion, Karte(vm, 3).Suggestion), "Blau bekommt etwas.");
             StringAssert.Contains(Karte(vm, 0).Grund, "Rot gewinnt das Stellvertreter-Duell");
-            Assert.AreEqual("Stellvertreter für ✚ Rot: 200 ms – gewonnen", Karte(vm, 1).ReihenfolgeText);
-            Assert.AreEqual($"✚ Rot schickt {Name(1)}: gewonnen", Karte(vm, 0).ReihenfolgeText);
-            Assert.AreEqual($"★ Blau schickt {Name(blauer)}: verloren", Karte(vm, 5 - blauer).ReihenfolgeText);
+            Assert.AreEqual("Stellvertreter für ✚ Rot: 200 ms – gewonnen", Karte(vm, 1).Antworten.Satz);
+            Assert.AreEqual($"✚ Rot schickt {Name(1)}: gewonnen", Karte(vm, 0).Antworten.Satz);
+            Assert.AreEqual($"★ Blau schickt {Name(blauer)}: verloren", Karte(vm, 5 - blauer).Antworten.Satz);
             Assert.IsTrue(await WarteAsync(() => vm.ShowResultWindowCalls > 0), "Nach dem Ende geht das Bewertungsfenster nicht auf.");
 
             // Wiederholen: die gewertete Runde zählt nicht mehr, die Stellvertreter bleiben.
             await vm.Minispielsteuerung.WiederholeMinispielRundeAsync();
             Assert.AreEqual(ScoreSuggestion.None, Karte(vm, 0).Suggestion, "Nach dem Wiederholen bleibt der Vorschlag stehen.");
-            Assert.AreEqual(string.Empty, Karte(vm, 1).ReihenfolgeText, "Nach dem Wiederholen steht der alte Satz noch da.");
+            Assert.AreEqual(string.Empty, Karte(vm, 1).Antworten.Satz, "Nach dem Wiederholen steht der alte Satz noch da.");
             StringAssert.StartsWith(vm.Reaktion.Kopfzeile, "Runde 1 von 1", "Nach dem Wiederholen wird neu gewählt.");
         }
 
@@ -139,7 +140,7 @@ namespace Quizzer.UnitTests.Views.GameViews
 
             Assert.IsTrue(await WarteAsync(() => vm.Reaktion.Kopfzeile.StartsWith("Ergebnis")), "2:0 bei Best of 3 endet nicht: " + vm.Reaktion.Kopfzeile);
             Assert.AreEqual($"Ergebnis – {Name(0)} gewinnt für ✚ Rot", vm.Reaktion.Kopfzeile);
-            Assert.AreEqual("Stellvertreter für ✚ Rot: 2 Siege – gewonnen", Karte(vm, 0).ReihenfolgeText);
+            Assert.AreEqual("Stellvertreter für ✚ Rot: 2 Siege – gewonnen", Karte(vm, 0).Antworten.Satz);
             Assert.AreEqual(ScoreSuggestion.Correction, Karte(vm, 1).Suggestion);
         }
     }
