@@ -272,7 +272,9 @@ noch aktualisieren (gemessen 2026-12-25: jeder Pfad antwortet mit 302 auf die An
    einen Schlüssel anlegen. **Das Client Secret zeigt Cloudflare nur dieses eine Mal.**
 2. Unter *Access controls → Applications* die Anwendung für `quizzer.<domain>` bearbeiten und eine Richtlinie mit der
    Aktion **Service Auth** hinzufügen: *Include → Service Token →* der eben angelegte. Die Allow-Richtlinie für die
-   Menschen bleibt daneben stehen.
+   Menschen bleibt daneben stehen - es ist eine eigene Richtlinie, kein weiterer Include-Eintrag in der bestehenden
+   (dort weist Cloudflare ihn ab: „use a Service Auth policy for service tokens", gesehen 2026-12-25).
+   Die Auswahlliste ist leer, solange Schritt 1 fehlt; im Richtlinien-Editor lässt sich kein Schlüssel anlegen.
 3. Beide Werte in `.env` eintragen: `QUIZZER_ACCESS_CLIENT_ID` und `QUIZZER_ACCESS_CLIENT_SECRET`.
 4. Prüfen, dann das Paket bereitstellen:
 
