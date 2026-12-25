@@ -140,6 +140,25 @@ namespace Quizzer.UnitTests.Views.GameViews
             Assert.AreEqual("Pasta", vm.Vorlesen.Text);
         }
 
+        /// <summary>Eine Reaktion hat keine Zeilen - Name, Regeln und Tafel kommen trotzdem der Reihe nach.</summary>
+        [TestMethod]
+        public async Task AMinigameWithoutLinesStillShowsItsNameFirst()
+        {
+            var vm = Baue(new MinigameQuestion { Kind = MinigameKind.Reaction });
+
+            await vm.StartStepCommnad!.ExecuteAsync(null);
+            Assert.IsTrue(vm.CurrentStep?.IsStart, "Der Beamer bleibt beim Öffnen leer.");
+            StringAssert.Contains(vm.Vorlesen.Kopf, "Reaktion");
+            Assert.AreEqual("Die Mitspieler sehen nur die Fragenart.", vm.Vorlesen.MitspielerSehen);
+
+            await Weiter(vm);
+            Assert.AreEqual("Regeln", vm.Vorlesen.Kopf);
+
+            await Weiter(vm);
+            Assert.AreEqual("Die Mitspieler sehen das Minispiel.", vm.Vorlesen.MitspielerSehen);
+            Assert.AreEqual(0, vm.Question!.Steps.Count, "Die ergänzten Bildschirme gehören nicht in die gespeicherten Schritte.");
+        }
+
         [TestMethod]
         public async Task AnAnswerWithOnlyAPictureIsNamed()
         {
