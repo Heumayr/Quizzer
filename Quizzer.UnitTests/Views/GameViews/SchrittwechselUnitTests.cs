@@ -25,7 +25,7 @@ namespace Quizzer.UnitTests.Views.GameViews
         /// <summary>Laesst Auslegen, Laden und Entladen zu Ende laufen.</summary>
         private static void Pump() => Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.Background);
 
-        private static QuestionBase Frage(QuestionType typ, string? abschluss = "Der Elefant")
+        private static QuestionBase Frage(QuestionType typ, string abschluss = "Der Elefant")
         {
             var frage = Factory.CreateNewQuestion(typ);
             frage.Id = Guid.NewGuid();
@@ -63,7 +63,7 @@ namespace Quizzer.UnitTests.Views.GameViews
                 CollectionAssert.AreEqual(new[] { B, F, B, B, B }, Verlauf(Frage(QuestionType.Default)), "Standardfrage");
                 CollectionAssert.AreEqual(new[] { B, F, K, K, U }, Verlauf(Frage(QuestionType.Properties)), "Eigenschaftsfrage");
                 CollectionAssert.AreEqual(new[] { B, F, K, K, U }, Verlauf(Frage(QuestionType.MultipleChoice)), "Abschlusstext nimmt Platz");
-                CollectionAssert.AreEqual(new[] { B, F, K, K, K }, Verlauf(Frage(QuestionType.MultipleChoice, abschluss: null)), "nur Kacheln");
+                CollectionAssert.AreEqual(new[] { B, F, K, K, K }, Verlauf(Frage(QuestionType.MultipleChoice, abschluss: "")), "nur Kacheln");
             });
 
         [TestMethod]

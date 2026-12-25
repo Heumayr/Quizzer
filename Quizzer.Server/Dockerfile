@@ -6,7 +6,9 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:fe0fd4e93bd2fbb47c883b7a6369e5c8d3
 WORKDIR /src
 
 # Erst nur die Projektdateien - die Paketwiederherstellung bleibt dann im Zwischenspeicher,
-# solange sich keine Abhaengigkeit aendert.
+# solange sich keine Abhaengigkeit aendert. Die beiden Directory-Dateien gehoeren dazu (AP7):
+# ohne sie kennt keine .csproj ihr Zielframework und keine Paketfassung.
+COPY Directory.Build.props Directory.Packages.props ./
 COPY Quizzer.DataModels/Quizzer.DataModels.csproj Quizzer.DataModels/
 COPY Quizzer.Logic/Quizzer.Logic.csproj Quizzer.Logic/
 COPY Quizzer.Server/Quizzer.Server.csproj Quizzer.Server/

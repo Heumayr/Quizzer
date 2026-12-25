@@ -1,4 +1,5 @@
 using Quizzer.DataModels.Enumerations;
+using Quizzer.DataModels.Models.Base;
 using System.Windows.Media.Animation;
 
 namespace Quizzer.Base
@@ -40,15 +41,19 @@ namespace Quizzer.Base
         private static readonly Bewegungsablauf Sternenkathedrale = new(Ms(560), Ms(700), -48, 1.04, 1.12, Ms(1300), 1.12,
             Schwer, Bewegung.Gefroren(new CubicEase { EasingMode = EasingMode.EaseInOut }));
 
-        /// <summary>Der Ablauf zu einem Stil; eine unbekannte Zahl bekommt den Auslieferungsstand.</summary>
+        /// <summary>
+        /// Der Ablauf zu einem Stil; eine unbekannte Zahl bekommt den Auslieferungsstand, wie überall
+        /// (<see cref="GameTheme.KnownOrShipped"/>) - bis 2026-12-25 stand hier Party, entgegen diesem Satz (AP8).
+        /// </summary>
         public static Bewegungsablauf Zu(AnimationScheme schema) => schema switch
         {
+            AnimationScheme.Party => Party,
             AnimationScheme.DarkFantasy => DarkFantasy,
             AnimationScheme.Neon => Neon,
             AnimationScheme.Elegant => Elegant,
             AnimationScheme.ShadowRift => Schattenriss,
             AnimationScheme.StarCathedral => Sternenkathedrale,
-            _ => Party,
+            _ => Zu(GameTheme.ShippedAnimationScheme),
         };
 
         private static TimeSpan Ms(double ms) => TimeSpan.FromMilliseconds(ms);

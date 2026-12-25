@@ -221,5 +221,37 @@ namespace Quizzer.LogicUnitTests.DataModels.Themes
                     $"{t.Schluessel} zeigt nicht auf eine PNG-Datei.");
             }
         }
+
+        /// <summary>
+        /// AP9: der Dateiname einer Textur steht als Zeichenkette nur in <c>ThemeAssets.cs</c>. Bis 2026-12-25 stand er
+        /// dreimal da - in der Liste, in <c>Settings</c> und im Konstruktor von <c>ThemeBrushes</c>; wer eine Datei
+        /// umbenannte, musste alle drei treffen, und nichts sagte es ihm.
+        /// </summary>
+        [TestMethod]
+        public void ATextureFileNameIsWrittenInOnePlaceOnly()
+        {
+            var wurzelRepo = new DirectoryInfo(AppContext.BaseDirectory);
+
+            while (wurzelRepo != null && !File.Exists(Path.Combine(wurzelRepo.FullName, "Quizzer.slnx")))
+                wurzelRepo = wurzelRepo.Parent;
+
+            Assert.IsNotNull(wurzelRepo, "Quizzer.slnx nicht gefunden.");
+
+            string[] projekte = ["Quizzer", "Quizzer.DataModels", "Quizzer.Logic", "Quizzer.Client", "Quizzer.Server", "LocalBuzzer.Service"];
+            var trenner = Path.DirectorySeparatorChar;
+
+            var fundstellen = projekte
+                .SelectMany(p => Directory.EnumerateFiles(Path.Combine(wurzelRepo.FullName, p), "*.cs", SearchOption.AllDirectories))
+                .Where(datei => !datei.Contains($"{trenner}obj{trenner}") && !datei.Contains($"{trenner}bin{trenner}"))
+                .Where(datei => Path.GetFileName(datei) != "ThemeAssets.cs")
+                .SelectMany(datei => File.ReadLines(datei)
+                    .Where(zeile => !zeile.TrimStart().StartsWith("//"))
+                    .SelectMany(zeile => ThemeAssets.Texturen.Where(t => zeile.Contains($"\"{t.Dateiname}\"")))
+                    .Select(t => $"{Path.GetRelativePath(wurzelRepo.FullName, datei)}: \"{t.Dateiname}\""))
+                .ToList();
+
+            Assert.AreEqual(0, fundstellen.Count,
+                "Dateinamen von Texturen ausserhalb von ThemeAssets.cs - dort die Konstante nehmen: " + string.Join("; ", fundstellen));
+        }
     }
 }

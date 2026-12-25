@@ -45,6 +45,7 @@ namespace Quizzer.LogicUnitTests
             // ruft LoadSettings() nur, solange die Zeichenfolge leer ist - danach greift
             // die mitkopierte appsettings.json gar nicht mehr.
             Settings.ConnectionString = ConnectionString;
+            Quizzer.Logic.Context.DataContext.ThrowOnUnsplitCollections = true; // AP1: eine Abfrage, die Sammlungen vervielfacht, wird rot
             Settings.FilePathQuizzer = Path.Combine(Path.GetTempPath(), "QuizzerTestAssets");
 
             // Ein vergessenes SaveChangesAsync verliert die Aenderung ohne jeden Fehler. Im

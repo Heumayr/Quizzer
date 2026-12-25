@@ -1,0 +1,14 @@
+<Project>
+
+  <!--
+    Gilt fuer jedes Projekt unter diesem Ordner (AP7), auch fuer tools/AppIcon. Was hier steht, stand
+    vorher gleichlautend in elf .csproj. Eine .csproj darf es ueberschreiben - die beiden WPF-Projekte
+    tun das mit net10.0-windows.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+</Project>

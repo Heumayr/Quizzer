@@ -1,5 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Quizzer.Base;
+using Quizzer.Base.Beamer;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Models.QuestionTypes;
@@ -234,6 +235,21 @@ namespace Quizzer.UnitTests.Views
 
             ThemeBrushes.SetCurrent(null);
             Assert.AreEqual(GameTheme.ShippedAnimationScheme, Bewegung.Schema, "Ohne Design bleibt der Stil des letzten haengen.");
+        }
+
+        /// <summary>
+        /// AP8: eine Zahl, die dieser Stand nicht kennt, bekommt ueberall den Auslieferungsstand. Bis 2026-12-25 lief der
+        /// Beamer dann als Party und das Telefon als Dark Fantasy.
+        /// </summary>
+        [TestMethod]
+        public void AnUnknownAnimationSchemeFallsBackToTheShippedOneEverywhere()
+        {
+            const AnimationScheme unbekannt = (AnimationScheme)99;
+            Assert.IsFalse(Enum.IsDefined(unbekannt));
+
+            Assert.AreSame(Bewegungsablauf.Zu(GameTheme.ShippedAnimationScheme), Bewegungsablauf.Zu(unbekannt), "Auftritte");
+            Assert.AreSame(Schrittablauf.Zu(GameTheme.ShippedAnimationScheme), Schrittablauf.Zu(unbekannt), "Schrittwechsel");
+            Assert.AreEqual(UcAnimationPreview.Farben(GameTheme.ShippedAnimationScheme), UcAnimationPreview.Farben(unbekannt), "Probekarte");
         }
 
         /// <summary>Jeder Stil hat einen eigenen Ablauf und im Design-Fenster einen Namen samt Beschreibung.</summary>

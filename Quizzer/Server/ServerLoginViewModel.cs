@@ -33,7 +33,7 @@ namespace Quizzer.Server
         {
             var view = new TwoFactorView();
             view.ShowDialog();
-            return view.Activated;
+            return view.TwoFactorActivated;
         };
 
         public bool SignedIn { get; private set; }

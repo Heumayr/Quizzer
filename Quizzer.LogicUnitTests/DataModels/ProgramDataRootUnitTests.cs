@@ -13,6 +13,7 @@ namespace Quizzer.LogicUnitTests.DataModels
     /// </para>
     /// </summary>
     [TestClass]
+    [OSCondition(OperatingSystems.Windows)] // AP3: Laufwerksbuchstaben und %ProgramData% - unter Linux gibt es beides nicht
     public class ProgramDataRootUnitTests
     {
         private string wurzelVorher = string.Empty;

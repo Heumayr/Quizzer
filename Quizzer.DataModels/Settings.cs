@@ -78,37 +78,37 @@ namespace Quizzer.DataModels
         }
 
         /// <summary>Hintergrundbild des Hauptfensters.</summary>
-        public static string BackgroundImagePath => ResolveGrundtextur("Background.png");
+        public static string BackgroundImagePath => ResolveGrundtextur(Themes.ThemeAssets.HintergrundDatei);
 
         /// <summary>Standard-Profilbild für Spieler ohne eigenes Bild.</summary>
-        public static string PlaceholderPlayerImagePath => ResolveGrundtextur("PlaceholderPlayer.png");
+        public static string PlaceholderPlayerImagePath => ResolveGrundtextur(Themes.ThemeAssets.SpielerPlatzhalterDatei);
 
         /// <summary>Hintergrundbild der Spieler-Karte in der Ergebnisansicht.</summary>
-        public static string PlayerCardBackgroundImagePath => ResolveGrundtextur("PlayerCardBackground.png");
+        public static string PlayerCardBackgroundImagePath => ResolveGrundtextur(Themes.ThemeAssets.SpielerkarteDatei);
 
         /// <summary>Hintergrundbild der Spieler-Karte für den Gewinner.</summary>
-        public static string PlayerCardBackgroundWinnerImagePath => ResolveGrundtextur("PlayerCardBackgroundWinner.png");
+        public static string PlayerCardBackgroundWinnerImagePath => ResolveGrundtextur(Themes.ThemeAssets.SpielerkarteSiegerDatei);
 
         /// <summary>Hintergrundbild einer normalen Spielfeld-Zelle.</summary>
-        public static string CellBackgroundImagePath => ResolveGrundtextur("CellBackground.png");
+        public static string CellBackgroundImagePath => ResolveGrundtextur(Themes.ThemeAssets.ZelleDatei);
 
         /// <summary>Hintergrundbild einer Spielfeld-Zelle im Hover-Zustand.</summary>
-        public static string CellBackgroundHoverImagePath => ResolveGrundtextur("CellBackgroundHover.png");
+        public static string CellBackgroundHoverImagePath => ResolveGrundtextur(Themes.ThemeAssets.ZelleHoverDatei);
 
         /// <summary>Hintergrundbild einer bereits gespielten Spielfeld-Zelle.</summary>
-        public static string CellBackgroundIsDoneImagePath => ResolveGrundtextur("CellBackgroundIsDone.png");
+        public static string CellBackgroundIsDoneImagePath => ResolveGrundtextur(Themes.ThemeAssets.ZelleGespieltDatei);
 
         /// <summary>Hintergrundbild für Spalten-Header im Grid.</summary>
-        public static string HeaderColumnBackgroundImagePath => ResolveGrundtextur("HeaderColumnBackground.png");
+        public static string HeaderColumnBackgroundImagePath => ResolveGrundtextur(Themes.ThemeAssets.SpaltenKopfDatei);
 
         /// <summary>Hintergrundbild für Zeilen-Header im Grid.</summary>
-        public static string HeaderRowBackgroundImagePath => ResolveGrundtextur("HeaderRowBackground.png");
+        public static string HeaderRowBackgroundImagePath => ResolveGrundtextur(Themes.ThemeAssets.ZeilenKopfDatei);
 
         /// <summary>Hintergrundbild des gesamten Spielfeld-Grids.</summary>
-        public static string GridBackgroundImagePath => ResolveGrundtextur("GridBackground.png");
+        public static string GridBackgroundImagePath => ResolveGrundtextur(Themes.ThemeAssets.AuswahlfeldDatei);
 
         /// <summary>Hintergrundbild des Grids in der Ergebnisansicht.</summary>
-        public static string GridBackgroundResultImagePath => ResolveGrundtextur("GridBackgroundResult.png");
+        public static string GridBackgroundResultImagePath => ResolveGrundtextur(Themes.ThemeAssets.AuswahlfeldRichtigDatei);
 
         /// <summary>Hintergrundbild für horizontale Layouts (z.B. Fragen-Anzeige im Landscape-Modus).</summary>
 

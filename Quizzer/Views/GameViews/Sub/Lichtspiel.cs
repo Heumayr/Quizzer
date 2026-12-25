@@ -1,5 +1,6 @@
 using Quizzer.Base;
 using Quizzer.DataModels.Enumerations;
+using Quizzer.DataModels.Models.Base;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Media;
@@ -67,7 +68,7 @@ namespace Quizzer.Views.GameViews.Sub
             if (!IsLoaded || !IsVisible || NurGlut && !HatGlut(stil))
                 return;
 
-            schema = stil;
+            schema = GameTheme.KnownOrShipped(stil);
             sichtbar = true;
 
             if (Bewegung.Aktiv)
@@ -129,7 +130,7 @@ namespace Quizzer.Views.GameViews.Sub
                 case AnimationScheme.Elegant: Scheinwerfer(dc, seit, licht); break;
                 case AnimationScheme.ShadowRift: Spalt(dc, seit, licht); break;
                 case AnimationScheme.StarCathedral: Fensterrose(dc, seit, licht); break;
-                default: Sonne(dc, seit, licht); break;
+                case AnimationScheme.Party: Sonne(dc, seit, licht); break;
             }
         }
 

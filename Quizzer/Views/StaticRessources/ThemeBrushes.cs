@@ -34,21 +34,21 @@ namespace Quizzer.Views.StaticRessources
             this.ordner = ordner;
             Theme = theme;
 
-            Hintergrund = Lade("Background.png", Stretch.UniformToFill, StaticResources.PlayGroundBackGround);
-            Zelle = Lade("CellBackground.png", Stretch.Fill, StaticResources.CellImageBrush);
-            ZelleHover = Lade("CellBackgroundHover.png", Stretch.Fill, StaticResources.CellHoverImageBrush);
-            ZelleGespielt = Lade("CellBackgroundIsDone.png", Stretch.Fill, StaticResources.CellImageBrushIsDone);
-            SpaltenKopf = Lade("HeaderColumnBackground.png", Stretch.Fill, StaticResources.HeaderColumnImageBrush);
-            ZeilenKopf = Lade("HeaderRowBackground.png", Stretch.Fill, StaticResources.HeaderRowImageBrush);
-            Auswahlfeld = Lade("GridBackground.png", Stretch.Fill, StaticResources.ChoiceBackgroundImageBrush);
-            AuswahlfeldRichtig = Lade("GridBackgroundResult.png", Stretch.Fill, StaticResources.ChoiceBackgroundResultImageBrush);
+            Hintergrund = Lade(ThemeAssets.HintergrundDatei, Stretch.UniformToFill, StaticResources.PlayGroundBackGround);
+            Zelle = Lade(ThemeAssets.ZelleDatei, Stretch.Fill, StaticResources.CellImageBrush);
+            ZelleHover = Lade(ThemeAssets.ZelleHoverDatei, Stretch.Fill, StaticResources.CellHoverImageBrush);
+            ZelleGespielt = Lade(ThemeAssets.ZelleGespieltDatei, Stretch.Fill, StaticResources.CellImageBrushIsDone);
+            SpaltenKopf = Lade(ThemeAssets.SpaltenKopfDatei, Stretch.Fill, StaticResources.HeaderColumnImageBrush);
+            ZeilenKopf = Lade(ThemeAssets.ZeilenKopfDatei, Stretch.Fill, StaticResources.HeaderRowImageBrush);
+            Auswahlfeld = Lade(ThemeAssets.AuswahlfeldDatei, Stretch.Fill, StaticResources.ChoiceBackgroundImageBrush);
+            AuswahlfeldRichtig = Lade(ThemeAssets.AuswahlfeldRichtigDatei, Stretch.Fill, StaticResources.ChoiceBackgroundResultImageBrush);
 
             // Ohne eigene Leiste das Antwortfeld, wie ThemeAssets.ResolveShown.
-            Schrittleiste = Lade("HorizontalBackground.png", Stretch.Fill, Auswahlfeld);
+            Schrittleiste = Lade(ThemeAssets.SchrittleisteDatei, Stretch.Fill, Auswahlfeld);
 
-            Spielerkarte = Lade("PlayerCardBackground.png", Stretch.Fill, StaticResources.PlayerCardImageBrush);
-            SpielerkarteSieger = Lade("PlayerCardBackgroundWinner.png", Stretch.Fill, StaticResources.PlayerCardWinnerImageBrush);
-            SpielerPlatzhalter = Lade("PlaceholderPlayer.png", Stretch.Fill, StaticResources.PlayerPlaceHolderImageBrush);
+            Spielerkarte = Lade(ThemeAssets.SpielerkarteDatei, Stretch.Fill, StaticResources.PlayerCardImageBrush);
+            SpielerkarteSieger = Lade(ThemeAssets.SpielerkarteSiegerDatei, Stretch.Fill, StaticResources.PlayerCardWinnerImageBrush);
+            SpielerPlatzhalter = Lade(ThemeAssets.SpielerPlatzhalterDatei, Stretch.Fill, StaticResources.PlayerPlaceHolderImageBrush);
             Teamwappen = ThemeAssets.Teamwappen.Select((t, i) => Lade(t.Dateiname, Stretch.Uniform, StaticResources.TeamCrestBrushes[i])).ToList();
         }
 
@@ -69,7 +69,7 @@ namespace Quizzer.Views.StaticRessources
         public Brush SpielerPlatzhalter { get; }
 
         /// <summary>Dasselbe Platzhalterbild als Pfad - die Karten binden ein <c>Image</c>, keinen Pinsel.</summary>
-        public string SpielerPlatzhalterPfad => ThemeAssets.Resolve(ordner, "PlaceholderPlayer.png");
+        public string SpielerPlatzhalterPfad => ThemeAssets.Resolve(ordner, ThemeAssets.SpielerPlatzhalterDatei);
 
         /// <summary>Das Bild einer Frage, während ein Ton läuft.</summary>
         public string AudioPlatzhalterPfad => ThemeAssets.Resolve(ordner, ThemeAssets.AudioPlatzhalterDatei);
