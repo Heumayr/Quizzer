@@ -83,7 +83,13 @@ namespace LocalBuzzer.Service
 
                     var fp = app.Services.GetRequiredService<PhysicalFileProvider>();
                     app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = fp });
-                    app.UseStaticFiles(new StaticFileOptions { FileProvider = fp });
+                    app.UseStaticFiles(new StaticFileOptions
+                    {
+                        FileProvider = fp,
+                        // AP16: vor jeder Benutzung nachfragen (ETag, 304) - sonst laufen nach einer Aktualisierung alte
+                        // Module gegen den neuen Hub, und das faellt erst am Abend an einem einzelnen Handy auf.
+                        OnPrepareResponse = ctx => ctx.Context.Response.Headers.CacheControl = "no-cache",
+                    });
 
                     app.MapHub<BuzzerHub>("/hub");
 
