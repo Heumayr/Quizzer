@@ -192,6 +192,30 @@ namespace Quizzer.Logic.Controller
             return await AfterActionAsync(entity, Actions.Get).ConfigureAwait(false);
         }
 
+        /// <summary>
+        /// Wie <see cref="GetAsync(Guid?)"/> samt derselben Include-Kette, aber alle genannten Datensätze mit einer Abfrage (AP12).
+        /// </summary>
+        /// <returns>Die Datensätze nach Kennung; was es nicht gibt, fehlt.</returns>
+        public async Task<Dictionary<Guid, TEntity>> GetManyAsync(IEnumerable<Guid> ids)
+        {
+            var wanted = ids.Where(id => id != Guid.Empty).Distinct().ToList();
+
+            if (wanted.Count == 0)
+                return [];
+
+            var entities = await CreateReadQuery(Actions.Get)
+                .Where(e => wanted.Contains(e.Id))
+                .ToListAsync()
+                .ConfigureAwait(false);
+
+            var result = new Dictionary<Guid, TEntity>(entities.Count);
+
+            foreach (var entity in entities)
+                result[entity.Id] = await AfterActionAsync(entity, Actions.Get).ConfigureAwait(false);
+
+            return result;
+        }
+
         public virtual async Task<TEntity[]> GetAllAsync()
         {
             var entities = await CreateReadQuery(Actions.GetAll)

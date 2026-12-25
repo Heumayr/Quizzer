@@ -6,7 +6,8 @@ namespace Quizzer.LogicUnitTests.Shared
 {
     /// <summary>
     /// Schreibt mit, welche SQL-Befehle EF absetzt, solange das Objekt lebt - für Zusicherungen über die Zahl der
-    /// Abfragen statt über Zeitgrenzen, die auf jedem Rechner anders ausfallen.
+    /// Abfragen statt über Zeitgrenzen, die auf jedem Rechner anders ausfallen. <b>Den Controller erst danach anlegen:</b>
+    /// ein Kontext, der schon ohne Zuhörer gearbeitet hat, meldet seine Befehle eine Weile nicht.
     /// </summary>
     internal sealed class SqlMitschrift : IObserver<DiagnosticListener>, IObserver<KeyValuePair<string, object?>>, IDisposable
     {

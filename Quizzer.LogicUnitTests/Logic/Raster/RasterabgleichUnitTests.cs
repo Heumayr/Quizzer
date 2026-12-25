@@ -89,6 +89,9 @@ namespace Quizzer.LogicUnitTests.Logic.Raster
             await Rasterabgleich.ReconcileAsync(geladen);
 
             Assert.AreEqual(0, sql.Count, "Ein vollständiges Raster wurde trotzdem gelesen oder geschrieben.");
+
+            await LadeAsync();
+            Assert.AreNotEqual(0, sql.Count, "Die Mitschrift sieht gar nichts - die Null darüber hieße dann nichts.");
         }
 
         [TestMethod]
@@ -234,6 +237,31 @@ namespace Quizzer.LogicUnitTests.Logic.Raster
             }
 
             CollectionAssert.AreEquivalent(new[] { bekannt.Id, ohneId.Id }, (await LadeAsync()).GameGridCoordinates.Select(c => c.Id).ToList());
+        }
+
+        /// <summary>Die Fragenprüfung beim Spielstart: Schritte und Kategorie wie bei <c>GetAsync</c>, aber in einer Abfrage.</summary>
+        [TestMethod]
+        public async Task ManyQuestionsLoadCompleteInOneQuery()
+        {
+            var zweite = new DefaultQuestion { Id = Guid.NewGuid(), Designation = "Zweite", DesignationShort = "Z", CategoryId = kategorie.Id, Points = 100 };
+            var fehlt = Guid.NewGuid();
+
+            using (var ctrlQuestions = new QuestionBasesController())
+            using (var ctrlSteps = new QuestionStepResourcesController(ctrlQuestions))
+            {
+                await ctrlQuestions.InsertAsync(zweite);
+                await ctrlSteps.InsertAsync(new QuestionStepResource { QuestionBaseId = frage.Id, Designation = "Schritt" });
+                await ctrlQuestions.SaveChangesAsync();
+            }
+
+            using var sql = new SqlMitschrift();
+            using var ctrl = new QuestionBasesController();
+            var geladen = await ctrl.GetManyAsync([frage.Id, zweite.Id, frage.Id, fehlt, Guid.Empty]);
+
+            Assert.AreEqual(1, sql.Count, "Die Fragen werden einzeln gelesen.");
+            CollectionAssert.AreEquivalent(new[] { frage.Id, zweite.Id }, geladen.Keys.ToList());
+            Assert.HasCount(1, geladen[frage.Id].Steps, "Die Schritte fehlen - der Prüfer hielte die Frage für leer.");
+            Assert.IsTrue(geladen.Values.All(f => f is DefaultQuestion && f.Category != null));
         }
 
         private async Task<Game> LadeAsync()
