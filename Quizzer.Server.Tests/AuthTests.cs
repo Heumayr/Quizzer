@@ -70,6 +70,39 @@ namespace Quizzer.Server.Tests
             Assert.AreEqual(HttpStatusCode.Unauthorized, successor.StatusCode);
         }
 
+        /// <summary>AP19: abgemeldet wird mit dem alten Schluessel - enden muss auch sein Nachfolger, also die ganze Familie.</summary>
+        [TestMethod]
+        public async Task ALogoutEndsTheWholeFamilyOnTheServer()
+        {
+            await using var factory = ServerTestHost.CreateFactory();
+            var client = factory.CreateClient();
+            var first = await ServerTestHost.LoginAsync(client, ServerTestHost.AdminUser, ServerTestHost.AdminPassword);
+            var second = (await (await client.PostAsJsonAsync("/api/v1/auth/refresh", new RefreshRequest(first.RefreshToken))).Content.ReadFromJsonAsync<TokenResponse>())!;
+            var other = await ServerTestHost.LoginAsync(client, ServerTestHost.AdminUser, ServerTestHost.AdminPassword);
+
+            var logout = await ServerTestHost.Authorized(factory, second).PostAsJsonAsync("/api/v1/auth/logout", new RefreshRequest(first.RefreshToken));
+            Assert.IsTrue(logout.IsSuccessStatusCode, logout.StatusCode.ToString());
+
+            Assert.AreEqual(HttpStatusCode.Unauthorized, (await client.PostAsJsonAsync("/api/v1/auth/refresh", new RefreshRequest(second.RefreshToken))).StatusCode);
+            Assert.AreEqual(HttpStatusCode.OK, (await client.PostAsJsonAsync("/api/v1/auth/refresh", new RefreshRequest(other.RefreshToken))).StatusCode,
+                "Die Abmeldung am einen Rechner hat auch den anderen abgemeldet.");
+        }
+
+        /// <summary>AP19: wer einen fremden Erneuerungsschluessel schickt, meldet damit niemanden ab.</summary>
+        [TestMethod]
+        public async Task ALogoutWithAForeignTokenRevokesNothing()
+        {
+            await using var factory = ServerTestHost.CreateFactory();
+            var client = factory.CreateClient();
+            var adminTokens = await ServerTestHost.LoginAsync(client, ServerTestHost.AdminUser, ServerTestHost.AdminPassword);
+            var (member, _) = await ServerTestHost.NewMemberAsync(factory, "AbmeldungFremd");
+
+            var logout = await member.PostAsJsonAsync("/api/v1/auth/logout", new RefreshRequest(adminTokens.RefreshToken));
+            Assert.IsTrue(logout.IsSuccessStatusCode, logout.StatusCode.ToString());
+
+            Assert.AreEqual(HttpStatusCode.OK, (await client.PostAsJsonAsync("/api/v1/auth/refresh", new RefreshRequest(adminTokens.RefreshToken))).StatusCode);
+        }
+
         /// <summary>
         /// Sicherheitspruefung 2026-10-21: derselbe Erneuerungsschluessel gleichzeitig mehrfach
         /// eingeloest - hoechstens einer bekommt einen Nachfolger.
