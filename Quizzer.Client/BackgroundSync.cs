@@ -164,7 +164,7 @@ namespace Quizzer.Client
             }
             catch (DataResetException ex)
             {
-                // Kein Wiederholen: erst das Abholen bringt den neuen Datenstand (M64).
+                // Kein Wiederholen: erst das Abholen bringt den neuen Datenstand (M68).
                 SetStatus(SyncStatus.Rejected, ex.Message);
             }
             catch (Exception ex) when (ex is ServerUnreachableException or IOException)

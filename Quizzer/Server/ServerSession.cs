@@ -48,7 +48,7 @@ namespace Quizzer.Server
         public static bool IsActive => Account != null;
 
         /// <summary>
-        /// Ob dieser Server schon einmal zurueckgesetzt wurde (M64), nach dem Abholen bei der Anmeldung. <c>null</c>: nicht
+        /// Ob dieser Server schon einmal zurueckgesetzt wurde (M68), nach dem Abholen bei der Anmeldung. <c>null</c>: nicht
         /// bekannt, weil offline oder ohne Server. Wer von selbst Daten anlegt, tut es am Server nur bei <c>false</c>.
         /// </summary>
         public static bool? ServerWasReset => IsOffline ? null : Sync?.ServerWasReset;

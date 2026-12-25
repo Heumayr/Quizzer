@@ -44,7 +44,7 @@ namespace Quizzer.Client
 
         public QuizzerApiClient Api => api;
 
-        /// <summary>Ob der Server beim letzten Abholen schon einmal zurueckgesetzt war (M64) - dann legt nichts von selbst Daten an.</summary>
+        /// <summary>Ob der Server beim letzten Abholen schon einmal zurueckgesetzt war (M68) - dann legt nichts von selbst Daten an.</summary>
         public bool ServerWasReset => LoadState().DataEpoch.Length > 0;
 
         /// <summary>
@@ -68,7 +68,7 @@ namespace Quizzer.Client
                     }
                     catch (DataResetException)
                     {
-                        // M64: Offenes stammt von vor dem Zuruecksetzen und darf nicht zurueck an den Server. Das Abholen
+                        // M68: Offenes stammt von vor dem Zuruecksetzen und darf nicht zurueck an den Server. Das Abholen
                         // unten nimmt lokal weg, was dort fehlt.
                     }
                 }

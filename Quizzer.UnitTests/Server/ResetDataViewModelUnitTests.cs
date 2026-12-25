@@ -9,7 +9,7 @@ using System.Net.Http;
 
 namespace Quizzer.UnitTests.Server
 {
-    /// <summary>„Alle Daten löschen" (M64) gegen einen Ersatzserver: nichts geht hinaus, bevor jemand Ja gesagt hat.</summary>
+    /// <summary>„Alle Daten löschen" (M68) gegen einen Ersatzserver: nichts geht hinaus, bevor jemand Ja gesagt hat.</summary>
     [TestClass]
     public class ResetDataViewModelUnitTests
     {
