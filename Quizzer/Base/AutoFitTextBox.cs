@@ -117,6 +117,10 @@ namespace Quizzer.Base
                 return;
             }
 
+            // Nur am Wort umbrechen: ein zu langes Wort macht die Schrift kleiner, statt mitten im Wort zu brechen
+            if (tb.TextWrapping == TextWrapping.Wrap)
+                tb.TextWrapping = TextWrapping.WrapWithOverflow;
+
             // Binary search
             double best = min;
             double lo = min;
