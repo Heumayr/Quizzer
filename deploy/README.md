@@ -103,7 +103,7 @@ dort an, wer sie benutzen darf (Admins immer). Im Frageneditor erscheint dann be
 Frage *Mit KI entwerfen …*: Thema, Links, Text oder Bilder hinein, Entwürfe heraus - sie öffnen
 **ungespeichert** im Editor.
 
-- **Anbieter:** Claude (API-Schlüssel aus der Claude Console, Modell `claude-opus-5-5`) oder
+- **Anbieter:** Claude (API-Schlüssel aus der Claude Console, Modell `claude-opus-5-6`) oder
   jede OpenAI-kompatible Schnittstelle - OpenAI (`https://api.openai.com/v1`), Ollama, LM Studio,
   vLLM. Die Adresse geht bis einschließlich `/v1`.
 - **Eine lokale KI im selben Stapel** (alles bleibt im Haus), etwa als zusätzlicher Dienst in
