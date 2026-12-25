@@ -22,10 +22,17 @@ namespace Quizzer.LogicUnitTests.DataModels
                 for (var y = 0; y < hoehe; y++)
                     spiel.GameGridCoordinates.Add(new GameGridCoordinate { Id = Guid.NewGuid(), X = x, Y = y, GameId = spiel.Id });
 
+            // Kopfzeilen zählen ab 1, wie der Rasterabgleich sie anlegt.
             for (var i = 0; i < koepfe.Length; i++)
-                spiel.Headers.Add(new Header { Id = Guid.NewGuid(), HeaderType = HeaderType.Column, Index = i, Designation = koepfe[i] });
+                spiel.Headers.Add(new Header { Id = Guid.NewGuid(), HeaderType = HeaderType.Column, Index = i + 1, Designation = koepfe[i] });
 
             return spiel;
+        }
+
+        private static QuestionBase Gespielt(QuestionBase frage, int oft)
+        {
+            frage.Statistik = new(oft, 4 * oft, 2 * oft, 0);
+            return frage;
         }
 
         private static QuestionBase Frage(Category k, int punkte, bool ungeprueft = false)
@@ -92,6 +99,77 @@ namespace Quizzer.LogicUnitTests.DataModels
 
             Assert.AreEqual(3, ergebnis.Belegungen.Count);
             Assert.AreEqual(3, ergebnis.Belegungen.Select(b => b.Frage.Id).Distinct().Count());
+        }
+
+        /// <summary>Gegenprobe zur Zählung: mit Spalte = Index bekäme jede Spalte die Kategorie ihrer linken Nachbarin.</summary>
+        [TestMethod]
+        public void EachColumnFollowsItsOwnHeader()
+        {
+            var spiel = Feld(2, 1, "Erdkunde", "Musik");
+
+            var ergebnis = SpielfeldFueller.Vorschlag(spiel, [Frage(Erdkunde, 100), Frage(Musik, 100)], [Erdkunde, Musik]);
+
+            CollectionAssert.AreEqual(new[] { Erdkunde.Id, Musik.Id },
+                ergebnis.Belegungen.OrderBy(b => b.Zelle.X).Select(b => b.Frage.CategoryId).ToArray());
+        }
+
+        [TestMethod]
+        public void ColumnsThatStillCarryTheirNumberCountAsUnnamed()
+        {
+            var ergebnis = SpielfeldFueller.Vorschlag(Feld(1, 1, "1"), [], [Erdkunde]);
+
+            StringAssert.Contains(ergebnis.Hinweise.Single(), "Spalte 1");
+        }
+
+        [TestMethod]
+        public void QuestionsNeverPlayedComeFirst()
+        {
+            var spiel = Feld(1, 2, "Musik");
+            var fragen = new[] { Gespielt(Frage(Musik, 100), 1), Frage(Musik, 200), Gespielt(Frage(Musik, 300), 1), Frage(Musik, 400) };
+
+            var ergebnis = SpielfeldFueller.Vorschlag(spiel, fragen, [Musik]);
+
+            CollectionAssert.AreEqual(new[] { 200, 400 }, ergebnis.Belegungen.OrderBy(b => b.Zelle.Y).Select(b => b.Frage.Points).ToArray());
+            Assert.AreEqual(0, ergebnis.Hinweise.Count, string.Join("; ", ergebnis.Hinweise));
+        }
+
+        [TestMethod]
+        public void PlayedQuestionsOnlyFillWhatIsMissingAndAreNamed()
+        {
+            var spiel = Feld(1, 3, "Musik");
+            var oft = Gespielt(Frage(Musik, 100), 5);
+            var fragen = new[] { oft, Frage(Musik, 200), Gespielt(Frage(Musik, 300), 1), Frage(Musik, 400) };
+
+            var ergebnis = SpielfeldFueller.Vorschlag(spiel, fragen, [Musik]);
+
+            CollectionAssert.AreEqual(new[] { 200, 300, 400 }, ergebnis.Belegungen.OrderBy(b => b.Zelle.Y).Select(b => b.Frage.Points).ToArray());
+            StringAssert.Contains(ergebnis.Hinweise.Single(), "1 davon schon einmal gespielt");
+        }
+
+        [TestMethod]
+        public void QuestionsPlannedForAnotherGameComeAfterTheFreeOnes()
+        {
+            var spiel = Feld(1, 1, "Musik");
+            var verplant = Frage(Musik, 100);
+            var frei = Frage(Musik, 500);
+
+            var ergebnis = SpielfeldFueller.Vorschlag(spiel, [verplant, frei], [Musik], new HashSet<Guid> { verplant.Id });
+
+            Assert.AreEqual(frei.Id, ergebnis.Belegungen.Single().Frage.Id);
+        }
+
+        /// <summary>Eine einzelne Lücke ganz unten bekommt eine schwere Frage, nicht die leichteste.</summary>
+        [TestMethod]
+        public void ASingleGapAtTheBottomTakesAHardQuestion()
+        {
+            var spiel = Feld(1, 3, "Musik");
+
+            foreach (var zelle in spiel.GameGridCoordinates.Where(z => z.Y < 2))
+                zelle.QuestionBaseId = Guid.NewGuid();
+
+            var ergebnis = SpielfeldFueller.Vorschlag(spiel, [Frage(Musik, 100), Frage(Musik, 200), Frage(Musik, 500)], [Musik]);
+
+            Assert.AreEqual(500, ergebnis.Belegungen.Single().Frage.Points);
         }
     }
 }
