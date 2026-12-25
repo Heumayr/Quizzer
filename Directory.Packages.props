@@ -34,8 +34,8 @@
 
   <!-- WPF-Anwendung und tools/AppIcon -->
   <ItemGroup>
-    <PackageVersion Include="QRCoder" Version="1.7.0" />
-    <PackageVersion Include="SkiaSharp" Version="3.119.2" />
+    <PackageVersion Include="QRCoder" Version="1.9.0" />
+    <PackageVersion Include="SkiaSharp" Version="3.119.4" />
     <PackageVersion Include="System.Security.Cryptography.ProtectedData" Version="10.0.16" />
   </ItemGroup>
 
