@@ -2,6 +2,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Quizzer.Base;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Models.QuestionTypes;
+using Quizzer.DataModels.Questions.Spielaufbau;
 using Quizzer.Views.GameViews;
 
 namespace Quizzer.UnitTests.Views.GameViews
@@ -52,12 +53,9 @@ namespace Quizzer.UnitTests.Views.GameViews
 
         private static (List<string> Fehler, List<string> Warnungen) Befunde(MinigameQuestion frage, int spieler)
         {
-            var fehler = new List<string>();
-            var warnungen = new List<string>();
+            var befunde = Spielpruefung.OfQuestion(frage, spieler).ToLookup(b => b.IsError, b => b.Message);
 
-            GameMasterViewModel.Befunde(frage, spieler, fehler, warnungen);
-
-            return (fehler, warnungen);
+            return ([.. befunde[true]], [.. befunde[false]]);
         }
 
         /// <summary>Eine Mehrheit mit einer Option ist beim Start ein Fehler - mit dem Satz fuer Fehler.</summary>

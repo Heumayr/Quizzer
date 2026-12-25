@@ -14,6 +14,7 @@ public partial class EditQuestionsView : WindowBase
     public EditQuestionsView()
     {
         InitializeComponent();
+        UnsavedChangesGuard.Attach(this);
 
         // Vorschau statt Tastenbindung: ein mehrzeiliges Textfeld nimmt Strg+Enter sonst als
         // Zeilenumbruch, bevor das Fenster es sieht.

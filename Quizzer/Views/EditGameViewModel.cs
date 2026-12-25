@@ -59,6 +59,7 @@ namespace Quizzer.Views
 
             await LoadThemesAsync();
             await OnModelChangedAsync();
+            Aenderung.MarkSaved();
         }
 
         private List<Player> AllPlayers { get; set; } = new();
@@ -168,13 +169,6 @@ namespace Quizzer.Views
             }
         }
 
-        public async Task RebuildCellsAsync()
-        {
-            if (Game == null) return;
-
-            GameGridVMs = await GridBuilder.RebuildCells(Game, CellView.Build, Game.State != GameState.Building);
-        }
-
         private CancellationTokenSource? rebuildGridCts;
         private readonly SemaphoreSlim rebuildGridLock = new(1, 1);
 
@@ -197,18 +191,17 @@ namespace Quizzer.Views
                 // nicht dauernd neu aufgebaut wird
                 await Task.Delay(200, token);
 
+                if (!VerkleinernBestaetigt())
+                {
+                    RestoreGridSizeFromCells();
+                    return;
+                }
+
                 await rebuildGridLock.WaitAsync(token);
                 try
                 {
                     token.ThrowIfCancellationRequested();
-
-                    if (Game == null)
-                        return;
-
-                    GameGridVMs = await GridBuilder.RebuildCells(
-                        Game,
-                        CellView.Build,
-                        Game.State != GameState.Building);
+                    await RebuildCellsAsync();
                 }
                 finally
                 {

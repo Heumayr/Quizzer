@@ -58,16 +58,7 @@ namespace Quizzer.Views
 
             SonderregelnBereinigen([coordinate]);
 
-            await RunGuardedAsync(async () =>
-            {
-                coordinate.Game = Game;
-                coordinate.CalculateAndSetCurrentPoints();
-
-                using var ctrlCoords = new GameGridCoordinatesController();
-
-                await ctrlCoords.UpsertAsync(coordinate);
-                await ctrlCoords.SaveChangesAsync();
-            });
+            await SaveCellsAsync([coordinate]);
         }
 
         private AsyncRelayCommand? saveCommand;
@@ -118,6 +109,8 @@ namespace Quizzer.Views
 
                 await ctrlGames.SaveChangesAsync();
             });
+
+            Aenderung.MarkSaved();
         }
 
         /// <summary>
@@ -182,7 +175,8 @@ namespace Quizzer.Views
             if (!UserPrompt.Confirm(
                     "Spielaufbau wirklich zurücksetzen? Damit werden alle zugewiesenen Fragen "
                     + "und Spieler samt Ergebnissen und Jokern aus dem Spiel entfernt. "
-                    + "Die Teams bleiben mit Namen und Farbe stehen.",
+                    + "Die Teams bleiben mit Namen und Farbe stehen."
+                    + (HasUnsavedChanges ? " Einstellungen und Überschriften, die noch nicht gespeichert sind, gehen dabei verloren." : string.Empty),
                     "Zurücksetzen bestätigen"))
             {
                 return;
@@ -216,7 +210,10 @@ namespace Quizzer.Views
         private async Task SaveAndCloseAsync(object? param)
         {
             await SaveAsync(param);
-            Window?.Close();
+
+            // Abgewiesen (Punkteformel): offen bleiben, der Grund steht schon in der Meldung.
+            if (!HasUnsavedChanges)
+                Window?.Close();
         }
     }
 }

@@ -25,7 +25,7 @@
                     MinWidth="150" Margin="8,0,0,0"
                     ToolTip="Legt eine Kopie samt Schritten an und öffnet sie zum Bearbeiten." />
             <Button Content="Frage entfernen"
-                    ToolTip="Löscht die gewählte Frage. Zellen, auf denen sie liegt, werden leer." Command="{Binding RemoveQuestionCommand}"
+                    ToolTip="Löscht die gewählten Fragen samt ihrer Spielstatistik. Liegt eine noch auf einem Spielfeld, bleibt sie stehen und du erfährst, auf welchem." Command="{Binding RemoveQuestionCommand}"
                     Style="{StaticResource DangerButton}" MinWidth="150" Margin="0,4,0,0" />
             <Button Content="Auswahl ändern …" Command="{Binding Sammelaenderung.OeffnenCommand}" MinWidth="150" Margin="0,4,0,0"
                     ToolTip="Ändert Kategorie, Punkte, Schwierigkeit oder Teilen an allen ausgewählten Fragen auf einmal. Mehrere wählen Sie mit gedrückter Strg- oder Umschalttaste." />

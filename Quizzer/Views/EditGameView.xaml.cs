@@ -21,6 +21,7 @@ namespace Quizzer.Views
         public EditGameView()
         {
             InitializeComponent();
+            UnsavedChangesGuard.Attach(this);
         }
     }
 }

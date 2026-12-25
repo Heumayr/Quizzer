@@ -1,0 +1,32 @@
+<base:WindowBase x:Class="Quizzer.Views.Spielaufbau.DuplicateGameView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:base="clr-namespace:Quizzer.Base"
+        Title="Spiel duplizieren" Height="360" Width="560" MinWidth="460" MinHeight="320"
+        WindowStartupLocation="CenterOwner">
+    <DockPanel Background="{StaticResource AppBgBrush}">
+        <Border DockPanel.Dock="Bottom" Background="{StaticResource PanelBgBrush}" Padding="12,10">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Abbrechen" Command="{Binding CancelCommand}" MinWidth="110" ToolTip="Schließt, ohne etwas anzulegen." />
+                <Button Content="Duplizieren" Command="{Binding CreateCommand}" MinWidth="130" FontWeight="Bold"
+                        ToolTip="Legt das neue Spiel an und öffnet seinen Spielaufbau." />
+            </StackPanel>
+        </Border>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="12">
+                <TextBlock Text="{Binding Titel}" FontSize="18" FontWeight="Bold" TextWrapping="Wrap" />
+                <TextBlock Opacity="0.8" TextWrapping="Wrap" Margin="0,4,0,10"
+                           Text="Größe, Überschriften, Punkteregeln und Design kommen immer mit. Mitspieler, Punktestand und Joker bleiben beim alten Spiel." />
+                <Label Content="Bezeichnung des neuen Spiels:" Target="{Binding ElementName=NameFeld}" Padding="0,2" />
+                <TextBox x:Name="NameFeld" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center" Height="30" />
+                <CheckBox Margin="0,12,0,0" IsChecked="{Binding MitFragen}"
+                          ToolTip="Ohne Haken bleibt das Spielfeld leer und lässt sich mit anderen Fragen füllen.">
+                    <TextBlock Text="Fragen und Sonderregeln mitnehmen - beide Spiele benutzen dann dieselben Fragen" TextWrapping="Wrap" />
+                </CheckBox>
+                <CheckBox Margin="0,8,0,0" IsChecked="{Binding MitTeams}" ToolTip="Nur Name und Farbe, ohne die Mitglieder.">
+                    <TextBlock Text="Teams mitnehmen" TextWrapping="Wrap" />
+                </CheckBox>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</base:WindowBase>

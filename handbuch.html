@@ -484,44 +484,44 @@
   <!-- ── Spiel erstellen ── -->
   <section id="spiel-erstellen">
     <h2>🎮 Spiel erstellen</h2>
-    <p>Ein Spiel (<em>Game</em>) definiert das Spielfeld-Grid, die Spieler, die Punkte-Multiplikatoren und die Phasen-Einstellungen.</p>
+    <p>Ein Spiel ist ein Quizabend: das Spielfeld mit seinen Fragen, die Punkteregeln und das Design. Unter <strong>Spiele</strong> gibt es drei Wege zu einem neuen.</p>
 
     <div class="steps">
       <div class="step">
         <div class="step-num">1</div>
         <div class="step-body">
-          <h4>Neues Spiel anlegen</h4>
-          <p>Klicke in der Spielliste auf <strong>Neu</strong>. Vergib einen Namen (<em>Designation</em>) und konfiguriere Breite (Spalten) und Höhe (Zeilen) des Grids.</p>
+          <h4>Spiel zusammenstellen …</h4>
+          <p>Der schnelle Weg mit Assistent: Namen eintragen, Fragen je Kategorie festlegen und Kategorien ankreuzen, oder dich mit <strong>Kategorien vorschlagen</strong> beraten lassen. Die Reihenfolge des Ankreuzens ist die der Spalten. Das Spielfeld füllt sich mit Fragen, die noch nie gespielt sind und auf keinem anderen Spielfeld liegen, leichte oben. Reichen sie nicht, kommen schon gespielte dazu. Der Assistent sagt vorher, wie viele Zellen er belegen kann.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-num">2</div>
         <div class="step-body">
-          <h4>Grid-Größe festlegen</h4>
-          <p>Breite = Anzahl der Kategorien (Spalten), Höhe = Anzahl der Schwierigkeitsgrade (Zeilen). Standard: 5×5, je Richtung höchstens 30.</p>
+          <h4>Spiel duplizieren …</h4>
+          <p>Nimmt das ausgewählte Spiel als Vorlage. Größe, Überschriften, Punkteregeln und Design kommen immer mit, Fragen und Teams auf Wunsch. Die Fragen werden nicht verdoppelt: beide Spiele benutzen dieselben. Mitspieler, Punktestand und Joker bleiben beim alten Spiel.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-num">3</div>
         <div class="step-body">
-          <h4>Multiplikatoren konfigurieren</h4>
-          <p>Stelle <em>DifficultyMultiplier</em>, <em>PhaseMultiplier</em> und die zugehörigen Additions-Werte ein. Diese beeinflussen die Endpunkte jeder Zelle.</p>
+          <h4>Neues Spiel</h4>
+          <p>Legt ein leeres Spiel mit 5 × 5 Zellen an und öffnet den Spielaufbau.</p>
         </div>
       </div>
-      <div class="step">
-        <div class="step-num">4</div>
-        <div class="step-body">
-          <h4>Moderator festlegen</h4>
-          <p>Weise dem Spiel einen Moderator-Spieler zu. Der Moderator steuert den Spielfluss, sammelt aber keine Punkte.</p>
-        </div>
-      </div>
-      <div class="step">
-        <div class="step-num">5</div>
-        <div class="step-body">
-          <h4>Spiel speichern</h4>
-          <p>Klicke auf <strong>Speichern</strong>. Das Spiel befindet sich nun im Status <em>Building</em>.</p>
-        </div>
-      </div>
+    </div>
+
+    <p>Danach öffnet sich der <strong>Spielaufbau</strong>. Später kommst du mit <strong>Bearbeiten</strong> in der Zeile des Spiels wieder hin. Links stehen die Einstellungen:</p>
+    <ul>
+      <li><strong>Zeilen / Spalten:</strong> die Größe des Spielfelds, je Richtung höchstens 30. Fallen beim Verkleinern Fragen vom Feld, wird vorher gefragt.</li>
+      <li><strong>Schwierigkeit, Minuspunkte und Phase, je Faktor / Zuschlag:</strong> wie aus den Punkten einer Frage der Wert ihrer Zelle wird, siehe <a href="#punkte">Punktesystem</a>.</li>
+      <li><strong>Phasen im Abend:</strong> in wie viele Blöcke der Abend geteilt ist, siehe <a href="#phasen">Phasen &amp; Schwierigkeit</a>.</li>
+      <li><strong>Design</strong>, <strong>Teamspiel</strong> und <strong>Sonderregeln</strong>: siehe <a href="#assets">Designs &amp; Bilder</a>, <a href="#teams">Teams</a> und <a href="#sonderregeln">Sonderregeln</a>.</li>
+    </ul>
+    <p>Einen Moderator wählst du nicht: wer das Spiel anlegt, leitet es. Die Mitspieler kommen erst beim Start dazu.</p>
+
+    <div class="info">
+      <span class="info-icon">ℹ️</span>
+      <div>Einstellungen und Überschriften hält erst <strong>Speichern</strong> fest. Schließt du vorher, fragt das Programm nach, im Frageneditor genauso. Fragen auf dem Spielfeld sind sofort gespeichert.</div>
     </div>
   </section>
 
@@ -663,35 +663,49 @@
   <!-- ── Spielfeld aufbauen ── -->
   <section id="spielfeld">
     <h2>🗺️ Spielfeld aufbauen</h2>
-    <p>Im Bearbeitungs-Modus (<em>Building</em>) weist du jeder Zelle des Grids eine Frage zu.</p>
+    <p>Rechts im Spielaufbau liegt das Spielfeld. Ändern lässt es sich, solange das Spiel noch nicht gestartet ist, danach erst wieder mit <strong>Bearbeiten freigeben</strong>.</p>
 
     <div class="steps">
       <div class="step">
         <div class="step-num">1</div>
         <div class="step-body">
-          <h4>Header definieren</h4>
-          <p>Weise jeder Spalte eine Kategorie als Überschrift zu, und vergib jeder Zeile einen Namen (z.B. "100 Punkte", "200 Punkte").</p>
+          <h4>Überschriften eintragen</h4>
+          <p>Klicke in die grauen Felder und schreibe über jede Spalte ihre Kategorie, neben jede Zeile zum Beispiel „100“ oder „Leicht“.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-num">2</div>
         <div class="step-body">
-          <h4>Fragen zuweisen</h4>
-          <p>Klicke auf eine Zelle im Grid und wähle die gewünschte Frage aus dem Fragenkatalog. Die Zelle zeigt dann die Kurz-Bezeichnung der Frage. Suche und Filter helfen dabei. Die Kategorie der Spalte ist schon eingestellt, und eine neue Frage bekommt sie gleich mit.</p>
+          <h4>Fragen auf die Zellen legen</h4>
+          <p>Ein Klick auf eine Zelle öffnet die Auswahl. Die Kategorie der Spalte ist dort schon eingestellt, Suche und Filter helfen, und eine neue Frage bekommt die Kategorie gleich mit. <strong>Leere Zellen füllen</strong> belegt alle leeren Zellen auf einmal: in jeder Spalte mit Fragen der Kategorie, die darüber steht, nie gespielte zuerst, leichte oben.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-num">3</div>
         <div class="step-body">
-          <h4>Punkte prüfen</h4>
-          <p>Die berechneten Punkte jeder Zelle werden automatisch aus Basis-Punkten, Schwierigkeit und Phasen-Multiplikatoren ermittelt.</p>
+          <h4>Umordnen mit der Maus</h4>
+          <p>Ziehe eine Zelle auf eine andere. Ist die leer, wandert die Frage dorthin, sonst tauschen beide den Platz. Eine Sonderregel geht mit. Rechtsklick und <strong>Zelle leeren</strong> oder die Taste <kbd>Entf</kbd> nimmt die Frage vom Feld, in der Fragenliste bleibt sie. Schon gespielte Zellen lassen sich nicht verschieben.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h4>Lücken mit KI füllen …</h4>
+          <p>Nur mit Server, wenn die KI dort eingerichtet ist: Sie entwirft Fragen für die leeren Zellen jeder angekreuzten Spalte, passend zur Überschrift. Das Fenster zeigt vorher, wie viele Aufrufe das kostet. Gespeichert wird erst, was du mit <strong>Übernehmen</strong> bestätigst. Die Fakten prüfst du: bis zum Haken „Fakten geprüft“ im Frageneditor bleibt die Frage gekennzeichnet. Mehr unter <a href="#ki">Fragen mit KI entwerfen</a>.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <h4>Prüfliste ansehen</h4>
+          <p>Unter dem Spielfeld steht, was noch fehlt: Fragen, die sich so nicht spielen lassen, ungeprüfte KI-Entwürfe, leere Zellen und fehlende Überschriften. Ein Klick auf einen Eintrag öffnet seine Zelle. Beim Start des Spiels wird noch einmal geprüft, dann auch mit den Mitspielern.</p>
         </div>
       </div>
     </div>
 
     <div class="info">
       <span class="info-icon">ℹ️</span>
-      <div>Zellen können auch leer bleiben — leere Zellen werden im Spiel als inaktiv dargestellt und können nicht angeklickt werden.</div>
+      <div>Zellen dürfen leer bleiben, im Spiel lassen sie sich nicht auswählen. <strong>Raster neu aufbauen</strong> rechnet die Punkte auf den Kacheln für die Phase, die links daneben steht. <strong>Spielaufbau zurücksetzen</strong> räumt Fragen, Überschriften, Mitspieler und Ergebnisse aus diesem Spiel.</div>
     </div>
   </section>
 
