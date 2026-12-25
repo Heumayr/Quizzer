@@ -266,7 +266,7 @@ namespace Quizzer.UnitTests.Views
         }
 
         /// <summary>
-        /// M62: die Markierungen am Beamer tragen die Farbe des Designs - und bleiben dabei Markierungen. Das Schild „wählt"
+        /// M64: die Markierungen am Beamer tragen die Farbe des Designs - und bleiben dabei Markierungen. Das Schild „wählt"
         /// muss lesbar sein, sein Rahmen darf nicht im Goldrand der Kachel (#E8C87A) verschwinden.
         /// </summary>
         [TestMethod]
