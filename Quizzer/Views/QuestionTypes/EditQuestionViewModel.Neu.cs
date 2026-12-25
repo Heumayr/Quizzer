@@ -181,10 +181,8 @@ namespace Quizzer.Views.QuestionTypes
             OnPropertyChanged(nameof(IstNeu));
             OnPropertyChanged(nameof(TypwahlVisibility));
             OnPropertyChanged(nameof(GewaehlterTyp));
-            OnPropertyChanged(nameof(KiVisibility));
-            OnPropertyChanged(nameof(AblenkerVisibility));
             OnPropertyChanged(nameof(NaechsteText));
-            MeldeKiPruefung();
+            Ki.MeldeFrage();
             OnPropertyChanged(nameof(NaechsteVisibility));
         }
 
@@ -213,11 +211,8 @@ namespace Quizzer.Views.QuestionTypes
 
         public Visibility NaechsteVisibility => EineFrage ? Visibility.Collapsed : Visibility.Visible;
 
-        /// <summary>KI-Entwürfe, die nach der aktuellen Frage drankommen.</summary>
-        private readonly Queue<QuestionBase> warteschlange = new();
-
-        public string NaechsteText => warteschlange.Count > 0
-            ? $"Speichern und nächster Entwurf ({warteschlange.Count})"
+        public string NaechsteText => Ki.Wartend > 0
+            ? $"Speichern und nächster Entwurf ({Ki.Wartend})"
             : "Speichern und nächste";
 
         private AsyncRelayCommand? saveAndNextCommand;
@@ -232,8 +227,8 @@ namespace Quizzer.Views.QuestionTypes
             if (!CanSave || Question.Id == Guid.Empty)
                 return;
 
-            var ausKi = warteschlange.Count > 0;
-            var naechste = ausKi ? warteschlange.Dequeue() : Vorbelegung.NeueFrage(Question.Typ);
+            var entwurf = Ki.Naechster();
+            var naechste = entwurf ?? Vorbelegung.NeueFrage(Question.Typ);
 
             // Eine KI-Frage hat ihre Kategorie aus dem Dialog; fehlt sie, gilt die von eben.
             if (naechste.CategoryId == Guid.Empty)
@@ -243,9 +238,7 @@ namespace Quizzer.Views.QuestionTypes
             LoeseKategorie();
             MeldeGrunddaten();
 
-            KiHinweis = ausKi
-                ? "KI-Entwurf - Fakten bitte prüfen, dann speichern." + (warteschlange.Count > 0 ? $" Danach noch {warteschlange.Count}." : string.Empty)
-                : string.Empty;
+            Ki.MeldeNaechste(ausKi: entwurf != null);
             Revalidate();
             NaechsteGeladen?.Invoke(this, EventArgs.Empty);
         }, _ => CanSave && !EineFrage);

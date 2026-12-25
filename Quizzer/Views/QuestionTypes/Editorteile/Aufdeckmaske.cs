@@ -1,12 +1,13 @@
 using Quizzer.Base;
 using Quizzer.DataModels.Enumerations;
+using Quizzer.DataModels.Models;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Models.QuestionTypes;
 using Quizzer.DataModels.Questions;
 using System.Windows;
 using System.Windows.Input;
 
-namespace Quizzer.Views.QuestionTypes
+namespace Quizzer.Views.QuestionTypes.Editorteile
 {
     /// <summary>
     /// Die Einrichtung einer Aufdeckfrage - Bild, Flaechen, Unschaerfe.
@@ -16,8 +17,14 @@ namespace Quizzer.Views.QuestionTypes
     /// die in die Feldmaske nicht passt.
     /// </para>
     /// </summary>
-    public partial class EditQuestionViewModel
+    public sealed class Aufdeckmaske : UcViewModelBase
     {
+        private readonly IAufdeckEditor editor;
+
+        internal Aufdeckmaske(IAufdeckEditor editor) => this.editor = editor;
+
+        private QuestionBase? Question => editor.Question;
+
         /// <summary>Ob diese Frage ueberhaupt eine Aufdeckfrage ist.</summary>
         public bool IsReveal => Question is RevealQuestion;
 
@@ -54,14 +61,14 @@ namespace Quizzer.Views.QuestionTypes
         /// Wie der Aufdeck-Editor geoeffnet wird. Gekapselt aus demselben Grund wie
         /// <c>IUserPrompt</c>: ein Fenster bliebe im Testlauf stehen.
         /// </summary>
-        public static Action<EditQuestionViewModel> RevealHandler { get; set; } = Standard;
+        public static Action<Aufdeckmaske> RevealHandler { get; set; } = Standard;
 
         /// <summary>Setzt auf das echte Fenster zurueck.</summary>
         public static void ResetRevealHandler() => RevealHandler = Standard;
 
-        private static void Standard(EditQuestionViewModel vm)
+        private static void Standard(Aufdeckmaske maske)
         {
-            if (vm.Question is not RevealQuestion frage)
+            if (maske.Question is not RevealQuestion frage)
                 return;
 
             var fenster = new RevealEditorView();
@@ -75,10 +82,10 @@ namespace Quizzer.Views.QuestionTypes
             // Erst fragen, dann schreiben. Umgekehrt trug die Frage nach einem "Nein" die neue
             // Flaechenaufteilung UND die alte Schrittzahl - am Quizabend zeigten die letzten
             // Bildschirme dann nichts Neues mehr.
-            if (!vm.SchritteAngleichen(fenster.GewuenschteSchritte, () => fenster.SchreibNach(frage)))
+            if (!maske.SchritteAngleichen(fenster.GewuenschteSchritte, () => fenster.SchreibNach(frage)))
                 return;
 
-            vm.MeldeRevealGeaendert();
+            maske.MeldeRevealGeaendert();
         }
 
         /// <summary>
@@ -106,7 +113,7 @@ namespace Quizzer.Views.QuestionTypes
             // Erst das Getippte in die Frage holen. Sonst zaehlt die Rueckfrage unten Text nicht
             // mit, den der Spielleiter gerade erst eingegeben hat - und der Neuaufbau am Ende
             // wuerfe ihn weg.
-            UebernimmZeilen();
+            editor.UebernimmZeilen();
 
             var vorhanden = frage.Steps
                 .Where(s => !s.IsStart && !s.IsFinish)
@@ -136,9 +143,9 @@ namespace Quizzer.Views.QuestionTypes
             // Die Typmaske haelt ihr eigenes Bild der Schritte, gelesen beim Oeffnen. Ohne
             // Neuaufbau schreibt SchreibZurueck die gerade entfernten Zeilen beim Speichern
             // wieder hin - und diese Rueckfrage waere wirkungslos.
-            BaueZeileneditor();
+            editor.BaueZeileneditor();
 
-            Revalidate();
+            editor.Revalidate();
 
             return true;
         }
@@ -178,7 +185,7 @@ namespace Quizzer.Views.QuestionTypes
                 "Aufdeckfrage");
         }
 
-        private void MeldeRevealGeaendert()
+        internal void MeldeRevealGeaendert()
         {
             OnPropertyChanged(nameof(RevealSummary));
             OnPropertyChanged(nameof(IsReveal));

@@ -1,18 +1,26 @@
+using Quizzer.Base;
 using Quizzer.DataModels.Enumerations;
+using Quizzer.DataModels.Models;
 using Quizzer.DataModels.Models.QuestionTypes;
 using Quizzer.DataModels.Questions;
 using System.Collections.ObjectModel;
 using System.Windows;
 
-namespace Quizzer.Views.QuestionTypes
+namespace Quizzer.Views.QuestionTypes.Editorteile
 {
     /// <summary>
     /// Schaetzfrage-Teil des Editors: was geschaetzt wird, in welcher Einheit, und welcher Wert
     /// richtig ist. Daraus ergibt sich, was die Spieler am Telefon eintippen koennen und wer
     /// hinterher als naechstliegender Tipp gewinnt.
     /// </summary>
-    public partial class EditQuestionViewModel
+    public sealed class Schaetzwertmaske : UcViewModelBase
     {
+        private readonly IFrageEditor editor;
+
+        internal Schaetzwertmaske(IFrageEditor editor) => this.editor = editor;
+
+        private QuestionBase? Question => editor.Question;
+
         /// <summary>Die bearbeitete Frage als Schaetzfrage, sofern es eine ist.</summary>
         public AppreciateQestion? Appreciate => Question as AppreciateQestion;
 
@@ -45,7 +53,7 @@ namespace Quizzer.Views.QuestionTypes
                 OnPropertyChanged(nameof(ExpectedNumberVisibility));
                 OnPropertyChanged(nameof(ExpectedDateVisibility));
                 OnPropertyChanged(nameof(AppreciateHintText));
-                Revalidate();
+                editor.Revalidate();
             }
         }
 
@@ -61,7 +69,7 @@ namespace Quizzer.Views.QuestionTypes
                 Appreciate.Unit = value.Unit;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(AppreciateHintText));
-                Revalidate();
+                editor.Revalidate();
             }
         }
 
@@ -89,7 +97,7 @@ namespace Quizzer.Views.QuestionTypes
                 Appreciate.ExpectedValue = value;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(AppreciateHintText));
-                Revalidate();
+                editor.Revalidate();
             }
         }
 
@@ -105,7 +113,7 @@ namespace Quizzer.Views.QuestionTypes
                 Appreciate.ExpectedDate = value;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(AppreciateHintText));
-                Revalidate();
+                editor.Revalidate();
             }
         }
 
@@ -139,7 +147,7 @@ namespace Quizzer.Views.QuestionTypes
         }
 
         /// <summary>Meldet alle Schaetzfrage-Werte als geaendert. Aufgerufen aus Revalidate.</summary>
-        private void RaiseAppreciateChanged()
+        internal void MeldeAlles()
         {
             RefreshAppreciateUnits();
 
