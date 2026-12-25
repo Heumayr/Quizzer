@@ -183,7 +183,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             Assert.AreEqual(world!.Coordinate.CurrentPoints, Karte(vm, 0).CurrentScoreManipulation + Karte(vm, 1).CurrentScoreManipulation,
                 "Für Rot zählt die Wertung des Gesperrten statt die des Sprechers.");
 
-            await vm.HebeJokerSperreAufAsync();
+            await vm.Joker.HebeSperreAufAsync();
 
             CollectionAssert.AreEquivalent(new[] { Id(0), Id(2) }, Hub.AnswerLock.Answerers!.ToArray(), "Nach dem Aufheben spricht der Erste nicht wieder.");
             Assert.IsTrue(await WarteAsync(() => Stand(1)?.Team?.Speaker == Name(0)));

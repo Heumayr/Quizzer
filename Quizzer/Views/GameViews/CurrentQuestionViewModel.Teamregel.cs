@@ -92,7 +92,7 @@ namespace Quizzer.Views.GameViews
             foreach (var karte in Karten.Where(k => k.Player.ConnectionState == PlayerConnection.Disconnected))
                 regel.LasseGetrenntAus(karte.Player.Id);
 
-            if (joker is { Zu: true } ablauf)
+            if (Joker.Wirksam is { } ablauf)
             {
                 foreach (var (gesperrt, satz) in ablauf.Sperrsaetze)
                     regel.SperrePerJoker(gesperrt, satz);
@@ -121,25 +121,29 @@ namespace Quizzer.Views.GameViews
             stand ??= regel is TeamberatungAblauf && sekunden > 0
                 ? $"Beratung: {sekunden} s – nur die Sprecher antworten"
                 : regel.Standtext;
-            var hinweis = joker is { Zu: true, Hinweis.Length: > 0 } ablauf ? $"{regel.Hinweis} · {ablauf.Hinweis}" : regel.Hinweis;
+            var hinweis = Joker.Wirksam is { Hinweis.Length: > 0 } ablauf ? $"{regel.Hinweis} · {ablauf.Hinweis}" : regel.Hinweis;
 
             Sonderregel.Zeige(regel.Titel, regel.Regeltext, stand, false, hinweis, TeamregelBereich);
         }
 
-        /// <summary>„Joker-Sperre aufheben" an einer Teamregel-Zelle (E1): wer gesperrt war, spricht wieder, wenn er dran ist.</summary>
-        private async Task HebeTeamregelJokerSperreAufAsync()
+        /// <summary>
+        /// „Joker-Sperre aufheben" an einer Teamregel-Zelle (E1): wer gesperrt war, spricht wieder, wenn er dran ist;
+        /// <c>false</c> ohne Teamregel.
+        /// </summary>
+        private async Task<bool> HebeTeamregelSperreAufAsync(IReadOnlyCollection<Guid> gesperrte)
         {
-            if (Teamregel is not { } regel || joker == null)
-                return;
+            if (Teamregel is not { } regel)
+                return false;
 
-            regel.NimmAuslassungZurueck(joker.Gesperrte);
+            regel.NimmAuslassungZurueck(gesperrte);
             await TeamregelAnwendenAsync(regel);
             await SetzeAntwortendeAsync();
+            return true;
         }
 
         /// <summary>Die Karte an einer Teamregel-Zelle: wer spricht, und der eigene Joker oder die Sperre per Joker dazu.</summary>
         private string TeamregelAbgabe(TeamregelAblauf regel, Guid spieler)
-            => string.Join(" · ", new[] { regel.Abgabe(spieler), joker?.Abgabe(spieler) ?? string.Empty }.Where(t => t.Length > 0));
+            => string.Join(" · ", new[] { regel.Abgabe(spieler), Joker.Ablauf?.Abgabe(spieler) ?? string.Empty }.Where(t => t.Length > 0));
 
         /// <summary>Die Frage ist zu: die Telefone zeigen wieder den Sprecher nach dem Stand - der Sprecher dieser Frage galt nur ihr.</summary>
         private async Task RaeumeTeamregelAufAsync()
@@ -153,9 +157,9 @@ namespace Quizzer.Views.GameViews
         /// nach ihrer Vorphase, sonst die Joker nach ihrer Runde.
         /// </summary>
         private Func<IReadOnlyDictionary<Guid, SonderregelEingang>, IReadOnlyDictionary<Guid, Punktevorschlag>>? ZellenWertung()
-            => Teamregel is { VorphaseZu: true } team ? e => team.WerteMitJoker(e, joker is { Zu: true } offen ? offen.Werte : null)
+            => Teamregel is { VorphaseZu: true } team ? e => team.WerteMitJoker(e, Joker.Wirksam is { } offen ? offen.Werte : null)
                 : sonderregel is { VorphaseZu: true } regel ? regel.WerteAlle
-                : joker is { Zu: true } ablauf ? ablauf.WerteAlle
+                : Joker.Wirksam is { } ablauf ? ablauf.WerteAlle
                 : null;
     }
 }

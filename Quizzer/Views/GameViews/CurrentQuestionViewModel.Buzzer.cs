@@ -62,7 +62,7 @@ namespace Quizzer.Views.GameViews
                 return;
 
             // Joker-Runde (M35 C7b): nur ohne Sonderregel und Minispiel - die Frage kommt, wenn sie zu ist.
-            if (await StarteJokerRundeAsync())
+            if (await Joker.StarteRundeAsync())
                 return;
 
             // Teamregel (M37 T5): nach den Jokern die Sprecher - an Hub und Telefone, dazu die Beratungszeit.
@@ -184,7 +184,7 @@ namespace Quizzer.Views.GameViews
         private async Task ClearBuzzerLayouts()
         {
             // M35 C7b: ohne Wertung gehen die Joker dieser Frage wieder auf - auch ohne laufenden Server.
-            await RaeumeJokerAufAsync();
+            await Joker.RaeumeAufAsync();
 
             if (BuzzerControlsViewModel != null)
             {

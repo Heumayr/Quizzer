@@ -23,7 +23,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             await NachDerJokerRundeAsync(vm);
             CollectionAssert.AreEquivalent(new[] { Id(1), Id(2) }, Hub.AnswerLock.Answerers!.ToArray(), "Die getrennte und gesperrte Anna spricht.");
 
-            await vm.HebeJokerSperreAufAsync();
+            await vm.Joker.HebeSperreAufAsync();
 
             CollectionAssert.AreEquivalent(new[] { Id(1), Id(2) }, Hub.AnswerLock.Answerers!.ToArray(),
                 "Das Aufheben der Joker-Sperre holt die getrennte Anna als Sprecherin zurück.");
