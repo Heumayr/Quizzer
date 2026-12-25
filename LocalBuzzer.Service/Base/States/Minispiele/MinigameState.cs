@@ -341,6 +341,12 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
             get { lock (gate) return rules is IMinigameDeadlineRules; }
         }
 
+        /// <summary>Ob die laufende Runde ihre Aufgabe noch zurueckhaelt, weil der Countdown laeuft - dann steht ein Versand zum Start aus.</summary>
+        public bool WithholdsStart
+        {
+            get { lock (gate) return Phase == MinigamePhase.Running && rules is IMinigameHiddenStartRules { HasBegun: false }; }
+        }
+
         /// <summary>Schliesst die laufende Runde, wenn ihre Frist an der Serveruhr abgelaufen ist (Zocker: Absturz).</summary>
         public MinigameRoundClosed? CloseIfDue()
         {

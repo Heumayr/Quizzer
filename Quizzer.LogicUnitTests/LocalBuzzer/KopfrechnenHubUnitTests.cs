@@ -116,6 +116,41 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
             Assert.IsTrue(await ctrl.StartMinigameRoundAsync());
         }
 
+        /// <summary>Der Countdown ist um; jedes Telefon hat seine erste Aufgabe.</summary>
+        private async Task StarteDieUhrAsync(params Telefon[] telefone)
+        {
+            uhr.Vor(Vorlauf + TimeSpan.FromSeconds(1));
+            Assert.IsTrue(await WarteAsync(() => telefone.All(t => Phase(Letzter(t)) == (int)MinigamePhase.Running
+                && Art(Letzter(t)!).GetProperty("taskNumber").GetInt32() == 1)), "Nach dem Countdown kommt die erste Aufgabe nicht an.");
+        }
+
+        /// <summary>Ueber den echten Hub: im Countdown erreicht die Aufgabe kein Telefon, auch keines, das neu verbindet; danach jedes genau einmal.</summary>
+        [TestMethod]
+        public async Task TheFirstTaskReachesThePhonesOnlyAfterTheCountdown()
+        {
+            var a = await VerbindeAsync(anna);
+            await StarteAsync();
+            var b = await VerbindeAsync(bert);
+            Assert.IsTrue(await WarteAsync(() => Phase(Letzter(a)) == (int)MinigamePhase.Running), "Anna sieht die Runde nicht.");
+
+            uhr.Vor(Vorlauf - TimeSpan.FromMilliseconds(1));
+            await Task.Delay(150);
+
+            var aufgabe = KopfrechnenAufgaben.Aufgabe(Startwert, 1, Stufe).Text;
+            foreach (var dto in Alle(a).Where(z => Phase(z) != (int)MinigamePhase.Waiting).Append(await b.Angemeldet.Task))
+            {
+                Assert.AreEqual((int)MinigamePhase.Running, Phase(dto), "Kein Zustand aus dem Countdown - die Probe misst nichts.");
+                Assert.IsNull(Art(dto).GetProperty("taskText").GetString(), $"Die Aufgabe „{aufgabe}“ kam schon im Countdown an.");
+            }
+
+            var vorher = Alle(a).Count;
+            await StarteDieUhrAsync(a, b);
+            Assert.AreEqual(aufgabe, Art(Letzter(b)!).GetProperty("taskText").GetString());
+
+            await Task.Delay(150);
+            Assert.AreEqual(vorher + 1, Alle(a).Count, "Zum Start kam nicht genau ein Zustand.");
+        }
+
         [TestMethod]
         public async Task OnlyTheAnsweringPhoneGetsItsNextTaskAndTheServerClosesAtTheDeadline()
         {
@@ -124,9 +159,9 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
             await StarteAsync();
 
             Assert.IsTrue(await WarteAsync(() => Phase(Letzter(b)) == (int)MinigamePhase.Running), "Bert sieht die Runde nicht.");
+            await StarteDieUhrAsync(a, b);
             var bertVorher = Alle(b).Count;
 
-            uhr.Vor(Vorlauf + TimeSpan.FromSeconds(1));
             await AntworteAsync(a, 1, Loesung(1));
             await AntworteAsync(b, 1, Loesung(1) + 1, alsWer: anna.Id);
             await AntworteAsync(a, 1, Loesung(1));
@@ -179,7 +214,7 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
             await VerbindeAsync(bert);
             await StarteAsync();
 
-            uhr.Vor(Vorlauf + TimeSpan.FromSeconds(1));
+            await StarteDieUhrAsync(a);
             await AntworteAsync(a, 1, Loesung(1));
             Assert.IsTrue(await WarteAsync(() => Abgaben() == 1));
 

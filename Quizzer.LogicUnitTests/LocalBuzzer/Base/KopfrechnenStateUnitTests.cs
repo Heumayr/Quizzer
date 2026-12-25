@@ -103,6 +103,30 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer.Base
             Assert.IsFalse(Gib(anna, new { taskNumber = 1, answer = Loesung(1) }).Accepted, "Im Vorlauf wurde eine Antwort angenommen.");
         }
 
+        /// <summary>Die erste Aufgabe steht erst mit dem Start im Zustand - vorher laese sie ein Werkzeug am Telefon.</summary>
+        [TestMethod]
+        public void TheFirstTaskIsWithheldUntilTheCountdownIsOver()
+        {
+            Starte();
+            uhr.Vor(Vorlauf - TimeSpan.FromMilliseconds(1));
+
+            foreach (var p in new[] { anna, bert, null })
+            {
+                Assert.IsFalse(Zustandsinhalt.Von(spiel.InfoFor(p)).EnthaeltText(KopfrechnenAufgaben.Aufgabe(startwert, 1, KopfrechnenAufgaben.Mittel).Text),
+                    "Die erste Aufgabe steht schon im Countdown im Zustand.");
+                Assert.AreEqual(0, Art(p).TaskNumber);
+            }
+
+            Assert.AreEqual((int)Dauer.TotalMilliseconds, Art(anna).RemainingMs, "Im Countdown ist nicht die ganze Zeit uebrig.");
+            Assert.IsTrue(spiel.WithholdsStart, "Die Fristwache erfaehrt nicht, dass die Aufgabe noch aussteht.");
+
+            uhr.Vor(TimeSpan.FromMilliseconds(1));
+
+            Assert.IsFalse(spiel.WithholdsStart);
+            Assert.AreEqual(1, Art(anna).TaskNumber);
+            Assert.AreEqual(KopfrechnenAufgaben.Aufgabe(startwert, 1, KopfrechnenAufgaben.Mittel).Text, Art(anna).TaskText);
+        }
+
         /// <summary>Die Antwort kommt nach der Frist an, die Runde ist aber noch nicht geschlossen - die Uhr entscheidet.</summary>
         [TestMethod]
         public void AnAnswerAfterTheDeadlineDoesNotCountAndTheRoundClosesOnlyThen()

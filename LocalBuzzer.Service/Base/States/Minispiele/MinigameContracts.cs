@@ -189,6 +189,16 @@ namespace LocalBuzzer.Service.Base.States.Minispiele
     }
 
     /// <summary>
+    /// Arten, deren erste Aufgabe im Countdown noch nicht im Zustand der Telefone steht - sonst laese sie ein Werkzeug vor dem Start.
+    /// Sobald die Serveruhr den Start erreicht, schickt die Fristwache jedem Telefon seinen Zustand noch einmal.
+    /// </summary>
+    public interface IMinigameHiddenStartRules : IMinigameDeadlineRules
+    {
+        /// <summary>Ob der Countdown der laufenden Runde an der Serveruhr vorbei ist.</summary>
+        bool HasBegun { get; }
+    }
+
+    /// <summary>
     /// Eine Abgabe, die nicht zaehlt, sondern die naechste Stufe der Runde oeffnet (M35 C2): der Rahmen
     /// gibt einen neuen Durchgang aus, und jedes Telefon bekommt seinen Zustand.
     /// </summary>
