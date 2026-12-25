@@ -46,9 +46,16 @@
 		header_up X-Forwarded-For {client_ip}
 	}
 
+	# Der Zugangsschluessel fuer Cloudflare Access (M56) gehoert in kein Protokoll - falls Cloudflare
+	# die Kopfzeile bis hierher durchreicht.
 	log {
 		output stdout
-		format console
+		format filter {
+			wrap console
+			fields {
+				request>headers>Cf-Access-Client-Secret delete
+			}
+		}
 	}
 }
 

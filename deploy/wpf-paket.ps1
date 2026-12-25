@@ -9,6 +9,8 @@
 #
 # -ServerUrl legt server-vorgabe.json neben Quizzer.exe: das WPF startet damit gleich im Servermodus,
 # solange beim Freund keine Adresse eingetragen ist. Die Domain kommt als Parameter, nie ins Repo.
+# Stehen in .env QUIZZER_ACCESS_CLIENT_ID und _SECRET (Cloudflare Access, M56), reisen sie in derselben
+# Datei mit - das Paket enthaelt dann ein Geheimnis und gehoert nur hinter die Anmeldung.
 #
 # Die Paketversion (yyyyMMdd-HHmm-<Commit>, UTC) steht in der Assembly; nur damit kennt das WPF
 # seine eigene. Ein Bau ohne sie ist ein Entwicklungsbau und bietet nie eine Aktualisierung an.
@@ -46,9 +48,25 @@ $lokal | Remove-Item
 Write-Host "Entfernt: $($lokal.Count) lokale Einstellungsdatei(en)."
 
 if ($ServerUrl) {
-    # Der Name muss zu Quizzer.Server.ServerPreset.FileName passen.
-    @{ ServerUrl = $ServerUrl.TrimEnd('/') } | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $ordner 'server-vorgabe.json')
-    Write-Host "Serveradresse vorbelegt: $($ServerUrl.TrimEnd('/'))"
+    $vorgabe = [ordered]@{ ServerUrl = $ServerUrl.TrimEnd('/') }
+
+    # Cloudflare Access vor dem Server (M56): der Zugangsschluessel reist im Paket mit. Er kommt aus .env
+    # und nie ueber die Kommandozeile - die stuende im Verlauf der Konsole.
+    . (Join-Path $PSScriptRoot 'env-lesen.ps1')
+    $envWerte = Read-QuizzerEnv
+    $accessId = $envWerte['QUIZZER_ACCESS_CLIENT_ID']
+    $accessGeheimnis = $envWerte['QUIZZER_ACCESS_CLIENT_SECRET']
+    if ([bool]$accessId -ne [bool]$accessGeheimnis) {
+        throw 'Cloudflare Access braucht beide Werte in .env: QUIZZER_ACCESS_CLIENT_ID und QUIZZER_ACCESS_CLIENT_SECRET.'
+    }
+    if ($accessId) {
+        $vorgabe.AccessClientId = $accessId
+        $vorgabe.AccessClientSecret = $accessGeheimnis
+    }
+
+    # Datei- und Feldnamen muessen zu Quizzer.Server.ServerPreset passen.
+    $vorgabe | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $ordner 'server-vorgabe.json')
+    Write-Host "Serveradresse vorbelegt: $($ServerUrl.TrimEnd('/'))$(if ($accessId) { ', mit Zugangsschluessel fuer Cloudflare Access' })"
 }
 
 $zip = "$ordner.zip"

@@ -236,6 +236,7 @@ eingeschaltet allein reicht nicht. Nach einem Neustart also anmelden.
 ```powershell
 git pull
 docker compose up -d --build    # der Migrator bringt das Schema mit
+docker compose restart caddy    # nur wenn sich die Caddyfile geändert hat - "up" übernimmt sie nicht
 ```
 
 **Das WPF der Freunde (M36 A7)** holt sich neue Versionen selbst über den Server: das Anmeldefenster
@@ -261,22 +262,42 @@ Anmeldung mit dem Quizzer-Konto. Ausgeliefert wird dasselbe Paket, also beim Ber
 .\wpf-paket.ps1 -Bereitstellen -ServerUrl https://quizzer.<domain>
 ```
 
-**Cloudflare Access davor** schützt die Seiten im Browser zusätzlich. Das WPF kann diese Anmeldung nicht: Ohne die
-Ausnahmen unten kann es sich weder anmelden noch abgleichen noch aktualisieren. In Cloudflare unter *Access controls →
-Applications* die Anwendung bearbeiten, *Destinations → Public path overrides → Manage public paths*:
+### Cloudflare Access davor (M56)
 
-| Muster | Wofür |
-|---|---|
-| `/api/v1/*` | das WPF: Anmeldung, Abgleich, Medien, Aktualisierung (eigene Anmeldung am Server) |
-| `/einreichen/*` | Freunde reichen Fragen ein - nur mit einem gültigen Einladungslink, ohne Konto |
-| `/web/*` | die CSS-Datei dieser Seite, ohne sie erscheint sie ungestaltet |
+Access schützt alles zusätzlich, auch die API: Im Browser meldet man sich bei Cloudflare an. Das WPF kann das nicht
+und weist sich stattdessen mit einem **Service-Token** aus - ohne ihn kann es sich weder anmelden noch abgleichen
+noch aktualisieren (gemessen 2026-12-25: jeder Pfad antwortet mit 302 auf die Anmeldeseite). Einmal einrichten:
 
-Alles übrige (`/`, `/download`, `/anmelden`) bleibt geschützt. Ein Muster gilt nur genau so, wie es dasteht; das `/*`
-gehört dazu. Prüfen in einem privaten Fenster: `/api/v1/version` antwortet sofort mit JSON, `/download` zeigt zuerst
-die Cloudflare-Anmeldung. *Nach der Cloudflare-Doku vom 2026-12-25, am echten Konto nicht gemessen.*
+1. In Cloudflare unter *Zero Trust → Access controls → Service credentials → Service Tokens* mit *Create Service Token*
+   einen Schlüssel anlegen. **Das Client Secret zeigt Cloudflare nur dieses eine Mal.**
+2. Unter *Access controls → Applications* die Anwendung für `quizzer.<domain>` bearbeiten und eine Richtlinie mit der
+   Aktion **Service Auth** hinzufügen: *Include → Service Token →* der eben angelegte. Die Allow-Richtlinie für die
+   Menschen bleibt daneben stehen.
+3. Beide Werte in `.env` eintragen: `QUIZZER_ACCESS_CLIENT_ID` und `QUIZZER_ACCESS_CLIENT_SECRET`.
+4. Prüfen, dann das Paket bereitstellen:
 
-**Folge:** `/api/v1/client/package` liefert das Paket weiter ohne Anmeldung, weil sich ein zu altes WPF nur so
-aktualisieren kann. Die Datei enthält keine Geheimnisse, mit `-ServerUrl` aber die Serveradresse.
+```powershell
+.\access-pruefen.ps1 -ServerUrl https://quizzer.<domain>    # ohne Schlüssel 302, mit Schlüssel 200
+.\wpf-paket.ps1 -Bereitstellen -ServerUrl https://quizzer.<domain>
+```
+
+Das Paket trägt den Schlüssel in `server-vorgabe.json`; das WPF schickt ihn mit jeder Anfrage, aber nur an diese
+Adresse (`AccessServiceTokenUnitTests`). **Das Paket enthält damit ein Geheimnis** - es liegt hinter Access und auf
+der Downloadseite zusätzlich hinter der Anmeldung. Wer ein älteres WPF hat, holt das neue einmal von `/download`;
+danach aktualisiert es sich wieder selbst. `/api/v1/client/package` verlangt weiter keine Anmeldung am Server (ein zu
+altes WPF aktualisiert sich nur so), liegt aber hinter Access.
+
+**Schlüssel tauschen:** in Cloudflare *Rotate secret* mit Übergangsfrist (*Keep the current secret valid for*), den
+neuen Wert in `.env`, das Paket neu bereitstellen. Innerhalb der Frist holen sich die Programme das neue Paket noch
+mit dem alten Schlüssel; danach bleibt nur der Weg über `/download`.
+
+**Fragen einreichen** (`/einreichen/*`) liegt ebenfalls hinter Access: Wer einreicht, braucht einen Eintrag in der
+Allow-Richtlinie und meldet sich zuerst bei Cloudflare an. Soll das ohne gehen, in der Anwendung unter *Destinations →
+Public path overrides → Manage public paths* die Muster `/einreichen/*` und `/web/*` (die CSS-Datei der Seite) eintragen.
+
+Caddy schreibt das Geheimnis nicht ins Protokoll (Filter in der `Caddyfile`, gemessen am Prüfstapel). *Der Weg im WPF
+ist mit Tests gehalten; die Klickwege folgen der Cloudflare-Doku vom 2026-12-18, am echten Konto ist die Kette noch
+nicht gemessen.*
 
 ## Unter Linux
 
