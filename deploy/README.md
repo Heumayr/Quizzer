@@ -278,7 +278,7 @@ noch aktualisieren (gemessen 2026-12-25: jeder Pfad antwortet mit 302 auf die An
    *Policies*) und die Anwendung speichern. Die Allow-Richtlinie für die Menschen bleibt daneben stehen; die
    Reihenfolge ist gleich, Service Auth wird vor Allow ausgewertet.
 4. Beide Werte in `.env` eintragen: `QUIZZER_ACCESS_CLIENT_ID` und `QUIZZER_ACCESS_CLIENT_SECRET`.
-5. Prüfen, dann das Paket bereitstellen:
+5. Prüfen, dann das Paket bereitstellen - in PowerShell 7 (`pwsh`), die Windows PowerShell 5.1 weist die Skripte ab:
 
 ```powershell
 .\access-pruefen.ps1 -ServerUrl https://quizzer.<domain>    # ohne Schlüssel 302, mit Schlüssel 200
