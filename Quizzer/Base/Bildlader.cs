@@ -26,6 +26,31 @@ namespace Quizzer.Base
     /// </summary>
     internal static class Bildlader
     {
+        private static readonly Dictionary<string, (DateTime Geaendert, long Laenge, BitmapImage? Bild)> gemerkt = new(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// Wie <see cref="Lade"/> mit <c>frisch</c>, liest aber nur neu, wenn sich die Datei geändert hat - die Spielansichten
+        /// zeigen dasselbe Mitspielerbild vielfach. Hält die Datei nicht offen: ein gebundener Pfad tat das, und das Bild ließ
+        /// sich danach nicht mehr ersetzen (gemessen, M43).
+        /// </summary>
+        internal static BitmapImage? LadeAktuell(string pfad)
+        {
+            var datei = new FileInfo(pfad);
+
+            if (!datei.Exists)
+                return null;
+
+            lock (gemerkt)
+            {
+                if (gemerkt.TryGetValue(pfad, out var alt) && alt.Geaendert == datei.LastWriteTimeUtc && alt.Laenge == datei.Length)
+                    return alt.Bild;
+
+                var bild = Lade(pfad, frisch: true);
+                gemerkt[pfad] = (datei.LastWriteTimeUtc, datei.Length, bild);
+                return bild;
+            }
+        }
+
         /// <summary>
         /// Liefert das Bild, oder <c>null</c>, wenn es fehlt oder sich nicht lesen lässt. Wirft
         /// nie.
@@ -33,7 +58,8 @@ namespace Quizzer.Base
         /// <param name="pfad">Die Datei.</param>
         /// <param name="frisch">
         /// Am Zwischenspeicher von WPF vorbei lesen - für Dateien, die unter demselben Namen ersetzt
-        /// werden (Mitspielerbild, M43). Ohne zeigte WPF gemessen weiter das alte Bild.
+        /// werden (Mitspielerbild, M43). Ohne zeigte WPF gemessen weiter das alte Bild. Über den Speicher,
+        /// damit auch das geladene Bild die Datei nicht belegt.
         /// </param>
         internal static BitmapImage? Lade(string? pfad, bool frisch = false)
         {
@@ -45,10 +71,11 @@ namespace Quizzer.Base
                 var bild = new BitmapImage();
 
                 bild.BeginInit();
-                bild.UriSource = new Uri(pfad, UriKind.Absolute);
                 bild.CacheOption = BitmapCacheOption.OnLoad;
                 if (frisch)
-                    bild.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
+                    bild.StreamSource = new MemoryStream(File.ReadAllBytes(pfad));
+                else
+                    bild.UriSource = new Uri(pfad, UriKind.Absolute);
                 bild.EndInit();
                 bild.Freeze();
 

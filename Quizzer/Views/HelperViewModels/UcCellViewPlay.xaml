@@ -118,7 +118,7 @@
                         BorderBrush="#AA000000"
                         BorderThickness="1"
                         Background="#22000000">
-                                        <Image Source="{Binding PlayerImagePath}"
+                                        <Image Source="{Binding PlayerImagePath, Converter={x:Static base:SpielerbildConverter.Instance}}"
                            Stretch="Uniform"
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center" />
