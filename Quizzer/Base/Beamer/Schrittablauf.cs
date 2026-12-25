@@ -32,12 +32,24 @@ namespace Quizzer.Base.Beamer
             Ms(420), 24, 1, Ms(120), Ms(640), 40, 1,
             Bewegung.Gefroren(new SineEase { EasingMode = EasingMode.EaseInOut }));
 
+        /// <summary>Der alte Inhalt stürzt in den Spalt, der neue bricht aus der Tiefe hervor.</summary>
+        private static readonly Schrittablauf Schattenriss = new(
+            Ms(240), 0, 0.78, Ms(130), Ms(500), 0, 0.82,
+            Bewegung.Gefroren(new BackEase { Amplitude = 0.22, EasingMode = EasingMode.EaseOut }));
+
+        /// <summary>Der alte Inhalt löst sich nach vorn im Licht auf, der neue senkt sich schwer an seinen Platz.</summary>
+        private static readonly Schrittablauf Sternenkathedrale = new(
+            Ms(380), 0, 1.05, Ms(200), Ms(700), 0, 1.04,
+            Bewegung.Gefroren(new CubicEase { EasingMode = EasingMode.EaseInOut }));
+
         /// <summary>Der Ablauf zu einem Stil; eine unbekannte Zahl bekommt Party, wie in <see cref="Bewegungsablauf"/>.</summary>
         public static Schrittablauf Zu(AnimationScheme schema) => schema switch
         {
             AnimationScheme.DarkFantasy => DarkFantasy,
             AnimationScheme.Neon => Neon,
             AnimationScheme.Elegant => Elegant,
+            AnimationScheme.ShadowRift => Schattenriss,
+            AnimationScheme.StarCathedral => Sternenkathedrale,
             _ => Party,
         };
 
