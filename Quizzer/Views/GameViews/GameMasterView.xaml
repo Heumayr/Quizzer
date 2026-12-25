@@ -33,7 +33,7 @@
         </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
             <RowDefinition Height="4*" />
-            <RowDefinition Height="{Binding StatsRowHeight}" />
+            <RowDefinition Height="{Binding Ansicht.Punktezeile}" />
         </Grid.RowDefinitions>
         <!-- Linke Spalte (M44): eine Karte je Aufgabe, oben der Stand, darunter nach Haeufigkeit am Abend. -->
         <Border Grid.Row="0" Grid.Column="0" Grid.RowSpan="2" Background="{StaticResource LeitungGrund}" Width="280" Padding="10,10,6,10">
@@ -43,34 +43,34 @@
                     <Border Style="{StaticResource LeitungKarteStil}" BorderBrush="{StaticResource LeitungAkzent}" BorderThickness="2">
                         <StackPanel>
                             <DockPanel>
-                                <TextBlock DockPanel.Dock="Right" Style="{StaticResource LeitungHinweis}" Text="{Binding OpenCellsText}" VerticalAlignment="Center" />
+                                <TextBlock DockPanel.Dock="Right" Style="{StaticResource LeitungHinweis}" Text="{Binding Fortschritt.OffenText}" VerticalAlignment="Center" />
                                 <TextBlock Style="{StaticResource LeitungTitel}" Text="Spielstand" />
                             </DockPanel>
-                            <TextBlock FontSize="22" FontWeight="Bold" Text="{Binding ProgressHeadline}" />
+                            <TextBlock FontSize="22" FontWeight="Bold" Text="{Binding Fortschritt.Kopfzeile}" />
 
                             <TextBlock Style="{StaticResource LeitungHinweis}" Text="Wer wählt aus" Margin="0,6,0,0" />
                             <TextBlock TextWrapping="Wrap" FontWeight="ExtraBold" FontSize="20"
-                                       Text="{Binding ChoosingPlayer}" Foreground="{StaticResource LeitungAkzent}" />
+                                       Text="{Binding Waehler.Text}" Foreground="{StaticResource LeitungAkzent}" />
 
                             <!-- V5: verklickt? Eine Stufe zurück, mit Rückfrage. -->
-                            <Button Style="{StaticResource LeitungKnopf}" Content="Letzte Wertung zurücknehmen" Command="{Binding UndoCommand}" Margin="0,8,0,0"
-                                    ToolTip="{Binding UndoToolTip}" ToolTipService.ShowOnDisabled="True" />
+                            <Button Style="{StaticResource LeitungKnopf}" Content="Letzte Wertung zurücknehmen" Command="{Binding Ruecknahme.ZuruecknehmenCommand}" Margin="0,8,0,0"
+                                    ToolTip="{Binding Ruecknahme.ToolTip}" ToolTipService.ShowOnDisabled="True" />
                         </StackPanel>
                     </Border>
 
                     <Border Style="{StaticResource LeitungKarteStil}" Margin="0,8,0,0">
                         <StackPanel>
                             <TextBlock Style="{StaticResource LeitungTitel}" Text="Bei den Spielern" />
-                            <Button Style="{StaticResource LeitungKnopf}" Content="Spieleransicht öffnen" Command="{Binding OpenGamePlayerViewCommand}"
+                            <Button Style="{StaticResource LeitungKnopf}" Content="Spieleransicht öffnen" Command="{Binding Ansicht.SpieleransichtCommand}"
                                     ToolTip="Öffnet das Fenster für den Beamer. Ist es schon offen, kommt es nach vorne." />
                             <Button Style="{StaticResource LeitungKnopf}" Content="Buzzer-Server öffnen" Command="{Binding BuzzerServerCommand}"
                                     ToolTip="Startet den Server, zu dem sich die Telefone verbinden, und zeigt die QR-Codes." />
-                            <Button Style="{StaticResource LeitungKnopf}" Content="{Binding ToggleStatsButtonText}" Command="{Binding TogglePlayerStatsViewCommand}"
+                            <Button Style="{StaticResource LeitungKnopf}" Content="{Binding Ansicht.PunktestandText}" Command="{Binding Ansicht.PunktestandCommand}"
                                     ToolTip="Blendet den Punktestand auf dem Spielerbildschirm ein oder aus." />
-                            <Button Style="{StaticResource LeitungKnopf}" Content="{Binding StatsPlacementButtonText}" Command="{Binding ToggleStatsPlacementCommand}"
+                            <Button Style="{StaticResource LeitungKnopf}" Content="{Binding Ansicht.PunktestandPlatzText}" Command="{Binding Ansicht.PunktestandPlatzCommand}"
                                     ToolTip="Punktestand links untereinander oder unten nebeneinander. Die Wahl bleibt für das nächste Spiel gespeichert." />
                             <!-- M37 E3: die Siegerehrung blaettern. Erst nach der letzten Frage moeglich - bis dahin steht der Knopf nicht da. -->
-                            <Button Content="{Binding StatsContext.NaechsteTafelText}" Command="{Binding NaechsteTafelCommand}"
+                            <Button Content="{Binding StatsContext.NaechsteTafelText}" Command="{Binding Tafeln.NaechsteTafelCommand}"
                                     ToolTip="Blättert die Siegerehrung auf dem Beamer weiter - vom Sieger zum Rückblick auf den Abend, zum Punkteverlauf und zurück. Im Teamspiel kommt nach dem Siegerteam die Einzelwertung.">
                                 <Button.Style>
                                     <Style TargetType="Button" BasedOn="{StaticResource LeitungHauptknopf}">
@@ -88,11 +88,11 @@
                     <Border Style="{StaticResource LeitungKarteStil}" Margin="0,8,0,0">
                         <StackPanel>
                             <DockPanel>
-                                <Button DockPanel.Dock="Right" Style="{StaticResource LeitungKnopf}" Content="Phase +" Command="{Binding RaiseGamePhaseCommand}" Padding="8,5" Margin="4,0,0,3"
+                                <Button DockPanel.Dock="Right" Style="{StaticResource LeitungKnopf}" Content="Phase +" Command="{Binding Phasen.HoeherCommand}" Padding="8,5" Margin="4,0,0,3"
                                         ToolTip="Erhöht die Phase. Die Punkte aller noch offenen Zellen steigen." />
-                                <Button DockPanel.Dock="Right" Style="{StaticResource LeitungKnopf}" Content="Phase −" Command="{Binding LowerGamePhaseCommand}" Padding="8,5" Margin="4,0,0,3"
+                                <Button DockPanel.Dock="Right" Style="{StaticResource LeitungKnopf}" Content="Phase −" Command="{Binding Phasen.TieferCommand}" Padding="8,5" Margin="4,0,0,3"
                                         ToolTip="Senkt die Phase. Die Punkte aller noch offenen Zellen sinken." />
-                                <TextBlock Style="{StaticResource LeitungTitel}" Text="{Binding PhaseHeadline}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Style="{StaticResource LeitungTitel}" Text="{Binding Phasen.Kopfzeile}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                             </DockPanel>
                             <!-- M35 C7a: Joker von Hand, mit Grund -->
                             <Button Style="{StaticResource LeitungKnopf}" Content="Joker vergeben …" Command="{Binding JokerCommand}"
@@ -101,18 +101,18 @@
                     </Border>
 
                     <!-- M37 T2: zwischen zwei Zellen umsetzen - nur im Teamspiel -->
-                    <Border Style="{StaticResource LeitungKarteStil}" Margin="0,8,0,0" Visibility="{Binding TeamsVisibility}">
+                    <Border Style="{StaticResource LeitungKarteStil}" Margin="0,8,0,0" Visibility="{Binding Teams.Sichtbarkeit}">
                         <StackPanel>
                             <TextBlock Style="{StaticResource LeitungTitel}" Text="Teams" />
                             <!-- M37 T5: wer bei der nächsten Teamregel für sein Team antwortet -->
-                            <TextBlock Style="{StaticResource LeitungHinweis}" Text="{Binding SprecherText}" Margin="0,2,0,2" />
+                            <TextBlock Style="{StaticResource LeitungHinweis}" Text="{Binding Teams.SprecherText}" Margin="0,2,0,2" />
                             <UniformGrid Columns="2">
-                                <Button Style="{StaticResource LeitungKnopf}" Content="Sprecher zurück" Command="{Binding SprecherZurueckCommand}" Padding="2,5" Margin="0,3,3,3"
+                                <Button Style="{StaticResource LeitungKnopf}" Content="Sprecher zurück" Command="{Binding Teams.SprecherZurueckCommand}" Padding="2,5" Margin="0,3,3,3"
                                         ToolTip="In jedem Team spricht wieder der Vorige – etwa nach einer zurückgenommenen Wertung, die den Sprecher nicht zurücksetzt." />
-                                <Button Style="{StaticResource LeitungKnopf}" Content="Sprecher weiter" Command="{Binding SprecherWeiterCommand}" Padding="2,5" Margin="3,3,0,3"
+                                <Button Style="{StaticResource LeitungKnopf}" Content="Sprecher weiter" Command="{Binding Teams.SprecherWeiterCommand}" Padding="2,5" Margin="3,3,0,3"
                                         ToolTip="In jedem Team spricht der Nächste der Reihe nach. Nach jeder gewerteten Teamregel-Frage geschieht das von selbst." />
                             </UniformGrid>
-                            <Button Style="{StaticResource LeitungKnopf}" Content="{Binding TeamsUmsetzenText}" Command="{Binding TeamsUmsetzenCommand}"
+                            <Button Style="{StaticResource LeitungKnopf}" Content="{Binding Teams.UmsetzenText}" Command="{Binding Teams.UmsetzenCommand}"
                                     ToolTip="Mitspieler in ein anderes Team setzen, Teams umbenennen oder neu auslosen. Bisherige Punkte bleiben beim alten Team." />
                         </StackPanel>
                     </Border>
@@ -120,9 +120,9 @@
                     <Border Style="{StaticResource LeitungKarteStil}" Margin="0,8,0,0">
                         <StackPanel>
                             <TextBlock Style="{StaticResource LeitungTitel}" Text="Nur bei mir" />
-                            <Button Style="{StaticResource LeitungKnopf}" Content="Vollbild umschalten" Command="{Binding ToggleFullScreenCommand}"
+                            <Button Style="{StaticResource LeitungKnopf}" Content="Vollbild umschalten" Command="{Binding Ansicht.VollbildCommand}"
                                     ToolTip="Nur dieses Fenster bei dir. Der Beamer bleibt, wie er ist." />
-                            <Button Style="{StaticResource LeitungKnopf}" Content="Raster oder Punkte größer" Command="{Binding ChangeViewCommand}"
+                            <Button Style="{StaticResource LeitungKnopf}" Content="Raster oder Punkte größer" Command="{Binding Ansicht.AnsichtWechselnCommand}"
                                     ToolTip="Zeigt bei dir statt des Spielfelds den Punktestand - und wieder zurück. Der Beamer folgt nicht." />
                         </StackPanel>
                     </Border>

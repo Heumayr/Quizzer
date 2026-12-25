@@ -51,7 +51,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             var gesehen = new List<SiegerehrungTafel>();
             for (var i = 0; i < mal; i++)
             {
-                await ((AsyncRelayCommand)leiter.NaechsteTafelCommand).ExecuteAsync(null);
+                await ((AsyncRelayCommand)leiter.Tafeln.NaechsteTafelCommand).ExecuteAsync(null);
                 gesehen.Add(leiter.StatsContext.Tafel);
             }
 
