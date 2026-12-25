@@ -1,9 +1,10 @@
 using Quizzer.Base;
+using Quizzer.DataModels.Models;
 using Quizzer.DataModels.Questions;
 using System.Windows;
 using System.Windows.Input;
 
-namespace Quizzer.Views.QuestionTypes
+namespace Quizzer.Views.QuestionTypes.Editorteile
 {
     /// <summary>
     /// Der Weg zurück, wenn die typeigenen Werte einer Frage von ihrem Profil abweichen.
@@ -22,8 +23,16 @@ namespace Quizzer.Views.QuestionTypes
     /// Fehler zu sehen <b>und</b> einen Knopf, der ihn behebt.
     /// </para>
     /// </summary>
-    public partial class EditQuestionViewModel
+    public sealed class TypwerteReparatur : UcViewModelBase
     {
+        private readonly IFrageEditor editor;
+
+        internal TypwerteReparatur(IFrageEditor editor) => this.editor = editor;
+
+        private QuestionBase? Question => editor.Question;
+
+        private QuestionTypeProfile? Profile => Question == null ? null : QuestionTypeProfiles.For(Question.Typ);
+
         /// <summary>Ob die Frage von den typeigenen Vorgaben abweicht.</summary>
         public bool HasTypeOwnedDrift => Question != null
                                       && Profile != null
@@ -50,8 +59,7 @@ namespace Quizzer.Views.QuestionTypes
 
                     OnPropertyChanged(nameof(HasTypeOwnedDrift));
                     OnPropertyChanged(nameof(TypeOwnedRepairVisibility));
-                    OnPropertyChanged(nameof(BuzzerLayoutText));
-                    Revalidate();
+                    editor.Revalidate();
                 },
                 _ => HasTypeOwnedDrift);
     }

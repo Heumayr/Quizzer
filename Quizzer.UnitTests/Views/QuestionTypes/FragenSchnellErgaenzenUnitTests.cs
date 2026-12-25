@@ -3,6 +3,7 @@ using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Helpers;
 using Quizzer.DataModels.Questions;
 using Quizzer.Views.QuestionTypes;
+using Quizzer.Views.QuestionTypes.Editorteile;
 
 namespace Quizzer.UnitTests.Views.QuestionTypes
 {
@@ -114,11 +115,11 @@ namespace Quizzer.UnitTests.Views.QuestionTypes
                 ],
             };
 
-            var neu = EditQuestionViewModel.NeueAblenker([entwurf], ["Lima", "Quito"], anzahl: 2);
+            var neu = KiHilfe.NeueAblenker([entwurf], ["Lima", "Quito"], anzahl: 2);
 
             CollectionAssert.AreEqual(new[] { "Bogotá", "Caracas" }, neu);
 
-            var anfrage = EditQuestionViewModel.AblenkerAnfrage("Hauptstadt von Peru?", ["Lima"], ["Quito"], 2);
+            var anfrage = KiHilfe.AblenkerAnfrage("Hauptstadt von Peru?", ["Lima"], ["Quito"], 2);
             Assert.AreEqual(QuestionType.MultipleChoice, anfrage.Typ);
             StringAssert.Contains(anfrage.Text, "Lima");
             StringAssert.Contains(anfrage.Text, "Quito");
