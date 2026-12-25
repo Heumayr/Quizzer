@@ -30,10 +30,10 @@ namespace Quizzer.UnitTests.Views.GameViews
             CollectionAssert.AreEquivalent(new[] { world.Players[1].Id, world.Players[2].Id }, sperre.Answerers!.ToArray(),
                 "Die getrennte Clara ist ausgeschlossen - dann gibt es hier doch einen Getrennt-Grund, und P4-3 trifft zu.");
 
-            await vm.HebeJokerSperreAufAsync();
+            await vm.Joker.HebeSperreAufAsync();
 
             Assert.IsNull(sperre.Answerers, "Nach dem Aufheben steht nicht der Stand ohne Joker (alle dürfen antworten).");
-            Assert.AreEqual(Visibility.Collapsed, vm.JokerSperreVisibility);
+            Assert.AreEqual(Visibility.Collapsed, vm.Joker.SperreVisibility);
             TestEnvironment.ThrowIfAnythingWasSwallowed();
         }
     }

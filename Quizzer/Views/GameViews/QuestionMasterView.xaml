@@ -253,8 +253,8 @@
                                 Visibility="{Binding FinaleAufloesenVisibility}"
                                 ToolTip="Zeigt am Beamer Einsatz und Antwort des Nächsten – vom niedrigsten Stand zum höchsten, im Teamspiel Team für Team. Bewerte danach seine Karte." />
                         <!-- M35 C7b: eine Joker-Sperre hebt der Spielleiter auf (E1). -->
-                        <Button Style="{StaticResource LeitungKnopf}" Content="Joker-Sperre aufheben" Command="{Binding JokerSperreAufhebenCommand}"
-                                Visibility="{Binding JokerSperreVisibility}"
+                        <Button Style="{StaticResource LeitungKnopf}" Content="Joker-Sperre aufheben" Command="{Binding Joker.SperreAufhebenCommand}"
+                                Visibility="{Binding Joker.SperreVisibility}"
                                 ToolTip="Wer per Joker gesperrt ist, darf diese Frage doch beantworten – sein Telefon wird sofort wieder frei." />
                         <!-- M35 C3b: Experte - bei Gleichstand waehlt der Spielleiter unter den Meistgewaehlten (E1). -->
                         <StackPanel Visibility="{Binding SonderregelKandidatVisibility}" Margin="0,6,0,0">

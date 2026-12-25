@@ -58,7 +58,7 @@ namespace Quizzer.Views.GameViews
 
         /// <summary>Was der Spieler in der Vorphase abgegeben hat - fuer seine Karte.</summary>
         internal string SonderregelAbgabe(Guid spieler)
-            => Teamregel is { } team ? TeamregelAbgabe(team, spieler) : sonderregel?.Abgabe(spieler) ?? joker?.Abgabe(spieler) ?? string.Empty;
+            => Teamregel is { } team ? TeamregelAbgabe(team, spieler) : sonderregel?.Abgabe(spieler) ?? Joker.Ablauf?.Abgabe(spieler) ?? string.Empty;
 
         /// <summary>
         /// Startet die Vorphase, wenn die Zelle eine gespielte Regel traegt. <c>true</c>: die Frage geht
