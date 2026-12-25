@@ -2,6 +2,7 @@ using Quizzer.Base;
 using Quizzer.DataModels.Anzeige;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Questions.Teams;
+using Quizzer.Views.StaticRessources;
 using Quizzer.Views.Teams;
 using System.ComponentModel;
 using System.Windows.Media;
@@ -10,7 +11,7 @@ using System.Windows.Threading;
 namespace Quizzer.Views.GameViews.Sub
 {
     /// <summary>
-    /// Ein Team am Beamer (M37 T3): Fläche, Symbol und Name über die Vorlage <c>TeamAnzeige</c>, die Summe groß
+    /// Ein Team am Beamer (M37 T3): Fläche, Symbol und Name als Wappen (<c>UcTeamWappen</c>), die Summe groß
     /// (<see cref="Game.Teamstand"/>, über den Stempel) und darunter die heutigen Mitglieder klein - deren Punkte bleiben am
     /// Spieler (F-M37-01). Ohne <see cref="Team"/> ist es die Gruppe „Ohne Team": wer etwa am Telefon beigetreten ist (M10)
     /// und noch nicht zugeteilt wurde - deren Punkte zählen für kein Team.
@@ -56,6 +57,9 @@ namespace Quizzer.Views.GameViews.Sub
 
         public Brush Pinsel { get; }
 
+        /// <summary>Der Grund der Karte in der Siegerehrung - dieselben Texturen des Designs wie bei den Spielern.</summary>
+        public Brush KartenGrund => Platz == 1 ? ThemeBrushes.Current.SpielerkarteSieger : ThemeBrushes.Current.Spielerkarte;
+
         public IReadOnlyList<PlayerStatsContext> Mitglieder { get; }
 
         /// <summary>Die Summe des Teams; die Gruppe „Ohne Team" hat keine.</summary>
@@ -84,6 +88,7 @@ namespace Quizzer.Views.GameViews.Sub
             Platz = IstOhneTeam ? 0 : platz;
             OnPropertyChanged(nameof(Platz));
             OnPropertyChanged(nameof(PlatzText));
+            OnPropertyChanged(nameof(KartenGrund));
             OnPropertyChanged(nameof(Summe));
             OnPropertyChanged(nameof(SummeText));
 
