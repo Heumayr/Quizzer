@@ -102,11 +102,12 @@ namespace Quizzer.Views.GameViews
 
             using (var ctrl = new QuestionBasesController())
             {
-                foreach (var zelle in dbGame.SpielbareZellen)
-                {
-                    var frage = await ctrl.GetAsync(zelle.QuestionBaseId!.Value);
+                var zellen = dbGame.SpielbareZellen.ToList();
+                var fragen = await ctrl.GetManyAsync(zellen.Select(z => z.QuestionBaseId!.Value));
 
-                    if (frage == null)
+                foreach (var zelle in zellen)
+                {
+                    if (!fragen.TryGetValue(zelle.QuestionBaseId!.Value, out var frage))
                     {
                         beanstandet.Add($"Zelle {zelle.X + 1}/{zelle.Y + 1}: die Frage gibt es nicht mehr.");
                         continue;

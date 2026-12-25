@@ -199,7 +199,7 @@ namespace Quizzer.Views
                 await ctrlGame.SaveChangesAsync();
             });
 
-            // Das Neuladen baut das Raster neu auf und SCHREIBT dabei (GridBuilder legt
+            // Das Neuladen baut das Raster neu auf und SCHREIBT dabei (Rasterabgleich legt
             // Kopfzeilen und Zellen an) - es gehoert deshalb ebenfalls unter die Sperre.
             // Ein zweiter Aufruf statt eines erweiterten: SemaphoreSlim ist nicht
             // wiedereintrittsfaehig, ein Guard im Guard verklemmte sich selbst.

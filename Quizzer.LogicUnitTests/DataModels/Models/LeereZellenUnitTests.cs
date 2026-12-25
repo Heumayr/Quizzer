@@ -9,7 +9,7 @@ namespace Quizzer.LogicUnitTests.DataModels.Models
     /// Ein Raster, das größer ist als die Zahl der zugewiesenen Fragen.
     /// <para>
     /// <b>Der Rasteraufbau legt für jede Position eine Zeile an</b> - auch für die leeren
-    /// (<c>GridBuilder</c>, „Ensure full matrix exists"). Eine unbelegte Stelle ist damit ein
+    /// (<c>Rasterabgleich</c>). Eine unbelegte Stelle ist damit ein
     /// vollwertiger Datensatz, und wer Zellen zählt, zählt sie mit.
     /// </para>
     /// <para>
