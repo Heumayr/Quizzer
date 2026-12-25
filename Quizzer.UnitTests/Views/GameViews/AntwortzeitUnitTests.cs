@@ -35,7 +35,6 @@ namespace Quizzer.UnitTests.Views.GameViews
 
         private static async Task ZurFrageAsync(TestableCurrentQuestionViewModel vm)
         {
-            await WeiterAsync(vm);
             Assert.IsTrue(vm.CurrentStep!.IsStart, "Der erste Schritt ist nicht der Startbildschirm - dann misst der Test nichts.");
             Assert.IsFalse(vm.Countdown!.Laeuft, "Die Zeit läuft, bevor die Frage lesbar ist.");
             await WeiterAsync(vm);

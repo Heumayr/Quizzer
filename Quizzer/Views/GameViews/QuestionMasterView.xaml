@@ -8,6 +8,7 @@
         xmlns:questions="clr-namespace:Quizzer.Views.GameViews.QuestionViews"
         xmlns:buzzerServer="clr-namespace:Quizzer.Views.BuzzerViews"
         xmlns:typed="clr-namespace:Quizzer.Views.GameViews.QuestionViews.Typed"
+        xmlns:beamer="clr-namespace:Quizzer.Base.Beamer"
         xmlns:top10="clr-namespace:Quizzer.Views.GameViews.Top10"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=local:CurrentQuestionViewModel}"
@@ -123,17 +124,36 @@
                 <Border Grid.ColumnSpan="2" Margin="0,0,0,8" Style="{StaticResource LeitungKarteStil}" BorderBrush="{StaticResource LeitungAkzent}" BorderThickness="2">
                     <DockPanel ClipToBounds="True">
                         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
-                            <TextBlock Style="{StaticResource LeitungTitel}" Text="Jetzt sichtbar" />
-                            <TextBlock Style="{StaticResource LeitungHinweis}" Text="läuft auf dem Beamer" Margin="10,0,0,0" VerticalAlignment="Center" />
+                            <TextBlock Style="{StaticResource LeitungTitel}" Text="{Binding Vorlesen.Kartentitel}" />
+                            <TextBlock Style="{StaticResource LeitungHinweis}" Text="{Binding Vorlesen.MitspielerSehen}" FontSize="14" Margin="10,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
+
+                        <!-- M63: der Text zum naechsten Schritt - erst vorlesen, dann Enter. -->
+                        <Border DockPanel.Dock="Top" Visibility="{Binding Vorlesen.LeisteVisibility}" Margin="0,0,0,6" Padding="12,6"
+                                CornerRadius="8" Background="#262B33">
+                            <DockPanel>
+                                <TextBlock Style="{StaticResource LeitungHinweis}" Text="{Binding Vorlesen.Leistentitel}" Foreground="{StaticResource LeitungAkzent}"
+                                           FontWeight="Bold" Margin="0,0,12,0" VerticalAlignment="Center" />
+                                <beamer:PassText Text="{Binding Vorlesen.Leistentext}" MaxSchrift="22" MaxHeight="64" Ausrichtung="Left"
+                                                 HorizontalAlignment="Left" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </Border>
                         <Grid>
                             <ContentControl HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                                             HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
                                             Content="{Binding CurrentStepContext}"
                                             ContentTemplateSelector="{StaticResource QuestionStepTemplateSelector}" />
-                            <TextBlock Style="{StaticResource LeitungHinweis}" Text="{Binding Leiste.EmptyPreviewText}" FontSize="18"
-                                       HorizontalAlignment="Center" VerticalAlignment="{Binding Leiste.EmptyPreviewAlignment}" Padding="12,4"
-                                       Background="{Binding Background, RelativeSource={RelativeSource AncestorType=Border}}" Visibility="{Binding Leiste.EmptyPreviewVisibility}" />
+                            <Grid Visibility="{Binding Vorlesen.GrossVisibility}"
+                                  Background="{Binding Background, RelativeSource={RelativeSource AncestorType=Border}}">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <beamer:PassText Text="{Binding Vorlesen.Kopf}" Farbe="{StaticResource LeitungAkzent}" Staerke="Bold"
+                                                 MaxSchrift="30" MaxHeight="60" Margin="16,4,16,8" />
+                                <beamer:PassText Grid.Row="1" Text="{Binding Vorlesen.Text}" MaxSchrift="44" MaxBreite="1100"
+                                                 VerticalAlignment="Center" Margin="16,0,16,8" />
+                            </Grid>
                         </Grid>
                     </DockPanel>
                 </Border>
