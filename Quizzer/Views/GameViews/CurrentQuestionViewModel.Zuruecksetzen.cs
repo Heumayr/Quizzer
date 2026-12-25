@@ -40,7 +40,7 @@ namespace Quizzer.Views.GameViews
             foreach (var karte in ergebnis.PlayerResultContextList)
             {
                 karte.InputResult = null;
-                karte.AppreciateGuess = null;
+                karte.Schaetztipp.Auswertung = null;
                 karte.VergissOhneWertungVonHand();
 
                 if (karte.Suggestion != ScoreSuggestion.None || karte.CurrentScoreManipulation != 0)

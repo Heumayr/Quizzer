@@ -1,6 +1,7 @@
 using Quizzer.Views.GameViews.Fragefenster;
 using Quizzer.Views.GameViews.Minispiele;
 using Quizzer.Views.GameViews.Sonderregeln;
+using Quizzer.Views.GameViews.Spielerkarte;
 using Quizzer.Views.GameViews.Sub;
 
 namespace Quizzer.Views.GameViews
@@ -55,8 +56,8 @@ namespace Quizzer.Views.GameViews
         /// <summary>Eine Vorphase liegt auf den Telefonen - die Frage kommt danach.</summary>
         internal bool VorphaseLaeuft => Regeln.VorphaseLaeuft;
 
-        /// <summary>Was „richtig" in diesem Moment bringt - dieselbe Rechnung wie die Karten (<see cref="PlayerResultContext.PunkteJetzt"/>).</summary>
-        public int PointsNowRight => PlayerResultContext.PunkteJetzt(Coordinate, this);
+        /// <summary>Was „richtig" in diesem Moment bringt - dieselbe Rechnung wie die Karten (<see cref="Hinweispunkte.PunkteJetzt"/>).</summary>
+        public int PointsNowRight => Hinweispunkte.PunkteJetzt(Coordinate, this);
 
         private IEnumerable<PlayerResultContext> Karten => (PlayersResultViewModel?.PlayerResultContextList ?? []).Where(k => k.Player != null);
 

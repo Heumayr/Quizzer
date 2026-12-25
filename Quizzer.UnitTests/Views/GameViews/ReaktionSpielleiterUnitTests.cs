@@ -171,7 +171,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             Assert.AreEqual(ScoreSuggestion.Right, Karte(anna).Suggestion, "Die beste Einzelzeit hat keinen Vorschlag.");
             Assert.AreEqual(ScoreSuggestion.None, Karte(bert).Suggestion, "Der Zweite behaelt seinen Vorschlag.");
             Assert.AreEqual(world.Coordinate.CurrentPoints, Karte(anna).CurrentScoreManipulation, "Nicht die Feldpunkte.");
-            StringAssert.Contains(Karte(bert).ReihenfolgeText, "250 ms");
+            StringAssert.Contains(Karte(bert).Antworten.Satz, "250 ms");
             Assert.IsTrue(await WarteAsync(() => vm.ShowResultWindowCalls > 0), "Nach dem Ende geht das Bewertungsfenster nicht auf.");
             Assert.IsTrue(serverVm!.BuzzerControlsViewModel!.LivePlayers.Any(p => p.AnswerText == "200 ms"),
                 "Die Uebersicht des Spielleiters zeigt die Zeit nicht.");
@@ -179,7 +179,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             // Die Mehrheitswertung haengt an jeder Tastenabgabe - bei der Reaktion darf sie nichts leeren.
             vm.PlayersResultViewModel.WerteMinispiel();
             Assert.AreEqual(ScoreSuggestion.Right, Karte(anna).Suggestion, "Die Mehrheitswertung hat den Vorschlag der Reaktion geloescht.");
-            StringAssert.Contains(Karte(bert).ReihenfolgeText, "250 ms");
+            StringAssert.Contains(Karte(bert).Antworten.Satz, "250 ms");
         }
 
         [TestMethod]

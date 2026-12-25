@@ -1,5 +1,6 @@
 using Quizzer.DataModels.Questions.Minispiele;
 using Quizzer.DataModels.Questions.Teams;
+using Quizzer.Views.GameViews.Spielerkarte;
 using Quizzer.Views.GameViews.Sub;
 using System.Windows;
 
@@ -60,7 +61,7 @@ namespace Quizzer.Views.GameViews
                 return;
 
             var karten = PlayerResultContextList.Where(k => k.Player != null).ToList();
-            var feldwert = PlayerResultContext.PunkteJetzt(zelle, CurrentQuestionViewModel);
+            var feldwert = Hinweispunkte.PunkteJetzt(zelle, CurrentQuestionViewModel);
             var konten = new Kontostaende(karten.ToDictionary(k => k.Player.Id, k => k.Kontostand), spiel.AllowNegativeScore);
 
             var anteile = Teamwertung.MinispielTeams(spiel, karten.Select(k => (k.Result, k.Player.CalculatedDisplayName)))
@@ -69,13 +70,13 @@ namespace Quizzer.Views.GameViews
                 .ToDictionary(a => a.Key, a => a.Value);
 
             foreach (var karte in karten)
-                karte.UebernimmTeamanteil(anteile.GetValueOrDefault(karte.Player.Id));
+                karte.Minispiel.UebernimmTeamanteil(anteile.GetValueOrDefault(karte.Player.Id));
         }
 
         /// <summary>Für die Arten, die „richtig“ vorschlagen (Mehrheit, Reaktion, Tippsprint, Stoppuhr): je Gewinner die Feldpunkte.</summary>
         private void VerteileTeamanteile(Func<Guid, bool> gewinner)
         {
-            var feldwert = PlayerResultContext.PunkteJetzt(Coordinate, CurrentQuestionViewModel);
+            var feldwert = Hinweispunkte.PunkteJetzt(Coordinate, CurrentQuestionViewModel);
 
             VerteileTeamanteile(PlayerResultContextList
                 .Where(k => k.Player != null && gewinner(k.Player.Id))

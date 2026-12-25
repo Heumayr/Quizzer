@@ -1,6 +1,7 @@
 using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Questions.Minispiele;
 using Quizzer.DataModels.Questions.Teams;
+using Quizzer.Views.GameViews.Spielerkarte;
 using Quizzer.Views.GameViews.Sub;
 
 namespace Quizzer.Views.GameViews
@@ -22,16 +23,16 @@ namespace Quizzer.Views.GameViews
 
             if (stand == null)
             {
-                karten.ForEach(k => k.UebernimmStaffel(string.Empty, null));
+                karten.ForEach(k => k.Minispiel.UebernimmTeamspiel(string.Empty, null));
                 return;
             }
 
             var ergebnis = StaffelEvaluator.Werte(stand);
-            var feldwert = PlayerResultContext.PunkteJetzt(zelle, CurrentQuestionViewModel);
+            var feldwert = Hinweispunkte.PunkteJetzt(zelle, CurrentQuestionViewModel);
             var vorschlaege = Teamwertung.StaffelVorschlaege(spiel, karten.Select(k => (k.Result, k.Player.CalculatedDisplayName)), ergebnis, feldwert);
 
             foreach (var karte in karten)
-                karte.UebernimmStaffel(Satz(spiel, karte, stand, ergebnis, teamname), AbzueglichGebucht(karte, vorschlaege.GetValueOrDefault(karte.Player.Id)));
+                karte.Minispiel.UebernimmTeamspiel(Satz(spiel, karte, stand, ergebnis, teamname), AbzueglichGebucht(karte, vorschlaege.GetValueOrDefault(karte.Player.Id)));
         }
 
         /// <summary>„✚ Rot: 3 Teile von 8 – gewonnen, selbst 2 gelöst“; nie allein über Farbe.</summary>

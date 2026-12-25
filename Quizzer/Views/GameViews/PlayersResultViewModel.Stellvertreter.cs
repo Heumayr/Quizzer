@@ -1,6 +1,7 @@
 using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Questions.Minispiele;
 using Quizzer.DataModels.Questions.Teams;
+using Quizzer.Views.GameViews.Spielerkarte;
 using Quizzer.Views.GameViews.Sub;
 
 namespace Quizzer.Views.GameViews
@@ -19,7 +20,7 @@ namespace Quizzer.Views.GameViews
                 return;
 
             var karten = PlayerResultContextList.Where(k => k.Player != null).ToList();
-            var feldwert = PlayerResultContext.PunkteJetzt(zelle, CurrentQuestionViewModel);
+            var feldwert = Hinweispunkte.PunkteJetzt(zelle, CurrentQuestionViewModel);
             var vorschlaege = ergebnis == null
                 ? new Dictionary<Guid, Punktevorschlag>()
                 : Teamwertung.StellvertreterVorschlaege(spiel, karten.Select(k => (k.Result, k.Player.CalculatedDisplayName)), ergebnis, feldwert);
@@ -29,7 +30,7 @@ namespace Quizzer.Views.GameViews
             foreach (var karte in karten)
             {
                 var satz = ergebnis == null ? string.Empty : Satz(spiel, karte, ergebnis, teamname, Name);
-                karte.UebernimmStellvertreter(satz, vorschlaege.GetValueOrDefault(karte.Player.Id));
+                karte.Minispiel.UebernimmTeamspiel(satz, vorschlaege.GetValueOrDefault(karte.Player.Id));
             }
         }
 

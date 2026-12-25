@@ -39,7 +39,7 @@ namespace Quizzer.UnitTests.Views.GameViews
 
                 if (karte.InputResult != null)
                     altes.Add($"{wer}: Antwort {karte.InputResult.Value}");
-                if (karte.AppreciateGuess != null)
+                if (karte.Schaetztipp.Auswertung != null)
                     altes.Add($"{wer}: Schätzung gewertet");
                 if (karte.SelectionResult != null)
                     altes.Add($"{wer}: Tasten {string.Join(",", karte.SelectionResult.SelectedKeys)}");
