@@ -190,6 +190,7 @@ namespace Quizzer.UnitTests.Views.GameViews
         {
             var vm = await OeffneAsync(CellSpecialRule.Final);
             Assert.IsTrue(vm.VorphaseLaeuft, "Das Finale setzt nicht ein.");
+            Assert.AreEqual(BuzzerControlsLayout.Minigame, gebunden, "Die Bindung am Knopf erfährt nicht, dass die Vorphase auf den Telefonen liegt.");
 
             for (var i = 0; i < 4; i++)
                 await AbgebenAsync(i, CellSpecialRule.Final, new { amount = 10 });
