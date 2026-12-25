@@ -38,7 +38,7 @@ namespace Quizzer.Server
         public ObservableCollection<AnbieterWahl> AnbieterListe { get; } =
         [
             new(KiAnbieter.Aus, "Aus", "Niemand bekommt KI-Entwürfe."),
-            new(KiAnbieter.Claude, "Claude (Anthropic)", "Adresse leer lassen. Modell etwa claude-opus-5-5. Der API-Schlüssel kommt aus der Claude Console."),
+            new(KiAnbieter.Claude, "Claude (Anthropic)", "Adresse leer lassen. Modell etwa claude-opus-5-6. Der API-Schlüssel kommt aus der Claude Console."),
             new(KiAnbieter.OpenAiKompatibel, "OpenAI-kompatibel (OpenAI, Ollama, LM Studio, vLLM)",
                 "Adresse bis einschließlich /v1, etwa http://ollama:11434/v1 im selben Docker-Netz oder https://api.openai.com/v1. Schlüssel nur, wenn der Dienst einen verlangt."),
         ];
@@ -133,7 +133,7 @@ namespace Quizzer.Server
             }
 
             if (Anbieter.Wert == KiAnbieter.Claude && string.IsNullOrWhiteSpace(Modell))
-                Modell = "claude-opus-5-5";
+                Modell = "claude-opus-5-6";
 
             try
             {

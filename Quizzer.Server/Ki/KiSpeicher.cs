@@ -107,7 +107,7 @@ namespace Quizzer.Server.Ki
                 return "Für eine OpenAI-kompatible Schnittstelle braucht es eine Adresse mit http:// oder https://, etwa http://ollama:11434/v1.";
 
             if (neu.Anbieter != KiAnbieter.Aus && string.IsNullOrWhiteSpace(neu.Modell))
-                return "Bitte ein Modell angeben, etwa claude-opus-5-5 oder llama3.1.";
+                return "Bitte ein Modell angeben, etwa claude-opus-5-6 oder llama3.1.";
 
             if (neu.Tageslimit is < 0 or > 10_000)
                 return "Das Tageslimit muss zwischen 0 und 10000 liegen.";

@@ -39,7 +39,7 @@
 
                     <TextBlock Text="Modell" Style="{StaticResource Feld}" />
                     <TextBox Text="{Binding Modell, UpdateSourceTrigger=PropertyChanged}" Height="30" VerticalContentAlignment="Center"
-                             ToolTip="Claude: claude-opus-5-5 (Vorgabe). Ollama: der Name aus „ollama list“, etwa llama3.1 - für Bilder ein Modell mit Bildverständnis." />
+                             ToolTip="Claude: claude-opus-5-6 (Vorgabe). Ollama: der Name aus „ollama list“, etwa llama3.1 - für Bilder ein Modell mit Bildverständnis." />
 
                     <TextBlock Text="API-Schlüssel" Style="{StaticResource Feld}" />
                     <PasswordBox x:Name="Schluessel" PasswordChanged="SchluesselGeaendert" Height="30"
