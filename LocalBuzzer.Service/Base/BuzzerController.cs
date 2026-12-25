@@ -102,6 +102,15 @@ namespace LocalBuzzer.Service.Base
             await SendStateAsync(ct);
         }
 
+        /// <summary>Der Beamer hat weitere Antworten aufgedeckt (M62) - Telefone und Zuschauer ziehen nach.</summary>
+        public async Task RevealKeysAsync(Guid questionId, IReadOnlyCollection<string> keys, CancellationToken ct = default)
+        {
+            CheckServerRunning();
+
+            if (StateManager.BuzzerKeySelector.Reveal(questionId, keys) && StateManager.CurrentState == StateManager.BuzzerKeySelector)
+                await SendStateAsync(ct);
+        }
+
         /// <summary>Der Spielleiter erlaubt nach dem Ablauf wieder Eingaben (M33).</summary>
         public async Task GibEingabenFreiAsync(CancellationToken ct = default)
         {

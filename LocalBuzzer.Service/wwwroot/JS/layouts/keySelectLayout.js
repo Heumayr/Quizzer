@@ -14,6 +14,8 @@
         this.trueFalse = false;
         this.urteile = new Map();
         this.tfCount = 0;
+        this.pending = 0;
+        this.blaettertAuf = false;
         this.locked = true;
         this.submitted = false;
 
@@ -87,6 +89,7 @@
         const ordered = info.ordered === true;
         const prompts = info.prompts ?? [];
         const trueFalse = info.trueFalse === true;
+        const pending = info.pending ?? 0;
 
         // Der Ruecksetzstand gehoert dazu: ohne ihn bleibt die Kennung beim Zuruecksetzen
         // gleich, das Layout wird nicht neu gebaut, und wer schon abgegeben hatte, blieb fuer
@@ -101,6 +104,7 @@
             ordered,
             prompts,
             trueFalse,
+            pending,
             resetCount
         });
     }
@@ -121,6 +125,7 @@
         this.maxSelections = maxSelections;
         this.prompts = Array.isArray(info.prompts) ? info.prompts : [];
         this.trueFalse = info.trueFalse === true;
+        this.pending = info.pending ?? 0;
 
         // Dieselbe Frage in derselben Runde neu gebaut (etwa andere Beschriftung): die angefangene Wahl bleibt. Nach "Runde
         // zurücksetzen" gehört sie zur alten Runde und ist nicht abgegeben - vorgewählt sähe sie danach aus (M37 P12, P11-5).
@@ -130,6 +135,8 @@
             !!this.lastQuestionId &&
             questionId === this.lastQuestionId &&
             resetCount === this.lastResetCount;
+
+        this.blaettertAuf = this.pending > 0 || (this.blaettertAuf && questionId === this.lastQuestionId);
 
         const previouslySelected = canReselect
             ? new Set(this.selectedKeys)
@@ -144,7 +151,13 @@
         const entries = Object.entries(dic)
             .sort(([aKey], [bKey]) => aKey.localeCompare(bKey, undefined, { numeric: true, sensitivity: "base" }));
 
-        const gridSize = Math.ceil(Math.sqrt(entries.length || 1));
+        // Platz fuer alle: eine neue Antwort verschiebt die schon sichtbaren Tasten nicht unter dem Finger (M62).
+        const gridSize = Math.ceil(Math.sqrt((entries.length + this.pending) || 1));
+
+        // Was schon stand, kommt nicht noch einmal herein.
+        const standen = canReselect
+            ? new Set([...this.keysWrap.querySelectorAll(".key-btn")].map(btn => btn.dataset.key))
+            : new Set();
 
         this.lastSignature = this.createSignature(context);
         this.lastQuestionId = questionId;
@@ -157,10 +170,13 @@
         // Neue Runde: die Abgabe der letzten gilt nicht mehr.
         this.submitted = warAbgegeben;
         this.commitBtn.textContent = warAbgegeben ? "Abgegeben ✓" : this.commitLabel();
+        this.commitBtn.hidden = entries.length === 0 && this.pending > 0;
 
         if (this.trueFalse) {
             this.keysWrap.style.setProperty("--grid-size", 1);
             this.buildTrueFalse(entries, showDesignations, vorigeUrteile);
+            this.markiereAlte(standen);
+            this.updatePrompt();
             this.updateCommitState();
             this.setLocked(context.currentLayoutLocked || context.allLocked);
             return;
@@ -213,10 +229,15 @@
             this.keysWrap.appendChild(btn);
         }
 
+        this.markiereAlte(standen);
         this.updatePositions();
         this.updateCommitState();
         this.setLocked(context.currentLayoutLocked || context.allLocked);
         this.zeigeServerstimme(context.teamVote);
+    }
+
+    markiereAlte(standen) {
+        this.keysWrap.querySelectorAll(".key-btn").forEach(btn => btn.classList.toggle("key-steht", standen.has(btn.dataset.key)));
     }
 
     // Gewaehlt wird nicht allein ueber die Farbe angezeigt: der Haken kommt aus der CSS,
@@ -287,8 +308,8 @@
         if (!this.promptLine) return;
 
         if (this.prompts.length === 0) {
-            this.promptLine.hidden = true;
-            this.promptLine.textContent = "";
+            this.promptLine.hidden = !this.blaettertAuf;
+            this.promptLine.textContent = this.pendingText();
             return;
         }
 
@@ -298,6 +319,15 @@
         this.promptLine.textContent = next < this.prompts.length
             ? `Zu ${next + 1} · ${this.prompts[next]} passt …`
             : "Alles zugeordnet - bitte bestätigen.";
+    }
+
+    // Die Antworten kommen mit dem Beamer (M62): ohne diesen Satz hielte man zwei Tasten fuer die ganze Frage.
+    pendingText() {
+        if (!this.blaettertAuf) return "";
+        // Die Zeile bleibt stehen - verschwaende sie, rutschten alle Tasten unter dem Finger nach oben.
+        if (this.pending === 0) return "Alle Antworten sind da.";
+        if (!this.keysWrap?.querySelector(".key-btn")) return "Die Antworten kommen gleich …";
+        return this.pending === 1 ? "Noch eine Antwort kommt …" : `Noch ${this.pending} Antworten kommen …`;
     }
 
     // Bei der Reihenfolge steht der Platz vorn auf der Taste ("2. B: Text") - ein Haken
@@ -347,7 +377,7 @@
         }
 
         if (this.trueFalse) {
-            this.commitBtn.disabled = this.locked || this.urteile.size !== this.tfCount;
+            this.commitBtn.disabled = this.locked || this.pending > 0 || this.urteile.size !== this.tfCount;
             return;
         }
 
@@ -360,7 +390,7 @@
         if (this.locked) return;
         if (!this.lastContext) return;
         if (this.trueFalse) {
-            if (this.urteile.size !== this.tfCount) return;
+            if (this.pending > 0 || this.urteile.size !== this.tfCount) return;
         } else {
             if (this.selectedKeys.size === 0) return;
             if (this.ordered && this.selectedKeys.size !== this.maxSelections) return;

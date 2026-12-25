@@ -90,6 +90,7 @@ namespace Quizzer.UnitTests.Views.GameViews
         public async Task MultipleChoiceForgetsTheKeys()
         {
             var vm = await OeffneAsync(CellSpecialRule.None, typ: QuestionType.MultipleChoice);
+            await ZeigeAntwortenAsync(vm);
             Assert.AreEqual(BuzzerControlsLayout.KeySelect, vm.CurrentBuzzerLayout, "Multiple Choice liegt nicht als Tastenwahl auf den Telefonen.");
 
             for (var telefon = 0; telefon < 3; telefon++)

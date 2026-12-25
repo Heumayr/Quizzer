@@ -46,6 +46,9 @@ namespace LocalBuzzer.Service.Base.States
             /// keine.
             /// </summary>
             public bool TrueFalse { get; set; }
+
+            /// <summary>Wie viele Antworten am Beamer noch verdeckt sind - ihre Tasten kennt das Telefon noch nicht (M62).</summary>
+            public int Pending { get; set; }
         }
 
         public sealed class SelectionResult
@@ -59,7 +62,49 @@ namespace LocalBuzzer.Service.Base.States
             public int? ResetCount { get; set; }
         }
 
+        /// <summary>Die ganze Frage, wie der Server sie kennt. Aufs Telefon geht nur <see cref="BuzzerStateInfo"/>.</summary>
         public BuzzerKeySelectorInfo Infos { get; set; } = new();
+
+        /// <summary>Die am Beamer aufgedeckten Tasten (M62); <c>null</c>: alle. Wird ersetzt, nie geändert.</summary>
+        private volatile HashSet<string>? revealed;
+
+        /// <summary>Legt eine Frage aus; <paramref name="revealedKeys"/> <c>null</c>: alle Antworten sind sofort zu sehen.</summary>
+        public void SetKeys(BuzzerKeySelectorInfo infos, IEnumerable<string>? revealedKeys)
+        {
+            ArgumentNullException.ThrowIfNull(infos);
+
+            lock (this)
+            {
+                revealed = revealedKeys?.ToHashSet(StringComparer.Ordinal);
+                Infos = infos;
+            }
+        }
+
+        /// <summary>
+        /// Deckt weitere Antworten dieser Frage auf; zurückgenommen wird keine - jemand kann sie schon gewählt haben.
+        /// </summary>
+        /// <returns>Ob etwas dazugekommen ist, also ob die Telefone einen neuen Stand brauchen.</returns>
+        public bool Reveal(Guid questionId, IEnumerable<string> keys)
+        {
+            lock (this)
+            {
+                if (revealed is not { } bisher || Infos.QuestionId != questionId)
+                    return false;
+
+                var neu = bisher.Union(keys).ToHashSet(StringComparer.Ordinal);
+
+                if (neu.Count == bisher.Count)
+                    return false;
+
+                revealed = neu;
+                return true;
+            }
+        }
+
+        private bool IsRevealed(string key) => revealed?.Contains(key) != false;
+
+        private Dictionary<string, string> RevealedKeys()
+            => Infos.KeysAndDesignations.Where(k => IsRevealed(k.Key)).ToDictionary(k => k.Key, k => k.Value);
 
         public ConcurrentDictionary<Guid, SelectionResult> KeyResultsForPlayer { get; } = new();
 
@@ -68,22 +113,35 @@ namespace LocalBuzzer.Service.Base.States
         /// hier stand bis 2026-09-05 ein zweites, nie gesetztes Feld fuer die erlaubte Anzahl, und
         /// damit erreichte die Einstellung des Spielleiters das Telefon nie.
         /// </summary>
-        public object BuzzerStateInfo => new BuzzerKeySelectorInfo
+        public object BuzzerStateInfo
         {
-            ShowDesignations = Infos.ShowDesignations,
-            KeysAndDesignations = Infos.KeysAndDesignations,
-            MaxAllowedSelections = Infos.MaxAllowedSelections,
-            QuestionId = Infos.QuestionId,
-            Ordered = Infos.Ordered,
-            Prompts = Infos.Prompts,
-            TrueFalse = Infos.TrueFalse
-        };
+            get
+            {
+                lock (this)
+                {
+                    var tasten = RevealedKeys();
 
-        /// <summary>Die Tasten samt Beschriftung, wenn hier gerade diese Frage liegt (E07); als Kopie, in der Sperre von <see cref="ClearAndLock"/>.</summary>
+                    return new BuzzerKeySelectorInfo
+                    {
+                        ShowDesignations = Infos.ShowDesignations,
+                        KeysAndDesignations = tasten,
+                        MaxAllowedSelections = Infos.MaxAllowedSelections,
+                        QuestionId = Infos.QuestionId,
+                        Ordered = Infos.Ordered,
+                        // Die Begriffe der Zuordnung stehen auch am Beamer erst mit dem ersten Gegenstück.
+                        Prompts = tasten.Count == 0 && Infos.KeysAndDesignations.Count > 0 ? new() : Infos.Prompts,
+                        TrueFalse = Infos.TrueFalse,
+                        Pending = Infos.KeysAndDesignations.Count - tasten.Count
+                    };
+                }
+            }
+        }
+
+        /// <summary>Die aufgedeckten Tasten samt Beschriftung, wenn hier gerade diese Frage liegt (E07); als Kopie, in der Sperre von <see cref="ClearAndLock"/>.</summary>
         public IReadOnlyDictionary<string, string>? OptionsOf(Guid questionId)
         {
             lock (this)
-                return Infos.QuestionId == questionId && Infos.KeysAndDesignations.Count > 0 ? new Dictionary<string, string>(Infos.KeysAndDesignations) : null;
+                return Infos.QuestionId == questionId && RevealedKeys() is { Count: > 0 } tasten ? tasten : null;
         }
 
         /// <summary>
@@ -150,9 +208,15 @@ namespace LocalBuzzer.Service.Base.States
             // mit zwei Loesungen hielt ["A","A"] sonst als "zwei richtige" (Sicherheitspruefung
             // 2026-10-21), bei Wahr oder falsch zaehlte eine doppelte Aussage zweimal.
             var eindeutigUndBekannt = keys.Distinct(StringComparer.Ordinal).Count() == keys.Count
-                && keys.All(k => k != null && Infos.KeysAndDesignations.ContainsKey(k));
+                && keys.All(k => k != null && Infos.KeysAndDesignations.ContainsKey(k) && IsRevealed(k));
 
             if (!eindeutigUndBekannt)
+                return false;
+
+            // Tippen geht ab der ersten Antwort (M62) - wer alle beurteilen oder ordnen muss, braucht aber alle.
+            var offen = Infos.KeysAndDesignations.Keys.Count(IsRevealed);
+
+            if (offen < Infos.KeysAndDesignations.Count && (offen == 0 || Infos.Ordered || Infos.TrueFalse))
                 return false;
 
             if (!Infos.Ordered)
@@ -184,6 +248,7 @@ namespace LocalBuzzer.Service.Base.States
                 Infos.Ordered = false;
                 Infos.Prompts = new();
                 Infos.TrueFalse = false;
+                revealed = null;
                 Locked = true;
             }
         }

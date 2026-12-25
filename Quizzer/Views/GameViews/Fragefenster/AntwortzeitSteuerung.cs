@@ -7,7 +7,7 @@ namespace Quizzer.Views.GameViews.Fragefenster
     /// Der Countdown, der von selbst startet (M52): sobald die Frage am Beamer lesbar ist, und mit jedem neu gezeigten Schritt von
     /// vorn - ein neuer Hinweis ist eine neue Gelegenheit, und die Telefone wären sonst mitten in den Hinweisen zu. Er endet, wenn
     /// jemand buzzert oder alle abgegeben haben; eine zurückgesetzte Runde bekommt wieder die volle Zeit. Abgelaufen sperrt er die
-    /// Telefone wie der Countdown von Hand.
+    /// Telefone wie der Countdown von Hand. Blättert die Frage Antworten auf, startet er erst mit der letzten (M62).
     /// </summary>
     internal sealed class AntwortzeitSteuerung(IAntwortzeitFenster fenster)
     {
@@ -22,7 +22,8 @@ namespace Quizzer.Views.GameViews.Fragefenster
         {
             if (fenster.CurrentStep is { IsFinish: true })
                 Beende();
-            else if (IstLesbar && fenster.FrageOffen && gezeigt.Add(fenster.CurrentStep!) && !beantwortet)
+            else if (IstLesbar && fenster.FrageOffen && gezeigt.Add(fenster.CurrentStep!)
+                     && fenster.AntwortenVollstaendig && !beantwortet)
                 Starte();
         }
 
@@ -34,7 +35,7 @@ namespace Quizzer.Views.GameViews.Fragefenster
         {
             beantwortet = false;
 
-            if (IstLesbar && fenster.FrageOffen)
+            if (IstLesbar && fenster.FrageOffen && fenster.AntwortenVollstaendig)
                 Starte();
         }
 

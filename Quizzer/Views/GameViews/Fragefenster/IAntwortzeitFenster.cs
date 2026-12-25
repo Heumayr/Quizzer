@@ -19,6 +19,9 @@ namespace Quizzer.Views.GameViews.Fragefenster
         /// <summary>Ob die Frage zu beantworten ist: nicht gespielt, keine Vorphase davor, keine Beratung mit eigener Uhr.</summary>
         bool FrageOffen { get; }
 
+        /// <summary>Ob alle Antworten aufgedeckt sind; wahr bei jeder Frage, die keine aufblättert (M62).</summary>
+        bool AntwortenVollstaendig { get; }
+
         void GibEingabenFrei();
 
         void SperreWegenZeit();
