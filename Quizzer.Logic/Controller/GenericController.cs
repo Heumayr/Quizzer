@@ -3,15 +3,12 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models;
 using Quizzer.Logic.Context;
-using System.Collections.Concurrent;
 
 namespace Quizzer.Logic.Controller
 {
     public abstract class GenericController<TEntity> : ControllerBase
         where TEntity : ModelBase, ICloneWithoutReferences<TEntity>, new()
     {
-        private readonly ConcurrentDictionary<Guid, TEntity> _PendingWriteBack = new();
-
         private DbSet<TEntity>? entitySet;
 
         protected GenericController()
@@ -88,31 +85,6 @@ namespace Quizzer.Logic.Controller
             property.OriginalValue = source.RowVersion.ToArray();
         }
 
-        protected virtual void RegisterWriteBack(TEntity original, TEntity tracked)
-        {
-            if (tracked.Id == Guid.Empty)
-                return;
-
-            _PendingWriteBack[tracked.Id] = original;
-        }
-
-        protected virtual void WriteBackGeneratedValues()
-        {
-            foreach (var entry in CurrentContext.ChangeTracker.Entries<TEntity>())
-            {
-                if (entry.Entity.Id == Guid.Empty)
-                    continue;
-
-                if (_PendingWriteBack.TryGetValue(entry.Entity.Id, out var original))
-                {
-                    original.Id = entry.Entity.Id;
-                    original.RowVersion = entry.Entity.RowVersion?.ToArray();
-                }
-            }
-
-            _PendingWriteBack.Clear();
-        }
-
         protected virtual async Task<TEntity?> FindForWriteAsync(
             Guid id,
             Actions action,
@@ -170,7 +142,7 @@ namespace Quizzer.Logic.Controller
 
             var entry = await EntitySet.AddAsync(prepared).ConfigureAwait(false);
 
-            RegisterWriteBack(entity, entry.Entity);
+            CurrentContext.RegisterWriteBack(entity, entry.Entity);
 
             await AfterActionAsync(entry.Entity, Actions.Insert).ConfigureAwait(false);
 
@@ -250,7 +222,7 @@ namespace Quizzer.Logic.Controller
                 entry.State = EntityState.Modified;
 
                 ApplyConcurrencyOriginalValue(working, entry.Entity);
-                RegisterWriteBack(entity, entry.Entity);
+                CurrentContext.RegisterWriteBack(entity, entry.Entity);
 
                 await AfterActionAsync(entry.Entity, Actions.Update).ConfigureAwait(false);
                 return entry.Entity;
@@ -258,7 +230,7 @@ namespace Quizzer.Logic.Controller
 
             CurrentContext.Entry(existing).CurrentValues.SetValues(prepared);
             ApplyConcurrencyOriginalValue(working, existing);
-            RegisterWriteBack(entity, existing);
+            CurrentContext.RegisterWriteBack(entity, existing);
 
             await AfterActionAsync(existing, Actions.Update).ConfigureAwait(false);
             return existing;
@@ -339,7 +311,7 @@ namespace Quizzer.Logic.Controller
         public virtual async Task<int> SaveChangesAsync()
         {
             var result = await CurrentContext.SaveChangesAsync().ConfigureAwait(false);
-            WriteBackGeneratedValues();
+            CurrentContext.WriteBackGeneratedValues();
             return result;
         }
 
@@ -401,7 +373,7 @@ namespace Quizzer.Logic.Controller
 
                 var entry = await EntitySet.AddAsync(preparedInsert).ConfigureAwait(false);
 
-                RegisterWriteBack(entity, entry.Entity);
+                CurrentContext.RegisterWriteBack(entity, entry.Entity);
 
                 await AfterActionAsync(entry.Entity, Actions.Insert).ConfigureAwait(false);
 
@@ -413,7 +385,7 @@ namespace Quizzer.Logic.Controller
 
             CurrentContext.Entry(existing).CurrentValues.SetValues(preparedUpdate);
             ApplyConcurrencyOriginalValue(workingUpdate, existing);
-            RegisterWriteBack(entity, existing);
+            CurrentContext.RegisterWriteBack(entity, existing);
 
             await AfterActionAsync(existing, Actions.Update).ConfigureAwait(false);
 
