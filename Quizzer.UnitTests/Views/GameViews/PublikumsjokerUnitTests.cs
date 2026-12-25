@@ -81,6 +81,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             Assert.AreEqual(0, Zuschauerstand!.Options.Count, "Waehrend der Joker-Runde liegt die Frage schon bei den Zuschauern.");
 
             await SetzeJokerEinAsync();
+            await ZeigeAntwortenAsync(vm);
             Assert.IsTrue(await WarteAsync(() => Zuschauerstand is { Open: true, Options.Count: > 1 }), "Die Zuschauer bekommen die Frage nicht.");
             StringAssert.EndsWith(vm.Sonderregel.Hinweis, "Joker: " + world!.Players[0].CalculatedDisplayName + " – Publikum");
 
@@ -106,6 +107,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             Vorbereiten(zuschauer: 1);
             var vm = await OeffneAsync(CellSpecialRule.None, typ: QuestionType.MultipleChoice);
             await SetzeJokerEinAsync();
+            await ZeigeAntwortenAsync(vm);
             Assert.IsTrue(await WarteAsync(() => Zuschauerstand is { Open: true }));
 
             await vm.ClosedForTestAsync();
@@ -138,7 +140,8 @@ namespace Quizzer.UnitTests.Views.GameViews
         public async Task TheSpectatorsVoteWithoutAnyJoker(QuestionType typ, bool stimmtAb)
         {
             FensterEinrichten = async _ => await SchauZuAsync();
-            await OeffneAsync(CellSpecialRule.None, typ: typ);
+            var vm = await OeffneAsync(CellSpecialRule.None, typ: typ);
+            await ZeigeAntwortenAsync(vm);
 
             Assert.IsTrue(await WarteAsync(() => Stand(0)?.Layout == BuzzerControlsLayout.KeySelect), "Die Tasten liegen nicht auf den Telefonen - der Fall misst nichts.");
             Assert.AreEqual(stimmtAb, await WarteAsync(() => Zuschauerstand is { Open: true }));

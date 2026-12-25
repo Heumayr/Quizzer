@@ -27,6 +27,7 @@ namespace Quizzer.UnitTests.Views.GameViews
         {
             rotePlaetze = [0, 1, 2];
             var vm = await OeffneTeamregelAsync(CellSpecialRule.TeamVote, spieler: 5, typ: QuestionType.MultipleChoice);
+            await ZeigeAntwortenAsync(vm);
 
             Assert.AreEqual(BuzzerControlsLayout.KeySelect, vm.CurrentBuzzerLayout);
             Assert.IsTrue(await WarteAsync(() => Hub.CurrentLayout == BuzzerControlsLayout.KeySelect), "Die Telefone zeigen keine Tastenwahl.");
