@@ -44,7 +44,8 @@ namespace Quizzer.DataModels
             string? OtherServerName = null,
             string? OtherServerUrl = null,
             string? OtherServerCertificateSha256 = null,
-            string? OtherLastUserName = null);
+            string? OtherLastUserName = null,
+            string? EinreichAdresse = null);
 
         /// <summary>
         /// Womit eine neue Frage beginnt - Typ, Kategorie, Punkte der zuletzt gespeicherten
@@ -204,6 +205,18 @@ namespace Quizzer.DataModels
                 JsonSerializer.Serialize(werte, new JsonSerializerOptions { WriteIndented = true }));
         }
 
+        /// <summary>Merkt sich, unter welcher Adresse Freunde den Server erreichen (M51) - für Einladungslinks.</summary>
+        public static void SaveEinreichAdresse(string? adresse)
+        {
+            Directory.CreateDirectory(Folder);
+
+            var werte = Load() with { EinreichAdresse = string.IsNullOrWhiteSpace(adresse) ? null : adresse.Trim() };
+
+            File.WriteAllText(
+                FilePath,
+                JsonSerializer.Serialize(werte, new JsonSerializerOptions { WriteIndented = true }));
+        }
+
         /// <summary>
         /// Tauscht den aktiven Server mit dem zweiten (M42, etwa Echt und Prüfstand): Adresse,
         /// Fingerabdruck, Name und letzter Benutzername wandern zusammen. Wer die Serverangaben
@@ -228,6 +241,7 @@ namespace Quizzer.DataModels
                 OtherServerCertificateSha256 = w.ServerCertificateSha256,
                 OtherServerName = w.ServerName,
                 OtherLastUserName = w.LastUserName,
+                EinreichAdresse = null, // gehört zum bisherigen Server
             };
 
             File.WriteAllText(

@@ -11,7 +11,7 @@ using System.Reflection;
 namespace Quizzer.Server
 {
     /// <summary>
-    /// Alle Endpunkte unter <c>/api/v1</c>. Anonym sind <b>nur</b> die in
+    /// Alle Endpunkte: die API unter <c>/api/v1</c> und die Browserseiten daneben. Anonym sind <b>nur</b> die in
     /// <see cref="AnonymousRoutes"/> - ein Deckungstest haelt diese Liste gegen die tatsaechlichen
     /// Routen (standards-sicherheit A01).
     /// </summary>
@@ -24,6 +24,9 @@ namespace Quizzer.Server
             "POST /api/v1/auth/refresh",
             "GET /api/v1/client/latest",
             "GET /api/v1/client/package",
+            "GET /einreichen/{code}",
+            "GET /einreichen/{code}/danke",
+            "POST /einreichen/{code}",
         };
 
         /// <summary>
@@ -53,6 +56,8 @@ namespace Quizzer.Server
                 .AllowAnonymous();
 
             Updates.ClientPackageEndpoints.Map(api);
+            Einreichung.EinreichEndpoints.MapApi(api);
+            Einreichung.EinreichEndpoints.MapSeiten(app);
 
             var auth = api.MapGroup("/auth");
 

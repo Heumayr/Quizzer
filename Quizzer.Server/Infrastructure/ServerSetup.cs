@@ -15,6 +15,9 @@ namespace Quizzer.Server.Infrastructure
     {
         public const string AuthRateLimit = "auth";
 
+        /// <summary>Die Einreichseite für Freunde (M51): anonym, deshalb eigene Bremse je Adresse.</summary>
+        public const string EinreichRateLimit = "einreichen";
+
         public const string AdminPolicy = "admin";
 
         /// <summary>Nur angemeldet, ohne TOTP-Pflicht - allein fuer die Einrichtung (M36 A5).</summary>
@@ -39,6 +42,7 @@ namespace Quizzer.Server.Infrastructure
             services.AddSingleton<MediaService>();
             services.AddSingleton<StatisticsService>();
             services.AddSingleton<Updates.ClientPackageStore>();
+            services.AddSingleton<Einreichung.EinreichungSpeicher>();
 
             // M31: KI-Entwürfe. Die Fabrik ist austauschbar, damit Tests ohne echte KI laufen.
             services.AddHttpClient(nameof(Ki.OpenAiModell), c => c.Timeout = TimeSpan.FromMinutes(5));
@@ -86,14 +90,8 @@ namespace Quizzer.Server.Infrastructure
             services.AddRateLimiter(options =>
             {
                 options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-                options.AddPolicy(AuthRateLimit, http => RateLimitPartition.GetFixedWindowLimiter(
-                    http.Connection.RemoteIpAddress?.ToString() ?? "unbekannt",
-                    _ => new FixedWindowRateLimiterOptions
-                    {
-                        PermitLimit = builder.Configuration.GetValue("Quizzer:AuthRequestsPerMinute", 10),
-                        Window = TimeSpan.FromMinutes(1),
-                        QueueLimit = 0,
-                    }));
+                options.AddPolicy(AuthRateLimit, http => JeAdresse(http, builder.Configuration.GetValue("Quizzer:AuthRequestsPerMinute", 10)));
+                options.AddPolicy(EinreichRateLimit, http => JeAdresse(http, builder.Configuration.GetValue("Quizzer:EinreichRequestsPerMinute", 30)));
             });
 
             // EnableForHttps: im Betrieb kommt die Anfrage ueber Caddy als https an (X-Forwarded-Proto).
@@ -123,6 +121,11 @@ namespace Quizzer.Server.Infrastructure
                     o.KnownIPNetworks.Add(network);
             });
         }
+
+        private static RateLimitPartition<string> JeAdresse(HttpContext http, int jeMinute)
+            => RateLimitPartition.GetFixedWindowLimiter(
+                http.Connection.RemoteIpAddress?.ToString() ?? "unbekannt",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = jeMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 });
 
         /// <summary>
         /// Liest die vertrauten Proxy-Netze. Ein unlesbarer Eintrag bricht den Start ab - ein

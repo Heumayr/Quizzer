@@ -1,0 +1,131 @@
+<base:WindowBase x:Class="Quizzer.Server.Einreichungen.EinreichungenView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:base="clr-namespace:Quizzer.Base"
+        xmlns:local="clr-namespace:Quizzer.Server.Einreichungen"
+        Title="Einreichungen" Height="760" Width="1240"
+        WindowStartupLocation="CenterOwner">
+    <base:WindowBase.DataContext>
+        <local:EinreichungenViewModel />
+    </base:WindowBase.DataContext>
+
+    <base:WindowBase.Resources>
+        <Style x:Key="Feld" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Opacity" Value="0.8" />
+            <Setter Property="Margin" Value="0,10,0,2" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+    </base:WindowBase.Resources>
+
+    <Grid Background="{StaticResource AppBgBrush}" Margin="16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="320" />
+            <ColumnDefinition Width="300" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Margin="0,0,20,0">
+            <StackPanel DockPanel.Dock="Top">
+                <TextBlock Text="Einladungslinks" Style="{StaticResource SectionHeader}" />
+                <TextBlock TextWrapping="Wrap" Opacity="0.75"
+                           Text="Schick deinen Freunden einen Link. Sie öffnen ihn im Browser und reichen Fragen ein, ohne Konto und ohne Installation." />
+
+                <TextBlock Text="Adresse des Servers für deine Freunde" Style="{StaticResource Feld}" />
+                <TextBox Text="{Binding Adresse, UpdateSourceTrigger=PropertyChanged}" Height="30" VerticalContentAlignment="Center"
+                         ToolTip="Die Adresse, unter der der Server von außen erreichbar ist, etwa https://quizzer.meine-domain.at. 127.0.0.1 gilt nur auf diesem Rechner." />
+
+                <TextBlock Text="Name, den deine Freunde sehen" Style="{StaticResource Feld}" />
+                <TextBox Text="{Binding NeuerName, UpdateSourceTrigger=PropertyChanged}" MaxLength="60" Height="30" VerticalContentAlignment="Center"
+                         ToolTip="Zum Beispiel „Silvesterquiz“." />
+
+                <TextBlock Text="Gültig für so viele Tage" Style="{StaticResource Feld}" />
+                <DockPanel>
+                    <ComboBox DockPanel.Dock="Left" ItemsSource="{Binding Laufzeiten}" SelectedItem="{Binding Laufzeit}" Width="80" Height="32" Margin="0,0,8,0" />
+                    <Button Content="Link erstellen und kopieren" Command="{Binding NeuerLinkCommand}" Height="32"
+                            ToolTip="Legt einen neuen Link an und kopiert ihn in die Zwischenablage." />
+                </DockPanel>
+            </StackPanel>
+
+            <ListBox ItemsSource="{Binding Links}" BorderThickness="0" Margin="0,16,0,0" HorizontalContentAlignment="Stretch">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Margin="0,4">
+                            <TextBlock Text="{Binding Name}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Stand}" FontSize="12" Opacity="0.75" />
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                <Button Content="Kopieren" Margin="0,0,6,0" CommandParameter="{Binding}"
+                                        Command="{Binding DataContext.KopierenCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                        ToolTip="Kopiert diesen Link noch einmal." />
+                                <Button Content="Beenden" CommandParameter="{Binding}"
+                                        Command="{Binding DataContext.BeendenCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                        ToolTip="Der Link gilt sofort nicht mehr. Schon Eingereichtes bleibt." />
+                            </StackPanel>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+
+        <DockPanel Grid.Column="1" Margin="0,0,20,0">
+            <TextBlock DockPanel.Dock="Top" Text="Warten auf dich" Style="{StaticResource SectionHeader}" />
+            <TextBlock DockPanel.Dock="Top" Text="Gerade wartet keine Frage." Visibility="{Binding LeerVisibility}" Opacity="0.75" />
+            <ListBox ItemsSource="{Binding Einreichungen}" SelectedItem="{Binding Auswahl}" BorderThickness="0"
+                     HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Margin="0,4">
+                            <TextBlock Text="{Binding Kopf}" FontSize="12" Opacity="0.75" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Frage}" TextWrapping="Wrap" MaxHeight="54" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+
+        <DockPanel Grid.Column="2" Visibility="{Binding DetailVisibility}">
+            <StackPanel DockPanel.Dock="Bottom">
+                <WrapPanel>
+                    <StackPanel Margin="0,0,12,0">
+                        <TextBlock Text="Kategorie" Style="{StaticResource Feld}" />
+                        <ComboBox ItemsSource="{Binding Kategorien}" SelectedItem="{Binding Kategorie}" DisplayMemberPath="Designation" Width="200" Height="30" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,12,0">
+                        <TextBlock Text="Punkte" Style="{StaticResource Feld}" />
+                        <TextBox Text="{Binding Punkte, UpdateSourceTrigger=PropertyChanged}" Width="90" Height="30" VerticalContentAlignment="Center" />
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="Schwierigkeit" Style="{StaticResource Feld}" />
+                        <ComboBox ItemsSource="{Binding Schwierigkeiten}" SelectedItem="{Binding Schwierigkeit}" Width="110" Height="30" />
+                    </StackPanel>
+                </WrapPanel>
+                <WrapPanel Margin="0,12,0,0">
+                    <Button Content="Freigeben" Command="{Binding FreigebenCommand}" MinWidth="120" Height="34" Margin="0,0,8,0" FontWeight="Bold"
+                            ToolTip="Legt die Frage im Fragenkatalog an und zeigt die nächste." />
+                    <Button Content="Freigeben und bearbeiten" Command="{Binding BearbeitenCommand}" MinWidth="190" Height="34" Margin="0,0,8,0"
+                            ToolTip="Legt die Frage im Fragenkatalog an und öffnet sie im Frageneditor." />
+                    <Button Content="Ablehnen" Command="{Binding AblehnenCommand}" MinWidth="110" Height="34"
+                            ToolTip="Löscht die Einreichung am Server, nach einer Rückfrage." />
+                </WrapPanel>
+            </StackPanel>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel DataContext="{Binding Auswahl}">
+                    <TextBlock Text="{Binding Kopf}" Style="{StaticResource SectionHeader}" />
+                    <TextBlock Text="{Binding Frage}" TextWrapping="Wrap" FontSize="18" Margin="0,0,0,10" />
+                    <Image Source="{Binding DataContext.Bild, RelativeSource={RelativeSource AncestorType=ScrollViewer}}"
+                           MaxHeight="280" HorizontalAlignment="Left" Stretch="Uniform" StretchDirection="DownOnly" Margin="0,0,0,10"
+                           AutomationProperties.Name="Eingereichtes Bild" />
+                    <TextBlock Text="{Binding Inhalt}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Herkunft}" TextWrapping="Wrap" FontSize="12" Opacity="0.75" Margin="0,14,0,0" />
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+
+        <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Text="{Binding Message}" TextWrapping="Wrap" MinHeight="20" Margin="0,12,0,0" />
+    </Grid>
+</base:WindowBase>
