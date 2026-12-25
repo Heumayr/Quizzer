@@ -32,14 +32,14 @@ namespace Quizzer.UnitTests.Views.GameViews
             PlayerResultContext Karte(Player p) => karten.Single(k => k.Player.Id == p.Id);
             bool BeamerNennt(string text) => vm.Reaktion.Kopfzeile.Contains(text) || vm.Reaktion.Zeilen.Any(z => z.Name.Contains(text) || z.Zeit.Contains(text));
 
-            Assert.AreEqual(Visibility.Visible, vm.MinispielPaarVisibility, "Die Wahl des Erklaerers fehlt im Spielleiterfenster.");
-            Assert.AreEqual(Visibility.Collapsed, vm.PaarPartnerVisibility, "Der Erklaerbaer fragt nach einem Gegenueber.");
-            Assert.AreEqual("Spieler festlegen", vm.PaarKnopfBeschriftung, "Der Knopf spricht beim Erklaerbaer von einem Paar.");
+            Assert.AreEqual(Visibility.Visible, vm.Minispielsteuerung.Spielerwahl.MinispielPaarVisibility, "Die Wahl des Erklaerers fehlt im Spielleiterfenster.");
+            Assert.AreEqual(Visibility.Collapsed, vm.Minispielsteuerung.Spielerwahl.PaarPartnerVisibility, "Der Erklaerbaer fragt nach einem Gegenueber.");
+            Assert.AreEqual("Spieler festlegen", vm.Minispielsteuerung.Spielerwahl.PaarKnopfBeschriftung, "Der Knopf spricht beim Erklaerbaer von einem Paar.");
 
-            await vm.StartMinispielRundeAsync();
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
             StringAssert.Contains(vm.Reaktion.Kopfzeile, $"{anna.CalculatedDisplayName} erklärt");
-            StringAssert.Contains(vm.ErklaerbaerBegriff, "Hinweis 1", "Der Spielleiter sieht den Begriff nicht.");
-            Assert.AreEqual(Visibility.Visible, vm.ErklaerbaerVisibility);
+            StringAssert.Contains(vm.Minispielsteuerung.Erklaerbaer.ErklaerbaerBegriff, "Hinweis 1", "Der Spielleiter sieht den Begriff nicht.");
+            Assert.AreEqual(Visibility.Visible, vm.Minispielsteuerung.Erklaerbaer.ErklaerbaerVisibility);
             Assert.IsFalse(BeamerNennt("Hinweis"), "Am Beamer steht der Begriff.");
 
             uhr.Vor(TimeSpan.FromSeconds(3 + 1));
@@ -60,15 +60,15 @@ namespace Quizzer.UnitTests.Views.GameViews
             }
 
             // Nachtraeglich verraten: die Runde zaehlt nicht mehr, fuer beide.
-            await ((AsyncRelayCommand)vm.VerratenCommand).ExecuteAsync(null);
+            await ((AsyncRelayCommand)vm.Minispielsteuerung.Erklaerbaer.VerratenCommand).ExecuteAsync(null);
             StringAssert.Contains(vm.Reaktion.Kopfzeile, "verraten");
             Assert.AreEqual(ScoreSuggestion.None, Karte(anna).Suggestion, "Die Erklaererin behaelt den Topf einer verratenen Runde.");
             Assert.AreEqual(ScoreSuggestion.None, Karte(bert).Suggestion, "Der Rater behaelt den Topf einer verratenen Runde.");
 
             // Mittendrin verraten: die Runde endet sofort und bringt niemandem etwas.
-            await vm.StartMinispielRundeAsync();
-            StringAssert.Contains(vm.ErklaerbaerBegriff, "Hinweis 2");
-            await ((AsyncRelayCommand)vm.VerratenCommand).ExecuteAsync(null);
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
+            StringAssert.Contains(vm.Minispielsteuerung.Erklaerbaer.ErklaerbaerBegriff, "Hinweis 2");
+            await ((AsyncRelayCommand)vm.Minispielsteuerung.Erklaerbaer.VerratenCommand).ExecuteAsync(null);
 
             Assert.IsTrue(await WarteAsync(() => spiel.Phase == MinigamePhase.Finished && vm.Reaktion.Kopfzeile.Contains("„Hinweis 2“ – verraten")),
                 "Verraten mitten in der Runde schliesst sie nicht: " + vm.Reaktion.Kopfzeile);

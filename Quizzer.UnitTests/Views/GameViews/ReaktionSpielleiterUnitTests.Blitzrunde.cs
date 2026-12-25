@@ -27,7 +27,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             var karten = vm.PlayersResultViewModel!.PlayerResultContextList;
             PlayerResultContext Karte(Player p) => karten.Single(k => k.Player.Id == p.Id);
 
-            await vm.StartMinispielRundeAsync();
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
             Assert.AreEqual(2, spiel.Setup.Content?.Count, "Die Zeilen der Frage erreichen den Server nicht.");
             StringAssert.Contains(vm.Reaktion.Kopfzeile, "Blitzrunde läuft");
             Assert.AreEqual(2, vm.Reaktion.Zeilen.Count(z => z.Zeit == "0 von 2 beantwortet"), "Am Beamer stehen nicht beide bei null.");

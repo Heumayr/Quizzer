@@ -1,0 +1,127 @@
+using Quizzer.DataModels.Models.Base;
+using Quizzer.Views.GameViews.Fragefenster;
+using Quizzer.Views.GameViews.Minispiele;
+using Quizzer.Views.GameViews.Sonderregeln;
+using Quizzer.Views.GameViews.Sub;
+using Quizzer.Views.GameViews.Teamregeln;
+
+namespace Quizzer.Views.GameViews
+{
+    /// <summary>
+    /// Der Anschluss der Themen an das Fragefenster (AP11): jedes ist eine eigene Klasse mit eigenen Bindungen; hier steht nur,
+    /// wie es am Fenster hängt und was es von ihm braucht.
+    /// </summary>
+    public partial class CurrentQuestionViewModel : IJokerFenster, IMinispielFenster, IRegelFenster, IAblaufFenster, IAntwortzeitFenster
+    {
+        private JokerSteuerung? joker;
+        private PublikumSteuerung? publikum;
+        private MinispielSteuerung? minispielsteuerung;
+        private SonderregelSteuerung? regeln;
+        private Schaetzauswertung? schaetzung;
+        private Ablaufleiste? leiste;
+        private Fragenkopf? kopf;
+        private Buzzerhinweis? buzzerhinweis;
+        private AntwortzeitSteuerung? antwortzeit;
+
+        /// <summary>Die Joker an dieser Frage: Runde davor, Wirkung, Sperre aufheben.</summary>
+        public JokerSteuerung Joker => joker ??= new JokerSteuerung(this);
+
+        /// <summary>Die Abstimmung der Zuschauer an dieser Frage (E07).</summary>
+        internal PublikumSteuerung Publikum => publikum ??= new PublikumSteuerung(() => BuzzerControlsViewModel);
+
+        /// <summary>Das Minispiel dieser Frage: starten, wiederholen, abbrechen, werten.</summary>
+        public MinispielSteuerung Minispielsteuerung => minispielsteuerung ??= new MinispielSteuerung(this);
+
+        /// <summary>Sonder- und Teamregel der Zelle: Vorphase, Wertung, Auflösung.</summary>
+        public SonderregelSteuerung Regeln => regeln ??= new SonderregelSteuerung(this);
+
+        /// <summary>Die Auswertung einer Schätzfrage.</summary>
+        public Schaetzauswertung Schaetzung => schaetzung ??= new Schaetzauswertung(() => Question, () => PlayersResultViewModel);
+
+        /// <summary>Wo die Frage steht und was der nächste Schritt zeigt.</summary>
+        public Ablaufleiste Leiste => leiste ??= new Ablaufleiste(this);
+
+        /// <summary>Titel, Kategorie, Notiz und Punkte der Frage.</summary>
+        public Fragenkopf Kopf => kopf ??= new Fragenkopf(() => Coordinate, () => PointsNowRight);
+
+        /// <summary>Der Satz, wenn die Frage die Telefone braucht und der Buzzer-Server nicht läuft.</summary>
+        public Buzzerhinweis Buzzerhinweis => buzzerhinweis ??= new Buzzerhinweis(() => Coordinate);
+
+        /// <summary>Der Countdown, der von selbst startet (M52).</summary>
+        internal AntwortzeitSteuerung Antwortzeit => antwortzeit ??= new AntwortzeitSteuerung(this);
+
+        // --- Was Beamer, Karten und die übrigen Teile lesen ---
+
+        /// <summary>Die Tafel des Minispiels - für Beamer und Spielleiter dasselbe Objekt.</summary>
+        public ReaktionAnzeige Reaktion => Minispielsteuerung.Reaktion;
+
+        /// <summary>Titel, Regeltext und Stand der Regel - für Beamer und Spielleiter dasselbe Objekt.</summary>
+        public SonderregelAnzeige Sonderregel => Regeln.Anzeige;
+
+        /// <summary>Eine Vorphase liegt auf den Telefonen - die Frage kommt danach.</summary>
+        internal bool VorphaseLaeuft => Regeln.VorphaseLaeuft;
+
+        /// <summary>Was „richtig" in diesem Moment bringt - dieselbe Rechnung wie die Karten (<see cref="PlayerResultContext.PunkteJetzt"/>).</summary>
+        public int PointsNowRight => PlayerResultContext.PunkteJetzt(Coordinate, this);
+
+        private IEnumerable<PlayerResultContext> Karten => (PlayersResultViewModel?.PlayerResultContextList ?? []).Where(k => k.Player != null);
+
+        private void TelefonlayoutGeaendert()
+        {
+            OnPropertyChanged(nameof(CurrentBuzzerLayout));
+            Minispielsteuerung.MeldeTelefonlayout();
+        }
+
+        // --- IJokerFenster ---
+
+        PublikumSteuerung IJokerFenster.Publikum => Publikum;
+
+        IEnumerable<PlayerResultContext> IJokerFenster.Karten => Karten;
+
+        bool IJokerFenster.IstTeamregel => Regeln.Team.Regel?.Profil.IstTeamregel == true;
+
+        bool IJokerFenster.IstGewertet => IsDone || PlayersResultViewModel is { HatOffeneBewertungen: true } or { HatGebucht: true };
+
+        bool IJokerFenster.VorphaseLaeuft
+        {
+            get => Regeln.VorphaseLaeuft;
+            set => Regeln.VorphaseLaeuft = value;
+        }
+
+        void IJokerFenster.LoeseVorphase() => Regeln.LoeseVorphase();
+
+        void IJokerFenster.WerteSonderregel() => Regeln.WerteSonderregel();
+
+        void IJokerFenster.TelefonlayoutGeaendert() => TelefonlayoutGeaendert();
+
+        Task IJokerFenster.SpieleFrageAusAsync() => PrepareBuzzerlayoutAsync();
+
+        Task<bool> IJokerFenster.HebeSperreInTeamregelAufAsync(IReadOnlyCollection<Guid> gesperrte) => Regeln.Team.HebeSperreAufAsync(gesperrte);
+
+        // --- IMinispielFenster ---
+
+        bool IMinispielFenster.VorphaseLaeuft => VorphaseLaeuft;
+
+        Task IMinispielFenster.OpenResultsAsync() => OpenResultsAsync();
+
+        // --- IRegelFenster ---
+
+        IEnumerable<PlayerResultContext> IRegelFenster.Karten => Karten;
+
+        bool IRegelFenster.FrageLesbar => CurrentStep is { IsStart: false };
+
+        void IRegelFenster.TelefonlayoutGeaendert() => TelefonlayoutGeaendert();
+
+        Task IRegelFenster.SpieleFrageAusAsync() => PrepareBuzzerlayoutAsync();
+
+        // --- IAntwortzeitFenster ---
+
+        Game? IAntwortzeitFenster.Spiel => Coordinate?.Game;
+
+        bool IAntwortzeitFenster.FrageOffen => !IsDone && !VorphaseLaeuft && Regeln.Regel is not TeamberatungAblauf;
+
+        void IAntwortzeitFenster.GibEingabenFrei() => _ = BuzzerControlsViewModel?.GibEingabenFreiAsync();
+
+        void IAntwortzeitFenster.SperreWegenZeit() => _ = BuzzerControlsViewModel?.SperreWegenZeitAsync();
+    }
+}

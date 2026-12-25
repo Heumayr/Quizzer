@@ -80,7 +80,7 @@ namespace Quizzer.UnitTests.Views.GameViews
 
         private async Task SpieleReaktionAsync(TestableCurrentQuestionViewModel vm, int anna, int bert)
         {
-            await vm.StartMinispielRundeAsync();
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
             await AbgebenAsync(0, new { falseStart = false, milliseconds = anna });
             await AbgebenAsync(1, new { falseStart = false, milliseconds = bert });
 
@@ -154,7 +154,7 @@ namespace Quizzer.UnitTests.Views.GameViews
                 Assert.IsNull(vm.Reaktion.Rekord, "Die Ansage steht über der neuen Runde.");
                 Assert.AreEqual(Visibility.Collapsed, vm.Reaktion.RekordVisibility);
 
-                await vm.StartMinispielRundeAsync();
+                await vm.Minispielsteuerung.StartMinispielRundeAsync();
 
                 await AbgebenAsync(0, new { falseStart = false, milliseconds = 300 });
                 await AbgebenAsync(1, new { falseStart = false, milliseconds = 260 });
@@ -183,7 +183,7 @@ namespace Quizzer.UnitTests.Views.GameViews
                 spiel.Uhr = uhr;
                 spiel.Zufall = (_, _) => KopfrechnenStartwert;
 
-                await vm.StartMinispielRundeAsync();
+                await vm.Minispielsteuerung.StartMinispielRundeAsync();
                 uhr.Vor(TimeSpan.FromSeconds(3 + 1));
                 var loesung = KopfrechnenAufgaben.Aufgabe(KopfrechnenStartwert, 1, KopfrechnenAufgaben.Mittel).Loesung;
                 await AbgebenAsync(0, new { taskNumber = 1, answer = loesung }, MinigameKind.MentalArithmetic);

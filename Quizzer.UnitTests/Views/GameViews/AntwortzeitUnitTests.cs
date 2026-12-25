@@ -127,7 +127,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             await ZurFrageAsync(vm);
             Assert.IsFalse(vm.Countdown!.Laeuft, "Die Zeit läuft in der Vorphase.");
 
-            await vm.SchliesseVorphaseAsync();
+            await vm.Regeln.SchliesseVorphaseAsync();
 
             Assert.IsTrue(await WarteAsync(() => vm.Countdown.Laeuft), "Nach der Vorphase läuft keine Zeit.");
         }

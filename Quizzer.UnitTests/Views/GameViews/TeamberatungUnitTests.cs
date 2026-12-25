@@ -1,6 +1,7 @@
 using LocalBuzzer.Service.Base;
 using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using PrePhase = LocalBuzzer.Service.Base.States.Joker.MinigamePrePhase;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Questions.Sonderregeln;
@@ -8,7 +9,7 @@ using Quizzer.Logic.Controller.TypedControllers;
 using Quizzer.TestShared;
 using Quizzer.UnitTests.PlayThrough;
 using Quizzer.Views.GameViews;
-using PrePhase = LocalBuzzer.Service.Base.States.Joker.MinigamePrePhase;
+using Quizzer.Views.GameViews.Teamregeln;
 
 namespace Quizzer.UnitTests.Views.GameViews
 {
@@ -120,7 +121,7 @@ namespace Quizzer.UnitTests.Views.GameViews
 
             Assert.AreEqual(BuzzerControlsLayout.Input, vm.CurrentBuzzerLayout, "Der Sprecher bekommt keine Texteingabe.");
             Assert.IsTrue(await WarteAsync(() => Hub.CurrentLayout == BuzzerControlsLayout.Input), "Die Telefone zeigen keine Eingabe.");
-            Assert.AreEqual(CurrentQuestionViewModel.TeamregelEingabe, Hub.BuzzerInputState.Infos.Placeholder);
+            Assert.AreEqual(TeamregelSteuerung.TeamregelEingabe, Hub.BuzzerInputState.Infos.Placeholder);
             CollectionAssert.AreEquivalent(new[] { Id(0), Id(2) }, Hub.AnswerLock.Answerers!.ToArray(), "Nicht genau die Sprecher dürfen antworten.");
 
             // V28: je Telefon auf die Frage warten - Berts Satz steht schon im Stand davor, in dem der Sprecher noch gesperrt ist.

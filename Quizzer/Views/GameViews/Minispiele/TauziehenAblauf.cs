@@ -18,12 +18,12 @@ namespace Quizzer.Views.GameViews.Minispiele
         /// <summary>Was zuletzt am Beamer stand - ein Stand ohne neuen Tipp zeichnet nichts neu.</summary>
         private TauziehenErgebnis? gezeigt;
 
-        public TauziehenAblauf(CurrentQuestionViewModel fenster)
-            : base(fenster, MinigameKind.TugOfWar)
+        public TauziehenAblauf(MinispielSteuerung steuerung)
+            : base(steuerung, MinigameKind.TugOfWar)
         {
         }
 
-        private TeamMinigameScoring Wertung => Fenster.Coordinate?.Game?.TeamMinigameScoring ?? TeamMinigameScoring.Average;
+        private TeamMinigameScoring Wertung => Steuerung.Coordinate?.Game?.TeamMinigameScoring ?? TeamMinigameScoring.Average;
 
         /// <summary>Der laufende Stand am Server; vor dem Start leer.</summary>
         private TauziehenErgebnis Laufend => Zustand?.Lenke(r => (r as TugOfWarRules)?.Stand) ?? TauziehenErgebnis.Leer;
@@ -92,7 +92,7 @@ namespace Quizzer.Views.GameViews.Minispiele
         {
             // Dieselbe Reihenfolge wie am Hub (V27): Rot bleibt links, wenn die Runde schließt.
             var werte = TauziehenEvaluator.Werte(zuege, Wertung,
-                team => Fenster.Coordinate?.Game?.GameTeams.FirstOrDefault(t => t.Id == team)?.SortOrder ?? int.MaxValue);
+                team => Steuerung.Coordinate?.Game?.GameTeams.FirstOrDefault(t => t.Id == team)?.SortOrder ?? int.MaxValue);
             Karten?.WerteTauziehen(werte, zuege);
             return werte;
         }
@@ -111,7 +111,7 @@ namespace Quizzer.Views.GameViews.Minispiele
         };
 
         /// <summary>Symbol und Name aus dem Spielaufbau, wie Beamer und Karten das Team kennen.</summary>
-        private string Teamname(Guid teamId) => TeamTitel(Fenster.Coordinate?.Game?.GameTeams.FirstOrDefault(t => t.Id == teamId));
+        private string Teamname(Guid teamId) => TeamTitel(Steuerung.Coordinate?.Game?.GameTeams.FirstOrDefault(t => t.Id == teamId));
 
         internal static string TeamTitel(DataModels.Models.Base.GameTeam? team)
         {

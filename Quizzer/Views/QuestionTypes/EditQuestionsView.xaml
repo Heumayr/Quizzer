@@ -291,7 +291,7 @@
                            ToolTip="Wie lange die Mitspieler für diese Frage haben, 0 bis 600 Sekunden. Der Countdown startet von selbst." />
                     <TextBox VerticalContentAlignment="Center" MinWidth="120"
                              Text="{Binding Antwortzeit.Text, UpdateSourceTrigger=LostFocus}" />
-                    <TextBlock Text="{Binding Antwortzeit.Hinweis}" Opacity="0.75" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Antwortzeit.Hinweis}" Opacity="0.75" VerticalAlignment="Center" Margin="8,0,0,0" />
                 </StackPanel>
                 <StackPanel Style="{StaticResource FieldRow}" Visibility="{Binding ShowTextOnKeySelectVisibility}">
                     <Label Style="{StaticResource FieldLabel}" Content="Text auf den Tasten"

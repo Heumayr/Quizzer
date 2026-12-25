@@ -1,4 +1,4 @@
-﻿using Quizzer.Base;
+using Quizzer.Base;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Questions.Teams;
 using Quizzer.Logic.Controller.TypedControllers;
@@ -244,7 +244,7 @@ namespace Quizzer.Views.GameViews
                     ctx.RefreshUIOnModelSave();
                 }
 
-                CurrentQuestionViewModel?.NachBuchung(); // R4-1
+                CurrentQuestionViewModel?.Minispielsteuerung.NachBuchung(); // R4-1
                 return true;
             }
             catch (Exception ex)

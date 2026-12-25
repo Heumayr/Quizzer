@@ -20,7 +20,7 @@ namespace Quizzer.UnitTests.Views.GameViews
         private async Task SpieleReaktionAsync(TestableCurrentQuestionViewModel vm, int schneller, bool wiederholt = false)
         {
             if (!wiederholt)
-                await vm.StartMinispielRundeAsync();
+                await vm.Minispielsteuerung.StartMinispielRundeAsync();
 
             await AbgebenAsync(schneller, new { falseStart = false, milliseconds = 200 });
             await AbgebenAsync(1 - schneller, new { falseStart = false, milliseconds = 400 });
@@ -46,14 +46,14 @@ namespace Quizzer.UnitTests.Views.GameViews
             var merk = LetzteWertung.Merke(world.Game, world.Coordinate);
 
             await SpieleReaktionAsync(vm, schneller: 1);
-            Assert.IsTrue(vm.RepeatMinigameRoundCommand.CanExecute(null), "Eine noch nicht gebuchte Runde lässt sich nicht wiederholen.");
+            Assert.IsTrue(vm.Minispielsteuerung.RepeatMinigameRoundCommand.CanExecute(null), "Eine noch nicht gebuchte Runde lässt sich nicht wiederholen.");
             Assert.IsTrue(await vm.PlayersResultViewModel!.TrySaveAsync(), "Speichern scheiterte.");
             Assert.AreEqual((0, feld), await GebuchtAsync(), "Bert hat die Runde nicht gebucht - der Test misst nichts.");
 
-            Assert.IsFalse(vm.RepeatMinigameRoundCommand.CanExecute(null), "Nach der Buchung ist „Runde wiederholen“ nicht gesperrt.");
-            StringAssert.Contains(vm.RepeatMinigameRoundToolTip, "Erst die Wertung zurücknehmen");
+            Assert.IsFalse(vm.Minispielsteuerung.RepeatMinigameRoundCommand.CanExecute(null), "Nach der Buchung ist „Runde wiederholen“ nicht gesperrt.");
+            StringAssert.Contains(vm.Minispielsteuerung.RepeatMinigameRoundToolTip, "Erst die Wertung zurücknehmen");
 
-            await vm.WiederholeMinispielRundeAsync();
+            await vm.Minispielsteuerung.WiederholeMinispielRundeAsync();
             Assert.IsTrue(vm.Reaktion.Kopfzeile.StartsWith("Ergebnis"), "Die gebuchte Runde wurde wiederholt: " + vm.Reaktion.Kopfzeile);
 
             // Wäre sie es doch: Anna gewinnt die Wiederholung, und das Schließen bucht ihren Vorschlag dazu.
@@ -70,8 +70,8 @@ namespace Quizzer.UnitTests.Views.GameViews
             var neu = new TestableCurrentQuestionViewModel { Coordinate = world.Coordinate };
             await neu.LoadForTestAsync();
             Assert.AreEqual((0, 0), await GebuchtAsync(), "Die Rücknahme hat nicht gegriffen.");
-            Assert.IsTrue(neu.StartMinigameRoundCommand.CanExecute(null), "Nach der Rücknahme bleibt das Minispiel gesperrt.");
-            StringAssert.DoesNotMatch(neu.RepeatMinigameRoundToolTip, new System.Text.RegularExpressions.Regex("Erst die Wertung zurücknehmen"),
+            Assert.IsTrue(neu.Minispielsteuerung.StartMinigameRoundCommand.CanExecute(null), "Nach der Rücknahme bleibt das Minispiel gesperrt.");
+            StringAssert.DoesNotMatch(neu.Minispielsteuerung.RepeatMinigameRoundToolTip, new System.Text.RegularExpressions.Regex("Erst die Wertung zurücknehmen"),
                 "Nach der Rücknahme verlangt „Runde wiederholen“ noch immer die Rücknahme.");
         }
 
@@ -85,7 +85,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             var vm = await OeffneReaktionAsync(runden: 1);
 
             await SpieleReaktionAsync(vm, schneller: 1);
-            await vm.WiederholeMinispielRundeAsync();
+            await vm.Minispielsteuerung.WiederholeMinispielRundeAsync();
             Assert.AreEqual(ScoreSuggestion.None, KarteVon(vm, 1).Suggestion, "Nach dem Wiederholen bleibt Berts Vorschlag stehen.");
 
             await SpieleReaktionAsync(vm, schneller: 0, wiederholt: true);

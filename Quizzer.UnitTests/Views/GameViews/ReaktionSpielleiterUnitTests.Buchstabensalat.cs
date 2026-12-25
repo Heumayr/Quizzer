@@ -28,7 +28,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             var karten = vm.PlayersResultViewModel!.PlayerResultContextList;
             PlayerResultContext Karte(Player p) => karten.Single(k => k.Player.Id == p.Id);
 
-            await vm.StartMinispielRundeAsync();
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
             StringAssert.Contains(vm.Reaktion.Kopfzeile, "gleich geht es los", "Im Countdown steht am Beamer etwas anderes.");
             uhr.Vor(TimeSpan.FromSeconds(3));
             Assert.IsTrue(await WarteAsync(() => vm.Reaktion.Kopfzeile.Contains("Begriff 1 von 2")), "Mit dem Start kommt das Wirrwarr nicht an den Beamer: " + vm.Reaktion.Kopfzeile);
@@ -72,7 +72,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             var uhr = new StellbareUhr();
             spiel.Uhr = uhr;
 
-            await vm.StartMinispielRundeAsync();
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
             uhr.Vor(TimeSpan.FromSeconds(3 + 1));
             await AbgebenAsync(0, new { termNumber = 1, guess = "hinweis 1" }, MinigameKind.WordScramble);
 

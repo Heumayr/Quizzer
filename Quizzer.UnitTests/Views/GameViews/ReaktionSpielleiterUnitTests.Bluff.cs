@@ -35,7 +35,7 @@ namespace Quizzer.UnitTests.Views.GameViews
 
             Assert.AreEqual(2, spiel.Setup.TotalRounds, "Der Bluff spielt nicht zwei Phasen.");
 
-            await vm.StartMinispielRundeAsync();
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
             StringAssert.Contains(vm.Reaktion.Kopfzeile, "Phase 1");
             uhr.Vor(TimeSpan.FromSeconds(3 + 1));
             await AbgebenAsync(0, new { bluff = "Paris" }, MinigameKind.Bluff);
@@ -44,16 +44,16 @@ namespace Quizzer.UnitTests.Views.GameViews
 
             await AbgebenAsync(1, new { bluff = "hinweis 2" }, MinigameKind.Bluff);
             await AbgebenAsync(2, new { bluff = "Mailand" }, MinigameKind.Bluff);
-            Assert.IsTrue(await WarteAsync(() => vm.BluffStreichenVisibility == Visibility.Visible), "Nach Phase 1 fehlt die Streichliste.");
+            Assert.IsTrue(await WarteAsync(() => vm.Minispielsteuerung.Bluff.BluffStreichenVisibility == Visibility.Visible), "Nach Phase 1 fehlt die Streichliste.");
 
-            Assert.AreEqual(3, vm.BluffEintraege.Count);
-            var gleich = vm.BluffEintraege.Single(e => e.Beschriftung.StartsWith("hinweis 2"));
+            Assert.AreEqual(3, vm.Minispielsteuerung.Bluff.BluffEintraege.Count);
+            var gleich = vm.Minispielsteuerung.Bluff.BluffEintraege.Single(e => e.Beschriftung.StartsWith("hinweis 2"));
             Assert.IsTrue(gleich.Gestrichen && !gleich.Aenderbar, "Ein Bluff gleich einer Schreibweise der echten ist nicht von selbst gestrichen.");
-            StringAssert.Contains(vm.BluffEchteAntwort, "Hinweis 1");
-            vm.BluffEintraege.Single(e => e.Beschriftung == "Mailand").Gestrichen = true;
+            StringAssert.Contains(vm.Minispielsteuerung.Bluff.BluffEchteAntwort, "Hinweis 1");
+            vm.Minispielsteuerung.Bluff.BluffEintraege.Single(e => e.Beschriftung == "Mailand").Gestrichen = true;
 
-            await vm.StartMinispielRundeAsync();
-            Assert.AreEqual(Visibility.Collapsed, vm.BluffStreichenVisibility, "Waehrend der Wahl steht die Streichliste noch da.");
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
+            Assert.AreEqual(Visibility.Collapsed, vm.Minispielsteuerung.Bluff.BluffStreichenVisibility, "Waehrend der Wahl steht die Streichliste noch da.");
             StringAssert.Contains(vm.Reaktion.Kopfzeile, "Phase 2");
             uhr.Vor(TimeSpan.FromSeconds(3 + 1));
             // Von aussen gesehen, nicht von Carl: sein eigener (gestrichener) Bluff fehlte in seiner Liste ohnehin.

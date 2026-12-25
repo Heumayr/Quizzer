@@ -1,18 +1,29 @@
+using Quizzer.Base;
+using Quizzer.DataModels.Models;
 using Quizzer.DataModels.Models.QuestionTypes;
 using Quizzer.DataModels.Questions;
 using System.Collections.Concurrent;
 using static LocalBuzzer.Service.Base.States.BuzzerInputState;
 
-namespace Quizzer.Views.GameViews
+namespace Quizzer.Views.GameViews.Fragefenster
 {
     /// <summary>
-    /// Schaetzfrage-Teil des Spielablaufs: nimmt die Tipps der Spieler entgegen und ermittelt,
-    /// wer am naechsten dran liegt.
+    /// Schaetzfrage-Teil des Spielablaufs: ermittelt aus den Tipps, wer am naechsten dran liegt, und legt den
+    /// Vorschlag auf die Karten.
     /// </summary>
-    public partial class CurrentQuestionViewModel
+    public sealed class Schaetzauswertung : UcViewModelBase
     {
+        private readonly Func<QuestionBase?> frage;
+        private readonly Func<PlayersResultViewModel?> karten;
+
+        internal Schaetzauswertung(Func<QuestionBase?> frage, Func<PlayersResultViewModel?> karten)
+        {
+            this.frage = frage;
+            this.karten = karten;
+        }
+
         /// <summary>Die aktuelle Frage als Schaetzfrage, sofern es eine ist.</summary>
-        public AppreciateQestion? AppreciateQuestion => Question as AppreciateQestion;
+        public AppreciateQestion? AppreciateQuestion => frage() as AppreciateQestion;
 
         /// <summary>
         /// Das Ergebnis der Schaetzrunde: alle Tipps mit Abstand, Gewinner markiert.
@@ -20,33 +31,18 @@ namespace Quizzer.Views.GameViews
         /// </summary>
         public AppreciateOutcome? AppreciateOutcome { get; private set; }
 
-        /// <summary>Ein einzelner Spieler hat abgegeben - Ergebnisfenster nachziehen.</summary>
-        private async Task OnPlayerSubmittedInput(InputResult result)
-        {
-            PlayersResultViewModel?.SetInputResult(result);
-            await OpenResultsAsync();
-        }
-
         /// <summary>
         /// Alle haben abgegeben. Jetzt steht fest, wer am naechsten dran liegt - der Vorschlag
         /// geht an das Ergebnisfenster, wo der Spielleiter ihn uebernehmen oder aendern kann.
         /// </summary>
-        private async Task OnAllPlayersSubmittedInput(ConcurrentDictionary<Guid, InputResult> inputs)
+        internal void Werte(ConcurrentDictionary<Guid, InputResult> inputs)
         {
-            BeratungszeitAbgegeben(); // R5-5
-            Antwortzeit.Beantwortet();
             AppreciateOutcome = EvaluateGuesses(inputs);
 
-            PlayersResultViewModel?.ApplyAppreciateOutcome(AppreciateOutcome, inputs);
+            karten()?.ApplyAppreciateOutcome(AppreciateOutcome, inputs);
 
             OnPropertyChanged(nameof(AppreciateOutcome));
             OnPropertyChanged(nameof(AppreciateSummary));
-
-            // M37 E4: erst jetzt darf das Finale aufgelöst werden - vorher läse jemand am Beamer ab. Ebenso der Vergleich (M37 T6).
-            FinaleAntwortenGeschlossen();
-            GleichGedachtAntwortenZu(inputs);
-
-            await OpenResultsAsync();
         }
 
         /// <summary>
@@ -78,7 +74,7 @@ namespace Quizzer.Views.GameViews
 
                 var winners = AppreciateOutcome.Guesses
                     .Where(g => g.IsWinner)
-                    .Select(g => PlayersResultViewModel?.DisplayNameOf(g.PlayerId) ?? "?")
+                    .Select(g => karten()?.DisplayNameOf(g.PlayerId) ?? "?")
                     .ToList();
 
                 return winners.Count == 1
@@ -87,15 +83,8 @@ namespace Quizzer.Views.GameViews
             }
         }
 
-        /// <summary>
-        /// Nur fuer Tests: speist die Tipps ein, als kaemen sie ueber den Buzzer herein.
-        /// Im laufenden Programm ruft das der BuzzerEventBus.
-        /// </summary>
-        internal Task SubmitAllForTestAsync(ConcurrentDictionary<Guid, InputResult> inputs)
-            => OnAllPlayersSubmittedInput(inputs);
-
         /// <summary>Setzt die Auswertung zurueck, wenn die Frage geschlossen wird.</summary>
-        internal void ClearAppreciateOutcome()
+        internal void Leere()
         {
             AppreciateOutcome = null;
             OnPropertyChanged(nameof(AppreciateOutcome));

@@ -24,8 +24,8 @@ namespace Quizzer.Views.GameViews.Minispiele
 
         private DispatcherTimer? takt;
 
-        public ZockerAblauf(CurrentQuestionViewModel fenster)
-            : base(fenster, MinigameKind.Crash)
+        public ZockerAblauf(MinispielSteuerung steuerung)
+            : base(steuerung, MinigameKind.Crash)
         {
         }
 

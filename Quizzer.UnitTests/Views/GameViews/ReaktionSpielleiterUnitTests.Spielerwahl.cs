@@ -29,11 +29,11 @@ namespace Quizzer.UnitTests.Views.GameViews
             PlayerResultContext Karte(Player p) => karten.Single(k => k.Player.Id == p.Id);
             var einsatz = Punkteanteil.Von(Feldpunkte(vm), 50);
 
-            Assert.AreEqual(System.Windows.Visibility.Visible, vm.MinispielPaarVisibility, "Die Paarwahl des Spielleiters fehlt.");
-            Assert.AreEqual("Paar festlegen", vm.PaarKnopfBeschriftung, "Beim Duell heisst der Knopf nicht mehr nach dem Paar.");
-            Assert.AreEqual(anna.Id, vm.PaarWaehler?.Id, "Der Ausloeser ist nicht vorbelegt.");
+            Assert.AreEqual(System.Windows.Visibility.Visible, vm.Minispielsteuerung.Spielerwahl.MinispielPaarVisibility, "Die Paarwahl des Spielleiters fehlt.");
+            Assert.AreEqual("Paar festlegen", vm.Minispielsteuerung.Spielerwahl.PaarKnopfBeschriftung, "Beim Duell heisst der Knopf nicht mehr nach dem Paar.");
+            Assert.AreEqual(anna.Id, vm.Minispielsteuerung.Spielerwahl.PaarWaehler?.Id, "Der Ausloeser ist nicht vorbelegt.");
 
-            await vm.StartMinispielRundeAsync();
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
             StringAssert.Contains(vm.Reaktion.Kopfzeile, "wählt einen Gegner");
 
             await AbgebenAsync(0, new { chosen = bert.Id }, MinigameKind.Duel);
@@ -61,16 +61,16 @@ namespace Quizzer.UnitTests.Views.GameViews
             var vm = await OeffneMinispielAsync(MinigameKind.ShareOrTake, _ => { });
             var bert = world!.Players[1];
 
-            Assert.IsNull(vm.PaarWaehler, "Ein Ausloeser ist vorbelegt, obwohl keiner das Feld aufgedeckt hat.");
+            Assert.IsNull(vm.Minispielsteuerung.Spielerwahl.PaarWaehler, "Ein Ausloeser ist vorbelegt, obwohl keiner das Feld aufgedeckt hat.");
 
-            await vm.StartMinispielRundeAsync();
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
             Assert.AreEqual(1, prompt.Informs.Count, "Ohne Ausloeser startet die Runde ohne Hinweis.");
             StringAssert.Contains(prompt.Informs[0].Message, "„Paar festlegen“", "Der Hinweis nennt den Knopf nicht, wie er heisst.");
             Assert.AreEqual(MinigamePhase.Waiting, serverVm!.BuzzerControlsViewModel!.MinigameState!.Phase);
 
-            vm.PaarWaehler = bert;
-            await vm.SetzePaarAsync();
-            await vm.StartMinispielRundeAsync();
+            vm.Minispielsteuerung.Spielerwahl.PaarWaehler = bert;
+            await vm.Minispielsteuerung.Spielerwahl.SetzePaarAsync();
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
 
             Assert.AreEqual(MinigamePhase.Running, serverVm.BuzzerControlsViewModel.MinigameState.Phase, "Nach dem Festlegen startet die Runde nicht.");
             StringAssert.Contains(vm.Reaktion.Kopfzeile, $"{bert.CalculatedDisplayName} wählt einen Partner");
@@ -89,7 +89,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             var beute = Punkteanteil.Von(Feldpunkte(vm), 50);
             var merk = LetzteWertung.Merke(world.Game, world.Coordinate);
 
-            await vm.StartMinispielRundeAsync();
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
             await AbgebenAsync(0, new { shield = false, victim = bert.Id }, MinigameKind.RobberAndGuard);
             await AbgebenAsync(1, new { shield = false, victim = carl.Id }, MinigameKind.RobberAndGuard);
             await AbgebenAsync(2, new { shield = true }, MinigameKind.RobberAndGuard);

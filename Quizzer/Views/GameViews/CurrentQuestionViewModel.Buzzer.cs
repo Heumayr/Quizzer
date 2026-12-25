@@ -1,10 +1,9 @@
 using LocalBuzzer.Service.Base.States;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.QuestionTypes;
-using Quizzer.Extentions;
-using Quizzer.Views.StaticRessources;
+using Quizzer.Views.GameViews.Fragefenster;
+using Quizzer.Views.GameViews.Sonderregeln;
 using System.Collections.Concurrent;
-using System.Windows;
 
 namespace Quizzer.Views.GameViews
 {
@@ -14,51 +13,18 @@ namespace Quizzer.Views.GameViews
     /// </summary>
     public partial class CurrentQuestionViewModel
     {
-        /// <summary>
-        /// Ob diese Frage die Telefone braucht, der Buzzer-Server aber nicht laeuft.
-        /// <para>
-        /// <b>Gemessen 2026-09-07:</b> wurde eine Frage geoeffnet, ohne dass der Server lief,
-        /// stieg die Vorbereitung <b>stumm</b> aus. Kein Layout ging auf die Telefone, die
-        /// Buzzer-Zeile blieb leer, und "Runde zuruecksetzen" war tot. Das Fragefenster ist
-        /// modal - der Spielleiter kam an das Buzzer-Fenster gar nicht mehr heran und musste
-        /// erst die Frage schliessen. Auf dem Bildschirm stand kein Grund.
-        /// </para>
-        /// <para>
-        /// <b>Gemessen wird der SERVERZUSTAND, nicht das Vorhandensein des ViewModels.</b> Der
-        /// erste Anlauf am selben Tag prüfte <c>BuzzerControlsViewModel == null</c> - und das
-        /// wird beim Stoppen nie null, es wird nur entsorgt. Nach „Server beenden" (oder nach
-        /// dem Schließen des Spielfensters, das ihn mit beendet) blieb der Hinweis damit aus,
-        /// obwohl genau dann nichts mehr läuft.
-        /// </para>
-        /// </summary>
-        public bool BuzzerFehlt =>
-            StaticManager.BuzzerServerViewModel?.IsBuzzerServerRunning != true
-            && ((Question?.BuzzerControlsLayout ?? BuzzerControlsLayout.None) != BuzzerControlsLayout.None
-                || (Coordinate != null && DataModels.Questions.Sonderregeln.SpecialRuleProfiles.Applies(Coordinate, Question, Teamspiel)));
-
-        /// <summary>Der Satz dazu - leer, solange nichts fehlt.</summary>
-        public string BuzzerFehltText => BuzzerFehlt
-            ? "Der Buzzer-Server läuft nicht. Diese Frage geht nicht auf die Telefone - "
-              + "Frage schließen, im Spielfeld „Buzzer-Server öffnen“ drücken, dann erneut öffnen."
-            : string.Empty;
-
-        public Visibility BuzzerFehltVisibility =>
-            BuzzerFehlt ? Visibility.Visible : Visibility.Collapsed;
-
         private async Task PrepareBuzzerlayoutAsync()
         {
             if (BuzzerControlsViewModel == null || Coordinate == null)
             {
-                // Nicht mehr stumm: die drei Eigenschaften oben tragen den Grund ins Fenster.
-                OnPropertyChanged(nameof(BuzzerFehlt));
-                OnPropertyChanged(nameof(BuzzerFehltText));
-                OnPropertyChanged(nameof(BuzzerFehltVisibility));
+                // Nicht stumm: der Hinweis trägt den Grund ins Fenster.
+                Buzzerhinweis.Melde();
 
                 return;
             }
 
             // Sonderregel (M35 C3): erst die Vorphase - die Frage kommt, wenn sie zu ist.
-            if (await StarteVorphaseAsync())
+            if (await Regeln.StarteVorphaseAsync())
                 return;
 
             // Joker-Runde (M35 C7b): nur ohne Sonderregel und Minispiel - die Frage kommt, wenn sie zu ist.
@@ -66,12 +32,12 @@ namespace Quizzer.Views.GameViews
                 return;
 
             // Teamregel (M37 T5): nach den Jokern die Sprecher - an Hub und Telefone, dazu die Beratungszeit.
-            await BereiteTeamregelVorAsync();
+            await Regeln.Team.BereiteVorAsync();
 
             // Auktion, Experte, Allianz (M35 C3b), Teamregel: nur einige duerfen antworten - am Server geprueft.
-            await SetzeAntwortendeAsync();
+            await Regeln.SetzeAntwortendeAsync();
 
-            var layout = AntwortLayout;
+            var layout = Regeln.Team.AntwortLayout;
 
             // R5-2: eine Teamregel ohne Vorphase steht erst jetzt - sonst schickte „Runde zuruecksetzen" weiter das Layout der Frage.
             OnPropertyChanged(nameof(CurrentBuzzerLayout));
@@ -90,39 +56,20 @@ namespace Quizzer.Views.GameViews
                     break;
 
                 case BuzzerControlsLayout.KeySelect:
-                    var tasten = Question?.Steps.GetKeyDictionary();
-                    var reihenfolge = Question is OrderingQuestion or MatchingQuestion;
-                    var wahrFalsch = Question is TrueFalseQuestion;
-
-                    // Zuordnung: das Telefon zeigt, zu welchem Begriff gerade gewaehlt wird.
-                    var begriffe = Question is MatchingQuestion
-                        ? Question.Steps
-                            .Where(s => !s.IsStart && !s.IsFinish && s.SolutionNumber > 0)
-                            .OrderBy(s => s.SolutionNumber)
-                            .Select(s => s.PartnerText)
-                            .ToList()
-                        : null;
-
-                    // Bei der Reihenfolge muessen alle Tasten gewaehlt werden - die Zahl kommt
-                    // aus den Tasten selbst, nicht aus dem gespeicherten Wert, der hinter einer
-                    // umgewandelten Frage zuruecksein kann. Minispiel Mehrheit: genau eine Option
-                    // (M35 B2) - fest, damit eine umgewandelte Frage keine Mehrfachstimme behaelt.
                     // M37 T7: die Team-Abstimmung zeigt ab diesem Ausspielen Stimme und Stand des eigenen Teams.
-                    StarteTeamAbstimmung();
+                    Regeln.TeamAbstimmung.Starte();
                     Publikum.Oeffne(Question);
 
-                    var erlaubt = Question is MinigameQuestion ? 1
-                        : reihenfolge || wahrFalsch ? Math.Max(tasten?.Count ?? 1, 1)
-                        : Question?.BuzzerMaxAllowedKeySelect ?? 1;
+                    var tasten = Tastenwahl.Fuer(Question);
 
                     await BuzzerControlsViewModel.SetKeySelectorDictionary(
-                        tasten,
-                        erlaubt,
+                        tasten.Tasten,
+                        tasten.Erlaubt,
                         Question?.ShowTextOnKeySelect ?? true,
                         Question?.Id,
-                        reihenfolge,
-                        begriffe,
-                        wahrFalsch);
+                        tasten.Reihenfolge,
+                        tasten.Begriffe,
+                        tasten.WahrFalsch);
 
                     BuzzerControlsViewModel.PlayerSelectedKeys = OnPlayerSelectedKeys;
                     BuzzerControlsViewModel.AllPlayersSelectedKeys = OnAllPlayersSelectedKeys;
@@ -135,11 +82,11 @@ namespace Quizzer.Views.GameViews
                         await BuzzerControlsViewModel.SetInputInfo(
                             appreciate.ValueKind, appreciate.Unit, appreciate.Id);
                     }
-                    else if (Teamregel != null || Finale != null)
-                        BuzzerControlsViewModel.SetTextInputInfo(Teamregel?.Eingabehinweis ?? FinaleEingabe, Question?.Id);
+                    else if (Regeln.Team.Regel != null || Regeln.Finale.Runde != null)
+                        BuzzerControlsViewModel.SetTextInputInfo(Regeln.Team.Regel?.Eingabehinweis ?? FinaleAufloesung.FinaleEingabe, Question?.Id);
 
                     // M37 E4: im Finale gibt jeder genau einmal ab.
-                    BereiteFinaleAntwortenVor();
+                    Regeln.Finale.BereiteAntwortenVor();
 
                     BuzzerControlsViewModel.PlayerSubmittedInput = OnPlayerSubmittedInput;
                     BuzzerControlsViewModel.AllPlayersSubmittedInput = OnAllPlayersSubmittedInput;
@@ -147,7 +94,7 @@ namespace Quizzer.Views.GameViews
                     break;
 
                 case BuzzerControlsLayout.Minigame:
-                    PrepareMinigame();
+                    Minispielsteuerung.PrepareMinigame();
 
                     break;
             }
@@ -171,10 +118,10 @@ namespace Quizzer.Views.GameViews
 
         private async Task OnAllPlayersSelectedKeys(ConcurrentDictionary<Guid, BuzzerKeySelector.SelectionResult> dictionary)
         {
-            BeratungszeitAbgegeben(); // R5-5
+            Regeln.Beratungszeit.Abgegeben(); // R5-5
             Antwortzeit.Beantwortet();
             PlayersResultViewModel?.SelectionResultsDic = dictionary;
-            await TeamAbstimmungZuAsync(dictionary);
+            await Regeln.TeamAbstimmung.AbstimmungZuAsync(dictionary);
             await OpenResultsAsync();
         }
 
@@ -183,6 +130,34 @@ namespace Quizzer.Views.GameViews
             PlayersResultViewModel?.SetSelectionResult(result);
             await OpenResultsAsync();
         }
+
+        /// <summary>Ein einzelner Spieler hat etwas eingegeben - Ergebnisfenster nachziehen.</summary>
+        private async Task OnPlayerSubmittedInput(BuzzerInputState.InputResult result)
+        {
+            PlayersResultViewModel?.SetInputResult(result);
+            await OpenResultsAsync();
+        }
+
+        /// <summary>Alle haben abgegeben: die Auswertung legt ihren Vorschlag auf die Karten, dann geht das Ergebnisfenster auf.</summary>
+        private async Task OnAllPlayersSubmittedInput(ConcurrentDictionary<Guid, BuzzerInputState.InputResult> inputs)
+        {
+            Regeln.Beratungszeit.Abgegeben(); // R5-5
+            Antwortzeit.Beantwortet();
+            Schaetzung.Werte(inputs);
+
+            // M37 E4: erst jetzt darf das Finale aufgelöst werden - vorher läse jemand am Beamer ab. Ebenso der Vergleich (M37 T6).
+            Regeln.Finale.AntwortenGeschlossen();
+            Regeln.GleichGedacht.AntwortenZu(inputs);
+
+            await OpenResultsAsync();
+        }
+
+        /// <summary>
+        /// Nur fuer Tests: speist die Tipps ein, als kaemen sie ueber den Buzzer herein.
+        /// Im laufenden Programm ruft das der BuzzerEventBus.
+        /// </summary>
+        internal Task SubmitAllForTestAsync(ConcurrentDictionary<Guid, BuzzerInputState.InputResult> inputs)
+            => OnAllPlayersSubmittedInput(inputs);
 
         private async Task ClearBuzzerLayouts()
         {
@@ -203,10 +178,10 @@ namespace Quizzer.Views.GameViews
                 BuzzerControlsViewModel.PlayerSubmittedInput = null;
                 BuzzerControlsViewModel.AllPlayersSubmittedInput = null;
                 BuzzerControlsViewModel.AnswerRoundReset = null; // V22: vor dem Zuruecksetzen unten - das Schliessen leert keine Karten
-                ClearAppreciateOutcome();
-                ClearMinigame();
-                ClearSonderregel();
-                await RaeumeTeamregelAufAsync();
+                Schaetzung.Leere();
+                Minispielsteuerung.ClearMinigame();
+                Regeln.Raeume();
+                await Regeln.Team.RaeumeAufAsync();
                 BuzzerControlsViewModel.ClearTeamLock(); // M37 T4: die Team-Sperre gilt nur dieser Frage (F-M37-09)
                 BuzzerControlsViewModel.BeendeTeamAbstimmung(); // M37 T7
                 Publikum.Schliesse(); // E07
@@ -218,6 +193,6 @@ namespace Quizzer.Views.GameViews
 
         /// <summary>Was gerade auf den Telefonen liegt - in der Vorphase einer Sonderregel deren Rahmen (M35 C3).</summary>
         public BuzzerControlsLayout CurrentBuzzerLayout
-            => VorphaseLaeuft ? BuzzerControlsLayout.Minigame : AntwortLayout;
+            => VorphaseLaeuft ? BuzzerControlsLayout.Minigame : Regeln.Team.AntwortLayout;
     }
 }

@@ -6,6 +6,7 @@ using Quizzer.DataModels.Enumerations;
 using Quizzer.TestShared;
 using Quizzer.UnitTests.PlayThrough;
 using Quizzer.Views.GameViews;
+using Quizzer.Views.GameViews.Sonderregeln;
 using System.Windows;
 using static Quizzer.Views.GameViews.Sub.PlayerResultContext;
 
@@ -39,7 +40,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             await AbgebenAsync(1, CellSpecialRule.Final, new { amount = 100 });
             Assert.IsTrue(await WarteAsync(() => Zustand.Rules?.CurrentSubmissions.Count == 2), "Die Einsätze kamen nicht an.");
 
-            await vm.SchliesseVorphaseAsync();
+            await vm.Regeln.SchliesseVorphaseAsync();
             Assert.IsTrue(await WarteAsync(() => !vm.VorphaseLaeuft), "Die Vorphase lässt sich nicht schließen.");
             Assert.IsTrue(await WarteAsync(() => Hub.CurrentLayout == BuzzerControlsLayout.Input), "Nach den Einsätzen kommt keine Eingabe.");
             return vm;
@@ -50,7 +51,7 @@ namespace Quizzer.UnitTests.Views.GameViews
         {
             var vm = await NachDenEinsaetzenAsync();
 
-            Assert.AreEqual(CurrentQuestionViewModel.FinaleEingabe, Hub.BuzzerInputState.Infos.Placeholder, "Die Telefone bekommen keine Texteingabe.");
+            Assert.AreEqual(FinaleAufloesung.FinaleEingabe, Hub.BuzzerInputState.Infos.Placeholder, "Die Telefone bekommen keine Texteingabe.");
             Assert.AreEqual("text", Hub.BuzzerInputState.Infos.InputType);
             Assert.IsTrue(Hub.BuzzerInputState.EinmalAbgabe, "Im Finale darf man die Antwort ändern.");
             Assert.IsFalse(Hub.AnswerLock.Active, "Ohne Teams antworten nicht alle selbst.");
@@ -66,13 +67,13 @@ namespace Quizzer.UnitTests.Views.GameViews
             Assert.AreEqual("Ottawa", Karte(vm, 0).InputResult?.Value, "Annas zweite Antwort hat die erste ersetzt.");
 
             // Noch fehlt Carl: nichts aufzulösen, und der Beamer zeigt weder Einsatz noch Antwort.
-            Assert.AreEqual(Visibility.Collapsed, vm.FinaleAufloesenVisibility, "Auflösen geht, bevor alle geantwortet haben.");
-            Assert.IsFalse(vm.LoeseFinaleWeiterAuf(), "Aufgelöst, bevor alle geantwortet haben.");
+            Assert.AreEqual(Visibility.Collapsed, vm.Regeln.Finale.FinaleAufloesenVisibility, "Auflösen geht, bevor alle geantwortet haben.");
+            Assert.IsFalse(vm.Regeln.Finale.LoeseFinaleWeiterAuf(), "Aufgelöst, bevor alle geantwortet haben.");
             Assert.AreEqual(0, vm.Sonderregel.Aufloesung.Count);
             Assert.AreEqual(Visibility.Collapsed, vm.Sonderregel.AufloesungVisibility);
 
             await phones[2].InvokeAsync("SubmitInput", new { value = "Ottawa" });
-            Assert.IsTrue(await WarteAsync(() => vm.FinaleAufloesenVisibility == Visibility.Visible), "Nach der letzten Antwort lässt sich nicht auflösen.");
+            Assert.IsTrue(await WarteAsync(() => vm.Regeln.Finale.FinaleAufloesenVisibility == Visibility.Visible), "Nach der letzten Antwort lässt sich nicht auflösen.");
             Assert.AreEqual(0, vm.Sonderregel.Aufloesung.Count, "Der Beamer zeigt schon vor dem ersten Aufdecken etwas.");
             StringAssert.Contains(vm.Sonderregel.Stand, $"als Nächstes {Name(1)}", "Der Spielleiter sieht nicht, wer als Nächstes kommt.");
             TestEnvironment.ThrowIfAnythingWasSwallowed();
@@ -89,14 +90,14 @@ namespace Quizzer.UnitTests.Views.GameViews
             // Carl antwortet nicht: der Spielleiter schließt die Runde, dann geht es los.
             Assert.IsTrue(await WarteAsync(() => Karte(vm, 1).InputResult != null));
             await serverVm!.BuzzerControlsViewModel!.CloseRoundAsync(null);
-            Assert.IsTrue(await WarteAsync(() => vm.FinaleAufloesenVisibility == Visibility.Visible), "Nach „Runde schließen“ lässt sich nicht auflösen.");
+            Assert.IsTrue(await WarteAsync(() => vm.Regeln.Finale.FinaleAufloesenVisibility == Visibility.Visible), "Nach „Runde schließen“ lässt sich nicht auflösen.");
 
-            Assert.IsTrue(vm.LoeseFinaleWeiterAuf());
+            Assert.IsTrue(vm.Regeln.Finale.LoeseFinaleWeiterAuf());
             CollectionAssert.AreEqual(new[] { $"{Name(1)} – Stand 30 · Einsatz 100 · „Toronto“" }, vm.Sonderregel.Aufloesung.ToArray());
             Assert.AreEqual(Visibility.Visible, vm.Sonderregel.AufloesungVisibility, "Der Beamer zeigt die Auflösung nicht.");
 
-            Assert.IsTrue(vm.LoeseFinaleWeiterAuf());
-            Assert.IsTrue(vm.LoeseFinaleWeiterAuf());
+            Assert.IsTrue(vm.Regeln.Finale.LoeseFinaleWeiterAuf());
+            Assert.IsTrue(vm.Regeln.Finale.LoeseFinaleWeiterAuf());
             CollectionAssert.AreEqual(new[]
             {
                 $"{Name(1)} – Stand 30 · Einsatz 100 · „Toronto“",
@@ -104,8 +105,8 @@ namespace Quizzer.UnitTests.Views.GameViews
                 $"{Name(2)} – Stand 500 · Einsatz 0 · keine Antwort",
             }, vm.Sonderregel.Aufloesung.ToArray());
 
-            Assert.IsFalse(vm.LoeseFinaleWeiterAuf(), "Es lässt sich mehr auflösen, als es gibt.");
-            Assert.AreEqual(Visibility.Collapsed, vm.FinaleAufloesenVisibility);
+            Assert.IsFalse(vm.Regeln.Finale.LoeseFinaleWeiterAuf(), "Es lässt sich mehr auflösen, als es gibt.");
+            Assert.AreEqual(Visibility.Collapsed, vm.Regeln.Finale.FinaleAufloesenVisibility);
             StringAssert.Contains(vm.Sonderregel.Stand, "Alle 3 aufgelöst");
 
             // Die Frage ist zu: der Beamer räumt die Auflösung weg.

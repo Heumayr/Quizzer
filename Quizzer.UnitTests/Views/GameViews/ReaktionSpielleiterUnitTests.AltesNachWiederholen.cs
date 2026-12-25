@@ -34,9 +34,9 @@ namespace Quizzer.UnitTests.Views.GameViews
         {
             ViewCommonBase.UiInvokerOverride = () => ui; // vor dem Öffnen: jedes ViewModel merkt sich seinen; TearDown stellt zurück
             var vm = await OeffneMinispielAsync(MinigameKind.TapSprint, f => f.DurationSeconds = 5);
-            await vm.StartMinispielRundeAsync();
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
 
-            await ErstDannLesenAsync(1, () => StandAsync(1, 16, 1000), vm.WiederholeMinispielRundeAsync);
+            await ErstDannLesenAsync(1, () => StandAsync(1, 16, 1000), vm.Minispielsteuerung.WiederholeMinispielRundeAsync);
 
             StringAssert.Contains(vm.Reaktion.Kopfzeile, "Tippsprint läuft");
             Assert.IsTrue(vm.Reaktion.Zeilen.All(z => z.Zeit == "0 Tipps"),
@@ -48,13 +48,13 @@ namespace Quizzer.UnitTests.Views.GameViews
         {
             ViewCommonBase.UiInvokerOverride = () => ui; // vor dem Öffnen: jedes ViewModel merkt sich seinen; TearDown stellt zurück
             var vm = await OeffneMinispielAsync(MinigameKind.TapSprint, f => f.DurationSeconds = 5);
-            await vm.StartMinispielRundeAsync();
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
 
             await ErstDannLesenAsync(3, async () =>
             {
                 await StandAsync(1, 40, 5000, ende: true);
                 await StandAsync(0, 52, 5000, ende: true);
-            }, vm.WiederholeMinispielRundeAsync);
+            }, vm.Minispielsteuerung.WiederholeMinispielRundeAsync);
 
             StringAssert.Contains(vm.Reaktion.Kopfzeile, "Tippsprint läuft", "Das Ergebnis der verworfenen Runde steht über der neuen.");
             Assert.AreEqual(ScoreSuggestion.None, KarteVon(vm, 0).Suggestion, "Die verworfene Runde macht einen Vorschlag.");
@@ -66,13 +66,13 @@ namespace Quizzer.UnitTests.Views.GameViews
         {
             ViewCommonBase.UiInvokerOverride = () => ui; // vor dem Öffnen: jedes ViewModel merkt sich seinen; TearDown stellt zurück
             var vm = await OeffneReaktionAsync(runden: 2);
-            await vm.StartMinispielRundeAsync();
+            await vm.Minispielsteuerung.StartMinispielRundeAsync();
 
             await ErstDannLesenAsync(3, async () =>
             {
                 await AbgebenAsync(0, new { falseStart = false, milliseconds = 300 });
                 await AbgebenAsync(1, new { falseStart = false, milliseconds = 250 });
-            }, vm.StartMinispielRundeAsync);
+            }, vm.Minispielsteuerung.StartMinispielRundeAsync);
 
             Assert.AreEqual(ScoreSuggestion.Right, KarteVon(vm, 1).Suggestion, "Die gültige Runde ging verloren, weil die nächste schon lief.");
         }

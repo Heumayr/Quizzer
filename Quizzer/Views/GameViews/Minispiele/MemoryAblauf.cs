@@ -18,8 +18,8 @@ namespace Quizzer.Views.GameViews.Minispiele
         /// <summary>Die Wertung der gezaehlten Runde; ein Abbruch danach behaelt sie.</summary>
         private MemoryErgebnis? ergebnis;
 
-        public MemoryAblauf(CurrentQuestionViewModel fenster)
-            : base(fenster, MinigameKind.Memory)
+        public MemoryAblauf(MinispielSteuerung steuerung)
+            : base(steuerung, MinigameKind.Memory)
         {
         }
 

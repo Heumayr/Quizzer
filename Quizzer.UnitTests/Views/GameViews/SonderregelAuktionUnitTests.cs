@@ -78,7 +78,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             var feld = world!.Coordinate.CurrentPoints;
 
             await BieteAsync(vm, 0, 0, 1);
-            await vm.SchliesseVorphaseAsync();
+            await vm.Regeln.SchliesseVorphaseAsync();
             Assert.IsTrue(await WarteAsync(() => !vm.VorphaseLaeuft), "Die Vorphase laesst sich nicht schliessen.");
 
             Assert.IsFalse(serverVm!._server!.BuzzerController!.StateManager.AnswerLock.Active, "Ohne Gebot ist jemand gesperrt.");

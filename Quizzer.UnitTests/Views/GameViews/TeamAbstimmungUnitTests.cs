@@ -6,6 +6,7 @@ using Quizzer.DataModels.Questions.Teams;
 using Quizzer.TestShared;
 using Quizzer.UnitTests.PlayThrough;
 using Quizzer.Views.GameViews;
+using Quizzer.Views.GameViews.Teamregeln;
 using System.Windows;
 using static Quizzer.Views.GameViews.Sub.PlayerResultContext;
 
@@ -139,24 +140,24 @@ namespace Quizzer.UnitTests.Views.GameViews
             await ZuAsync(vm);
 
             CollectionAssert.AreEqual(new[] { "✚ Rot – Gleichstand A / B – die Spielleitung entscheidet", "★ Blau – B (1 von 2)" }, vm.Sonderregel.Aufloesung.ToArray());
-            Assert.AreEqual(Visibility.Visible, vm.TeamAbstimmungVisibility);
-            CollectionAssert.AreEqual(new[] { $"✚ Rot: A ({Name(1)})", $"✚ Rot: B ({Name(2)})" }, vm.TeamAbstimmungGleichstaende.Select(e => e.Beschriftung).ToArray());
+            Assert.AreEqual(Visibility.Visible, vm.Regeln.TeamAbstimmung.TeamAbstimmungVisibility);
+            CollectionAssert.AreEqual(new[] { $"✚ Rot: A ({Name(1)})", $"✚ Rot: B ({Name(2)})" }, vm.Regeln.TeamAbstimmung.TeamAbstimmungGleichstaende.Select(e => e.Beschriftung).ToArray());
             CollectionAssert.AreEqual(new[] { 0, 0, 0 }, Punkte(vm, 0, 1, 2), "Ein offener Gleichstand bewegt Punkte.");
             StringAssert.Contains(Karte(vm, 2).SuggestionText, "die Spielleitung entscheidet");
             Assert.IsTrue(await WarteAsync(() => Abstimmung(Stand(0))?.Result == "Gleichstand A / B – die Spielleitung entscheidet"));
             CollectionAssert.AreEqual(Anteile(world!.Coordinate.CurrentPoints, 3, 4), Punkte(vm, 3, 4), "Blau bekommt den Feldwert nicht.");
 
             // --- Die Spielleitung wählt B: Rot hat eine Antwort, die richtige B-Karte zählt ---
-            Assert.IsTrue(await vm.EntscheideTeamAbstimmungAsync(vm.TeamAbstimmungGleichstaende[1]));
+            Assert.IsTrue(await vm.Regeln.TeamAbstimmung.EntscheideTeamAbstimmungAsync(vm.Regeln.TeamAbstimmung.TeamAbstimmungGleichstaende[1]));
 
             Assert.AreEqual("✚ Rot – B (1 von 3) – Gleichstand, die Spielleitung hat entschieden", vm.Sonderregel.Aufloesung[0]);
-            Assert.AreEqual($"✚ Rot: B ({Name(2)}) – gilt", vm.TeamAbstimmungGleichstaende[1].Beschriftung);
+            Assert.AreEqual($"✚ Rot: B ({Name(2)}) – gilt", vm.Regeln.TeamAbstimmung.TeamAbstimmungGleichstaende[1].Beschriftung);
             CollectionAssert.AreEqual(Anteile(world.Coordinate.CurrentPoints, 0, 1, 2), Punkte(vm, 0, 1, 2), "Nach dem Entscheid bekommt Rot nichts.");
             Assert.IsTrue(await WarteAsync(() => Abstimmung(Stand(1))?.Result == "B (1 von 3) – Gleichstand, die Spielleitung hat entschieden"),
                 "Das Telefon erfährt den Entscheid nicht: " + Abstimmung(Stand(1))?.Result);
 
             // --- Und zurück auf A: die Spielleitung hat das letzte Wort, die Karte von A ist unbewertet ---
-            Assert.IsTrue(await vm.EntscheideTeamAbstimmungAsync(vm.TeamAbstimmungGleichstaende[0]));
+            Assert.IsTrue(await vm.Regeln.TeamAbstimmung.EntscheideTeamAbstimmungAsync(vm.Regeln.TeamAbstimmung.TeamAbstimmungGleichstaende[0]));
             CollectionAssert.AreEqual(new[] { 0, 0, 0 }, Punkte(vm, 0, 1, 2), "Eine unbewertete A-Karte bringt Rot Punkte.");
             TestEnvironment.ThrowIfAnythingWasSwallowed();
         }
@@ -172,9 +173,9 @@ namespace Quizzer.UnitTests.Views.GameViews
             await serverVm!.BuzzerControlsViewModel!.CloseRoundAsync(null);
             await ZuAsync(vm);
 
-            Assert.IsFalse(await vm.EntscheideTeamAbstimmungAsync(new TeamAbstimmungEintrag(rot.Id, "C", "C")),
+            Assert.IsFalse(await vm.Regeln.TeamAbstimmung.EntscheideTeamAbstimmungAsync(new TeamAbstimmungEintrag(rot.Id, "C", "C")),
                 "Eine Antwort, für die niemand stimmte, ließ sich wählen.");
-            Assert.IsFalse(await vm.EntscheideTeamAbstimmungAsync(new TeamAbstimmungEintrag(blau.Id, "A", "A")), "Ein Team ohne Gleichstand ließ sich überstimmen.");
+            Assert.IsFalse(await vm.Regeln.TeamAbstimmung.EntscheideTeamAbstimmungAsync(new TeamAbstimmungEintrag(blau.Id, "A", "A")), "Ein Team ohne Gleichstand ließ sich überstimmen.");
             Assert.AreEqual("★ Blau – B (1 von 2)", vm.Sonderregel.Aufloesung[1]);
         }
 

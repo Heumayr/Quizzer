@@ -23,8 +23,8 @@ namespace Quizzer.Views.GameViews.Minispiele
         private int schritt;
         private bool gelandet;
 
-        public GluecksradAblauf(CurrentQuestionViewModel fenster)
-            : base(fenster, MinigameKind.WheelOfFortune)
+        public GluecksradAblauf(MinispielSteuerung steuerung)
+            : base(steuerung, MinigameKind.WheelOfFortune)
         {
         }
 

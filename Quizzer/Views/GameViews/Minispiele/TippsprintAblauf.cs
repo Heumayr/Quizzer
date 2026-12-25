@@ -16,8 +16,8 @@ namespace Quizzer.Views.GameViews.Minispiele
         /// <summary>Die Endstaende der gezaehlten Runde; ein Abbruch danach behaelt sie.</summary>
         private Dictionary<Guid, int> endstaende = new();
 
-        public TippsprintAblauf(CurrentQuestionViewModel fenster)
-            : base(fenster, MinigameKind.TapSprint)
+        public TippsprintAblauf(MinispielSteuerung steuerung)
+            : base(steuerung, MinigameKind.TapSprint)
         {
         }
 
