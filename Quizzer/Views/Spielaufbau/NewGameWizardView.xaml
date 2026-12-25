@@ -1,0 +1,107 @@
+<base:WindowBase x:Class="Quizzer.Views.Spielaufbau.NewGameWizardView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:base="clr-namespace:Quizzer.Base"
+        xmlns:val="clr-namespace:Quizzer.Validators"
+        xmlns:fragen="clr-namespace:Quizzer.DataModels.Questions;assembly=Quizzer.DataModels"
+        xmlns:local="clr-namespace:Quizzer.Views.Spielaufbau"
+        Title="Neues Spiel zusammenstellen" Height="720" Width="640" MinWidth="560" MinHeight="480"
+        WindowStartupLocation="CenterOwner">
+    <base:WindowBase.DataContext>
+        <local:NewGameWizardViewModel />
+    </base:WindowBase.DataContext>
+
+    <DockPanel Background="{StaticResource AppBgBrush}">
+        <Border DockPanel.Dock="Top" Background="{StaticResource PanelBgBrush}" Padding="12,10">
+            <StackPanel>
+                <TextBlock Text="Neues Spiel zusammenstellen" FontSize="18" FontWeight="Bold" />
+                <TextBlock Opacity="0.8" TextWrapping="Wrap" Margin="0,4,0,0"
+                           Text="Jede angekreuzte Kategorie wird eine Spalte. Gefüllt wird mit Fragen, die noch nie gespielt sind, leichte oben. Danach öffnet sich der Spielaufbau, dort lässt sich alles ändern." />
+            </StackPanel>
+        </Border>
+
+        <Border DockPanel.Dock="Bottom" Background="{StaticResource PanelBgBrush}" Padding="12,10">
+            <StackPanel>
+                <TextBlock Text="{Binding Vorschau}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <ScrollViewer MaxHeight="90" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Hinweise}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" Foreground="Orange" TextWrapping="Wrap" Margin="0,1" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
+                    <Button Content="Abbrechen" Command="{Binding CancelCommand}" MinWidth="110" ToolTip="Schließt, ohne ein Spiel anzulegen." />
+                    <Button Content="Spiel anlegen" Command="{Binding CreateCommand}" MinWidth="140" FontWeight="Bold"
+                            ToolTip="Legt das Spiel mit den Fragen an und öffnet den Spielaufbau." />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <DockPanel Margin="12">
+            <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Label Content="Bezeichnung:" Target="{Binding ElementName=NameFeld}" VerticalAlignment="Center" />
+                <TextBox x:Name="NameFeld" Grid.Column="1" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center" Margin="5,4" />
+                <Label Grid.Row="1" Content="Fragen je Kategorie:" Target="{Binding ElementName=ZeilenFeld}" VerticalAlignment="Center" />
+                <TextBox x:Name="ZeilenFeld" Grid.Row="1" Grid.Column="1" Width="60" HorizontalAlignment="Left" VerticalContentAlignment="Center" Margin="5,4"
+                         ToolTip="So viele Zeilen bekommt das Spielfeld, höchstens 30.">
+                    <TextBox.Text>
+                        <Binding Path="Zeilen" UpdateSourceTrigger="PropertyChanged" ValidatesOnExceptions="True">
+                            <Binding.ValidationRules>
+                                <val:PositiveIntValidationRule Maximum="{x:Static fragen:Rastergrenzen.MaxZeilenSpalten}" />
+                            </Binding.ValidationRules>
+                        </Binding>
+                    </TextBox.Text>
+                </TextBox>
+                <Label Grid.Row="2" Content="Kategorien:" VerticalAlignment="Center" />
+                <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal">
+                    <TextBox Width="60" VerticalContentAlignment="Center" Margin="5,4" AutomationProperties.Name="Zahl der vorgeschlagenen Kategorien"
+                             ToolTip="So viele Kategorien schlägt der Knopf daneben vor.">
+                        <TextBox.Text>
+                            <Binding Path="Anzahl" UpdateSourceTrigger="PropertyChanged" ValidatesOnExceptions="True">
+                                <Binding.ValidationRules>
+                                    <val:PositiveIntValidationRule Maximum="{x:Static fragen:Rastergrenzen.MaxZeilenSpalten}" />
+                                </Binding.ValidationRules>
+                            </Binding>
+                        </TextBox.Text>
+                    </TextBox>
+                    <Button Content="Kategorien vorschlagen" Command="{Binding SuggestCommand}"
+                            ToolTip="Kreuzt die Kategorien mit den meisten noch nie gespielten Fragen an. Die bisherige Auswahl fällt weg." />
+                </StackPanel>
+            </Grid>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding Kategorien}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,3">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="110" />
+                                    <ColumnDefinition Width="90" />
+                                </Grid.ColumnDefinitions>
+                                <CheckBox IsChecked="{Binding Gewaehlt}" ToolTip="Diese Kategorie als Spalte ins Spiel nehmen">
+                                    <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                                </CheckBox>
+                                <TextBlock Grid.Column="1" Text="{Binding Bestand}" Opacity="0.75" VerticalAlignment="Center"
+                                           ToolTip="Neu heißt: noch nie gespielt und auf keinem anderen Spielfeld." />
+                                <TextBlock Grid.Column="2" Text="{Binding SpalteText}" Foreground="Wheat" VerticalAlignment="Center" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </DockPanel>
+    </DockPanel>
+</base:WindowBase>

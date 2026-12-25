@@ -1,0 +1,90 @@
+<base:WindowBase x:Class="Quizzer.Views.Spielaufbau.KiLueckenView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:base="clr-namespace:Quizzer.Base"
+        Title="Lücken mit KI füllen" Height="760" Width="1000" MinWidth="860" MinHeight="520"
+        WindowStartupLocation="CenterOwner">
+    <DockPanel Background="{StaticResource AppBgBrush}">
+
+        <Border DockPanel.Dock="Top" Background="{StaticResource PanelBgBrush}" Padding="12,10">
+            <StackPanel>
+                <TextBlock Text="Leere Zellen mit Fragen der KI füllen" FontSize="18" FontWeight="Bold" />
+                <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Opacity="0.8" Margin="0,4,0,0" />
+            </StackPanel>
+        </Border>
+
+        <Border DockPanel.Dock="Bottom" Background="{StaticResource PanelBgBrush}" Padding="12,10">
+            <DockPanel LastChildFill="False">
+                <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" FontSize="12" Opacity="0.7" TextWrapping="Wrap" MaxWidth="400"
+                           Text="Bei einem externen Anbieter gehen die Überschriften und die Namen vorhandener Fragen an ihn. Die Fakten prüfst du: jeder Entwurf bleibt gekennzeichnet, bis der Haken „Fakten geprüft“ sitzt." />
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="Abbrechen" Command="{Binding CancelCommand}" MinWidth="110"
+                            ToolTip="Bricht eine laufende Anfrage ab - oder schließt, ohne etwas zu übernehmen." />
+                    <Button Content="Entwürfe holen" Command="{Binding DraftCommand}" MinWidth="140" FontWeight="Bold"
+                            ToolTip="Fragt die KI des Servers für jede angekreuzte Spalte. Abgewählte Entwürfe werden dabei durch neue ersetzt." />
+                    <Button Content="Übernehmen" Command="{Binding AcceptCommand}" MinWidth="120"
+                            ToolTip="Speichert die angehakten Entwürfe als Fragen und legt sie auf ihre Zellen." />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Grid Margin="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="280" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,12,0">
+                <StackPanel>
+                    <TextBlock Text="Spalten mit leeren Zellen" Style="{StaticResource SectionHeader}" Margin="0,0,0,6" />
+                    <ItemsControl ItemsSource="{Binding Spalten}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox IsChecked="{Binding Gewaehlt}" Margin="0,3" ToolTip="Für diese Spalte Entwürfe holen">
+                                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                                </CheckBox>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding Aufwand}" TextWrapping="Wrap" Opacity="0.8" Margin="0,8,0,0" />
+                </StackPanel>
+            </ScrollViewer>
+
+            <DockPanel Grid.Column="1">
+                <TextBlock DockPanel.Dock="Top" Text="Entwürfe" Style="{StaticResource SectionHeader}" Margin="0,0,0,4" />
+                <TextBlock DockPanel.Dock="Top" Text="Die KI arbeitet …" Visibility="{Binding ArbeitetVisibility}"
+                           FontSize="16" FontWeight="DemiBold" Margin="0,8" />
+                <ScrollViewer DockPanel.Dock="Bottom" MaxHeight="120" VerticalScrollBarVisibility="Auto" Margin="0,6,0,0">
+                    <ItemsControl ItemsSource="{Binding Hinweise}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding StringFormat=! {0}}" Foreground="Orange" TextWrapping="Wrap" Margin="0,1" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Entwuerfe}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{StaticResource PanelBgBrush}" BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1"
+                                        CornerRadius="4" Padding="10,8" Margin="0,0,0,8">
+                                    <DockPanel>
+                                        <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Gewaehlt}" VerticalAlignment="Top" Margin="0,2,10,0"
+                                                  AutomationProperties.Name="{Binding Kopf}" ToolTip="Diesen Entwurf übernehmen" />
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Kopf}" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Fragetext}" FontSize="15" FontWeight="DemiBold" TextWrapping="Wrap" Margin="0,2,0,4" />
+                                            <TextBlock Text="{Binding Inhalt}" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Quellen}" TextWrapping="Wrap" Opacity="0.6" FontSize="11" Margin="0,2,0,0" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</base:WindowBase>

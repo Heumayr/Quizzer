@@ -21,6 +21,10 @@
                     ToolTip="Öffnet das Spielfeld für den Abend. Ein Doppelklick auf die Zeile tut dasselbe." />
             <Button Content="Neues Spiel" Command="{Binding AddGameCommand}"
                     ToolTip="Legt ein leeres Spiel an und öffnet den Spielaufbau." />
+            <Button Content="Spiel zusammenstellen …" Command="{Binding WizardCommand}"
+                    ToolTip="Ein neues Spiel mit Assistent: Kategorien ankreuzen, das Spielfeld füllt sich mit noch nie gespielten Fragen." />
+            <Button Content="Spiel duplizieren …" Command="{Binding DuplicateGameCommand}"
+                    ToolTip="Nimmt das gewählte Spiel als Vorlage für ein neues. Die Fragen werden dabei nicht verdoppelt." />
             <Button Content="Spiel entfernen" Command="{Binding RemoveGameCommand}" Style="{StaticResource DangerButton}"
                     ToolTip="Löscht das Spiel samt Spielfeld und dem gesamten Punktestand seines Abends. Nicht rückgängig zu machen." />
 

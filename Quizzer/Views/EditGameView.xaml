@@ -7,6 +7,7 @@
         xmlns:base="clr-namespace:Quizzer.Base"
         xmlns:fragen="clr-namespace:Quizzer.DataModels.Questions;assembly=Quizzer.DataModels"
         xmlns:val="clr-namespace:Quizzer.Validators"
+        xmlns:aufbau="clr-namespace:Quizzer.Views.Spielaufbau"
         xmlns:helper="clr-namespace:Quizzer.Views.HelperViewModels"
         mc:Ignorable="d"
         Title="Spiel bearbeiten" Height="450" Width="800">
@@ -38,7 +39,7 @@
             <Button Content="Speichern und schließen"
                     ToolTip="Schreibt den Spielaufbau und kehrt zur Spieleliste zurück." Command="{Binding SaveAndCloseCommand}" />
             <Button Content="Spielaufbau zurücksetzen"
-                    ToolTip="Setzt Punkte, Phase und gespielte Zellen auf den Anfang zurück. Die Fragen bleiben liegen." Command="{Binding ResetGameBuildCommand}" Style="{StaticResource DangerButton}" />
+                    ToolTip="Räumt das Spielfeld leer: Fragen, Überschriften, Mitspieler, Ergebnisse und Joker gehen aus diesem Spiel weg. In der Fragenliste bleiben die Fragen, die Teams auch. Fragt vorher nach." Command="{Binding ResetGameBuildCommand}" Style="{StaticResource DangerButton}" />
             <Button Content="Bearbeiten freigeben"
                     ToolTip="Gibt einen laufenden Abend wieder zum Ändern frei. Vorsicht: der Punktestand hängt am Aufbau." Command="{Binding SetToBuildingModeCommand}" />
         </StackPanel>
@@ -100,9 +101,14 @@
                         </TextBox.Text>
                     </TextBox>
                     <Button Content="Raster neu aufbauen"
-                            ToolTip="Baut das Spielfeld aus Breite, Höhe und Tiefe neu. Zuweisungen auf weggefallenen Zellen gehen verloren." Command="{Binding RefreshGridCommand}" />
-                    <Button Content="Leere Zellen füllen" Margin="8,0,0,0"
-                            ToolTip="Belegt leere Zellen mit freien Fragen der Kategorie, die über der Spalte steht - leichte oben, schwere unten. Fragt vorher nach; ungeprüfte KI-Entwürfe bleiben draußen." Command="{Binding FillEmptyCellsCommand}" />
+                            ToolTip="Rechnet die Punkte auf den Kacheln so, wie sie in der Phase links daneben wären. Die Fragen bleiben liegen." Command="{Binding RefreshGridCommand}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="5">
+                    <Label MinWidth="210" Content="Spielfeld:" VerticalAlignment="Center" />
+                    <Button Content="Leere Zellen füllen"
+                            ToolTip="Belegt leere Zellen mit freien Fragen der Kategorie, die über der Spalte steht - noch nie gespielte zuerst, leichte oben, schwere unten. Fragt vorher nach; ungeprüfte KI-Entwürfe bleiben draußen." Command="{Binding FillEmptyCellsCommand}" />
+                    <Button Content="Lücken mit KI füllen …" Visibility="{Binding KiLueckenVisibility}"
+                            ToolTip="Lässt die KI des Servers Fragen für die leeren Zellen entwerfen, passend zur Überschrift der Spalte. Du siehst sie durch, bevor etwas gespeichert wird." Command="{Binding KiLueckenCommand}" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="5">
                     <Label MinWidth="210" Content="Phasen im Abend:" VerticalAlignment="Center"
@@ -276,8 +282,11 @@
                 </TextBox>
             </StackPanel>
         </StackPanel>
+        <!-- M51, Nummer 4: was vor dem Abend noch fehlt. Unter dem Spielfeld, damit beides zugleich zu sehen ist. -->
+        <DockPanel Grid.Column="2">
+        <aufbau:UcPruefliste DockPanel.Dock="Bottom" DataContext="{Binding Pruefliste}" Margin="5,0,5,5" />
         <!--Gamegrid-->
-        <ScrollViewer Margin="5" Grid.Column="2"
+        <ScrollViewer Margin="5"
               HorizontalScrollBarVisibility="Auto"
               VerticalScrollBarVisibility="Auto"
               HorizontalAlignment="Stretch"
@@ -366,11 +375,14 @@
                             <helper:UcCellView
                         Command="{Binding DataContext.CellClickCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                         CommandParameter="{Binding}"
+                        MoveCommand="{Binding DataContext.Feld.MoveCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                        ClearCommand="{Binding DataContext.Feld.ClearCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                         Margin="2" />
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </Grid>
         </ScrollViewer>
+        </DockPanel>
     </Grid>
 </base:WindowBase>

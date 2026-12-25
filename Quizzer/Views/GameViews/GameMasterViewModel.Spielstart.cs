@@ -1,10 +1,7 @@
 ﻿using Quizzer.Base;
 using Quizzer.DataModels.Enumerations;
-using Quizzer.DataModels.Models;
 using Quizzer.DataModels.Models.Base;
-using Quizzer.DataModels.Models.QuestionTypes;
-using Quizzer.DataModels.Questions;
-using Quizzer.DataModels.Questions.Minispiele;
+using Quizzer.DataModels.Questions.Spielaufbau;
 using Quizzer.DataModels.Questions.Teams;
 using Quizzer.Logic.Controller.TypedControllers;
 
@@ -97,64 +94,11 @@ namespace Quizzer.Views.GameViews
         /// </summary>
         private static async Task<bool> UnspielbareFragenAbgeklaertAsync(Game dbGame)
         {
-            var beanstandet = new List<string>();
-            var angemerkt = new List<string>();
+            using var ctrl = new QuestionBasesController();
+            var fragen = await ctrl.GetManyAsync(dbGame.SpielbareZellen.Select(z => z.QuestionBaseId!.Value));
+            var befunde = Spielpruefung.ForStart(dbGame, fragen).ToLookup(b => b.Stufe == Befundstufe.Fehler, b => b.Text);
 
-            using (var ctrl = new QuestionBasesController())
-            {
-                var zellen = dbGame.SpielbareZellen.ToList();
-                var fragen = await ctrl.GetManyAsync(zellen.Select(z => z.QuestionBaseId!.Value));
-
-                foreach (var zelle in zellen)
-                {
-                    if (!fragen.TryGetValue(zelle.QuestionBaseId!.Value, out var frage))
-                    {
-                        beanstandet.Add($"Zelle {zelle.X + 1}/{zelle.Y + 1}: die Frage gibt es nicht mehr.");
-                        continue;
-                    }
-
-                    Befunde(frage, dbGame.Players.Count(), beanstandet, angemerkt);
-
-                    // M37 T8/T9: ein Minispiel, das im Teamspiel nicht - oder nur dort - gespielt wird oder keinen Gegner hat.
-                    foreach (var befund in frage is MinigameQuestion minispiel ? MinigameChecks.ForTeams(minispiel, dbGame) : [])
-                        (befund.IsError ? beanstandet : angemerkt).Add($"{frage.Designation}: {befund.Message}");
-
-                    // M35 C3: eine Sonderregel, die nicht gespielt wird (Minispiel, unbekannt, passt nicht zum Teamspiel) - als Warnung.
-                    if (DataModels.Questions.Sonderregeln.Sonderregelraster.Startbefund(zelle, frage, dbGame.IsTeamGame) is { } regel)
-                        angemerkt.Add(regel.Message);
-                }
-            }
-
-            // M37 T2: ein leeres Team haelt den Start nicht an, faellt aber am Beamer auf.
-            angemerkt.AddRange(Teamzuordnung.Startwarnungen(dbGame));
-
-            // M37 E4: ein zweites Finale (aus Buendel oder Abgleich) wird gespielt, faellt aber vorher auf.
-            angemerkt.AddRange(DataModels.Questions.Sonderregeln.Sonderregelraster.Spielbefunde(dbGame.GameGridCoordinates).Select(b => b.Message));
-
-            return StartFreigegeben(beanstandet, angemerkt);
-        }
-
-        /// <summary>
-        /// Was eine Frage zum Start beitraegt: die Pruefung der Frage selbst und, bei einem Minispiel,
-        /// was erst das Spiel weiss - die Zahl der Mitspieler (V2, M35 B2). Ohne Datenbank pruefbar.
-        /// </summary>
-        internal static void Befunde(
-            QuestionBase frage, int spielerzahl, List<string> beanstandet, List<string> angemerkt)
-        {
-            var geprueft = QuestionValidator.Validate(frage).ToList();
-
-            if (frage is MinigameQuestion minispiel)
-                geprueft.AddRange(MinigameChecks.ForPlayers(minispiel, spielerzahl));
-
-            var fehler = geprueft.Where(i => i.IsError).Select(i => i.Message).ToList();
-
-            if (fehler.Count > 0)
-                beanstandet.Add($"{frage.Designation}: {string.Join(" ", fehler)}");
-
-            var warnungen = geprueft.Where(i => !i.IsError).Select(i => i.Message).ToList();
-
-            if (warnungen.Count > 0)
-                angemerkt.Add($"{frage.Designation}: {string.Join(" ", warnungen)}");
+            return StartFreigegeben([.. befunde[true]], [.. befunde[false]]);
         }
 
         /// <summary>

@@ -49,6 +49,14 @@ namespace Quizzer.LogicUnitTests.DataModels.Spielaufbau
         }
 
         [TestMethod]
+        public void AColumnWithoutAnyQuestionIsReportedOnce()
+        {
+            var (spiel, fragen) = Feld(null, null);
+
+            Assert.AreEqual("„Berge“: die ganze Spalte ist leer.", Spielpruefung.ForBuilding(spiel, fragen).Single(b => b.Stufe == Befundstufe.Hinweis).Text);
+        }
+
+        [TestMethod]
         public void EmptyCellsAreHintsAndNameTheirPlace()
         {
             var (spiel, fragen) = Feld(Gut(), null);
@@ -56,7 +64,7 @@ namespace Quizzer.LogicUnitTests.DataModels.Spielaufbau
             var befund = Spielpruefung.ForBuilding(spiel, fragen).Single();
 
             Assert.AreEqual(Befundstufe.Hinweis, befund.Stufe);
-            Assert.AreEqual("„Berge“, Zeile 2: leer.", befund.Text);
+            Assert.AreEqual("„Berge“: Zeile 2 leer.", befund.Text);
             Assert.AreSame(spiel.GameGridCoordinates[1], befund.Zelle);
         }
 

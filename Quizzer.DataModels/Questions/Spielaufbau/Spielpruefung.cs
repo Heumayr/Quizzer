@@ -60,10 +60,7 @@ namespace Quizzer.DataModels.Questions.Spielaufbau
             result.AddRange(FieldIssues(game));
             result.AddRange(UncheckedDrafts(game, questions));
             result.AddRange(MissingHeaders(game));
-            result.AddRange(game.GameGridCoordinates
-                .Where(c => !c.HatFrage)
-                .OrderBy(c => c.X).ThenBy(c => c.Y)
-                .Select(c => new Spielbefund(Befundstufe.Hinweis, $"{Place(game, c)}: leer.", c)));
+            result.AddRange(EmptyCells(game));
 
             return result.OrderBy(b => b.Stufe).ToList();
         }
@@ -137,6 +134,20 @@ namespace Quizzer.DataModels.Questions.Spielaufbau
                 yield return new(Befundstufe.Hinweis, $"{(rows.Count == 1 ? "Zeile" : "Zeilen")} {string.Join(", ", rows)}: noch ohne Überschrift.");
         }
 
+        /// <summary>Je Spalte ein Befund: bei einem neuen Spiel stünden sonst fünfundzwanzig gleiche Zeilen da.</summary>
+        private static IEnumerable<Spielbefund> EmptyCells(Game game)
+        {
+            foreach (var column in game.GameGridCoordinates.Where(c => !c.HatFrage).GroupBy(c => c.X).OrderBy(g => g.Key))
+            {
+                var cells = column.OrderBy(c => c.Y).ToList();
+                var where = cells.Count == game.Height
+                    ? "die ganze Spalte ist leer"
+                    : $"{(cells.Count == 1 ? "Zeile" : "Zeilen")} {string.Join(", ", cells.Select(c => c.Y + 1))} leer";
+
+                yield return new(Befundstufe.Hinweis, $"{ColumnName(game, column.Key)}: {where}.", cells[0]);
+            }
+        }
+
         private static List<int> Unnamed(IEnumerable<Header> headers, int count)
         {
             var named = headers.Where(h => !IsDefaultHeader(h)).Select(h => h.Index).ToHashSet();
@@ -147,13 +158,11 @@ namespace Quizzer.DataModels.Questions.Spielaufbau
         public static bool IsDefaultHeader(Header header)
             => string.IsNullOrWhiteSpace(header.Designation) || header.Designation.Trim() == header.Index.ToString();
 
-        /// <summary>„Musik, Zeile 3" - oder „Spalte 2, Zeile 3", solange die Überschrift fehlt.</summary>
-        public static string Place(Game game, GameGridCoordinate cell)
+        /// <summary>„Musik" - oder „Spalte 2", solange die Überschrift fehlt.</summary>
+        public static string ColumnName(Game game, int x)
         {
-            var header = game.Columns.FirstOrDefault(h => h.Index == cell.X + 1);
-            var column = header == null || IsDefaultHeader(header) ? $"Spalte {cell.X + 1}" : $"„{header.Designation.Trim()}“";
-
-            return $"{column}, Zeile {cell.Y + 1}";
+            var header = game.Columns.FirstOrDefault(h => h.Index == x + 1);
+            return header == null || IsDefaultHeader(header) ? $"Spalte {x + 1}" : $"„{header.Designation.Trim()}“";
         }
     }
 }
