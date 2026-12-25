@@ -49,7 +49,7 @@ namespace Quizzer.DataModels.Questions.Minispiele
                         + "ist, und muss so tun, als ob. Phase 1: reihum sagt jeder ein Wort zum Begriff oder stellt eine Frage; sind "
                         + "alle am Telefon „bereit“, ist die Phase zu – „Runde jetzt schließen“ beendet sie früher. Phase 2: jeder tippt "
                         + "an, wen er für den Hochstapler hält. Wer ihn erkennt, bekommt die Punkte des Felds; er selbst bekommt sie, "
-                        + "wenn er nicht allein die meisten Stimmen hat. Wer der Hochstapler ist, erfährt auch der Spielleiter erst am Ende.",
+                        + "wenn er nicht allein die meisten Stimmen hat. Wer der Hochstapler ist, sieht nur der Spielleiter gleich in seinem Fenster, der Beamer zeigt es erst nach der Wahl.",
             Variants =
             [
                 new("Ein Hochstapler",

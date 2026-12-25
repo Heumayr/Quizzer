@@ -29,6 +29,7 @@ namespace Quizzer.Views.GameViews.Minispiele
             Spielerwahl = new Spielerwahl(this);
             Bluff = new BluffStreichliste(this);
             Erklaerbaer = new ErklaerbaerHilfe(this);
+            Hochstapler = new HochstaplerHilfe(this);
             Staffel = new StaffelEingriff(this);
             Stellvertreter = new StellvertreterAuslosung(this);
         }
@@ -41,6 +42,9 @@ namespace Quizzer.Views.GameViews.Minispiele
 
         /// <summary>Der Begriff bei Erklaerbaer und Montagsmaler und „Verraten".</summary>
         public ErklaerbaerHilfe Erklaerbaer { get; }
+
+        /// <summary>Wer der Hochstapler ist - nur beim Spielleiter.</summary>
+        public HochstaplerHilfe Hochstapler { get; }
 
         /// <summary>„Gelten lassen" und „Weitergeben" bei der Staffel.</summary>
         public StaffelEingriff Staffel { get; }

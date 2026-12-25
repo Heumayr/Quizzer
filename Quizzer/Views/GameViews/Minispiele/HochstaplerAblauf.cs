@@ -6,7 +6,7 @@ namespace Quizzer.Views.GameViews.Minispiele
 {
     /// <summary>
     /// Hochstapler im Fragefenster (M53): zwei Phasen, am Beamer nur, wer bereit ist bzw. abgestimmt hat. Wer der Hochstapler ist,
-    /// steht erst nach der Wahl da - auch beim Spielleiter, der ja mitredet. Dann die Vorschlaege mit Grund (E1).
+    /// steht dort erst nach der Wahl, beim Spielleiter gleich (<see cref="HochstaplerHilfe"/>). Dann die Vorschlaege mit Grund (E1).
     /// </summary>
     internal sealed class HochstaplerAblauf : MinispielAblauf
     {
@@ -21,11 +21,14 @@ namespace Quizzer.Views.GameViews.Minispiele
         private int Phase => Zustand?.Round ?? 0;
 
         public override void ZeigeLaeuft()
-            => Anzeige.Zeige(
+        {
+            Anzeige.Zeige(
                 Phase >= 2
                     ? "Hochstapler – Phase 2: Wer kennt den Begriff nicht? Stimmt am Telefon ab!"
                     : "Hochstapler – Phase 1: Sagt reihum ein Wort zum Begriff auf eurem Telefon!",
                 Partytafel.Eingang(abgegeben, Phase >= 2 ? "✓ abgestimmt" : "✓ bereit", Spieler()));
+            Steuerung.Hochstapler.Geaendert();
+        }
 
         public override void Abgabe(MinigameSubmission abgabe)
         {
@@ -70,6 +73,7 @@ namespace Quizzer.Views.GameViews.Minispiele
         public override void SetzeZurueck()
         {
             abgegeben.Clear();
+            Steuerung.Hochstapler.Geaendert();
 
             if (ergebnis == null)
                 return;
