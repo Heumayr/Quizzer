@@ -36,7 +36,7 @@ namespace Quizzer.Server
             return view.TwoFactorActivated;
         };
 
-        public bool SignedIn { get; private set; }
+        public bool SignedIn { get; internal set; }
 
         public string ServerText => server == null ? "(keine Adresse)" : server.GetLeftPart(UriPartial.Authority);
 
@@ -91,7 +91,46 @@ namespace Quizzer.Server
             serverUnreachable && string.IsNullOrEmpty(Busy) && server != null && ServerSession.CanWorkOffline(server)
                 ? Visibility.Visible : Visibility.Collapsed;
 
-        protected override async Task OnloadAsync()
+        /// <summary>
+        /// Was den Client der Sitzung benutzt oder ersetzt, laeuft nacheinander:
+        /// <see cref="ServerSession.CreateApi"/> entsorgt den vorigen, auch unter einer laufenden Anmeldung (M59).
+        /// </summary>
+        private readonly SemaphoreSlim turn = new(1, 1);
+
+        /// <summary>Zaehlt die Ladewuensche (Oeffnen, Einstellungen geschlossen, Serverwechsel) - nur der juengste meldet an.</summary>
+        private int loadRequest;
+
+        protected override Task OnloadAsync()
+        {
+            var request = ++loadRequest;
+            return RunInTurnAsync(() => LoadAsync(request));
+        }
+
+        /// <summary>
+        /// Fuehrt <paramref name="step"/> aus, sobald nichts anderes laeuft - und nach der Anmeldung gar nicht mehr:
+        /// dann gehoert der Client dem Abgleich. <paramref name="waitText"/> zeigt beim Warten, dass der Klick ankam.
+        /// </summary>
+        private async Task RunInTurnAsync(Func<Task> step, string? waitText = null)
+        {
+            var shown = waitText != null && turn.CurrentCount == 0;
+            if (shown)
+                Busy = waitText!;
+
+            await turn.WaitAsync();
+            try
+            {
+                if (!SignedIn)
+                    await step();
+            }
+            finally
+            {
+                turn.Release();
+                if (shown && !SignedIn)
+                    Busy = string.Empty;
+            }
+        }
+
+        private async Task LoadAsync(int request)
         {
             UserName = UserSettings.Load().LastUserName ?? string.Empty;
             RememberSignIn = UserSettings.Load().RememberSignIn;
@@ -112,7 +151,10 @@ namespace Quizzer.Server
             // Erst nachsehen, ob der Server da ist (Offline-Knopf, neue Version) - ohne Busy, das Formular
             // bleibt bedienbar. Selbst anmelden nur mit „Anmeldung merken" (M39), sonst M28 „immer fragen".
             await ProbeAsync(api);
-            await TryAutoSignInAsync(api);
+
+            // Wartet schon ein neuerer Wunsch (anderer Server, geaenderte Einstellungen), meldet dieser Lauf nicht mehr an.
+            if (request == loadRequest)
+                await TryAutoSignInAsync(api);
         }
 
         /// <summary>Ist der Server da - und hat er ein neueres Paket (M36 A7)? Getrennt, damit Tests es ohne Einstellungen erreichen.</summary>
@@ -139,7 +181,7 @@ namespace Quizzer.Server
 
         private AsyncRelayCommand? signInCommand;
 
-        public ICommand SignInCommand => signInCommand ??= new AsyncRelayCommand(async _ =>
+        public ICommand SignInCommand => signInCommand ??= new AsyncRelayCommand(_ => RunInTurnAsync(async () =>
         {
             if (ServerSession.Api == null)
                 return;
@@ -197,11 +239,11 @@ namespace Quizzer.Server
                 if (!SignedIn)
                     Busy = string.Empty;
             }
-        });
+        }, "Anmeldung …"));
 
         private AsyncRelayCommand? offlineCommand;
 
-        public ICommand OfflineCommand => offlineCommand ??= new AsyncRelayCommand(async _ =>
+        public ICommand OfflineCommand => offlineCommand ??= new AsyncRelayCommand(_ => RunInTurnAsync(async () =>
         {
             if (server == null)
                 return;
@@ -228,7 +270,7 @@ namespace Quizzer.Server
                 if (!SignedIn)
                     Busy = string.Empty;
             }
-        });
+        }));
 
         private RelayCommand? settingsCommand;
 
