@@ -11,7 +11,7 @@
     </UserControl.Resources>
 
     <!-- M37 T3: die Teamkachel. Aufgebaut wie die Spielerkachel daneben im Programm: dunkler Grund (der Kontrast haengt nicht
-         vom Bild ab), derselbe Goldrand, und wo dort das Bild steht, steht hier das Wappen mit Teamfarbe und Symbol. -->
+         vom Bild ab), derselbe Goldrand, und wo dort das Bild steht, steht hier das Wappen des Teams. -->
     <Grid>
         <Border Background="#CC111111"
                 BorderBrush="#E8C87A"
@@ -29,7 +29,10 @@
                     </Grid.RowDefinitions>
 
                     <Viewbox Grid.Row="0" Stretch="Uniform" HorizontalAlignment="Left" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding Name}" Foreground="Wheat" FontWeight="ExtraBold" />
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding SymbolVorName}" Foreground="Wheat" Margin="0,0,4,0" />
+                            <TextBlock Text="{Binding Name}" Foreground="Wheat" FontWeight="ExtraBold" />
+                        </StackPanel>
                     </Viewbox>
 
                     <!-- Summe: das Groesste auf der Kachel; "Ohne Team" sagt statt einer Zahl, dass nichts zaehlt -->

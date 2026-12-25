@@ -5,6 +5,7 @@ using Quizzer.DataModels.Questions.Teams;
 using Quizzer.Views.StaticRessources;
 using Quizzer.Views.Teams;
 using System.ComponentModel;
+using System.Windows;
 using System.Windows.Media;
 using System.Windows.Threading;
 
@@ -26,6 +27,7 @@ namespace Quizzer.Views.GameViews.Sub
         private static readonly Brush MinusBrush = Gefroren(Color.FromRgb(0xC6, 0x28, 0x28));
 
         private readonly Game spiel;
+        private readonly int? platzInPalette;
         private int? gezeigt;
         private DispatcherTimer? ausblender;
 
@@ -38,6 +40,7 @@ namespace Quizzer.Views.GameViews.Sub
             var farbe = FarbeVon(team);
             Symbol = farbe?.Symbol ?? "–";
             Pinsel = PinselVon(farbe);
+            platzInPalette = farbe?.Index;
         }
 
         /// <summary>Die Palettenfarbe eines Teams; <c>null</c> ohne Team oder bei einem Platz außerhalb der Palette (A10).</summary>
@@ -55,7 +58,15 @@ namespace Quizzer.Views.GameViews.Sub
 
         public string Symbol { get; }
 
+        /// <summary>Das Symbol neben dem Namen - es steht auch auf den Telefonen und verbindet sie mit dem Wappen.</summary>
+        public string SymbolVorName => IstOhneTeam ? string.Empty : Symbol;
+
         public Brush Pinsel { get; }
+
+        /// <summary>Das Wappenbild aus dem Design; <c>null</c> ohne Team oder ohne Bild, dann bleibt das gezeichnete Schild.</summary>
+        public Brush? Wappen => platzInPalette is { } platz ? ThemeBrushes.Current.Teamwappen[platz] : null;
+
+        public Visibility SchildVisibility => Wappen == null ? Visibility.Visible : Visibility.Collapsed;
 
         /// <summary>Der Grund der Karte in der Siegerehrung - dieselben Texturen des Designs wie bei den Spielern.</summary>
         public Brush KartenGrund => Platz == 1 ? ThemeBrushes.Current.SpielerkarteSieger : ThemeBrushes.Current.Spielerkarte;
@@ -89,6 +100,8 @@ namespace Quizzer.Views.GameViews.Sub
             OnPropertyChanged(nameof(Platz));
             OnPropertyChanged(nameof(PlatzText));
             OnPropertyChanged(nameof(KartenGrund));
+            OnPropertyChanged(nameof(Wappen));
+            OnPropertyChanged(nameof(SchildVisibility));
             OnPropertyChanged(nameof(Summe));
             OnPropertyChanged(nameof(SummeText));
 

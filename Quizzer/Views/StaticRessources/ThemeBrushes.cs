@@ -2,6 +2,7 @@ using Quizzer.Base;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Themes;
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using System.Windows.Media;
 
 namespace Quizzer.Views.StaticRessources
@@ -45,6 +46,7 @@ namespace Quizzer.Views.StaticRessources
             Spielerkarte = Lade("PlayerCardBackground.png", Stretch.Fill, StaticResources.PlayerCardImageBrush);
             SpielerkarteSieger = Lade("PlayerCardBackgroundWinner.png", Stretch.Fill, StaticResources.PlayerCardWinnerImageBrush);
             SpielerPlatzhalter = Lade("PlaceholderPlayer.png", Stretch.Fill, StaticResources.PlayerPlaceHolderImageBrush);
+            Teamwappen = ThemeAssets.Teamwappen.Select((t, i) => Lade(t.Dateiname, Stretch.Uniform, StaticResources.TeamCrestBrushes[i])).ToList();
         }
 
         /// <summary>Das Design, aus dem diese Pinsel stammen; <c>null</c> beim Auslieferungsstand.</summary>
@@ -62,6 +64,9 @@ namespace Quizzer.Views.StaticRessources
         public Brush Spielerkarte { get; }
         public Brush SpielerkarteSieger { get; }
         public Brush SpielerPlatzhalter { get; }
+
+        /// <summary>Die Wappen je Platz in der Teampalette; <c>null</c>, wo kein Bild liegt.</summary>
+        public IReadOnlyList<Brush?> Teamwappen { get; }
 
         /// <summary>Der Auslieferungsstand: genau die Pinsel, die es immer gab.</summary>
         public static ThemeBrushes Standard { get; } = new(string.Empty, null);
@@ -112,7 +117,8 @@ namespace Quizzer.Views.StaticRessources
             Bewegung.Schema = GameTheme.ShippedAnimationScheme;
         }
 
-        private Brush Lade(string dateiname, Stretch stretch, Brush rueckfall)
+        [return: NotNullIfNotNull(nameof(rueckfall))]
+        private Brush? Lade(string dateiname, Stretch stretch, Brush? rueckfall)
         {
             if (!ThemeAssets.IsOwn(ordner, dateiname))
                 return rueckfall;

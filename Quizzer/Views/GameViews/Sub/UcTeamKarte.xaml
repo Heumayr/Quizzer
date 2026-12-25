@@ -20,7 +20,10 @@
                        HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,4,0" />
 
             <Viewbox Grid.Row="1" Stretch="Uniform" StretchDirection="DownOnly">
-                <TextBlock Text="{Binding Name}" Foreground="Wheat" FontWeight="ExtraBold" FontSize="28" />
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding SymbolVorName}" Foreground="Wheat" FontSize="22" Margin="0,0,8,0" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Name}" Foreground="Wheat" FontWeight="ExtraBold" FontSize="28" />
+                </StackPanel>
             </Viewbox>
 
             <Viewbox Grid.Row="2" Stretch="Uniform" StretchDirection="DownOnly">

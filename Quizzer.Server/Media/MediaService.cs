@@ -24,13 +24,8 @@ namespace Quizzer.Server.Media
         public long MaxBytes => settings.MaxMediaBytes;
 
         /// <summary>Die Grundtexturen, die <c>Settings</c> unter festen Namen sucht.</summary>
-        private static readonly HashSet<string> SkinFiles = new(StringComparer.OrdinalIgnoreCase)
-        {
-            "AudioPlaceholderFile.png", "Background.png", "PlaceholderPlayer.png", "PlayerCardBackground.png",
-            "PlayerCardBackgroundWinner.png", "CellBackground.png", "CellBackgroundHover.png",
-            "CellBackgroundIsDone.png", "HeaderColumnBackground.png", "HeaderRowBackground.png",
-            "GridBackground.png", "GridBackgroundResult.png", "HorizontalBackground.png",
-        };
+        private static readonly HashSet<string> SkinFiles =
+            DataModels.Themes.ThemeAssets.Texturen.Select(t => t.Dateiname).Append("AudioPlaceholderFile.png").ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>Die Pfade, die das Konto abrufen darf (Themes als Ordnerpraefix).</summary>
         public async Task<(HashSet<string> Files, HashSet<string> ThemeFolders)> AllowedAsync(CurrentAccount account, CancellationToken ct)
