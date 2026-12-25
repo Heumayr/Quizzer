@@ -39,6 +39,8 @@ namespace Quizzer.Server.Infrastructure
             services.AddSingleton<AccountService>();
             services.AddSingleton<SnapshotService>();
             services.AddSingleton<PushService>();
+            services.AddSingleton<DataEpochGate>();
+            services.AddSingleton<DataResetService>();
             services.AddSingleton<MediaService>();
             services.AddSingleton<StatisticsService>();
             services.AddSingleton<Updates.ClientPackageStore>();

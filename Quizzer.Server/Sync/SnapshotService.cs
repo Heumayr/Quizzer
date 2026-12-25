@@ -13,6 +13,9 @@ namespace Quizzer.Server.Sync
             await using var store = new SyncStore();
             var context = store.Context;
 
+            // Vor den Zeilen: wird waehrenddessen zurueckgesetzt, traegt der Client den alten Stand und holt neu ab (M70).
+            var epoch = await DataEpochGate.CurrentAsync(context, ct);
+
             var games = Visibility.GameIds(context, account);
             var boards = Visibility.BoardGameIds(context, account);
             var questions = Visibility.QuestionIds(context, account);
@@ -34,7 +37,7 @@ namespace Quizzer.Server.Sync
             await store.AddAsync(rows, context.PlayerJokers.Where(j => games.Contains(j.GameId)
                 && (j.GameGridCoordinateId == null || boards.Contains(j.GameId))), ct);
 
-            return new SyncSnapshot { CreatedAt = time.GetUtcNow(), Rows = rows };
+            return new SyncSnapshot { DataEpoch = epoch, CreatedAt = time.GetUtcNow(), Rows = rows };
         }
     }
 }

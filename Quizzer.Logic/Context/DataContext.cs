@@ -173,6 +173,7 @@ namespace Quizzer.Logic.Context
         public DbSet<Account> Accounts { get; set; }
         public DbSet<RefreshToken> RefreshTokens { get; set; }
         public DbSet<AccountRecoveryCode> AccountRecoveryCodes { get; set; }
+        public DbSet<ServerDataState> ServerDataStates { get; set; }
 
         internal DbSet<TEntity> GetDbSet<TEntity>() where TEntity : ModelBase
         {

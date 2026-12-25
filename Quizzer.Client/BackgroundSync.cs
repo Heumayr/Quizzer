@@ -162,6 +162,11 @@ namespace Quizzer.Client
                 // Kein Wiederholen: derselbe Zustand fuehrte zum selben Ergebnis. Und keine Freigabe - fail-closed (V06).
                 SetStatus(SyncStatus.Rejected, ex.Message, massDeletion: ex.MassDeletion);
             }
+            catch (DataResetException ex)
+            {
+                // Kein Wiederholen: erst das Abholen bringt den neuen Datenstand (M70).
+                SetStatus(SyncStatus.Rejected, ex.Message);
+            }
             catch (Exception ex) when (ex is ServerUnreachableException or IOException)
             {
                 SetStatus(SyncStatus.Offline, $"Server nicht erreichbar - lokal ist alles gespeichert. Neuer Versuch in {retryDelay.TotalSeconds:0} s. ({ex.Message})");

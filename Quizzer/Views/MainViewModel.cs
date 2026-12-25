@@ -158,6 +158,18 @@ namespace Quizzer.Views
             _ => new Server.KiEinstellungenView().ShowDialog(),
             _ => Server.ServerSession.IsAdmin);
 
+        private RelayCommand? resetDataCommand;
+
+        /// <summary>M70: den Server auf den Auslieferungsstand zuruecksetzen.</summary>
+        public ICommand ResetDataCommand => resetDataCommand ??= new RelayCommand(
+            _ =>
+            {
+                new Server.ResetDataView().ShowDialog();
+                OnPropertyChanged(nameof(SyncStatusText));
+                OnPropertyChanged(nameof(RejectionsVisibility));
+            },
+            _ => Server.ServerSession.IsAdmin);
+
         private RelayCommand? changePasswordCommand;
 
         public ICommand ChangePasswordCommand => changePasswordCommand ??= new RelayCommand(

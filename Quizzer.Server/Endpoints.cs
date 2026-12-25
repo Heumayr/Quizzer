@@ -129,6 +129,12 @@ namespace Quizzer.Server
                 {
                     return Results.Json(new ApiError(ex.Message), statusCode: StatusCodes.Status409Conflict);
                 }
+                catch (PushService.DataResetException ex)
+                {
+                    return ex.ClientTooOld
+                        ? Results.Json(new ApiError(ex.Message), statusCode: StatusCodes.Status426UpgradeRequired)
+                        : Results.Json(new ApiError(ex.Message, ApiErrorCodes.DataReset), statusCode: StatusCodes.Status410Gone);
+                }
                 catch (ArgumentException ex)
                 {
                     return Results.BadRequest(new ApiError(ex.Message));
@@ -204,6 +210,16 @@ namespace Quizzer.Server
                 var fehler = await dienst.ProbeAsync(ct);
                 return fehler != null ? Results.Json(new ApiError(fehler), statusCode: StatusCodes.Status502BadGateway) : Results.NoContent();
             });
+
+            // M70: alles loeschen, nur der Admin, mit Kennwort und frischem Code. Gebremst wie die Anmeldung.
+            api.MapPost("/admin/reset", async (ResetDataRequest request, HttpContext http, DataResetService service, CancellationToken ct) =>
+                    await service.ResetAsync(CurrentAccount.From(http.User), request, ct) switch
+                    {
+                        { Result: { } result } => Results.Ok(result),
+                        var failed => Results.BadRequest(new ApiError(failed.Error ?? DataResetService.WrongCredentials)),
+                    })
+                .RequireAuthorization(ServerSetup.AdminPolicy)
+                .RequireRateLimiting(ServerSetup.AuthRateLimit);
 
             var accounts = api.MapGroup("/accounts").RequireAuthorization(ServerSetup.AdminPolicy);
 

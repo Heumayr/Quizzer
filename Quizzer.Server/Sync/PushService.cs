@@ -20,14 +20,27 @@ namespace Quizzer.Server.Sync
     /// Was durchkommt, geht in <b>einer</b> Transaktion hinein. Passt es nicht zusammen (etwa eine
     /// Zelle, deren neue Frage abgewiesen wurde), scheitert der ganze Push, und es aendert sich nichts.
     /// </summary>
-    public sealed class PushService(ILogger<PushService> log)
+    public sealed class PushService(DataEpochGate gate, ILogger<PushService> log)
     {
         public sealed class PushFailedException(string message, Exception inner) : Exception(message, inner);
+
+        /// <summary>Der Client baut auf einem Stand von vor dem Zuruecksetzen auf (M70).</summary>
+        public sealed class DataResetException(bool clientTooOld) : Exception(clientTooOld ? ProgramTooOld : DataReset)
+        {
+            public bool ClientTooOld { get; } = clientTooOld;
+        }
+
+        public const string DataReset = "Der Server wurde inzwischen auf den Auslieferungsstand zurückgesetzt. Bitte „Vom Server neu laden“ wählen - "
+            + "nicht übertragene Änderungen von vorher verfallen dabei.";
+
+        public const string ProgramTooOld = "Der Server wurde inzwischen zurückgesetzt, und dieses Quizzer-Programm ist dafür zu alt. Bitte Quizzer aktualisieren.";
 
         public async Task<SyncPushResponse> PushAsync(CurrentAccount account, SyncPushRequest request, CancellationToken ct)
         {
             if (request.FormatVersion != SyncSnapshot.CurrentFormatVersion)
                 throw new ArgumentException($"Abgleichsformat {request.FormatVersion} wird nicht unterstützt.");
+
+            using var platz = await gate.EnterPushAsync(ct);
 
             var response = new SyncPushResponse();
             var acceptedUpserts = new List<SyncRow>();
@@ -35,6 +48,10 @@ namespace Quizzer.Server.Sync
 
             await using (var store = new SyncStore())
             {
+                var epoch = await DataEpochGate.CurrentAsync(store.Context, ct);
+                if ((request.DataEpoch ?? string.Empty) != epoch)
+                    throw new DataResetException(clientTooOld: request.DataEpoch == null);
+
                 var rules = new WriteRules(store.Context, account, request);
 
                 foreach (var upsert in request.Upserts)

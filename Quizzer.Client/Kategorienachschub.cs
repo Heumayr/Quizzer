@@ -24,7 +24,7 @@ namespace Quizzer.Client
 
             try
             {
-                var antwort = await api.PushAsync(new SyncPushRequest { Upserts = [.. nachschub, .. request.Upserts], Deletes = request.Deletes }, ct);
+                var antwort = await api.PushAsync(new SyncPushRequest { DataEpoch = request.DataEpoch, Upserts = [.. nachschub, .. request.Upserts], Deletes = request.Deletes }, ct);
 
                 // Am Server umbenannt: abgewiesen, aber nichts, was hier jemand geändert hätte.
                 var ids = nachschub.Select(u => u.Row.Id).ToHashSet();

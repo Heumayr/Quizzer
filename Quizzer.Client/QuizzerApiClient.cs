@@ -191,6 +191,10 @@ namespace Quizzer.Client
         public Task ResetTotpAsync(Guid accountId, CancellationToken ct = default)
             => SendAsync<object>(HttpMethod.Delete, $"accounts/{accountId}/totp", null, authorized: true, ct);
 
+        /// <summary>Nur fuer den Admin: alle Daten des Servers loeschen (M70).</summary>
+        public Task<ResetDataResponse> ResetDataAsync(string password, string code, bool removeOtherAccounts, CancellationToken ct = default)
+            => SendAsync<ResetDataResponse>(HttpMethod.Post, "admin/reset", new ResetDataRequest(password, code.Trim(), removeOtherAccounts), authorized: true, ct);
+
         public Task<StatisticsResponse> GetStatisticsAsync(CancellationToken ct = default)
             => SendAsync<StatisticsResponse>(HttpMethod.Get, "me/statistics", null, authorized: true, ct);
 
@@ -447,6 +451,7 @@ namespace Quizzer.Client
             {
                 ApiErrorCodes.TotpRequired => new TotpRequiredException(message),
                 ApiErrorCodes.TotpSetupRequired => new TotpSetupRequiredException(message),
+                ApiErrorCodes.DataReset => new DataResetException(message),
                 _ => new ApiException(response.StatusCode, message),
             };
         }

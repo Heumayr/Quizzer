@@ -47,6 +47,12 @@ namespace Quizzer.Server
 
         public static bool IsActive => Account != null;
 
+        /// <summary>
+        /// Ob dieser Server schon einmal zurueckgesetzt wurde (M70), nach dem Abholen bei der Anmeldung. <c>null</c>: nicht
+        /// bekannt, weil offline oder ohne Server. Wer von selbst Daten anlegt, tut es am Server nur bei <c>false</c>.
+        /// </summary>
+        public static bool? ServerWasReset => IsOffline ? null : Sync?.ServerWasReset;
+
         public static bool IsAdmin => Account?.Role == DataModels.Enumerations.AccountRole.Admin && !IsOffline;
 
         /// <summary>Der Datenbankname der lokalen Zwischendatenbank eines Kontos.</summary>
