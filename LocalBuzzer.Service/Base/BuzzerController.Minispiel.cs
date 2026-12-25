@@ -152,16 +152,24 @@ namespace LocalBuzzer.Service.Base
         }
 
         /// <summary>
-        /// Schliesst die Runde, sobald ihre Frist abgelaufen ist - auch wenn kein Telefon mehr abgibt (alle
-        /// getrennt oder niemand steigt aus). Endet mit der Runde, beim Abbruch und beim Zuruecksetzen.
+        /// Schickt die im Countdown zurueckgehaltene Aufgabe, sobald er vorbei ist, und schliesst die Runde, sobald ihre
+        /// Frist abgelaufen ist - auch wenn kein Telefon mehr abgibt (alle getrennt oder niemand steigt aus). Endet mit der Runde, beim Abbruch und beim Zuruecksetzen.
         /// </summary>
         private async Task WacheAsync(MinigameState spiel, CancellationToken ct)
         {
+            var startStehtAus = spiel.WithholdsStart;
+
             try
             {
                 while (spiel.Phase == MinigamePhase.Running)
                 {
                     await Task.Delay(FristTakt, ct);
+
+                    if (startStehtAus && !spiel.WithholdsStart)
+                    {
+                        startStehtAus = false;
+                        await SendStateAsync(ct);
+                    }
 
                     if (spiel.CloseIfDue() is { } geschlossen)
                     {

@@ -1,7 +1,8 @@
 // Minispiel Kopfrechnen (M35 C5): eine Aufgabe, ein Ziffernblock, senden. Die Loesung kennt nur der
 // Server - er prueft jede Antwort und schickt die naechste Aufgabe fuer dieses Telefon zurueck. Der
 // Ziffernblock ist eigen statt der Telefontastatur: die schiebt sich ueber die Aufgabe und hat auf
-// manchen Telefonen keine Eingabetaste.
+// manchen Telefonen keine Eingabetaste. Die erste Aufgabe schickt der Server erst, wenn sein Countdown um
+// ist (taskNumber 0 bis dahin) - sie kann einen Wimpernschlag nach dem eigenen "Los!" kommen.
 
 // Nicht wartend bleiben, wenn die Antwort des Servers ausbleibt - dann darf man erneut senden.
 const WARTEZEIT_MS = 3000;
@@ -108,7 +109,7 @@ export class KopfrechnenModul {
 
         this.warte(false);
         this.ende = this.now() + (artInfo?.remainingMs ?? (artInfo?.durationSeconds ?? 0) * 1000);
-        this.aufgabe.textContent = artInfo?.taskText ? `${artInfo.taskText} = ?` : "";
+        this.aufgabe.textContent = artInfo?.taskText ? `${artInfo.taskText} = ?` : "…";
         this.richtig = artInfo?.ownCorrect ?? 0;
 
         // Nie allein ueber Farbe: Zeichen und Wort.
@@ -145,7 +146,7 @@ export class KopfrechnenModul {
     }
 
     bereit() {
-        return !!this.senden && !this.locked && !this.wartet && this.rest() > 0;
+        return !!this.senden && !this.locked && !this.wartet && this.nummer > 0 && this.rest() > 0;
     }
 
     warte(an) {
