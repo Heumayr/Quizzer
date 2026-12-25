@@ -52,10 +52,10 @@ namespace Quizzer.UnitTests.Views
             var leer = new GameGridCoordinate { Id = Guid.NewGuid(), GameId = world.Game.Id, X = 7 };
             vm.Zellen.Add(leer);
 
-            vm.Zufall = (von, bis) => von;
-            vm.SonderregelAnzahl = 3;
-            vm.SonderregelnAngekuendigt = true;
-            await vm.VerteileSonderregelnAsync();
+            vm.Sonderregeln.Zufall = (von, bis) => von;
+            vm.Sonderregeln.SonderregelAnzahl = 3;
+            vm.Sonderregeln.SonderregelnAngekuendigt = true;
+            await vm.Sonderregeln.VerteileAsync();
 
             Assert.AreEqual(CellSpecialRule.Stake, mitFrage.SpecialRule, "Die Zelle mit Frage bekam keine Regel.");
             Assert.IsTrue(mitFrage.SpecialRuleAnnounced);
@@ -71,16 +71,16 @@ namespace Quizzer.UnitTests.Views
             }
 
             // --- Es liegt schon eine: nein laesst alles, ja ersetzt ---
-            vm.Zufall = (von, bis) => bis - 1;
+            vm.Sonderregeln.Zufall = (von, bis) => bis - 1;
             prompt = new RecordingUserPrompt(answer: false);
             UserPrompt.Current = prompt;
-            await vm.VerteileSonderregelnAsync();
+            await vm.Sonderregeln.VerteileAsync();
 
             Assert.AreEqual(1, prompt.Confirms.Count, "Vor dem Ersetzen wurde nicht gefragt.");
             Assert.AreEqual(CellSpecialRule.Stake, mitFrage.SpecialRule, "Ohne Zustimmung ersetzt.");
 
             UserPrompt.Current = new RecordingUserPrompt(answer: true);
-            await vm.VerteileSonderregelnAsync();
+            await vm.Sonderregeln.VerteileAsync();
 
             // Der Wurf bis - 1 trifft die letzte Regel, die ohne Teams verteilt wird - seit M35 C3b nicht mehr Risiko, seit M37 E4
             // nicht das Finale (das setzt der Spielleiter selbst).

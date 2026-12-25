@@ -22,6 +22,9 @@ namespace Quizzer.Views.Spielaufbau
         /// <summary>Kacheln und Prüfliste nachziehen, wenn die Zellen schon geschrieben sind.</summary>
         Task RefreshCellsAsync();
 
+        /// <summary>Nur die Kacheln neu zeichnen, etwa nach einem Wechsel des Designs.</summary>
+        void RedrawCells();
+
         /// <summary>Öffnet die Auswahl der Zelle, wie ein Klick darauf.</summary>
         Task OpenCellAsync(GameGridCoordinate cell);
     }

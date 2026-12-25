@@ -42,17 +42,17 @@ namespace Quizzer.UnitTests.Views
         {
             var vm = new EditGameViewModel();
 
-            Assert.AreEqual(1, vm.TestPhase,
+            Assert.AreEqual(1, vm.Raster.TestPhase,
                 "Das Feld beginnt bei 0 - ein Klick auf 'Raster neu aufbauen' nullt damit jede "
                 + "Kachel, ohne dass der Spielleiter etwas eingegeben hat.");
 
-            vm.TestPhase = 0;
+            vm.Raster.TestPhase = 0;
 
-            Assert.AreEqual(1, vm.TestPhase, "Eine 0 kommt durch und nullt die Punkte.");
+            Assert.AreEqual(1, vm.Raster.TestPhase, "Eine 0 kommt durch und nullt die Punkte.");
 
-            vm.TestPhase = -5;
+            vm.Raster.TestPhase = -5;
 
-            Assert.AreEqual(1, vm.TestPhase, "Ein negativer Wert kommt durch.");
+            Assert.AreEqual(1, vm.Raster.TestPhase, "Ein negativer Wert kommt durch.");
         }
 
         /// <summary>
@@ -62,9 +62,9 @@ namespace Quizzer.UnitTests.Views
         [TestMethod]
         public void ARealPhaseIsAccepted()
         {
-            var vm = new EditGameViewModel { TestPhase = 3 };
+            var vm = new EditGameViewModel { Raster = { TestPhase = 3 } };
 
-            Assert.AreEqual(3, vm.TestPhase, "Die eingestellte Phase kommt nicht an.");
+            Assert.AreEqual(3, vm.Raster.TestPhase, "Die eingestellte Phase kommt nicht an.");
         }
 
         /// <summary>

@@ -56,14 +56,14 @@ namespace Quizzer.UnitTests.Views.Spielaufbau
         {
             var vm = await SpielaufbauAsync();
 
-            vm.PhaseAddition += 5;
+            vm.Punkte.PhaseAddition += 5;
             Assert.IsTrue(vm.HasUnsavedChanges, "Eine Einstellung zaehlt nicht.");
             await vm.VMSaveAsync();
             Assert.IsFalse(vm.HasUnsavedChanges, "Nach dem Speichern gilt der Aufbau noch als geaendert.");
 
-            vm.GameGridVMs.ColumnHeaderVMs[0].Text = "Berge";
+            vm.Raster.GameGridVMs.ColumnHeaderVMs[0].Text = "Berge";
             Assert.IsTrue(vm.HasUnsavedChanges, "Eine Ueberschrift zaehlt nicht.");
-            vm.GameGridVMs.ColumnHeaderVMs[0].Text = "1";
+            vm.Raster.GameGridVMs.ColumnHeaderVMs[0].Text = "1";
             Assert.IsFalse(vm.HasUnsavedChanges, "Zurueckgetippt ist nichts mehr zu verlieren.");
         }
 
@@ -71,7 +71,7 @@ namespace Quizzer.UnitTests.Views.Spielaufbau
         public async Task ARefusedSaveKeepsTheChangesUnsaved()
         {
             var vm = await SpielaufbauAsync();
-            (vm.PhaseMultiplier, vm.PhaseAddition) = (0, 0);
+            (vm.Punkte.PhaseMultiplier, vm.Punkte.PhaseAddition) = (0, 0);
 
             await ((AsyncRelayCommand)vm.SaveAndCloseCommand).ExecuteAsync(null);
 
@@ -150,15 +150,15 @@ namespace Quizzer.UnitTests.Views.Spielaufbau
             var vm = await SpielaufbauAsync();
 
             Antworte(false);
-            vm.Width = 3;
+            vm.Raster.Width = 3;
             await Task.Delay(1500);
 
             Assert.AreEqual(1, prompt.Confirms.Count, "Es wurde nicht gefragt.");
-            Assert.AreEqual(5, vm.Width, "Nach dem Nein steht noch die kleinere Zahl da.");
+            Assert.AreEqual(5, vm.Raster.Width, "Nach dem Nein steht noch die kleinere Zahl da.");
             Assert.AreEqual(1, await BelegteZellenAsync());
 
             Antworte(true);
-            vm.Width = 3;
+            vm.Raster.Width = 3;
             await Task.Delay(1500);
             Assert.AreEqual(0, await BelegteZellenAsync(), "Nach dem Ja liegt die Frage noch auf dem Feld.");
         }
@@ -167,11 +167,11 @@ namespace Quizzer.UnitTests.Views.Spielaufbau
         public async Task ShrinkingAwayEmptyCellsDoesNotAsk()
         {
             var vm = await SpielaufbauAsync();
-            vm.Width = 3;
+            vm.Raster.Width = 3;
             await Task.Delay(1500);
 
             Assert.AreEqual(0, prompt.Confirms.Count);
-            Assert.AreEqual(15, vm.GameGridVMs.CellVMs.Count);
+            Assert.AreEqual(15, vm.Raster.GameGridVMs.CellVMs.Count);
         }
 
         private async Task VerschiebeFrageNachAsync(int x)

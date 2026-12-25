@@ -15,7 +15,7 @@ namespace Quizzer.Views
         /// <summary>Ein Rasteraufbau, der noch auf seinen Anlauf wartet, darf nach dem Verwerfen keine Zellen mehr löschen.</summary>
         protected override Task OnClosed()
         {
-            rebuildGridCts?.Cancel();
+            Raster.BrichAnlaufAb();
             return base.OnClosed();
         }
     }

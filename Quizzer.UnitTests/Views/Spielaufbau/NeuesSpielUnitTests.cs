@@ -97,9 +97,9 @@ namespace Quizzer.UnitTests.Views.Spielaufbau
 
             var aufbau = new EditGameViewModel();
             await aufbau.LoadModel(vm.Angelegt.Id);
-            Assert.AreEqual((1, 3, 3), (aufbau.Width, aufbau.Height, aufbau.Zellen.Count));
+            Assert.AreEqual((1, 3, 3), (aufbau.Raster.Width, aufbau.Raster.Height, aufbau.Zellen.Count));
             Assert.AreEqual(world.Question.Id, aufbau.Zellen.Single(z => z.HatFrage).QuestionBaseId);
-            Assert.AreEqual(world.Category.Designation, aufbau.GameGridVMs.ColumnHeaderVMs[0].Text);
+            Assert.AreEqual(world.Category.Designation, aufbau.Raster.GameGridVMs.ColumnHeaderVMs[0].Text);
         }
 
         /// <summary>Die Frage der Testwelt liegt schon auf einem Spielfeld - als „neu" zählt sie nicht.</summary>

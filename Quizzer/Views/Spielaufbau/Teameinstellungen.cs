@@ -1,19 +1,22 @@
 using Quizzer.Base;
 using Quizzer.DataModels.Enumerations;
+using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Questions.Teams;
 using Quizzer.Views.Teams;
 using System.Windows;
 using System.Windows.Input;
 
-namespace Quizzer.Views
+namespace Quizzer.Views.Spielaufbau
 {
     /// <summary>
     /// Teamspiel im Spielaufbau (M37 T2): der Schalter, Beratungszeit und Wertung der Minispiele stehen am Spiel und
     /// gehen mit „Speichern“; Teams und Zuteilung bearbeitet der eigene Dialog und schreibt sie selbst - unter der Sperre
-    /// des Rasteraufbaus (B26). Eigene Teildatei, weil <c>EditGameViewModel.cs</c> nicht wachsen darf.
+    /// des Rasteraufbaus (B26).
     /// </summary>
-    public partial class EditGameViewModel
+    public sealed class Teameinstellungen(ISpielaufbauFenster fenster) : UcViewModelBase
     {
+        private Game? Game => fenster.Spiel;
+
         public bool IsTeamGame
         {
             get => Game?.IsTeamGame ?? false;
@@ -28,7 +31,7 @@ namespace Quizzer.Views
                 if (value && Game.TeamCouncilSeconds == 0)
                     Game.TeamCouncilSeconds = TeamGrenzen.DefaultCouncilSeconds;
 
-                TeamsAktualisieren();
+                Melde();
             }
         }
 
@@ -49,17 +52,17 @@ namespace Quizzer.Views
         public bool TeamMinigameAverage
         {
             get => Game?.TeamMinigameScoring == TeamMinigameScoring.Average;
-            set => SetzeTeamWertung(value, TeamMinigameScoring.Average);
+            set => SetzeWertung(value, TeamMinigameScoring.Average);
         }
 
         public bool TeamMinigameSum
         {
             get => Game?.TeamMinigameScoring == TeamMinigameScoring.Sum;
-            set => SetzeTeamWertung(value, TeamMinigameScoring.Sum);
+            set => SetzeWertung(value, TeamMinigameScoring.Sum);
         }
 
         /// <summary>Zwei Optionsfelder an einem Wert: nur das gesetzte schreibt, das abgewählte meldet bloß <c>false</c>.</summary>
-        private void SetzeTeamWertung(bool gewaehlt, TeamMinigameScoring wertung)
+        private void SetzeWertung(bool gewaehlt, TeamMinigameScoring wertung)
         {
             if (!gewaehlt || Game == null)
                 return;
@@ -90,26 +93,19 @@ namespace Quizzer.Views
             }
         }
 
-        private AsyncRelayCommand? editTeamsCommand;
-
-        public ICommand EditTeamsCommand => editTeamsCommand ??= new AsyncRelayCommand(_ =>
+        public ICommand EditTeamsCommand => field ??= new AsyncRelayCommand(_ =>
         {
             if (Game != null)
-                TeamsView.ShowFor(Game, Window, "Teams bearbeiten", RunGuardedAsync);
+                TeamsView.ShowFor(Game, fenster.Window, "Teams bearbeiten", fenster.RunLockedAsync);
 
-            TeamsAktualisieren();
+            Melde();
             return Task.CompletedTask;
         }, _ => IsTeamGame);
 
-        /// <summary>Nach Laden, Zurücksetzen und dem Dialog: die Bindungen des Teamblocks neu lesen.</summary>
-        private void TeamsAktualisieren()
+        /// <summary>Nach Laden, Zurücksetzen und dem Dialog: alle Bindungen des Teamblocks neu lesen.</summary>
+        internal void Melde()
         {
-            OnPropertyChanged(nameof(IsTeamGame));
-            OnPropertyChanged(nameof(TeamCouncilSeconds));
-            OnPropertyChanged(nameof(TeamMinigameAverage));
-            OnPropertyChanged(nameof(TeamMinigameSum));
-            OnPropertyChanged(nameof(TeamEinstellungenVisibility));
-            OnPropertyChanged(nameof(TeamUebersicht));
+            OnPropertyChanged(string.Empty);
             CommandManager.InvalidateRequerySuggested();
         }
     }

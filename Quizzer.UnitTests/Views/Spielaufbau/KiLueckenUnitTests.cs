@@ -25,7 +25,7 @@ namespace Quizzer.UnitTests.Views.Spielaufbau
             world = await TestGameBuilder.CreateAsync(QuestionType.Default);
             aufbau = new EditGameViewModel();
             await aufbau.LoadModel(world.Game.Id);
-            aufbau.GameGridVMs.ColumnHeaderVMs[0].Text = world.Category.Designation;
+            aufbau.Raster.GameGridVMs.ColumnHeaderVMs[0].Text = world.Category.Designation;
 
             vm = new KiLueckenViewModel(aufbau)
             {
@@ -120,7 +120,7 @@ namespace Quizzer.UnitTests.Views.Spielaufbau
         [TestMethod]
         public async Task WhatArrivedBeforeAFailureStays()
         {
-            aufbau.GameGridVMs.ColumnHeaderVMs[1].Text = "Vulkane";
+            aufbau.Raster.GameGridVMs.ColumnHeaderVMs[1].Text = "Vulkane";
             await vm.LoadAsync();
             vm.FrageKi = (a, _) => anfragen.Count == 0 ? Antworte(a) : throw new OperationCanceledException();
 

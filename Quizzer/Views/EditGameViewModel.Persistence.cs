@@ -2,6 +2,7 @@
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.Logic.Controller.TypedControllers;
+using Quizzer.Views.Spielaufbau;
 using System.Windows.Input;
 
 namespace Quizzer.Views
@@ -17,31 +18,6 @@ namespace Quizzer.Views
     public partial class EditGameViewModel
     {
         /// <summary>
-        /// Führt einen Schreibvorgang unter derselben Sperre aus wie den Rasteraufbau.
-        /// <para>
-        /// <c>RequestGridRebuildAsync</c> läuft entkoppelt und mit 200 ms Verzögerung; es legt
-        /// Zellen an und löscht welche. Wer in diesem Fenster gleichzeitig speichert, schreibt
-        /// auf dieselben Zeilen. Genau diese Bauart - ein losgeschickter Schreibvorgang neben
-        /// einem zweiten - hat am 2026-09-06 im Spielleiter-Fenster dazu geführt, dass sich ein
-        /// Spiel nicht mehr öffnen ließ. Hier ist es dieselbe Lage, und die Sperre gab es schon;
-        /// sie wurde nur von einer Seite genommen.
-        /// </para>
-        /// </summary>
-        private async Task RunGuardedAsync(Func<Task> arbeit)
-        {
-            await rebuildGridLock.WaitAsync();
-
-            try
-            {
-                await arbeit();
-            }
-            finally
-            {
-                rebuildGridLock.Release();
-            }
-        }
-
-        /// <summary>
         /// Schreibt eine einzelne Zelle samt ihrer Punkte.
         /// <para>
         /// Die Punkte sind gespeicherte Spalten. Bis 2026-09-06 blieb die Zuweisung einer Frage
@@ -56,9 +32,9 @@ namespace Quizzer.Views
             if (coordinate == null || Game == null)
                 return;
 
-            SonderregelnBereinigen([coordinate]);
+            Sonderregelverteilung.Bereinige([coordinate]);
 
-            await SaveCellsAsync([coordinate]);
+            await Raster.SpeichereZellenAsync([coordinate]);
         }
 
         private AsyncRelayCommand? saveCommand;
@@ -90,12 +66,12 @@ namespace Quizzer.Views
         {
             if (Game == null) return;
 
-            SonderregelnBereinigen(Game.GameGridCoordinates);
+            Sonderregelverteilung.Bereinige(Game.GameGridCoordinates);
 
-            if (!PunkteformelTraegt())
+            if (!Punkte.TraegtOderMeldet())
                 return;
 
-            await RunGuardedAsync(async () =>
+            await Raster.GesperrtAsync(async () =>
             {
                 Game.CalculateAndSetCurrentPoints();
 
@@ -113,40 +89,6 @@ namespace Quizzer.Views
             Aenderung.MarkSaved();
         }
 
-        /// <summary>
-        /// Ob die Punkteformel überhaupt Punkte ergeben kann.
-        /// <para>
-        /// <b>Stehen „Phase Faktor“ und „Phase Zuschlag“ beide auf 0, ist jede Zelle 0 Punkte
-        /// wert</b> - die Formel multipliziert den ganzen Schwierigkeitsteil mit
-        /// <c>(Faktor · Phase)</c> und addiert <c>(Zuschlag · Phase)</c>. Das gilt in jeder Phase
-        /// und für Plus wie Minus. Gespeichert wurde das bis 2026-09-07 wortlos, und danach stand
-        /// im Spielfeld auf jeder Kachel „0 / −0“.
-        /// </para>
-        /// <para>
-        /// <b>Es gibt keinen Fall, in dem das gewollt ist</b> - deshalb wird abgewiesen und nicht
-        /// nur gewarnt. Wer keine Steigerung möchte, lässt den Faktor auf 1 und stellt
-        /// „Phasen im Abend“ auf 1.
-        /// </para>
-        /// </summary>
-        private bool PunkteformelTraegt()
-        {
-            if (Game == null)
-                return false;
-
-            if (Game.PhaseMultiplier != 0 || Game.PhaseAddition != 0)
-                return true;
-
-            UserPrompt.Inform(
-                "„Phase Faktor“ und „Phase Zuschlag“ stehen beide auf 0."
-                + Environment.NewLine + Environment.NewLine
-                + "Damit wäre jede Zelle 0 Punkte wert - in jeder Phase, für Plus wie Minus."
-                + Environment.NewLine + Environment.NewLine
-                + "Ohne Steigerung: Faktor 1, Zuschlag 0 und „Phasen im Abend“ auf 1.",
-                "Spielaufbau speichern");
-
-            return false;
-        }
-
         private AsyncRelayCommand? resetGameBuildCommand;
 
         public ICommand ResetGameBuildCommand =>
@@ -156,7 +98,7 @@ namespace Quizzer.Views
         /// Räumt den Spielaufbau leer - Ergebnisse, Zellen, Zuordnungen, Kopfzeilen.
         /// <para>
         /// <b>B26.</b> Bis hierher lief das als einziger Schreibweg des Spieleditors <b>ohne</b>
-        /// die Sperre, die <c>RequestGridRebuildAsync</c> und beide Speicherwege nehmen. Der Fall galt
+        /// die Sperre, die der Rasteraufbau und beide Speicherwege nehmen. Der Fall galt
         /// als unerreichbar, weil die Rückfrage den 200-ms-Anlauf des Rasteraufbaus längst
         /// überdauert - genau so eine Begründung hielt aber schon einmal, bis ein Spiel sich
         /// nicht mehr öffnen ließ.
@@ -184,7 +126,7 @@ namespace Quizzer.Views
 
             // V19: Joker vor den Zellen, alles in einer Klammer - vorher scheiterte es an einem
             // eingelösten Joker, nachdem die Ergebnisse schon weg waren.
-            await RunGuardedAsync(async () =>
+            await Raster.GesperrtAsync(async () =>
             {
                 Game.State = GameState.Building;
 
@@ -197,11 +139,7 @@ namespace Quizzer.Views
             // Kopfzeilen und Zellen an) - es gehoert deshalb ebenfalls unter die Sperre.
             // Ein zweiter Aufruf statt eines erweiterten: SemaphoreSlim ist nicht
             // wiedereintrittsfaehig, ein Guard im Guard verklemmte sich selbst.
-            await RunGuardedAsync(() => LoadModel(Game.Id));
-
-            // Die Teams bleiben, ihre Mitglieder sind mit den Plätzen gegangen.
-            TeamsAktualisieren();
-            OnPropertyChanged(nameof(AnswerSeconds));
+            await Raster.GesperrtAsync(() => LoadModel(Game.Id));
         }
 
         private AsyncRelayCommand? saveAndCloseCommand;

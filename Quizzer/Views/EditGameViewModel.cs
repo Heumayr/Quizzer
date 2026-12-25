@@ -2,31 +2,26 @@
 using Quizzer.DataModels;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.Base;
+using Quizzer.DataModels.Questions;
 using Quizzer.Logic.Controller.TypedControllers;
-using Quizzer.Logic.Raster;
 using Quizzer.ViewModels;
 using Quizzer.Views.Base;
 using Quizzer.Views.GameViews;
 using Quizzer.Views.HelperViewModels;
-using Quizzer.Views.StaticRessources;
-using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.ComponentModel;
-using System.Text;
-using System.Windows;
-using System.Windows.Data;
 using System.Windows.Input;
-using System.Windows.Media.Media3D;
-using static Quizzer.Views.HelperViewModels.GridBuilder;
 
 namespace Quizzer.Views
 {
+    /// <summary>
+    /// Der Spielaufbau: lädt das Spiel, hält seine Grundeinstellungen und speichert. Raster, Punkte, Design, Teams und
+    /// Sonderregeln sind eigene Klassen unter <c>Views/Spielaufbau</c>, angeschlossen in <c>EditGameViewModel.Teile.cs</c>.
+    /// </summary>
     public partial class EditGameViewModel : ViewModelBase
     {
-        private ObservableCollection<Player> availablePlayers = new();
-        private ObservableCollection<Player> gameAddedPlayers = new();
-        private GameGridVMs gameGridVMs = new();
+        private Game? Game { get; set; }
+
+        /// <summary>Die Zellen des Spiels im Aufbau - für die Tests.</summary>
+        internal List<GameGridCoordinate> Zellen => Game?.GameGridCoordinates ?? [];
 
         public async Task LoadModel(Guid gameId)
         {
@@ -47,8 +42,7 @@ namespace Quizzer.Views
                 // Am Server setzt der Push ihn ohnehin selbst; lokal steht er so gleich richtig.
                 var game = new Game { ModeratorPlayerId = Session.CurrentModeratorId };
 
-                // B15: stand bis 2026-09-06 als "No Name - New Game" englisch in einer sonst
-                // durchgehend deutschen Maske - und in der Datenbank, bevor das Fenster aufging.
+                // B15: ein deutscher Name, denn er steht in der Datenbank, bevor das Fenster aufgeht.
                 if (string.IsNullOrEmpty(game.Designation))
                     game.Designation = "Neues Spiel";
 
@@ -57,194 +51,31 @@ namespace Quizzer.Views
                 Game = inserted.Entity;
             }
 
-            await LoadThemesAsync();
+            await Design.LadeAsync();
             await OnModelChangedAsync();
             Aenderung.MarkSaved();
         }
 
-        private List<Player> AllPlayers { get; set; } = new();
-
-        private ObservableCollection<Player> ModeratorPlayers
-        {
-            get => field;
-            set
-            {
-                field = value;
-                OnPropertyChanged();
-                ModeratorPlayersView = CollectionViewSource.GetDefaultView(field);
-                OnPropertyChanged(nameof(ModeratorPlayersView));
-            }
-        } = new();
-
-        public ICollectionView? ModeratorPlayersView { get; private set; }
-
-        private ObservableCollection<Player> AvailablePlayers
-        {
-            get => availablePlayers;
-            set
-            {
-                availablePlayers = value;
-                OnPropertyChanged();
-                AvailablePlayersView = CollectionViewSource.GetDefaultView(availablePlayers);
-                OnPropertyChanged(nameof(AvailablePlayersView));
-            }
-        }
-
-        public ICollectionView? AvailablePlayersView { get; private set; }
-
-        private ObservableCollection<Player> GameAddedPlayers
-        {
-            get => gameAddedPlayers;
-            set
-            {
-                gameAddedPlayers = value;
-                OnPropertyChanged();
-                GameAddedPlayersView = CollectionViewSource.GetDefaultView(gameAddedPlayers);
-                OnPropertyChanged(nameof(GameAddedPlayersView));
-            }
-        }
-
-        public ICollectionView? GameAddedPlayersView { get; private set; }
-
         protected override async Task OnloadAsync()
         {
-            using var pCtrl = new PlayersController();
-            AllPlayers = (await pCtrl.GetAllAsync()).ToList();
-            CalculatePlayerLists();
-
+            await Mitspieler.LadeAsync();
             await OnModelChangedAsync();
         }
 
-        private Game? _game;
-
-        private Game? Game
-        {
-            get => _game;
-            set
-            {
-                _game = value;
-            }
-        }
-
-        public GameGridVMs GameGridVMs
-        {
-            get => gameGridVMs;
-            private set
-            {
-                gameGridVMs = value;
-                OnPropertyChanged();
-                CellVMs = CollectionViewSource.GetDefaultView(value.CellVMs);
-                ColumnHeaderVMs = CollectionViewSource.GetDefaultView(value.ColumnHeaderVMs);
-                RowHeaderVMs = CollectionViewSource.GetDefaultView(value.RowHeaderVMs);
-            }
-        }
-
-        public ICollectionView? CellVMs
-        {
-            get => field;
-            private set
-            {
-                field = value;
-                OnPropertyChanged();
-            }
-        }
-
-        public ICollectionView? ColumnHeaderVMs
-        {
-            get => field;
-            private set
-            {
-                field = value;
-                OnPropertyChanged();
-            }
-        }
-
-        public ICollectionView? RowHeaderVMs
-        {
-            get => field;
-            private set
-            {
-                field = value;
-                OnPropertyChanged();
-            }
-        }
-
-        private CancellationTokenSource? rebuildGridCts;
-        private readonly SemaphoreSlim rebuildGridLock = new(1, 1);
-
-        private void RequestGridRebuild()
-        {
-            rebuildGridCts?.Cancel();
-            rebuildGridCts?.Dispose();
-
-            rebuildGridCts = new CancellationTokenSource();
-            var token = rebuildGridCts.Token;
-
-            _ = RequestGridRebuildAsync(token);
-        }
-
-        private async Task RequestGridRebuildAsync(CancellationToken token)
-        {
-            try
-            {
-                // debounce, damit bei mehreren schnellen Änderungen
-                // nicht dauernd neu aufgebaut wird
-                await Task.Delay(200, token);
-
-                if (!VerkleinernBestaetigt())
-                {
-                    RestoreGridSizeFromCells();
-                    return;
-                }
-
-                await rebuildGridLock.WaitAsync(token);
-                try
-                {
-                    token.ThrowIfCancellationRequested();
-                    await RebuildCellsAsync();
-                }
-                finally
-                {
-                    rebuildGridLock.Release();
-                }
-            }
-            catch (OperationCanceledException)
-            {
-                // ok, neuer Rebuild wurde angefordert
-            }
-            catch (GridShrinkBlockedException ex)
-            {
-                // Kein Fehler des Programms, sondern eine Lage, die der Spielleiter aufloesen
-                // muss. Die Aenderung an Breite und Hoehe wird zurueckgenommen - sonst stuende im
-                // Speicher ein Raster, das es in der Datenbank nicht gibt, und ein spaeteres
-                // Speichern schriebe die falsche Groesse fest.
-                UserPrompt.Inform(ex.Message, "Spielfeld verkleinern");
-
-                RestoreGridSizeFromCells();
-            }
-            catch (Exception ex)
-            {
-                UserPrompt.Inform(
-                    "Das Spielfeld ließ sich nicht neu aufbauen."
-                    + Environment.NewLine + Environment.NewLine + ex.Message,
-                    "Spielfeld");
-            }
-        }
-
         /// <summary>
-        /// Setzt Breite und Hoehe auf das zurueck, was die vorhandenen Zellen hergeben. Noetig,
-        /// wenn ein Verkleinern abgelehnt wurde: im Speicher steht dann schon die kleinere Zahl.
+        /// Zieht die ganze Maske nach. Das Fenster steht schon, bevor das Spiel geladen ist: was hier nicht gemeldet wird,
+        /// zeigt weiter die Vorgabe eines leeren Spiels.
         /// </summary>
-        private void RestoreGridSizeFromCells()
+        public async Task OnModelChangedAsync()
         {
-            if (Game == null || Game.GameGridCoordinates.Count == 0)
-                return;
+            OnPropertyChanged(string.Empty);
 
-            Game.Width = Game.GameGridCoordinates.Max(c => c.X) + 1;
-            Game.Height = Game.GameGridCoordinates.Max(c => c.Y) + 1;
+            Punkte.Melde();
+            Teams.Melde();
+            Raster.Melde();
+            Mitspieler.Aktualisiere();
 
-            OnPropertyChanged(nameof(Width));
-            OnPropertyChanged(nameof(Height));
+            await Raster.BaueAsync();
         }
 
         public bool Restart
@@ -254,7 +85,7 @@ namespace Quizzer.Views
             {
                 if (Game == null) return;
 
-                Game?.Restart = value;
+                Game.Restart = value;
                 OnPropertyChanged();
             }
         }
@@ -264,147 +95,40 @@ namespace Quizzer.Views
             get => Game?.Designation ?? "";
             set
             {
-                if (Game == null) return;
-                if (Game?.Designation == value) return;
+                if (Game == null || Game.Designation == value) return;
 
-                Game?.Designation = value;
+                Game.Designation = value;
                 OnPropertyChanged();
             }
         }
 
-        public double DifficultyMultiplier
+        /// <summary>Antwortzeit je Frage in Sekunden (M52), auf 0 bis 600 begrenzt; 0 heißt ohne Countdown.</summary>
+        public int AnswerSeconds
         {
-            get => Game?.DifficultyMultiplier ?? 0;
+            get => Game?.AnswerSeconds ?? 0;
             set
             {
                 if (Game == null) return;
-                if (Game?.DifficultyMultiplier == value) return;
 
-                Game?.DifficultyMultiplier = value;
+                Game.AnswerSeconds = Math.Clamp(value, 0, Antwortzeit.MaxSeconds);
                 OnPropertyChanged();
             }
         }
 
-        public int DifficultyAddition
+        /// <summary>Schalter „Kontostand darf unter 0 fallen" im Spielaufbau (M35 E2).</summary>
+        public bool AllowNegativeScore
         {
-            get => Game?.DifficultyAddition ?? 0;
+            get => Game?.AllowNegativeScore ?? true;
             set
             {
-                if (Game == null) return;
-                if (Game?.DifficultyAddition == value) return;
+                if (Game == null || Game.AllowNegativeScore == value) return;
 
-                Game?.DifficultyAddition = value;
+                Game.AllowNegativeScore = value;
                 OnPropertyChanged();
             }
         }
 
-        public double DifficultyMinusMultiplier
-        {
-            get => Game?.DifficultyMinusMultiplier ?? 0;
-            set
-            {
-                if (Game == null) return;
-                if (Game?.DifficultyMinusMultiplier == value) return;
-
-                Game?.DifficultyMinusMultiplier = value;
-                OnPropertyChanged();
-            }
-        }
-
-        public int DifficultyMinusAddition
-        {
-            get => Game?.DifficultyMinusAddition ?? 0;
-            set
-            {
-                if (Game == null) return;
-                if (Game?.DifficultyMinusAddition == value) return;
-
-                Game?.DifficultyMinusAddition = value;
-                OnPropertyChanged();
-            }
-        }
-
-        public double PhaseMultiplier
-        {
-            get => Game?.PhaseMultiplier ?? 0;
-            set
-            {
-                if (Game == null) return;
-                if (Game?.PhaseMultiplier == value) return;
-
-                Game?.PhaseMultiplier = value;
-                OnPropertyChanged();
-            }
-        }
-
-        public int PhaseAddition
-        {
-            get => Game?.PhaseAddition ?? 0;
-            set
-            {
-                if (Game == null) return;
-                if (Game?.PhaseAddition == value) return;
-
-                Game?.PhaseAddition = value;
-                OnPropertyChanged();
-            }
-        }
-
-        public int Height
-        {
-            get => Game?.Height ?? 0;
-            set
-            {
-                if (Game == null) return;
-                if (Game.Height == value) return;
-
-                Game.Height = value;
-                OnPropertyChanged();
-
-                RequestGridRebuild();
-            }
-        }
-
-        public int Width
-        {
-            get => Game?.Width ?? 0;
-            set
-            {
-                if (Game == null) return;
-                if (Game.Width == value) return;
-
-                Game.Width = value;
-                OnPropertyChanged();
-
-                RequestGridRebuild();
-            }
-        }
-
-        public double CellHeight
-        {
-            get => Game?.CellHeight ?? 60;
-            set
-            {
-                if (Game == null) return;
-                if (Game.CellHeight == value) return;
-
-                Game.CellHeight = value;
-                OnPropertyChanged();
-            }
-        }
-
-        public double CellWidth
-        {
-            get => Game?.CellWidth ?? 120;
-            set
-            {
-                if (Game == null) return;
-                if (Game.CellWidth == value) return;
-
-                Game.CellWidth = value;
-                OnPropertyChanged();
-            }
-        }
+        public bool IsBuilding => Game?.State == GameState.Building;
 
         private AsyncRelayCommand? _cellClickCommand;
         public ICommand CellClickCommand => _cellClickCommand ??= new AsyncRelayCommand((p) => OnCellClickedAsync((GameGridCoordinateViewModel?)p));
@@ -431,143 +155,6 @@ namespace Quizzer.Views
 
             await SaveCoordinateAsync(cell.Coordinate);
         }
-
-
-        public async Task OnModelChangedAsync()
-        {
-            OnPropertyChanged(nameof(Game));
-            OnPropertyChanged(nameof(Restart));
-            OnPropertyChanged(nameof(Designation));
-            OnPropertyChanged(nameof(IsBuilding));
-            OnPropertyChanged(nameof(Height));
-            OnPropertyChanged(nameof(Width));
-            OnPropertyChanged(nameof(CellHeight));
-            OnPropertyChanged(nameof(CellWidth));
-
-            OnPropertyChanged(nameof(DifficultyMultiplier));
-            OnPropertyChanged(nameof(DifficultyAddition));
-            OnPropertyChanged(nameof(DifficultyMinusMultiplier));
-            OnPropertyChanged(nameof(DifficultyMinusAddition));
-            OnPropertyChanged(nameof(PhaseMultiplier));
-            OnPropertyChanged(nameof(PhaseAddition));
-
-            CalculatePlayerLists();
-            OnPropertyChanged(nameof(SelectedPlayer));
-            OnPropertyChanged(nameof(CmbSelectedPlayer));
-
-            OnPropertyChanged(nameof(ModeratorPlayerId));
-            OnPropertyChanged(nameof(GameMasterName));
-
-            await RebuildCellsAsync();
-        }
-
-
-        #region Player
-
-        public Player? SelectedPlayer { get; set; }
-        public Player? CmbSelectedPlayer { get; set; }
-
-        //public IEnumerable<Player> AvailablePlayers => AllPlayers.Where(p => Game != null && !Game.Players.Select(p => p.Id).Contains(p.Id)).ToList();
-
-        private AsyncRelayCommand? addPlayerCommand;
-        public ICommand AddPlayerCommand => addPlayerCommand ??= new AsyncRelayCommand(AddPlayerAsync);
-
-        private async Task AddPlayerAsync(object? commandParameter)
-        {
-            if (CmbSelectedPlayer == null || Game == null) return;
-
-            var found = Game.PlayerXGames.FirstOrDefault(x => x.PlayerId == CmbSelectedPlayer.Id);
-
-            if (found != null) return;
-
-            using var ctrl = new PlayerXGamesController();
-            var inserted = await ctrl.InsertAsync(new()
-            {
-                PlayerId = CmbSelectedPlayer.Id,
-                GameId = Game.Id
-            });
-
-            await ctrl.SaveChangesAsync();
-
-            inserted.Entity.Player = CmbSelectedPlayer;
-
-            Game.PlayerXGames.Add(inserted.Entity);
-
-            CalculatePlayerLists();
-        }
-
-        public Guid ModeratorPlayerId
-        {
-            get => Game?.ModeratorPlayerId ?? Guid.Empty;
-            set
-            {
-                if (Game == null) return;
-                if (Game.ModeratorPlayerId == value) return;
-
-                Game.ModeratorPlayerId = value;
-                Game.Moderator = AllPlayers.FirstOrDefault(x => x.Id == value);
-
-                CalculatePlayerLists();
-                OnPropertyChanged();
-                OnPropertyChanged(nameof(GameMasterName));
-            }
-        }
-
-        /// <summary>
-        /// M9: „beim spiel wird kuenftig nur noch der gamemaster definiert ... der der das spiel
-        /// erzeugt". Angezeigt, nicht waehlbar.
-        /// </summary>
-        public string GameMasterName
-        {
-            get
-            {
-                var id = Game?.ModeratorPlayerId;
-                if (id == null || id == Guid.Empty)
-                    return "(noch niemand - wird beim Start gesetzt)";
-
-                return AllPlayers.FirstOrDefault(p => p.Id == id)?.CalculatedDisplayName
-                    ?? Game?.Moderator?.CalculatedDisplayName
-                    ?? "(unbekannt)";
-            }
-        }
-
-        private void CalculatePlayerLists()
-        {
-            AvailablePlayers = new ObservableCollection<Player>(AllPlayers.Where(p => Game != null && Game.ModeratorPlayerId != p.Id && !Game.Players.Select(p => p.Id).Contains(p.Id)).ToList());
-            GameAddedPlayers = new ObservableCollection<Player>(AllPlayers.Where(p => Game != null && Game.Players.Select(p => p.Id).Contains(p.Id)).ToList());
-
-            ModeratorPlayers = new ObservableCollection<Player>(AllPlayers.Where(p => Game != null && !Game.Players.Select(p => p.Id).Contains(p.Id)).ToList());
-
-            if (ModeratorPlayerId != Guid.Empty && Game != null && GameAddedPlayers.Select(p => p.Id).Contains(ModeratorPlayerId))
-            {
-                ModeratorPlayerId = Guid.Empty;
-            }
-        }
-
-        private AsyncRelayCommand? removePlayerCommand;
-        public ICommand RemovePlayerCommand => removePlayerCommand ??= new AsyncRelayCommand(RemovePlayerAsync);
-
-        private async Task RemovePlayerAsync(object? commandParameter)
-        {
-            if (SelectedPlayer == null || Game == null) return;
-
-            var found = Game.PlayerXGames.FirstOrDefault(x => x.PlayerId == SelectedPlayer.Id);
-
-            if (found == null) return;
-
-            using var ctrl = new PlayerXGamesController();
-            await ctrl.DeleteAsync(found.Id);
-
-            await ctrl.SaveChangesAsync();
-
-            Game.PlayerXGames.Remove(found);
-
-            CalculatePlayerLists();
-        }
-
-        #endregion Player
-
-        public bool IsBuilding => Game?.State == GameState.Building;
 
         /// <summary>Loescht alle Ergebnisse eines Spiels, setzt die Zellen und den Sprecherstand der Teams (M37 T5) zurueck.</summary>
         /// <returns><c>true</c>, wenn wirklich zurueckgesetzt wurde - nur dann loescht der Aufrufer den Neustart-Haken (2026-09-06).</returns>
