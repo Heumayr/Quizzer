@@ -245,7 +245,29 @@ Express LocalDB** - die Zwischendatenbank des Servermodus liegt dort (`Installat
 
 Das Paket liegt dann als `client/Quizzer-<Version>.zip` im Medien-Volume; ältere dort werden
 entfernt. Installiert wird nach `%LOCALAPPDATA%\Quizzer\app\<Version>\`, und die erste
-Installation startet beim Start von selbst die neueste. Die erste ZIP geht weiter von Hand.
+Installation startet beim Start von selbst die neueste.
+
+**Die erste Installation** holt sich der Freund von der Downloadseite (M52): `https://quizzer.<domain>/download`,
+Anmeldung mit dem Quizzer-Konto. Ausgeliefert wird dasselbe Paket, also beim Bereitstellen `-ServerUrl` mitgeben:
+
+```powershell
+.\wpf-paket.ps1 -Bereitstellen -ServerUrl https://quizzer.<domain>
+```
+
+**Cloudflare Access davor** schützt die Seiten im Browser zusätzlich. Das WPF kann diese Anmeldung nicht: Ohne die
+Ausnahmen unten kann es sich weder anmelden noch abgleichen noch aktualisieren. In Cloudflare unter *Access controls →
+Applications* die Anwendung bearbeiten, *Destinations → Public path overrides → Manage public paths*:
+
+| Muster | Wofür |
+|---|---|
+| `/api/v1/*` | das WPF: Anmeldung, Abgleich, Medien, Aktualisierung (eigene Anmeldung am Server) |
+
+Alles übrige (`/`, `/download`, `/anmelden`) bleibt geschützt. Ein Muster gilt nur genau so, wie es dasteht; das `/*`
+gehört dazu. Prüfen in einem privaten Fenster: `/api/v1/version` antwortet sofort mit JSON, `/download` zeigt zuerst
+die Cloudflare-Anmeldung. *Nach der Cloudflare-Doku vom 2026-12-25, am echten Konto nicht gemessen.*
+
+**Folge:** `/api/v1/client/package` liefert das Paket weiter ohne Anmeldung, weil sich ein zu altes WPF nur so
+aktualisieren kann. Die Datei enthält keine Geheimnisse, mit `-ServerUrl` aber die Serveradresse.
 
 ## Unter Linux
 

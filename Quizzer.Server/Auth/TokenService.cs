@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Quizzer.DataModels.Models.Auth;
+using Quizzer.DataModels.Transfer.Server;
 using Quizzer.Server.Infrastructure;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -15,13 +16,24 @@ namespace Quizzer.Server.Auth
     /// </summary>
     public sealed class TokenService
     {
+        /// <summary>Empfaenger der Browsersitzung (M52) - ein anderer als der des WPF, damit keiner den Ausweis des anderen annimmt.</summary>
+        public const string WebAudience = "quizzer-web";
+
+        /// <summary>Kennung der Browsersitzung: der Hash ihres Erneuerungsschluessels.</summary>
+        public const string WebSessionClaim = "sid";
+
+        private static readonly TimeSpan WebSessionLifetime = TimeSpan.FromHours(12);
+
         private readonly JwtOptions options;
 
-        public TokenService(IOptions<ServerOptions> options)
+        public TokenService(IOptions<ServerOptions> options, TimeProvider time)
         {
+            this.time = time;
             this.options = options.Value.Jwt;
             SigningKey = new SymmetricSecurityKey(LoadKey(this.options));
         }
+
+        private readonly TimeProvider time;
 
         public SymmetricSecurityKey SigningKey { get; }
 
@@ -45,10 +57,35 @@ namespace Quizzer.Server.Auth
             if (totpRenewal)
                 claims.Add(new(CurrentAccount.TotpRenewalClaim, "true"));
 
+            return (Write(claims, options.Audience, now, expires), expires);
+        }
+
+        /// <summary>
+        /// Der Ausweis der Browsersitzung (M52). Er gilt nur, solange die Zeile zu <see cref="WebSessionClaim"/> in
+        /// <c>RefreshTokens</c> nicht widerrufen ist (<see cref="AccountService.IsWebSessionActiveAsync"/>).
+        /// </summary>
+        public (string Token, DateTimeOffset ExpiresAt) CreateWebToken(TokenResponse issued)
+        {
+            var now = time.GetUtcNow();
+            var expires = now + WebSessionLifetime;
+
+            return (Write(
+            [
+                new(JwtRegisteredClaimNames.Sub, issued.Account.AccountId.ToString()),
+                new(JwtRegisteredClaimNames.Name, issued.Account.UserName),
+                new(WebSessionClaim, HashRefreshToken(issued.RefreshToken)),
+                new(CurrentAccount.PlayerIdClaim, issued.Account.PlayerId.ToString()),
+                new(CurrentAccount.RoleClaim, issued.Account.Role.ToString()),
+                new(CurrentAccount.TotpClaim, issued.Account.TotpEnabled ? "true" : "false"),
+            ], WebAudience, now, expires), expires);
+        }
+
+        private string Write(List<Claim> claims, string audience, DateTimeOffset now, DateTimeOffset expires)
+        {
             var descriptor = new SecurityTokenDescriptor
             {
                 Issuer = options.Issuer,
-                Audience = options.Audience,
+                Audience = audience,
                 Subject = new ClaimsIdentity(claims),
                 NotBefore = now.UtcDateTime,
                 IssuedAt = now.UtcDateTime,
@@ -60,7 +97,7 @@ namespace Quizzer.Server.Auth
             // wie sie hier heissen - sub, name, role, player_id.
             var handler = new JwtSecurityTokenHandler { MapInboundClaims = false };
             handler.OutboundClaimTypeMap.Clear();
-            return (handler.WriteToken(handler.CreateToken(descriptor)), expires);
+            return handler.WriteToken(handler.CreateToken(descriptor));
         }
 
         public static string NewRefreshToken() => Base64UrlEncoder.Encode(RandomNumberGenerator.GetBytes(32));
@@ -68,12 +105,12 @@ namespace Quizzer.Server.Auth
         public static string HashRefreshToken(string token)
             => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
 
-        public TokenValidationParameters ValidationParameters() => new()
+        public TokenValidationParameters ValidationParameters(string? audience = null) => new()
         {
             ValidateIssuer = true,
             ValidIssuer = options.Issuer,
             ValidateAudience = true,
-            ValidAudience = options.Audience,
+            ValidAudience = audience ?? options.Audience,
             ValidateLifetime = true,
             RequireExpirationTime = true,
             ValidateIssuerSigningKey = true,

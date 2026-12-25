@@ -33,7 +33,8 @@
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "no-referrer"
 		# Die API liefert nur JSON und Medien an das WPF - kein Browser braucht Inhalte oder Rahmen (M36 A5).
-		Content-Security-Policy "default-src 'none'; frame-ancestors 'none'"
+		# Das "?" setzt nur, wo die Antwort keine eigene CSP traegt: die Browserseiten (M52) bringen ihre mit.
+		?Content-Security-Policy "default-src 'none'; frame-ancestors 'none'"
 		X-Frame-Options "DENY"
 		-Server
 		-Via
