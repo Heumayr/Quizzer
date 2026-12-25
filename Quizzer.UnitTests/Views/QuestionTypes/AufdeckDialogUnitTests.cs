@@ -61,7 +61,7 @@ namespace Quizzer.UnitTests.Views.QuestionTypes
                 var geschrieben = 0;
 
                 Assert.IsFalse(
-                    vm.SchritteAngleichen(2, () => geschrieben++),
+                    vm.Aufdecken.SchritteAngleichen(2, () => geschrieben++),
                     "Trotz Ablehnung wurde angeglichen.");
 
                 Assert.AreEqual(0, geschrieben,
@@ -106,7 +106,7 @@ namespace Quizzer.UnitTests.Views.QuestionTypes
                 ZeileneditorViewModel? maskeBeimSchreiben = null;
 
                 Assert.IsTrue(
-                    vm.SchritteAngleichen(2, () => maskeBeimSchreiben = vm.Zeileneditor),
+                    vm.Aufdecken.SchritteAngleichen(2, () => maskeBeimSchreiben = vm.Zeileneditor),
                     "Das Angleichen wurde abgelehnt.");
 
                 Assert.IsNotNull(maskeBeimSchreiben, "Es wurde gar nicht geschrieben.");
@@ -158,7 +158,7 @@ namespace Quizzer.UnitTests.Views.QuestionTypes
 
             try
             {
-                Assert.IsTrue(vm.SchritteAngleichen(2), "Das Angleichen wurde abgelehnt.");
+                Assert.IsTrue(vm.Aufdecken.SchritteAngleichen(2), "Das Angleichen wurde abgelehnt.");
 
                 Assert.AreEqual(2, vm.Question!.Steps.Count(s => !s.IsStart && !s.IsFinish),
                     "Das Angleichen selbst hat gar nicht geraeumt - dann misst diese Probe "
@@ -240,7 +240,7 @@ namespace Quizzer.UnitTests.Views.QuestionTypes
 
             try
             {
-                Assert.IsFalse(vm.SchritteAngleichen(1),
+                Assert.IsFalse(vm.Aufdecken.SchritteAngleichen(1),
                     "Trotz Ablehnung wurde angeglichen.");
 
                 Assert.AreEqual(3, vm.Question!.Steps.Count,
@@ -253,7 +253,7 @@ namespace Quizzer.UnitTests.Views.QuestionTypes
                 // Wo nichts wegfaellt, wird nicht gefragt.
                 var vorher = abgelehnt.Confirms.Count;
 
-                Assert.IsTrue(vm.SchritteAngleichen(5),
+                Assert.IsTrue(vm.Aufdecken.SchritteAngleichen(5),
                     "Beim Anlegen zusaetzlicher Schritte wurde gefragt und abgelehnt.");
 
                 Assert.AreEqual(vorher, abgelehnt.Confirms.Count,

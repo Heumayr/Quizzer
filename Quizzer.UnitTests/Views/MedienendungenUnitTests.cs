@@ -2,6 +2,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Quizzer.Base;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.Views.QuestionTypes;
+using Quizzer.Views.QuestionTypes.Editorteile;
 
 namespace Quizzer.UnitTests.Views
 {
@@ -25,7 +26,7 @@ namespace Quizzer.UnitTests.Views
         /// <summary>Zerlegt den Dialogfilter in „Gruppenname → Endungen".</summary>
         private static IEnumerable<(string Gruppe, string Endung)> AusDemFilter()
         {
-            var teile = EditQuestionViewModel.Medienfilter.Split('|');
+            var teile = Zeilenmedium.Medienfilter.Split('|');
 
             // Der Filter ist paarweise aufgebaut: Name, Muster, Name, Muster …
             for (var i = 0; i + 1 < teile.Length; i += 2)

@@ -53,7 +53,7 @@ namespace Quizzer.Views.QuestionTypes
 
             Categories = new ObservableCollection<Category>(categories);
 
-            await LadeVergleichAsync();
+            await dubletten.LadeVergleichAsync();
 
             if (Question != null && Question.CategoryId != Guid.Empty)
                 SelectedCategory = categories.FirstOrDefault(c => c.Id == Question.CategoryId);
@@ -90,7 +90,7 @@ namespace Quizzer.Views.QuestionTypes
 
             // Ohne das bleibt der Knopf "Aufdecken einrichten" verborgen: die Sichtbarkeit wird
             // aufgeloest, solange Question noch null ist, und danach meldet niemand mehr.
-            MeldeRevealGeaendert();
+            Aufdecken.MeldeRevealGeaendert();
 
             BaueZeileneditor();
             MeldeGrunddaten();
@@ -163,7 +163,7 @@ namespace Quizzer.Views.QuestionTypes
             await ctrl.SaveChangesAsync();
             ResultState = wasNew ? EditResultState.New : EditResultState.Updated;
 
-            MerkeFuerVergleich();
+            dubletten.Merke(Question);
 
             // E1: die nächste neue Frage beginnt mit Typ, Kategorie und Punkten dieser.
             if (wasNew)
