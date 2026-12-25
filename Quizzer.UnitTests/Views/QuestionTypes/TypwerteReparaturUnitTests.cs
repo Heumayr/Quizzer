@@ -36,7 +36,7 @@ namespace Quizzer.UnitTests.Views.QuestionTypes
         {
             var vm = MitAbweichung();
 
-            Assert.IsTrue(vm.HasTypeOwnedDrift,
+            Assert.IsTrue(vm.Typwerte.HasTypeOwnedDrift,
                 "Die Abweichung wird nicht erkannt - dann sagt der Rest dieser Klasse nichts.");
 
             CollectionAssert.Contains(
@@ -55,12 +55,12 @@ namespace Quizzer.UnitTests.Views.QuestionTypes
         {
             var vm = MitAbweichung();
 
-            Assert.IsTrue(vm.RepairTypeOwnedValuesCommand.CanExecute(null),
+            Assert.IsTrue(vm.Typwerte.RepairTypeOwnedValuesCommand.CanExecute(null),
                 "Der Knopf muss bei einer abweichenden Frage bedienbar sein.");
 
-            vm.RepairTypeOwnedValuesCommand.Execute(null);
+            vm.Typwerte.RepairTypeOwnedValuesCommand.Execute(null);
 
-            Assert.IsFalse(vm.HasTypeOwnedDrift, "Die Abweichung besteht weiter.");
+            Assert.IsFalse(vm.Typwerte.HasTypeOwnedDrift, "Die Abweichung besteht weiter.");
 
             Assert.AreEqual(QuestionViewKeyType.Numerical, vm.Question!.QuestionViewKeyType,
                 "Der abweichende Wert steht nicht auf der Vorgabe des Profils.");
@@ -85,7 +85,7 @@ namespace Quizzer.UnitTests.Views.QuestionTypes
             frage.MinusPoints = 100;
             frage.Notes = "Bleibt stehen";
 
-            vm.RepairTypeOwnedValuesCommand.Execute(null);
+            vm.Typwerte.RepairTypeOwnedValuesCommand.Execute(null);
 
             Assert.AreEqual("Wie hoch ist der Grossglockner?", frage.QuestionText);
             Assert.AreEqual(300, frage.Points);
@@ -107,11 +107,11 @@ namespace Quizzer.UnitTests.Views.QuestionTypes
                 f.CategoryId = Guid.NewGuid();
             });
 
-            Assert.IsFalse(vm.HasTypeOwnedDrift,
+            Assert.IsFalse(vm.Typwerte.HasTypeOwnedDrift,
                 "Eine frisch angelegte Frage darf nicht abweichen - der Konstruktor setzt das "
                 + "Profil selbst.");
 
-            Assert.IsFalse(vm.RepairTypeOwnedValuesCommand.CanExecute(null));
+            Assert.IsFalse(vm.Typwerte.RepairTypeOwnedValuesCommand.CanExecute(null));
         }
 
         /// <summary>
@@ -148,11 +148,11 @@ namespace Quizzer.UnitTests.Views.QuestionTypes
                     f.UseProportionalScoreReductionOnStep = !profil.UseProportionalScoreReductionOnStep;
                 });
 
-                Assert.IsTrue(vm.HasTypeOwnedDrift, $"{typ}: die Abweichung wird nicht erkannt.");
+                Assert.IsTrue(vm.Typwerte.HasTypeOwnedDrift, $"{typ}: die Abweichung wird nicht erkannt.");
 
-                vm.RepairTypeOwnedValuesCommand.Execute(null);
+                vm.Typwerte.RepairTypeOwnedValuesCommand.Execute(null);
 
-                Assert.IsFalse(vm.HasTypeOwnedDrift,
+                Assert.IsFalse(vm.Typwerte.HasTypeOwnedDrift,
                     $"{typ}: nach der Reparatur weicht die Frage immer noch ab.");
             }
         }

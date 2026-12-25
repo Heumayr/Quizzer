@@ -46,11 +46,11 @@
                 BorderThickness="0,0,0,1" Padding="10,8">
             <StackPanel>
                 <DockPanel LastChildFill="True">
-                    <Button DockPanel.Dock="Right" Content="Falsche Antworten vorschlagen" Command="{Binding AblenkerCommand}"
-                            Visibility="{Binding AblenkerVisibility}" MinWidth="200" Margin="8,0,0,0"
+                    <Button DockPanel.Dock="Right" Content="Falsche Antworten vorschlagen" Command="{Binding Ki.AblenkerCommand}"
+                            Visibility="{Binding Ki.AblenkerVisibility}" MinWidth="200" Margin="8,0,0,0"
                             ToolTip="Die KI ergänzt zur Frage und der angehakten richtigen Antwort plausible falsche - bis vier Antworten. Zählt einen Aufruf des Tageslimits." />
-                    <Button DockPanel.Dock="Right" Content="Mit KI entwerfen …" Command="{Binding KiCommand}"
-                            Visibility="{Binding KiVisibility}" MinWidth="170" Margin="8,0,0,0" FontWeight="Bold"
+                    <Button DockPanel.Dock="Right" Content="Mit KI entwerfen …" Command="{Binding Ki.KiCommand}"
+                            Visibility="{Binding Ki.KiVisibility}" MinWidth="170" Margin="8,0,0,0" FontWeight="Bold"
                             ToolTip="Thema, Links, Text oder Bilder angeben - die KI des Servers schlägt Fragen vor. Gespeichert wird erst hier." />
                     <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding TypProfile}" DisplayMemberPath="DisplayName"
                               SelectedItem="{Binding GewaehlterTyp, Mode=TwoWay}" Visibility="{Binding TypwahlVisibility}"
@@ -60,7 +60,7 @@
                 </DockPanel>
                 <TextBlock Text="{Binding TypeHelpText}" TextWrapping="Wrap" Opacity="0.75"
                            Margin="0,3,0,0" />
-                <TextBlock Text="{Binding KiHinweis}" Visibility="{Binding KiHinweisVisibility}" TextWrapping="Wrap"
+                <TextBlock Text="{Binding Ki.KiHinweis}" Visibility="{Binding Ki.KiHinweisVisibility}" TextWrapping="Wrap"
                            Foreground="Orange" Margin="0,6,0,0" />
             </StackPanel>
         </Border>
@@ -76,8 +76,8 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <TextBlock Grid.Column="0" Text="{Binding RevealSummary}"
-                       Visibility="{Binding RevealVisibility}"
+            <TextBlock Grid.Column="0" Text="{Binding Aufdecken.RevealSummary}"
+                       Visibility="{Binding Aufdecken.RevealVisibility}"
                        VerticalAlignment="Center" FontSize="12" Opacity="0.8" Margin="0,0,12,0"
                        TextTrimming="CharacterEllipsis" MaxWidth="320" />
 
@@ -85,8 +85,8 @@
                 <Button Content="In anderen Typ umwandeln" Command="{Binding ConvertTypeCommand}"
                         MinWidth="190" Margin="0,3,8,3"
                         ToolTip="Behält Schritte, Medien und bisherige Ergebnisse. Nur für bereits gespeicherte Fragen." />
-                <Button Content="Aufdecken einrichten …" Command="{Binding RevealCommand}"
-                        Visibility="{Binding RevealVisibility}"
+                <Button Content="Aufdecken einrichten …" Command="{Binding Aufdecken.RevealCommand}"
+                        Visibility="{Binding Aufdecken.RevealVisibility}"
                         MinWidth="180" Margin="0,3,8,3"
                         ToolTip="Bild wählen und Flächen darüberziehen - oder die Unschärfe einstellen." />
                 <Button Content="Vorschau …" Command="{Binding PreviewCommand}"
@@ -141,12 +141,12 @@
             abweichende Wert ist in dieser Maske nirgends aenderbar, weil ihn der Fragetyp
             setzt. Ohne diesen Knopf bleibt nur, die Frage zu loeschen.
         -->
-        <Border DockPanel.Dock="Bottom" Visibility="{Binding TypeOwnedRepairVisibility}"
+        <Border DockPanel.Dock="Bottom" Visibility="{Binding Typwerte.TypeOwnedRepairVisibility}"
                 Background="{StaticResource ControlBgAltBrush}" Padding="10,0,10,8">
             <Button Content="Vorgaben des Fragetyps wiederherstellen"
                     ToolTip="Setzt Buzzer-Layout, Anzeigeart, Tastenart und die beiden Schalter auf das, was der Fragetyp vorgibt. Text, Schritte und Punkte bleiben unberührt."
                     HorizontalAlignment="Left"
-                    Command="{Binding RepairTypeOwnedValuesCommand}" />
+                    Command="{Binding Typwerte.RepairTypeOwnedValuesCommand}" />
         </Border>
 
         <!--
@@ -162,9 +162,9 @@
                 <TextBlock Text="Frage" Style="{StaticResource SectionHeader}" />
 
                 <!-- M32: ein KI-Entwurf bleibt "ungeprueft", bis jemand die Fakten bestaetigt. -->
-                <Border Visibility="{Binding KiPruefungVisibility}" Margin="5,0,5,6" Padding="8,6" CornerRadius="4"
+                <Border Visibility="{Binding Ki.KiPruefungVisibility}" Margin="5,0,5,6" Padding="8,6" CornerRadius="4"
                         BorderBrush="Orange" BorderThickness="1">
-                    <CheckBox Content="Fakten geprüft - Frage und Lösung stimmen" IsChecked="{Binding FaktenGeprueft}"
+                    <CheckBox Content="Fakten geprüft - Frage und Lösung stimmen" IsChecked="{Binding Ki.FaktenGeprueft}"
                               ToolTip="Nimmt die Marke „ungeprüft“ weg. Solange sie steht, zeigt die Fragenliste die Frage unter „Nur ungeprüfte KI-Entwürfe“." />
                 </Border>
 
@@ -179,33 +179,33 @@
                     <StackPanel Style="{StaticResource FieldRow}">
                         <Label Style="{StaticResource FieldLabel}" Content="Geschätzt wird"
                                ToolTip="Bestimmt die Einheiten und die Eingabeart am Telefon." />
-                        <ComboBox ItemsSource="{Binding AppreciateValueKinds}" MinWidth="200"
-                                  SelectedItem="{Binding AppreciateValueKind, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <ComboBox ItemsSource="{Binding Schaetzwert.AppreciateValueKinds}" MinWidth="200"
+                                  SelectedItem="{Binding Schaetzwert.AppreciateValueKind, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                     </StackPanel>
 
                     <StackPanel Style="{StaticResource FieldRow}">
                         <Label Style="{StaticResource FieldLabel}" Content="Einheit"
                                ToolTip="Alle Tipps werden vor dem Vergleich in dieselbe Basiseinheit umgerechnet." />
-                        <ComboBox ItemsSource="{Binding AppreciateUnitsForKind}" MinWidth="200"
+                        <ComboBox ItemsSource="{Binding Schaetzwert.AppreciateUnitsForKind}" MinWidth="200"
                                   DisplayMemberPath="Symbol"
-                                  SelectedItem="{Binding AppreciateUnit, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                  SelectedItem="{Binding Schaetzwert.AppreciateUnit, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                     </StackPanel>
 
-                    <StackPanel Style="{StaticResource FieldRow}" Visibility="{Binding ExpectedNumberVisibility}">
+                    <StackPanel Style="{StaticResource FieldRow}" Visibility="{Binding Schaetzwert.ExpectedNumberVisibility}">
                         <Label Style="{StaticResource FieldLabel}" Content="Richtiger Wert *"
                                ToolTip="Der Sollwert in der gewählten Einheit. Wer am nächsten dran liegt, gewinnt." />
                         <TextBox VerticalContentAlignment="Center" MinWidth="200"
-                                 Text="{Binding ExpectedValue, UpdateSourceTrigger=LostFocus}" />
+                                 Text="{Binding Schaetzwert.ExpectedValue, UpdateSourceTrigger=LostFocus}" />
                     </StackPanel>
 
-                    <StackPanel Style="{StaticResource FieldRow}" Visibility="{Binding ExpectedDateVisibility}">
+                    <StackPanel Style="{StaticResource FieldRow}" Visibility="{Binding Schaetzwert.ExpectedDateVisibility}">
                         <Label Style="{StaticResource FieldLabel}" Content="Richtiges Datum *"
                                ToolTip="Der Abstand zum Tipp wird in Tagen gerechnet." />
                         <DatePicker MinWidth="200"
-                                    SelectedDate="{Binding ExpectedDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                    SelectedDate="{Binding Schaetzwert.ExpectedDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                     </StackPanel>
 
-                    <TextBlock Text="{Binding AppreciateHintText}" TextWrapping="Wrap"
+                    <TextBlock Text="{Binding Schaetzwert.AppreciateHintText}" TextWrapping="Wrap"
                                Opacity="0.75" Margin="5,3,5,3" />
                 </StackPanel>
 
@@ -297,7 +297,7 @@
                     <StackPanel Style="{StaticResource FieldRow}">
                         <Label Style="{StaticResource FieldLabel}" Content="Punktekurve"
                                ToolTip="Wie die erreichbaren Punkte mit jedem Hinweis sinken." />
-                        <ComboBox ItemsSource="{Binding ScoreReductionModes}" MinWidth="200"
+                        <ComboBox ItemsSource="{Binding Punktekurve.ScoreReductionModes}" MinWidth="200"
                                   DisplayMemberPath="Bezeichnung"
                                   SelectedValuePath="Modus"
                                   SelectedValue="{Binding Question.ScoreReductionMode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
@@ -307,10 +307,10 @@
                         <Label Style="{StaticResource FieldLabel}" Content="Faktor"
                                ToolTip="Womit multipliziert wird - beim letzten Hinweis oder bei jedem. 0,5 heißt halbieren." />
                         <TextBox VerticalContentAlignment="Center" MinWidth="200"
-                                 Text="{Binding ScoreReductionFactor, UpdateSourceTrigger=LostFocus}" />
+                                 Text="{Binding Punktekurve.ScoreReductionFactor, UpdateSourceTrigger=LostFocus}" />
                     </StackPanel>
 
-                    <TextBlock Text="{Binding ScoreReductionHintText}"
+                    <TextBlock Text="{Binding Punktekurve.ScoreReductionHintText}"
                                Opacity="0.75" Margin="5,3" TextWrapping="Wrap" />
                 </StackPanel>
                 <!-- Nur Multiple Choice -->

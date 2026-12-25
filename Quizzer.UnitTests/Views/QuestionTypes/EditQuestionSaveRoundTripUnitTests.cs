@@ -173,7 +173,7 @@ namespace Quizzer.UnitTests.Views.QuestionTypes
             if (typ == QuestionType.Reveal)
             {
                 Base.UserPrompt.Current = new RecordingUserPrompt(answer: true);
-                try { vm.SchritteAngleichen(2); } finally { Base.UserPrompt.Reset(); }
+                try { vm.Aufdecken.SchritteAngleichen(2); } finally { Base.UserPrompt.Reset(); }
             }
             else
             {

@@ -1,7 +1,8 @@
+using Quizzer.DataModels.Models;
 using Quizzer.DataModels.Questions;
 using Quizzer.Logic.Controller.TypedControllers;
 
-namespace Quizzer.Views.QuestionTypes
+namespace Quizzer.Views.QuestionTypes.Editorteile
 {
     /// <summary>
     /// Dubletten (M32, 2026-10-23): ähnelt der Fragetext einer vorhandenen Frage, steht eine
@@ -12,13 +13,13 @@ namespace Quizzer.Views.QuestionTypes
     /// zwei Fragen zum selben Ding können gewollt sein (leicht und schwer).
     /// </para>
     /// </summary>
-    public partial class EditQuestionViewModel
+    public sealed class Dublettenpruefung
     {
         public const string DuplicateCode = "possible-duplicate";
 
         private List<FragenAehnlichkeit.Kandidat> vergleich = new();
 
-        private async Task LadeVergleichAsync()
+        internal async Task LadeVergleichAsync()
         {
             using var ctrl = new QuestionBasesController();
             var alle = await ctrl.GetAllAsync();
@@ -29,25 +30,22 @@ namespace Quizzer.Views.QuestionTypes
         }
 
         /// <summary>Nach dem Speichern: die Frage ist ab jetzt selbst Vergleich für die nächste.</summary>
-        private void MerkeFuerVergleich()
+        internal void Merke(QuestionBase frage)
         {
-            if (Question == null || Question.Id == Guid.Empty)
+            if (frage.Id == Guid.Empty)
                 return;
 
-            vergleich.RemoveAll(k => k.Id == Question.Id);
-            vergleich.Add(new(Question.Id, Question.QuestionText, Question.Designation));
+            vergleich.RemoveAll(k => k.Id == frage.Id);
+            vergleich.Add(new(frage.Id, frage.QuestionText, frage.Designation));
         }
 
-        private IEnumerable<ValidationIssue> Dubletten()
+        internal IEnumerable<ValidationIssue> Pruefe(QuestionBase frage)
         {
-            if (Question == null)
-                yield break;
-
-            foreach (var (frage, wert) in FragenAehnlichkeit.Finde(Question.QuestionText, vergleich, Question.Id))
+            foreach (var (gleiche, wert) in FragenAehnlichkeit.Finde(frage.QuestionText, vergleich, frage.Id))
             {
                 yield return new ValidationIssue(DuplicateCode, ValidationSeverity.Warning,
-                    $"Ähnliche Frage schon vorhanden ({wert:P0}): „{frage.Bezeichnung}“ - {Kuerze(frage.Fragetext, 90)}",
-                    nameof(Question.QuestionText));
+                    $"Ähnliche Frage schon vorhanden ({wert:P0}): „{gleiche.Bezeichnung}“ - {Bezeichnung.AusFragetext(gleiche.Fragetext, 90)}",
+                    nameof(QuestionBase.QuestionText));
             }
         }
     }

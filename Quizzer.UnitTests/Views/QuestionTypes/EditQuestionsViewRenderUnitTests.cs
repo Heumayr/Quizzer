@@ -104,13 +104,13 @@ namespace Quizzer.UnitTests.Views.QuestionTypes
 
                 var texte = Nachfahren<TextBlock>(inhalt).Select(t => t.Text).ToList();
 
-                Assert.IsTrue(texte.Contains(vm.RevealSummary, StringComparer.Ordinal),
+                Assert.IsTrue(texte.Contains(vm.Aufdecken.RevealSummary, StringComparer.Ordinal),
                     "Die Zusammenfassung der Aufdeckfrage steht nirgends im Fenster. Erwartet "
-                    + $"war \"{vm.RevealSummary}\", gefunden wurde: "
+                    + $"war \"{vm.Aufdecken.RevealSummary}\", gefunden wurde: "
                     + string.Join(" | ", texte.Where(t => !string.IsNullOrWhiteSpace(t))));
 
                 var knopf = Nachfahren<Button>(inhalt)
-                    .FirstOrDefault(b => b.Command == vm.RevealCommand);
+                    .FirstOrDefault(b => b.Command == vm.Aufdecken.RevealCommand);
 
                 Assert.IsNotNull(knopf, "Der Knopf zum Einrichten fehlt im Fenster.");
 
@@ -151,7 +151,7 @@ namespace Quizzer.UnitTests.Views.QuestionTypes
 
                 var leiste = (Panel)Nachfahren<Button>(inhalt).Single(b => b.Command == vm.SaveCommand).Parent;
                 var teile = leiste.Children.OfType<FrameworkElement>()
-                    .Concat(Nachfahren<TextBlock>(inhalt).Where(t => t.Text == vm.RevealSummary))
+                    .Concat(Nachfahren<TextBlock>(inhalt).Where(t => t.Text == vm.Aufdecken.RevealSummary))
                     .Where(e => e.Visibility == Visibility.Visible)
                     .Select(e => (Name: (e as ContentControl)?.Content?.ToString() ?? "Zusammenfassung",
                         Rahmen: new Rect(e.TranslatePoint(new Point(0, 0), inhalt), new Size(e.ActualWidth, e.ActualHeight))))

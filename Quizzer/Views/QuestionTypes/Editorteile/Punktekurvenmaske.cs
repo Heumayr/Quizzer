@@ -1,8 +1,10 @@
+using Quizzer.Base;
 using Quizzer.DataModels.Enumerations;
+using Quizzer.DataModels.Models;
 using Quizzer.DataModels.Questions;
 using System.Globalization;
 
-namespace Quizzer.Views.QuestionTypes
+namespace Quizzer.Views.QuestionTypes.Editorteile
 {
     /// <summary>
     /// Punktekurve-Teil des Editors: nach welcher Kurve die Punkte je Hinweis sinken und womit
@@ -12,8 +14,14 @@ namespace Quizzer.Views.QuestionTypes
     /// Faktor anpassbar. Sichtbar nur dort, wo die Punkte überhaupt je Hinweis sinken.
     /// </para>
     /// </summary>
-    public partial class EditQuestionViewModel
+    public sealed class Punktekurvenmaske : UcViewModelBase
     {
+        private readonly IFrageEditor editor;
+
+        internal Punktekurvenmaske(IFrageEditor editor) => this.editor = editor;
+
+        private QuestionBase? Question => editor.Question;
+
         /// <summary>Ein Eintrag der Auswahlliste - der Wert und sein deutscher Name.</summary>
         /// <param name="Modus">Die Kurve.</param>
         /// <param name="Bezeichnung">Wie sie in der Liste heißt.</param>
@@ -48,7 +56,7 @@ namespace Quizzer.Views.QuestionTypes
 
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(ScoreReductionHintText));
-                Revalidate();
+                editor.Revalidate();
             }
         }
 
@@ -85,6 +93,16 @@ namespace Quizzer.Views.QuestionTypes
                      + string.Join(", ", verlauf)
                      + " - und im Auflösungsschritt 0.";
             }
+        }
+
+        /// <summary>
+        /// Der Verlauf hängt an Punktzahl <b>und</b> Schrittzahl - beide ändern sich in der Maske, ohne dass die Frage es
+        /// meldet. Aufgerufen aus Revalidate.
+        /// </summary>
+        internal void MeldeAlles()
+        {
+            OnPropertyChanged(nameof(ScoreReductionFactor));
+            OnPropertyChanged(nameof(ScoreReductionHintText));
         }
     }
 }
