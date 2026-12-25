@@ -53,6 +53,12 @@ namespace Quizzer.Server.Sync
                 response.Rejected.Add(new SyncRejected { Type = team.Type, Id = team.Id, Reason = SyncRejectReason.Forbidden, Message = TeamHasResults });
             }
 
+            foreach (var kategorie in await CategoriesKeepingQuestionsAsync(acceptedUpserts, alle, ct))
+            {
+                alle.Remove(kategorie);
+                response.Rejected.Add(new SyncRejected { Type = kategorie.Type, Id = kategorie.Id, Reason = SyncRejectReason.Conflict, Message = CategoryHasQuestions });
+            }
+
             response.Rejected.RemoveAll(r => alle.Contains(new SyncKey(r.Type, r.Id)));
             return alle;
         }

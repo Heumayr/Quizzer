@@ -5,9 +5,10 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Quizzer.Views.HelperViewModels"
         xmlns:base="clr-namespace:Quizzer.Base"
+        xmlns:katalog="clr-namespace:Quizzer.Views.Fragenkatalog"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=local:QuestionSelectorViewModel}"
-        Title="Frage auswählen" Height="500" Width="900">
+        Title="Frage auswählen" Height="640" Width="1100">
     <!-- P11-2: kein eigenes ViewModel als DataContext - der Spieleditor reicht seines herein; ein zweites las beim Laden alle Fragen aus der Datenbank. -->
     <Grid Background="Black">
         <Grid.ColumnDefinitions>
@@ -20,10 +21,11 @@
                     ToolTip="Schließt die Auswahl, ohne die Zuweisung zu ändern." Command="{Binding CloseCommand}" />
         </StackPanel>
 
-        <StackPanel Grid.Column="1">
-            <StackPanel Orientation="Horizontal" Margin="5">
+        <!-- DockPanel, damit die Liste den Rest des Fensters bekommt und selbst rollt. -->
+        <DockPanel Grid.Column="1">
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="5">
                 <Button Content="Neue Frage"
-                        ToolTip="Legt eine neue Frage an und weist sie dieser Zelle gleich zu." Command="{Binding AddQuestionCommand}" />
+                        ToolTip="Legt eine neue Frage an und weist sie dieser Zelle gleich zu. Die Kategorie der Spalte ist vorgewählt." Command="{Binding AddQuestionCommand}" />
                 <Button Content="Ausgewählte bearbeiten"
                         ToolTip="Öffnet die gewählte Frage im Frageneditor." Command="{Binding EditSelectedQuestionCommand}" />
                 <Label MinWidth="120" Margin="10,0,0,0" Content="Ausgewählte Frage:" />
@@ -32,10 +34,10 @@
                         ToolTip="Nimmt die Frage von dieser Zelle. Die Zelle bleibt leer, die Frage bleibt bestehen." Command="{Binding DeselectCommand}" Style="{StaticResource DangerButton}" />
             </StackPanel>
             <!-- M37 P1, V23: eine Teamart auf der Zelle eines Spiels ohne Teams bleibt liegen und wird benannt. -->
-            <TextBlock Text="{Binding TeamartHinweis}" Visibility="{Binding TeamartHinweisVisibility}" Margin="10,0,5,5"
+            <TextBlock DockPanel.Dock="Top" Text="{Binding TeamartHinweis}" Visibility="{Binding TeamartHinweisVisibility}" Margin="10,0,5,5"
                        Opacity="0.8" TextWrapping="Wrap" />
             <!-- M35 C3: Sonderregel dieser Zelle - nur fuer gewoehnliche Fragen. -->
-            <StackPanel Orientation="Horizontal" Margin="5">
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="5">
                 <Label MinWidth="120" Content="Sonderregel:" VerticalAlignment="Center" />
                 <ComboBox ItemsSource="{Binding SonderregelOptionen}" SelectedItem="{Binding GewaehlteSonderregel}"
                           DisplayMemberPath="Name" MinWidth="140" IsEnabled="{Binding SonderregelMoeglich}"
@@ -46,7 +48,7 @@
                 <TextBlock Text="{Binding SonderregelHinweis}" VerticalAlignment="Center" Margin="10,0,0,0" Opacity="0.8" />
             </StackPanel>
             <!-- M35 C3b: Anteil und Spielweise - nur, wenn die gewaehlte Regel sie kennt. -->
-            <StackPanel Orientation="Horizontal" Margin="5,0,5,5">
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="5,0,5,5">
                 <StackPanel Orientation="Horizontal" Visibility="{Binding SonderregelAnteilVisibility}">
                     <Label MinWidth="120" Content="Anteil %:" VerticalAlignment="Center"
                            ToolTip="Welcher Anteil der Feldpunkte bei dieser Regel bewegt wird." />
@@ -64,16 +66,20 @@
                 <TextBlock Text="{Binding SonderregelRegeltext}" VerticalAlignment="Center" Margin="10,0,0,0" Opacity="0.8"
                            TextWrapping="Wrap" MaxWidth="520" />
             </StackPanel>
-            <DataGrid ItemsSource="{Binding AvailableQuestions}" AutoGenerateColumns="False" Margin="5" CanUserAddRows="False" SelectionMode="Single" IsReadOnly="True" SelectedItem="{Binding SelectedQuestion}"
+            <katalog:UcFragenfilterView DockPanel.Dock="Top" DataContext="{Binding Filter}" />
+            <DataGrid ItemsSource="{Binding AvailableQuestions}" AutoGenerateColumns="False" Margin="5" CanUserAddRows="False" SelectionMode="Single" IsReadOnly="True" SelectedItem="{Binding Markierung}"
                         base:DataGridRowDoubleClickBehavior.DoubleClickCommand="{Binding SelectAndCloseCommand}">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Bezeichnung" Binding="{Binding Designation}" Width="2*" />
+                    <DataGridTextColumn Header="Typ" Binding="{Binding TypDisplayName}" Width="*" />
                     <DataGridTextColumn Header="Kategorie" Binding="{Binding Category.Designation}" Width="*" />
                     <DataGridTextColumn Header="Schwierigkeit" Binding="{Binding Difficulty}" Width="*" />
                     <DataGridTextColumn Header="Punkte" Binding="{Binding Points}" Width="*" />
                     <DataGridTextColumn Header="Minuspunkte" Binding="{Binding MinusPoints}" Width="*" />
+                    <DataGridTextColumn Header="Gespielt" Binding="{Binding Statistik.GespieltText}" Width="0.7*"
+                                        SortMemberPath="Statistik.Gespielt" />
                 </DataGrid.Columns>
             </DataGrid>
-        </StackPanel>
+        </DockPanel>
     </Grid>
 </base:WindowBase>

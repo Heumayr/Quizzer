@@ -55,10 +55,7 @@ namespace Quizzer.Views.QuestionTypes
 
             await dubletten.LadeVergleichAsync();
 
-            if (Question != null && Question.CategoryId != Guid.Empty)
-                SelectedCategory = categories.FirstOrDefault(c => c.Id == Question.CategoryId);
-
-            OnPropertyChanged(nameof(SelectedCategory));
+            LoeseKategorie();
             Revalidate();
         }
 

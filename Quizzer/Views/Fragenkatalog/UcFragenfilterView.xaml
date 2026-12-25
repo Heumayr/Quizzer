@@ -1,0 +1,33 @@
+<UserControl x:Class="Quizzer.Views.Fragenkatalog.UcFragenfilterView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:Quizzer.Views.Fragenkatalog"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=local:FragenfilterViewModel}">
+    <!-- Suche und Filter ueber einer Fragenliste; umbricht in schmalen Fenstern. -->
+    <WrapPanel Margin="5,5,5,0">
+        <StackPanel Orientation="Horizontal" Margin="0,0,8,4">
+            <TextBlock Text="Suche:" VerticalAlignment="Center" Margin="0,0,6,0" />
+            <TextBox x:Name="Suchfeld" Width="200" VerticalContentAlignment="Center"
+                     Text="{Binding Text, UpdateSourceTrigger=PropertyChanged, Delay=200}"
+                     AutomationProperties.Name="Suche"
+                     ToolTip="Sucht in Bezeichnung, Kurzform, Fragetext, Notizen und Kategorie. Mehrere Wörter müssen alle vorkommen." />
+        </StackPanel>
+        <ComboBox ItemsSource="{Binding Kategorien}" SelectedItem="{Binding Kategorie}" DisplayMemberPath="Name"
+                  MinWidth="150" Margin="0,0,8,4" AutomationProperties.Name="Kategorie"
+                  ToolTip="Zeigt nur Fragen dieser Kategorie." />
+        <ComboBox ItemsSource="{Binding Typen}" SelectedItem="{Binding Typ}" DisplayMemberPath="Name"
+                  MinWidth="130" Margin="0,0,8,4" AutomationProperties.Name="Typ"
+                  ToolTip="Zeigt nur Fragen dieses Typs." />
+        <ComboBox ItemsSource="{Binding Schwierigkeiten}" SelectedItem="{Binding Schwierigkeit}" DisplayMemberPath="Name"
+                  MinWidth="130" Margin="0,0,8,4" AutomationProperties.Name="Schwierigkeit"
+                  ToolTip="Zeigt nur Fragen dieser Schwierigkeit." />
+        <CheckBox Content="nie gespielt" IsChecked="{Binding NurNieGespielte}" VerticalAlignment="Center" Margin="0,0,12,4"
+                  ToolTip="Zeigt nur Fragen, die noch in keinem Spiel abgeschlossen wurden." />
+        <Button Content="Filter zurücksetzen" Command="{Binding ZuruecksetzenCommand}" Margin="0,0,8,4" Padding="8,2"
+                ToolTip="Leert die Suche und zeigt wieder alle Fragen." />
+        <TextBlock Text="{Binding Treffertext}" VerticalAlignment="Center" Opacity="0.8" Margin="0,0,0,4" />
+    </WrapPanel>
+</UserControl>

@@ -63,6 +63,7 @@ namespace Quizzer.UnitTests.Views
             typeof(Quizzer.Views.Spielaufbau.KiLueckenView),
             typeof(Quizzer.Views.Spielaufbau.NewGameWizardView),
             typeof(Quizzer.Views.Spielaufbau.DuplicateGameView),
+            typeof(Quizzer.Views.Fragenkatalog.SammelaenderungView),
         ];
 
         /// <summary>
