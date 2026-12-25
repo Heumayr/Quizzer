@@ -67,6 +67,7 @@ namespace Quizzer.Client
             {
                 PooledConnectionLifetime = TimeSpan.FromMinutes(5),
                 ConnectTimeout = TimeSpan.FromSeconds(15),
+                AutomaticDecompression = DecompressionMethods.All, // AP17: der Server komprimiert den Snapshot nur auf Bitte
             };
 
             handler.SslOptions.RemoteCertificateValidationCallback = (_, certificate, _, errors) =>

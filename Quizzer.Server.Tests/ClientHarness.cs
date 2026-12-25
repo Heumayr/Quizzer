@@ -48,15 +48,26 @@ namespace Quizzer.Server.Tests
 
         public static async Task<ClientHarness> CreateAsync(WebApplicationFactory<Program> factory, string name)
         {
+            // AP14: die Migrationskette laeuft je Datenbank einmal im Lauf; eine zurueckgegebene wird nur geleert.
+            var gebraucht = frei.TryPop(out var datenbank);
+            datenbank ??= $"Quizzer_Client_{++angelegt}_Tests";
+
             var builder = new SqlConnectionStringBuilder(ServerTestHost.ConnectionString)
             {
-                InitialCatalog = $"Quizzer_Client_{name}_Tests",
+                InitialCatalog = datenbank,
             };
 
             await using (var context = new DataContext(builder.ConnectionString))
             {
-                await context.Database.EnsureDeletedAsync();
-                await context.Database.MigrateAsync();
+                if (gebraucht)
+                {
+                    await LeerenAsync(context);
+                }
+                else
+                {
+                    await context.Database.EnsureDeletedAsync();
+                    await context.Database.MigrateAsync();
+                }
             }
 
             var media = Path.Combine(ServerTestHost.MediaRoot, "..", Path.GetFileName(ServerTestHost.MediaRoot) + "-client-" + name);
@@ -67,12 +78,40 @@ namespace Quizzer.Server.Tests
             return new ClientHarness(builder.ConnectionString, Path.GetFullPath(media), api, tokens);
         }
 
+        // Ohne Sperre: die Tests laufen nacheinander (DoNotParallelize).
+        private static readonly Stack<string> frei = new();
+        private static int angelegt;
+
+        /// <summary>Zweimal freigegeben stuende dieselbe Datenbank zweimal im Vorrat - zwei Rechner teilten sie sich.</summary>
+        private bool freigegeben;
+
+        /// <summary>Alle Tabellen des Modells leeren; das Schema und die Migrationshistorie bleiben.</summary>
+        private static async Task LeerenAsync(DataContext context)
+        {
+            var tabellen = context.Model.GetEntityTypes()
+                .Where(t => t.GetTableName() != null)
+                .Select(t => $"[{t.GetSchema() ?? "dbo"}].[{t.GetTableName()}]")
+                .Distinct()
+                .ToList();
+
+            var sql = string.Join("\n", tabellen.Select(t => $"ALTER TABLE {t} NOCHECK CONSTRAINT ALL;"))
+                + "\n" + string.Join("\n", tabellen.Select(t => $"DELETE FROM {t};"))
+                + "\n" + string.Join("\n", tabellen.Select(t => $"ALTER TABLE {t} WITH CHECK CHECK CONSTRAINT ALL;"));
+
+            await context.Database.ExecuteSqlRawAsync(sql);
+        }
+
         /// <summary>Ein Kontext auf die lokale Datenbank - so, wie die Controller im WPF schreiben.</summary>
         public DataContext Local() => new(ConnectionString);
 
         public async ValueTask DisposeAsync()
         {
+            if (freigegeben)
+                return;
+
+            freigegeben = true;
             Api.Dispose();
+            frei.Push(new SqlConnectionStringBuilder(ConnectionString).InitialCatalog);
             if (Directory.Exists(MediaRoot))
                 Directory.Delete(MediaRoot, recursive: true);
             await Task.CompletedTask;
