@@ -48,22 +48,21 @@ namespace Quizzer.Logic.Transfer
             var spiel = await ctrlSpiele.GetAsync(spielId)
                 ?? throw new InvalidOperationException("Das Spiel wurde nicht gefunden.");
 
-            // Die Fragen einzeln nachladen: GetAllAsync bringt die Schritte nicht mit, und ohne
-            // sie waere das Buendel ein Spiel ohne Inhalt.
+            // Die Fragen nachladen: am Spiel haengen sie ohne ihre Schritte, und ohne die waere das Buendel ein Spiel ohne Inhalt.
             var fragen = new List<QuestionBase>();
 
             using (var ctrlFragen = new QuestionBasesController(ctrlSpiele))
             {
-                foreach (var id in spiel.GameGridCoordinates
-                             .Where(c => c.QuestionBaseId.HasValue)
-                             .Select(c => c.QuestionBaseId!.Value)
-                             .Distinct())
-                {
-                    var frage = await ctrlFragen.GetAsync(id);
+                var ids = spiel.GameGridCoordinates
+                    .Where(c => c.QuestionBaseId.HasValue)
+                    .Select(c => c.QuestionBaseId!.Value)
+                    .Distinct()
+                    .ToList();
 
-                    if (frage != null)
-                        fragen.Add(frage);
-                }
+                var geladen = await ctrlFragen.GetManyAsync(ids);
+
+                // In der Reihenfolge des Rasters, nicht der Datenbank: das Buendel verweist ueber die Stelle in der Liste.
+                fragen.AddRange(ids.Where(geladen.ContainsKey).Select(id => geladen[id]));
             }
 
             var kategorien = new List<Category>();
