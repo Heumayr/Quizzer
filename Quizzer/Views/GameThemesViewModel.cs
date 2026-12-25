@@ -185,6 +185,50 @@ namespace Quizzer.Views
             SelectedTheme = Themes.FirstOrDefault(t => t.Id == design.Id);
         }
 
+        private AsyncRelayCommand? addShippedCommand;
+        public ICommand AddShippedThemesCommand => addShippedCommand ??= new AsyncRelayCommand(FertigeHinzufuegenAsync);
+
+        /// <summary>Legt die mitgelieferten Designs an, die es hier noch nicht gibt, samt Kopie ihrer Texturen.</summary>
+        private async Task FertigeHinzufuegenAsync(object? _)
+        {
+            // Aus der Datenbank, nicht aus der Liste: ein Abgleich im Hintergrund kann sie inzwischen gebracht haben.
+            using var ctrl = new GameThemesController();
+            var fehlende = MitgelieferteDesigns.Fehlende(await ctrl.GetAllAsync());
+
+            if (fehlende.Count == 0)
+            {
+                UserPrompt.Inform("Die fertigen Designs sind schon alle in der Liste.", "Fertige Designs");
+                return;
+            }
+
+            var neue = fehlende.Select(v => v.AlsDesign()).ToList();
+
+            try
+            {
+                foreach (var vorlage in fehlende)
+                    MitgelieferteDesigns.KopiereTexturen(vorlage);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                UserPrompt.Inform(
+                    "Die Bilder der fertigen Designs ließen sich nicht kopieren." + Environment.NewLine + Environment.NewLine + ex.Message,
+                    "Fertige Designs");
+                return;
+            }
+
+            foreach (var design in neue)
+                await ctrl.InsertAsync(design);
+
+            await ctrl.SaveChangesAsync();
+
+            // Unter demselben Ordnernamen koennen noch Pinsel von vor dem Kopieren liegen.
+            ThemeBrushes.Forget();
+
+            await LadeAsync();
+
+            SelectedTheme = Themes.FirstOrDefault(t => t.Id == neue[0].Id);
+        }
+
         private AsyncRelayCommand? removeCommand;
         public ICommand RemoveThemeCommand => removeCommand ??= new AsyncRelayCommand(EntfernenAsync);
 
