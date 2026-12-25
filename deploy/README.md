@@ -299,9 +299,10 @@ mit dem alten Schlüssel; danach bleibt nur der Weg über `/download`.
 Allow-Richtlinie und meldet sich zuerst bei Cloudflare an. Soll das ohne gehen, in der Anwendung unter *Destinations →
 Public path overrides → Manage public paths* die Muster `/einreichen/*` und `/web/*` (die CSS-Datei der Seite) eintragen.
 
-Caddy schreibt das Geheimnis nicht ins Protokoll (Filter in der `Caddyfile`, gemessen am Prüfstapel). *Der Weg im WPF
-ist mit Tests gehalten; die Klickwege folgen der Cloudflare-Doku vom 2026-12-18, am echten Konto ist die Kette noch
-nicht gemessen.*
+Caddy schreibt weder das Geheimnis noch den Ausweis ins Protokoll, den Access jeder durchgelassenen Anfrage mitgibt
+(`Cf-Access-Jwt-Assertion`; Filter in der `Caddyfile`, gemessen am Prüfstapel). *Der Weg im WPF ist mit Tests
+gehalten; die Klickwege folgen der Cloudflare-Doku vom 2026-12-18. Am echten Konto gemessen am 2026-12-25:
+`access-pruefen.ps1` meldet ohne Schlüssel 302, mit 200. Noch nicht gesehen: das WPF selbst hinter Access.*
 
 ## Unter Linux
 

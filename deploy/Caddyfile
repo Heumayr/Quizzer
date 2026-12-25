@@ -46,14 +46,15 @@
 		header_up X-Forwarded-For {client_ip}
 	}
 
-	# Der Zugangsschluessel fuer Cloudflare Access (M56) gehoert in kein Protokoll - falls Cloudflare
-	# die Kopfzeile bis hierher durchreicht.
+	# Ausweise fuer Cloudflare Access (M56) gehoeren in kein Protokoll: das Secret des Service-Tokens
+	# und der Ausweis, den Access jeder durchgelassenen Anfrage mitgibt (ein JWT, gilt bis zum Ablauf).
 	log {
 		output stdout
 		format filter {
 			wrap console
 			fields {
 				request>headers>Cf-Access-Client-Secret delete
+				request>headers>Cf-Access-Jwt-Assertion delete
 			}
 		}
 	}
