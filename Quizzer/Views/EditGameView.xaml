@@ -17,10 +17,10 @@
     <base:WindowBase.Resources>
         <ItemsPanelTemplate x:Key="MatrixPanel">
             <Grid
-                base:MatrixGridBehavior.Rows="{Binding DataContext.Height, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                base:MatrixGridBehavior.Columns="{Binding DataContext.Width, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                base:MatrixGridBehavior.CellWidth="{Binding DataContext.CellWidth, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                base:MatrixGridBehavior.CellHeight="{Binding DataContext.CellHeight, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
+                base:MatrixGridBehavior.Rows="{Binding DataContext.Raster.Height, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                base:MatrixGridBehavior.Columns="{Binding DataContext.Raster.Width, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                base:MatrixGridBehavior.CellWidth="{Binding DataContext.Raster.CellWidth, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                base:MatrixGridBehavior.CellHeight="{Binding DataContext.Raster.CellHeight, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
         </ItemsPanelTemplate>
     </base:WindowBase.Resources>
     <Grid Background="Black">
@@ -58,24 +58,24 @@
             <StackPanel Orientation="Horizontal" Margin="5">
                 <Label MinWidth="210" Content="Gamemaster:" VerticalAlignment="Center"
                        ToolTip="Wer das Spiel angelegt hat, leitet es. Am Server darf nur der Gamemaster das Spiel ändern." />
-                <TextBlock Text="{Binding GameMasterName}" VerticalAlignment="Center" FontWeight="SemiBold" Margin="5,8,10,8" />
+                <TextBlock Text="{Binding Mitspieler.GameMasterName}" VerticalAlignment="Center" FontWeight="SemiBold" Margin="5,8,10,8" />
             </StackPanel>
             <!-- Das Design gehoert zum Spielabend. Das Raster rechts zeigt die Wahl sofort. -->
             <StackPanel Orientation="Horizontal" Margin="5">
                 <Label MinWidth="210" Content="Design:" VerticalAlignment="Center"
                        ToolTip="Texturen und Farben dieses Spielabends. Das Raster rechts zeigt die Wahl sofort." />
-                <ComboBox ItemsSource="{Binding AvailableThemes}"
+                <ComboBox ItemsSource="{Binding Design.AvailableThemes}"
                           DisplayMemberPath="DisplayName"
                           SelectedValuePath="Id"
-                          SelectedValue="{Binding GameThemeId}"
+                          SelectedValue="{Binding Design.GameThemeId}"
                           Width="200" Margin="0,8,10,8" />
-                <Button Content="Designs bearbeiten" Command="{Binding OpenThemesCommand}"
+                <Button Content="Designs bearbeiten" Command="{Binding Design.OpenThemesCommand}"
                         Height="30" MinWidth="150"
                         ToolTip="Designs anlegen und ihre Texturen austauschen." />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Margin="5,0,5,5">
                 <Label MinWidth="210" Content="" />
-                <TextBlock Text="{Binding ThemeHint}" Opacity="0.6" FontSize="12"
+                <TextBlock Text="{Binding Design.ThemeHint}" Opacity="0.6" FontSize="12"
                            TextWrapping="Wrap" MaxWidth="420" VerticalAlignment="Center" />
             </StackPanel>
             <StackPanel Orientation="Vertical">
@@ -86,7 +86,7 @@
                         <TextBlock Text="Werden beim Start des Spiels gewählt - auch Gäste ohne Konto." Opacity="0.7"
                                    FontSize="12" Margin="5,6,0,4" TextWrapping="Wrap" MaxWidth="420" />
                         <ListView Margin="5,0,0,0" MinHeight="20" MinWidth="200" MaxWidth="250" IsEnabled="False"
-                                  ItemsSource="{Binding GameAddedPlayersView}" />
+                                  ItemsSource="{Binding Mitspieler.Mitspieler}" />
                     </StackPanel>
                 </StackPanel>
             </StackPanel>
@@ -95,7 +95,7 @@
                     <Label MinWidth="210" Content="Phase zur Ansicht:"></Label>
                     <TextBox VerticalContentAlignment="Center" MinWidth="50" Margin="5,8,5,8">
                         <TextBox.Text>
-                            <Binding Path="TestPhase" UpdateSourceTrigger="PropertyChanged" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
+                            <Binding Path="Raster.TestPhase" UpdateSourceTrigger="PropertyChanged" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
                                 <Binding.ValidationRules>
                                     <val:PositiveIntValidationRule />
                                 </Binding.ValidationRules>
@@ -103,12 +103,12 @@
                         </TextBox.Text>
                     </TextBox>
                     <Button Content="Raster neu aufbauen"
-                            ToolTip="Rechnet die Punkte auf den Kacheln so, wie sie in der Phase links daneben wären. Die Fragen bleiben liegen." Command="{Binding RefreshGridCommand}" />
+                            ToolTip="Rechnet die Punkte auf den Kacheln so, wie sie in der Phase links daneben wären. Die Fragen bleiben liegen." Command="{Binding Raster.RefreshGridCommand}" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="5">
                     <Label MinWidth="210" Content="Spielfeld:" VerticalAlignment="Center" />
                     <Button Content="Leere Zellen füllen"
-                            ToolTip="Belegt leere Zellen mit freien Fragen der Kategorie, die über der Spalte steht - noch nie gespielte zuerst, leichte oben, schwere unten. Fragt vorher nach; ungeprüfte KI-Entwürfe bleiben draußen." Command="{Binding FillEmptyCellsCommand}" />
+                            ToolTip="Belegt leere Zellen mit freien Fragen der Kategorie, die über der Spalte steht - noch nie gespielte zuerst, leichte oben, schwere unten. Fragt vorher nach; ungeprüfte KI-Entwürfe bleiben draußen." Command="{Binding Fueller.FillEmptyCellsCommand}" />
                     <Button Content="Lücken mit KI füllen …" Visibility="{Binding KiLueckenVisibility}"
                             ToolTip="Lässt die KI des Servers Fragen für die leeren Zellen entwerfen, passend zur Überschrift der Spalte. Du siehst sie durch, bevor etwas gespeichert wird." Command="{Binding KiLueckenCommand}" />
                 </StackPanel>
@@ -117,7 +117,7 @@
                            ToolTip="In wie viele gleich große Blöcke der Abend geteilt wird. Nach jedem Block fragt das Spiel, ob die nächste Phase beginnen soll - und die Punkte steigen. 1 heißt: keine Steigerung." />
                     <TextBox VerticalContentAlignment="Center" MinWidth="50" Margin="5,8,5,8">
                         <TextBox.Text>
-                            <Binding Path="SuggestedPhases" UpdateSourceTrigger="LostFocus" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
+                            <Binding Path="Punkte.SuggestedPhases" UpdateSourceTrigger="LostFocus" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
                                 <Binding.ValidationRules>
                                     <val:PositiveIntValidationRule />
                                 </Binding.ValidationRules>
@@ -140,22 +140,22 @@
                 </StackPanel>
                 <!-- M37 T2: Teamspiel. Teams, Zuteilung und Auslosen im eigenen Dialog; die Einstellungen gehen mit „Speichern“. -->
                 <StackPanel Orientation="Horizontal" Margin="5">
-                    <CheckBox Content="Teamspiel" VerticalAlignment="Center" IsChecked="{Binding IsTeamGame}"
+                    <CheckBox Content="Teamspiel" VerticalAlignment="Center" IsChecked="{Binding Teams.IsTeamGame}"
                               ToolTip="Die Mitspieler spielen in Teams. Die Punkte bleiben am Spieler, das Team zählt die Summe." />
-                    <Button Content="Teams bearbeiten …" Command="{Binding EditTeamsCommand}" Margin="10,0,0,0"
+                    <Button Content="Teams bearbeiten …" Command="{Binding Teams.EditTeamsCommand}" Margin="10,0,0,0"
                             ToolTip="Teams anlegen, benennen und färben, die Mitspieler zuteilen oder auslosen. Geht nur im Teamspiel." />
-                    <TextBlock Text="{Binding TeamUebersicht}" Opacity="0.75" VerticalAlignment="Center" Margin="10,0,0,0"
+                    <TextBlock Text="{Binding Teams.TeamUebersicht}" Opacity="0.75" VerticalAlignment="Center" Margin="10,0,0,0"
                                TextWrapping="Wrap" MaxWidth="260" />
                 </StackPanel>
-                <StackPanel Orientation="Horizontal" Margin="5" Visibility="{Binding TeamEinstellungenVisibility}">
+                <StackPanel Orientation="Horizontal" Margin="5" Visibility="{Binding Teams.TeamEinstellungenVisibility}">
                     <Label Content="Beratungszeit (s):" Target="{Binding ElementName=BeratungszeitBox}" VerticalAlignment="Center" />
                     <TextBox x:Name="BeratungszeitBox" VerticalContentAlignment="Center" MinWidth="50" Margin="5,8,5,8"
-                             Text="{Binding TeamCouncilSeconds, UpdateSourceTrigger=LostFocus}"
+                             Text="{Binding Teams.TeamCouncilSeconds, UpdateSourceTrigger=LostFocus}"
                              ToolTip="Wie lange ein Team bei der Teamberatung beraten darf, 0 bis 600 Sekunden. 0 heißt: ohne Countdown." />
                     <Label Content="Minispiele im Team:" VerticalAlignment="Center" Margin="10,0,0,0" />
-                    <RadioButton Content="Durchschnitt" GroupName="TeamWertung" IsChecked="{Binding TeamMinigameAverage}" VerticalAlignment="Center"
+                    <RadioButton Content="Durchschnitt" GroupName="TeamWertung" IsChecked="{Binding Teams.TeamMinigameAverage}" VerticalAlignment="Center"
                                  ToolTip="Das Team bekommt den Durchschnitt der Einzelergebnisse - ein großes Team gewinnt nicht durch seine Größe." />
-                    <RadioButton Content="Summe" GroupName="TeamWertung" IsChecked="{Binding TeamMinigameSum}" VerticalAlignment="Center" Margin="8,0,0,0"
+                    <RadioButton Content="Summe" GroupName="TeamWertung" IsChecked="{Binding Teams.TeamMinigameSum}" VerticalAlignment="Center" Margin="8,0,0,0"
                                  ToolTip="Das Team bekommt die Summe der Einzelergebnisse." />
                 </StackPanel>
                 <!-- M35 C3, V3: Sonderregeln zufaellig verteilen; je Zelle waehlt man sie im Auswahldialog der Zelle. -->
@@ -163,14 +163,14 @@
                     <Label Content="Sonderregeln:" VerticalAlignment="Center"
                            ToolTip="Wie viele Zellen beim Verteilen eine Sonderregel bekommen (Einsatz, Risiko)." />
                     <TextBox VerticalContentAlignment="Center" MinWidth="40" Margin="5,8,5,8"
-                             Text="{Binding SonderregelAnzahl, UpdateSourceTrigger=PropertyChanged}"
+                             Text="{Binding Sonderregeln.SonderregelAnzahl, UpdateSourceTrigger=PropertyChanged}"
                              ToolTip="Anzahl der Zellen, die eine Sonderregel bekommen." />
                     <CheckBox Content="angekündigt" VerticalAlignment="Center" Margin="5,0,5,0"
-                              IsChecked="{Binding SonderregelnAngekuendigt}"
+                              IsChecked="{Binding Sonderregeln.SonderregelnAngekuendigt}"
                               ToolTip="Angekündigt: die Gäste sehen die Regel schon im Raster und können taktisch wählen. Sonst bleibt sie verdeckt, bis die Zelle aufgedeckt wird." />
-                    <Button Content="Sonderregeln zufällig verteilen" Command="{Binding DistributeSpecialRulesCommand}" Margin="5,0,0,0"
+                    <Button Content="Sonderregeln zufällig verteilen" Command="{Binding Sonderregeln.DistributeSpecialRulesCommand}" Margin="5,0,0,0"
                             ToolTip="Legt die Regeln zufällig auf Zellen mit einer gewöhnlichen Frage, die noch nicht gespielt sind - nie auf ein Minispiel. Liegen schon welche, wird vorher gefragt." />
-                    <Button Content="Alle entfernen" Command="{Binding RemoveSpecialRulesCommand}" Margin="5,0,0,0"
+                    <Button Content="Alle entfernen" Command="{Binding Sonderregeln.RemoveSpecialRulesCommand}" Margin="5,0,0,0"
                             ToolTip="Nimmt jede Sonderregel vom Raster." />
                 </StackPanel>
             </StackPanel>
@@ -178,7 +178,7 @@
                 <Label MinWidth="210" Content="Schwierigkeit Faktor / Zuschlag:" ToolTip="Punkte = Fragepunkte × (Faktor × Schwierigkeit + 1) + Zuschlag × Schwierigkeit." VerticalAlignment="Center" />
                 <TextBox VerticalContentAlignment="Center" MinWidth="50" Margin="5,0,0,0">
                     <TextBox.Text>
-                        <Binding Path="DifficultyMultiplier" UpdateSourceTrigger="LostFocus" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
+                        <Binding Path="Punkte.DifficultyMultiplier" UpdateSourceTrigger="LostFocus" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
                             <Binding.ValidationRules>
                                 <val:PositiveDoubleValidationRule />
                             </Binding.ValidationRules>
@@ -187,7 +187,7 @@
                 </TextBox>
                 <TextBox VerticalContentAlignment="Center" MinWidth="50" Margin="5,0,0,0">
                     <TextBox.Text>
-                        <Binding Path="DifficultyAddition" UpdateSourceTrigger="PropertyChanged" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
+                        <Binding Path="Punkte.DifficultyAddition" UpdateSourceTrigger="PropertyChanged" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
                             <Binding.ValidationRules>
                                 <val:PositiveIntValidationRule />
                             </Binding.ValidationRules>
@@ -202,7 +202,7 @@
                 <Label MinWidth="210" Content="Minuspunkte Faktor / Zuschlag:" ToolTip="Dieselbe Rechnung für die Minuspunkte einer Zelle." VerticalAlignment="Center" />
                 <TextBox VerticalContentAlignment="Center" MinWidth="50" Margin="5,0,0,0">
                     <TextBox.Text>
-                        <Binding Path="DifficultyMinusMultiplier" UpdateSourceTrigger="LostFocus" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
+                        <Binding Path="Punkte.DifficultyMinusMultiplier" UpdateSourceTrigger="LostFocus" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
                             <Binding.ValidationRules>
                                 <val:PositiveDoubleValidationRule />
                             </Binding.ValidationRules>
@@ -211,7 +211,7 @@
                 </TextBox>
                 <TextBox VerticalContentAlignment="Center" MinWidth="50" Margin="5,0,0,0">
                     <TextBox.Text>
-                        <Binding Path="DifficultyMinusAddition" UpdateSourceTrigger="PropertyChanged" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
+                        <Binding Path="Punkte.DifficultyMinusAddition" UpdateSourceTrigger="PropertyChanged" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
                             <!--<Binding.ValidationRules>
                                 <val:PositiveIntValidationRule />
                             </Binding.ValidationRules>-->
@@ -223,7 +223,7 @@
                 <Label MinWidth="210" Content="Phase Faktor / Zuschlag:" ToolTip="Wirkt zusätzlich auf beide Werte, sobald das Spiel in eine höhere Phase geht." VerticalAlignment="Center" />
                 <TextBox VerticalContentAlignment="Center" MinWidth="50" Margin="5,0,0,0">
                     <TextBox.Text>
-                        <Binding Path="PhaseMultiplier" UpdateSourceTrigger="LostFocus" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
+                        <Binding Path="Punkte.PhaseMultiplier" UpdateSourceTrigger="LostFocus" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
                             <Binding.ValidationRules>
                                 <val:PositiveDoubleValidationRule />
                             </Binding.ValidationRules>
@@ -232,7 +232,7 @@
                 </TextBox>
                 <TextBox VerticalContentAlignment="Center" MinWidth="50" Margin="5,0,0,0">
                     <TextBox.Text>
-                        <Binding Path="PhaseAddition" UpdateSourceTrigger="PropertyChanged" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
+                        <Binding Path="Punkte.PhaseAddition" UpdateSourceTrigger="PropertyChanged" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
                             <Binding.ValidationRules>
                                 <val:PositiveIntValidationRule />
                             </Binding.ValidationRules>
@@ -244,7 +244,7 @@
                 <Label MinWidth="210" Content="Zeilen / Spalten:" ToolTip="Größe des Spielfelds, je Richtung höchstens 30. Verkleinern geht nur, solange die wegfallenden Zellen nicht gespielt sind." VerticalAlignment="Center" />
                 <TextBox VerticalContentAlignment="Center" MinWidth="50" Margin="5,0,0,0">
                     <TextBox.Text>
-                        <Binding Path="Height" UpdateSourceTrigger="LostFocus" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
+                        <Binding Path="Raster.Height" UpdateSourceTrigger="LostFocus" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
                             <Binding.ValidationRules>
                                 <val:PositiveIntValidationRule Maximum="{x:Static fragen:Rastergrenzen.MaxZeilenSpalten}" />
                             </Binding.ValidationRules>
@@ -253,7 +253,7 @@
                 </TextBox>
                 <TextBox VerticalContentAlignment="Center" MinWidth="50" Margin="5,0,0,0">
                     <TextBox.Text>
-                        <Binding Path="Width" UpdateSourceTrigger="LostFocus" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
+                        <Binding Path="Raster.Width" UpdateSourceTrigger="LostFocus" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
                             <Binding.ValidationRules>
                                 <val:PositiveIntValidationRule Maximum="{x:Static fragen:Rastergrenzen.MaxZeilenSpalten}" />
                             </Binding.ValidationRules>
@@ -274,7 +274,7 @@
                 <Label MinWidth="210" Content="Zellengröße Höhe / Breite:" VerticalAlignment="Center" />
                 <TextBox VerticalContentAlignment="Center" MinWidth="50" Margin="5,0,0,0">
                     <TextBox.Text>
-                        <Binding Path="CellHeight" UpdateSourceTrigger="PropertyChanged" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
+                        <Binding Path="Raster.CellHeight" UpdateSourceTrigger="PropertyChanged" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
                             <Binding.ValidationRules>
                                 <val:PositiveIntValidationRule />
                             </Binding.ValidationRules>
@@ -283,7 +283,7 @@
                 </TextBox>
                 <TextBox VerticalContentAlignment="Center" MinWidth="50" Margin="5,0,0,0">
                     <TextBox.Text>
-                        <Binding Path="CellWidth" UpdateSourceTrigger="PropertyChanged" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
+                        <Binding Path="Raster.CellWidth" UpdateSourceTrigger="PropertyChanged" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
                             <Binding.ValidationRules>
                                 <val:PositiveIntValidationRule />
                             </Binding.ValidationRules>
@@ -304,7 +304,7 @@
               VerticalAlignment="Stretch">
             <Grid IsEnabled="{Binding IsBuilding}">
                 <!-- Column headers -->
-                <ItemsControl ItemsSource="{Binding ColumnHeaderVMs}" ItemsPanel="{StaticResource MatrixPanel}">
+                <ItemsControl ItemsSource="{Binding Raster.ColumnHeaderVMs}" ItemsPanel="{StaticResource MatrixPanel}">
                     <ItemsControl.ItemContainerStyle>
                         <Style TargetType="ContentPresenter">
                             <Setter Property="Grid.Row" Value="{Binding GridRow}" />
@@ -339,7 +339,7 @@
                 </ItemsControl>
 
                 <!-- Row headers -->
-                <ItemsControl ItemsSource="{Binding RowHeaderVMs}" ItemsPanel="{StaticResource MatrixPanel}">
+                <ItemsControl ItemsSource="{Binding Raster.RowHeaderVMs}" ItemsPanel="{StaticResource MatrixPanel}">
                     <ItemsControl.ItemContainerStyle>
                         <Style TargetType="ContentPresenter">
                             <Setter Property="Grid.Row" Value="{Binding GridRow}" />
@@ -374,7 +374,7 @@
                 </ItemsControl>
 
                 <!-- Cells -->
-                <ItemsControl ItemsSource="{Binding CellVMs}" ItemsPanel="{StaticResource MatrixPanel}">
+                <ItemsControl ItemsSource="{Binding Raster.CellVMs}" ItemsPanel="{StaticResource MatrixPanel}">
                     <ItemsControl.ItemContainerStyle>
                         <Style TargetType="ContentPresenter">
                             <Setter Property="Grid.Row" Value="{Binding GridRow}" />

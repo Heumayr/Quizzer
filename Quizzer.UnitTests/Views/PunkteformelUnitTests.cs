@@ -51,8 +51,8 @@ namespace Quizzer.UnitTests.Views
             await vm.LoadModel(world.Game.Id);
 
             vm.Designation = "Umbenannt-" + Guid.NewGuid().ToString("N")[..8];
-            vm.PhaseMultiplier = 0;
-            vm.PhaseAddition = 0;
+            vm.Punkte.PhaseMultiplier = 0;
+            vm.Punkte.PhaseAddition = 0;
 
             await vm.VMSaveAsync();
 
@@ -89,8 +89,8 @@ namespace Quizzer.UnitTests.Views
 
             await vm.LoadModel(world.Game.Id);
 
-            vm.PhaseMultiplier = 0;
-            vm.PhaseAddition = 100;
+            vm.Punkte.PhaseMultiplier = 0;
+            vm.Punkte.PhaseAddition = 100;
 
             await vm.VMSaveAsync();
 

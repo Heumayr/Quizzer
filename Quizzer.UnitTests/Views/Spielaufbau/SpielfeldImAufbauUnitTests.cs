@@ -142,7 +142,7 @@ namespace Quizzer.UnitTests.Views.Spielaufbau
 
             Assert.IsTrue(Nennt("Spalte 1: Zeilen 2, 3, 4, 5 leer"), string.Join(" | ", vm.Pruefliste.Befunde.Select(b => b.Text)));
 
-            vm.GameGridVMs.ColumnHeaderVMs[0].Text = "Berge";
+            vm.Raster.GameGridVMs.ColumnHeaderVMs[0].Text = "Berge";
             Assert.IsTrue(Nennt("„Berge“: Zeilen 2, 3, 4, 5 leer"), "Die neue Ueberschrift kommt in der Pruefliste nicht an.");
 
             await vm.Feld.MoveAsync(Zelle(0, 0), Zelle(1, 0));
@@ -183,9 +183,9 @@ namespace Quizzer.UnitTests.Views.Spielaufbau
             }
 
             await vm.Feld.ClearAsync(Zelle(0, 0));
-            vm.GameGridVMs.ColumnHeaderVMs[2].Text = world.Category.Designation;
+            vm.Raster.GameGridVMs.ColumnHeaderVMs[2].Text = world.Category.Designation;
 
-            await ((AsyncRelayCommand)vm.FillEmptyCellsCommand).ExecuteAsync(null);
+            await ((AsyncRelayCommand)vm.Fueller.FillEmptyCellsCommand).ExecuteAsync(null);
 
             var belegt = await InDerDatenbankAsync();
             Assert.AreEqual(2, belegt.Count(z => z is { X: 2, Punkte: > 0 }), "Die Spalte mit der Ueberschrift der Kategorie: " + string.Join(", ", belegt));

@@ -41,7 +41,7 @@ namespace Quizzer.UnitTests.Views
 
             for (var faktor = 2; faktor <= 4; faktor++)
             {
-                vm.PhaseMultiplier = faktor;
+                vm.Punkte.PhaseMultiplier = faktor;
                 await vm.VMSaveAsync();
                 punkte.Add((await GespeichertAsync()).GameGridCoordinates.Single(c => c.HatFrage).CurrentPoints);
             }
@@ -54,7 +54,7 @@ namespace Quizzer.UnitTests.Views
         {
             foreach (var name in new[] { "Musik", "Geschichte", "Sport" })
             {
-                vm.GameGridVMs.ColumnHeaderVMs[0].Text = name;
+                vm.Raster.GameGridVMs.ColumnHeaderVMs[0].Text = name;
                 await vm.VMSaveAsync();
 
                 Assert.AreEqual(name, (await GespeichertAsync()).Columns.Single(h => h.Index == 1).Designation);

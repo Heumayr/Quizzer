@@ -4,15 +4,14 @@ using Quizzer.DataModels.Enumerations;
 using Quizzer.Logic.Controller.TypedControllers;
 using Quizzer.UnitTests.PlayThrough;
 using Quizzer.Views;
-using System.Reflection;
 
 namespace Quizzer.UnitTests.Views
 {
     /// <summary>
     /// Der Spielaufbau schreibt nie an der Sperre vorbei.
     /// <para>
-    /// <b>B26.</b> <c>RebuildCellsAsync</c> und beide Speicherwege des Spieleditors laufen unter
-    /// <c>rebuildGridLock</c>; <c>ResetGameBuildAsync</c> lief als einziger Schreibweg daran
+    /// <b>B26.</b> Der Rasteraufbau und beide Speicherwege des Spieleditors laufen unter
+    /// <c>Rasteraufbau.Sperre</c>; <c>ResetGameBuildAsync</c> lief als einziger Schreibweg daran
     /// vorbei und löschte Zellen, Kopfzeilen und Zuordnungen ungeschützt. Der Fall galt als
     /// unerreichbar, weil die Rückfrage den Anlauf des Rasteraufbaus überdauert - genau so eine
     /// Begründung hielt schon einmal, bis ein Spiel sich nicht mehr öffnen ließ.
@@ -45,17 +44,7 @@ namespace Quizzer.UnitTests.Views
             UserPrompt.Reset();
         }
 
-        private static SemaphoreSlim Sperre(EditGameViewModel vm)
-        {
-            var feld = typeof(EditGameViewModel).GetField(
-                "rebuildGridLock", BindingFlags.Instance | BindingFlags.NonPublic);
-
-            Assert.IsNotNull(feld,
-                "Das Feld rebuildGridLock gibt es nicht mehr - dann misst diese Probe nichts "
-                + "und muesste neu gebaut werden.");
-
-            return (SemaphoreSlim)feld!.GetValue(vm)!;
-        }
+        private static SemaphoreSlim Sperre(EditGameViewModel vm) => vm.Raster.Sperre;
 
         /// <summary>Zellen des Testspiels, an denen eine Frage haengt.</summary>
         private async Task<int> BelegteZellenAsync()

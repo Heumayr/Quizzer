@@ -3,32 +3,30 @@ using Quizzer.DataModels.Questions;
 using Quizzer.Logic.Spielaufbau;
 using System.Windows.Input;
 
-namespace Quizzer.Views
+namespace Quizzer.Views.Spielaufbau
 {
     /// <summary>
     /// „Leere Zellen füllen" (M32, 2026-10-23): schlägt für jede leere Zelle eine Frage vor -
     /// Kategorie nach der Spaltenüberschrift, nie gespielte zuerst (M51), leicht oben, schwer unten - und belegt erst nach
     /// der Rückfrage. Die Regeln stehen in <see cref="SpielfeldFueller"/>.
     /// </summary>
-    public partial class EditGameViewModel
+    public sealed class Zellenfueller(ISpielaufbauFenster fenster)
     {
-        private AsyncRelayCommand? fillEmptyCellsCommand;
+        public ICommand FillEmptyCellsCommand => field ??= new AsyncRelayCommand(_ => FuelleAsync(), _ => fenster.IsBuilding);
 
-        public ICommand FillEmptyCellsCommand => fillEmptyCellsCommand ??= new AsyncRelayCommand(FillEmptyCellsAsync, _ => IsBuilding);
-
-        private async Task FillEmptyCellsAsync(object? _)
+        private async Task FuelleAsync()
         {
-            if (Game == null || !IsBuilding)
+            if (fenster.Spiel is not { } spiel || !fenster.IsBuilding)
                 return;
 
-            var bestand = await Spielanlage.LoadStockAsync(Game.Id);
+            var bestand = await Spielanlage.LoadStockAsync(spiel.Id);
 
             // Für die Spalten ohne passende Überschrift: welche Kategorie dort schon liegt.
             var nachId = bestand.Fragen.ToDictionary(q => q.Id);
-            foreach (var zelle in Game.GameGridCoordinates.Where(z => z.QuestionBase == null && z.QuestionBaseId is { } id && nachId.ContainsKey(id)))
+            foreach (var zelle in spiel.GameGridCoordinates.Where(z => z.QuestionBase == null && z.QuestionBaseId is { } id && nachId.ContainsKey(id)))
                 zelle.QuestionBase = nachId[zelle.QuestionBaseId!.Value];
 
-            var vorschlag = SpielfeldFueller.Vorschlag(Game, bestand.Fragen, bestand.Kategorien, bestand.Verplant);
+            var vorschlag = SpielfeldFueller.Vorschlag(spiel, bestand.Fragen, bestand.Kategorien, bestand.Verplant);
             var hinweise = vorschlag.Hinweise.Count > 0 ? "\n\n" + string.Join("\n", vorschlag.Hinweise) : string.Empty;
 
             if (vorschlag.Belegungen.Count == 0)
@@ -49,7 +47,7 @@ namespace Quizzer.Views
                 zelle.QuestionBase = frage;
             }
 
-            await SaveCellsAsync(vorschlag.Belegungen.Select(b => b.Zelle).ToList());
+            await fenster.SaveCellsAsync(vorschlag.Belegungen.Select(b => b.Zelle).ToList());
         }
     }
 }

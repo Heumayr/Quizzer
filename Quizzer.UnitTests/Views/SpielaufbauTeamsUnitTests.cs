@@ -52,13 +52,13 @@ namespace Quizzer.UnitTests.Views
         {
             var vm = await AltbestandAsync();
 
-            vm.IsTeamGame = true;
-            Assert.AreEqual(TeamGrenzen.DefaultCouncilSeconds, vm.TeamCouncilSeconds, "Altbestand mit 0 bekam beim Einschalten nicht die Vorgabe.");
+            vm.Teams.IsTeamGame = true;
+            Assert.AreEqual(TeamGrenzen.DefaultCouncilSeconds, vm.Teams.TeamCouncilSeconds, "Altbestand mit 0 bekam beim Einschalten nicht die Vorgabe.");
 
-            vm.TeamCouncilSeconds = 45;
-            vm.IsTeamGame = false;
-            vm.IsTeamGame = true;
-            Assert.AreEqual(45, vm.TeamCouncilSeconds, "Eine gesetzte Beratungszeit wurde beim Einschalten überschrieben.");
+            vm.Teams.TeamCouncilSeconds = 45;
+            vm.Teams.IsTeamGame = false;
+            vm.Teams.IsTeamGame = true;
+            Assert.AreEqual(45, vm.Teams.TeamCouncilSeconds, "Eine gesetzte Beratungszeit wurde beim Einschalten überschrieben.");
         }
 
         [TestMethod]
@@ -66,11 +66,11 @@ namespace Quizzer.UnitTests.Views
         {
             var vm = await AltbestandAsync();
 
-            vm.TeamCouncilSeconds = 700;
-            Assert.AreEqual(TeamGrenzen.MaxCouncilSeconds, vm.TeamCouncilSeconds);
+            vm.Teams.TeamCouncilSeconds = 700;
+            Assert.AreEqual(TeamGrenzen.MaxCouncilSeconds, vm.Teams.TeamCouncilSeconds);
 
-            vm.TeamCouncilSeconds = -5;
-            Assert.AreEqual(0, vm.TeamCouncilSeconds);
+            vm.Teams.TeamCouncilSeconds = -5;
+            Assert.AreEqual(0, vm.Teams.TeamCouncilSeconds);
         }
 
         [TestMethod]
@@ -78,10 +78,10 @@ namespace Quizzer.UnitTests.Views
         {
             var vm = await AltbestandAsync();
 
-            vm.IsTeamGame = true;
-            vm.TeamCouncilSeconds = 90;
-            vm.TeamMinigameSum = true;
-            vm.TeamMinigameAverage = false;
+            vm.Teams.IsTeamGame = true;
+            vm.Teams.TeamCouncilSeconds = 90;
+            vm.Teams.TeamMinigameSum = true;
+            vm.Teams.TeamMinigameAverage = false;
 
             await vm.VMSaveAsync();
 
@@ -95,10 +95,10 @@ namespace Quizzer.UnitTests.Views
         {
             var vm = await AltbestandAsync();
 
-            Assert.AreEqual(string.Empty, vm.TeamUebersicht, "Ohne Teamspiel steht eine Übersicht da.");
+            Assert.AreEqual(string.Empty, vm.Teams.TeamUebersicht, "Ohne Teamspiel steht eine Übersicht da.");
 
-            vm.IsTeamGame = true;
-            Assert.AreEqual("noch keine Teams · 3 ohne Team", vm.TeamUebersicht);
+            vm.Teams.IsTeamGame = true;
+            Assert.AreEqual("noch keine Teams · 3 ohne Team", vm.Teams.TeamUebersicht);
         }
     }
 }

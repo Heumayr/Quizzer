@@ -91,7 +91,7 @@ namespace Quizzer.UnitTests.Views
                 "Der Baumlauf hat kaum Eingabefelder gefunden - dann misst diese Zusicherung "
                 + "nicht die Maske, sondern sich selbst. Gefunden: " + string.Join(", ", pfade));
 
-            CollectionAssert.Contains(pfade, nameof(EditGameViewModel.SuggestedPhases),
+            CollectionAssert.Contains(pfade, "Punkte." + nameof(Quizzer.Views.Spielaufbau.Punkteformel.SuggestedPhases),
                 "Im Spielaufbau gibt es kein Feld fuer die Zahl der Phasen. Der Spielleiter kann "
                 + "sie damit nur ueber die Datenbank aendern. Gefunden wurde: "
                 + string.Join(", ", pfade));
@@ -108,11 +108,11 @@ namespace Quizzer.UnitTests.Views
 
             await vm.LoadModel(world.Game.Id);
 
-            Assert.AreNotEqual(2, vm.SuggestedPhases,
+            Assert.AreNotEqual(2, vm.Punkte.SuggestedPhases,
                 "Das Testspiel steht schon auf dem Wert, der gleich gesetzt wird - dann misst "
                 + "die Zusicherung nichts.");
 
-            vm.SuggestedPhases = 2;
+            vm.Punkte.SuggestedPhases = 2;
 
             await vm.VMSaveAsync();
 
@@ -139,18 +139,18 @@ namespace Quizzer.UnitTests.Views
             // auf 1. Wer mit "= 0" anfängt, misst nur, dass sich nichts geaendert hat - die
             // Zusicherung waere auch gruen, wenn der Setzer gar nichts taete. Gemessen
             // 2026-09-07 an genau diesem Aufbau.
-            vm.SuggestedPhases = 4;
+            vm.Punkte.SuggestedPhases = 4;
 
-            Assert.AreEqual(4, vm.SuggestedPhases, "Eine echte Phasenzahl kommt nicht an.");
+            Assert.AreEqual(4, vm.Punkte.SuggestedPhases, "Eine echte Phasenzahl kommt nicht an.");
 
-            vm.SuggestedPhases = 0;
+            vm.Punkte.SuggestedPhases = 0;
 
-            Assert.AreEqual(1, vm.SuggestedPhases, "Eine 0 kommt durch.");
+            Assert.AreEqual(1, vm.Punkte.SuggestedPhases, "Eine 0 kommt durch.");
 
-            vm.SuggestedPhases = 4;
-            vm.SuggestedPhases = -3;
+            vm.Punkte.SuggestedPhases = 4;
+            vm.Punkte.SuggestedPhases = -3;
 
-            Assert.AreEqual(1, vm.SuggestedPhases, "Ein negativer Wert kommt durch.");
+            Assert.AreEqual(1, vm.Punkte.SuggestedPhases, "Ein negativer Wert kommt durch.");
         }
 
         /// <summary>
