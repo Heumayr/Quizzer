@@ -139,7 +139,8 @@ namespace Quizzer.Views.GameViews.QuestionViews
                 : Visibility.Visible;
 
         public string ResourceRootFolder => Settings.ResourceRootFolder;
-        public string AudioPlaceholderFile => Settings.AudioPlaceholderFile;
+        public string AudioPlaceholderFile => ThemeBrushes.Current.AudioPlatzhalterPfad;
+        public string VideoPlaceholderFile => ThemeBrushes.Current.VideoPlatzhalterPfad;
 
         public QuestionBase? Question => Owner?.Question;
 

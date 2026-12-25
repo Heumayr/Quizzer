@@ -23,6 +23,9 @@ namespace Quizzer.DataModels.Themes
         /// <param name="Erklaerung">Wo die Textur im Spiel auftaucht.</param>
         public sealed record Textur(string Schluessel, string Dateiname, string Beschriftung, string Erklaerung);
 
+        public const string AudioPlatzhalterDatei = "AudioPlaceholderFile.png";
+        public const string VideoPlatzhalterDatei = "VideoPlaceholderFile.png";
+
         /// <summary>
         /// Die Dateien der Teamwappen, je Platz in <see cref="TeamFarben.Alle"/>. Der Platz steht als Zahl am Team, der
         /// Dateiname nennt die Farbe - so trifft ihn auch, wer die Bilder von Hand in den Ordner legt.
@@ -64,8 +67,12 @@ namespace Quizzer.DataModels.Themes
                 "Die Karte eines Mitspielers im Punktestand."),
             new("SpielerkarteSieger", "PlayerCardBackgroundWinner.png", "Spielerkarte des Siegers",
                 "Die Karte dessen, der die Runde gewonnen hat."),
-            new("SpielerPlatzhalter", "PlaceholderPlayer.png", "Platzhalterbild",
+            new("SpielerPlatzhalter", "PlaceholderPlayer.png", "Platzhalter Mitspieler",
                 "Steht für einen Mitspieler ohne eigenes Bild."),
+            new("AudioPlatzhalter", AudioPlatzhalterDatei, "Platzhalter Ton",
+                "Steht in einer Frage, während ein Ton läuft. Am besten quadratisch."),
+            new("VideoPlatzhalter", VideoPlatzhalterDatei, "Platzhalter Video",
+                "Steht in einer Frage, bis das Video startet. Am besten quadratisch."),
             .. Teamwappen,
         ];
 
@@ -81,25 +88,27 @@ namespace Quizzer.DataModels.Themes
         /// <summary>
         /// Der Pfad, unter dem eine Textur wirklich zu finden ist.
         /// <para>
-        /// Erst im Design-Ordner, dann im Datenverzeichnis, dann im mitgelieferten Design (M44).
+        /// Erst beim Design (<see cref="BeimDesign"/>), dann im Datenverzeichnis, dann im mitgelieferten Grunddesign (M44).
         /// Gibt es sie nirgends, kommt der Pfad im Datenverzeichnis zurück - der Aufrufer muss
         /// ohnehin mit einer fehlenden Datei zurechtkommen, und so steht in einer Fehlermeldung
         /// der Ort, an den die Datei gehört.
         /// </para>
         /// </summary>
         public static string Resolve(string? folderName, string dateiname)
+            => BeimDesign(folderName, dateiname) ?? Settings.ResolveGrundtextur(dateiname);
+
+        /// <summary>
+        /// Der Pfad, wenn das Design das Bild selbst hat: im eigenen Ordner, sonst - bei einem fertigen Design - in dessen
+        /// Vorlage neben dem Programm. So bekommt auch ein früher hinzugefügtes Design später ergänzte Bilder (M45).
+        /// </summary>
+        public static string? BeimDesign(string? folderName, string dateiname)
         {
-            var ordner = FolderOf(folderName);
+            if (string.IsNullOrWhiteSpace(folderName))
+                return null;
 
-            if (!string.IsNullOrEmpty(ordner))
-            {
-                var eigen = Path.Combine(ordner, dateiname);
+            string[] orte = [Path.Combine(FolderOf(folderName), dateiname), Path.Combine(Settings.DesignsRoot, folderName, dateiname)];
 
-                if (File.Exists(eigen))
-                    return eigen;
-            }
-
-            return Settings.ResolveGrundtextur(dateiname);
+            return orte.FirstOrDefault(File.Exists);
         }
 
         /// <summary>
@@ -107,7 +116,7 @@ namespace Quizzer.DataModels.Themes
         /// eigene Textur das Antwortfeld des Designs, denn die mitgelieferte Leiste ist fast schwarz (M45).
         /// </summary>
         public static string ResolveShown(string? folderName, string dateiname)
-            => Resolve(folderName, dateiname == "HorizontalBackground.png" && !IsOwn(folderName, dateiname)
+            => Resolve(folderName, dateiname == "HorizontalBackground.png" && BeimDesign(folderName, dateiname) == null
                 ? "GridBackground.png"
                 : dateiname);
 

@@ -63,25 +63,5 @@ namespace Quizzer.UnitTests.Views
                 }
             });
         }
-
-        /// <summary>
-        /// M45: der Audio-Platzhalter ist keine Design-Textur, wird aber mitgeliefert - sonst
-        /// stünde auf einem frischen Rechner bei jedem Audio-Schritt nichts.
-        /// </summary>
-        [TestMethod]
-        public void TheAudioPlaceholderIsShippedAndLoads()
-        {
-            var pfad = Settings.AudioPlaceholderFile;
-
-            Assert.AreEqual(Path.Combine(Settings.GrunddesignRoot, "AudioPlaceholderFile.png"), pfad,
-                "Der Audio-Platzhalter kommt bei leerem Datenordner nicht aus dem mitgelieferten Design.");
-
-            Brush pinsel = Brushes.Red;
-
-            UiTestHost.Run(() => pinsel = StaticResources.CreateImageBrushOrFallback(pfad, Stretch.Fill, Brushes.Red));
-
-            Assert.IsInstanceOfType<ImageBrush>(pinsel,
-                $"Der Audio-Platzhalter ({pfad}) wird nicht mitgeliefert oder lässt sich nicht laden.");
-        }
     }
 }

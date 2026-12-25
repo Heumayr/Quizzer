@@ -51,7 +51,20 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed
                 nameof(AudioPlaceholderFile),
                 typeof(string),
                 typeof(ResourceViewerControl),
-                new PropertyMetadata(null, OnAudioPlaceholderFileChanged));
+                new PropertyMetadata(null, OnPlaceholderFileChanged));
+
+        public string? VideoPlaceholderFile
+        {
+            get => (string?)GetValue(VideoPlaceholderFileProperty);
+            set => SetValue(VideoPlaceholderFileProperty, value);
+        }
+
+        public static readonly DependencyProperty VideoPlaceholderFileProperty =
+            DependencyProperty.Register(
+                nameof(VideoPlaceholderFile),
+                typeof(string),
+                typeof(ResourceViewerControl),
+                new PropertyMetadata(null, OnPlaceholderFileChanged));
 
         private static void OnRootFolderChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
@@ -59,7 +72,7 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed
                 ctrl.RefreshView();
         }
 
-        private static void OnAudioPlaceholderFileChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        private static void OnPlaceholderFileChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             if (d is ResourceViewerControl ctrl)
                 ctrl.RefreshView();
@@ -97,7 +110,7 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed
                 return;
             }
 
-            var refreshKey = $"{RootFolder}|{step.ResourceTyp}|{step.ResourceFileName}|{AudioPlaceholderFile}|{IsMasterView}";
+            var refreshKey = $"{RootFolder}|{step.ResourceTyp}|{step.ResourceFileName}|{AudioPlaceholderFile}|{VideoPlaceholderFile}|{IsMasterView}";
             if (_lastRefreshKey == refreshKey)
                 return;
 
@@ -144,8 +157,7 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed
             ImgPreview.Visibility = Visibility.Collapsed;
             ImageContainer.Visibility = Visibility.Collapsed;
 
-            AudioPlaceholder.Source = null;
-            AudioPlaceholder.Visibility = Visibility.Collapsed;
+            ZeigePlatzhalter(null);
 
             MediaHinweis.Text = string.Empty;
             MediaHinweis.Visibility = Visibility.Collapsed;
@@ -214,29 +226,7 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed
         {
             MediaPlayer.Source = new Uri(fullPath, UriKind.Absolute);
             ZeigeMedienkarte(video: false);
-
-            if (!string.IsNullOrWhiteSpace(AudioPlaceholderFile) && File.Exists(AudioPlaceholderFile))
-            {
-                if (!_imageCache.TryGetValue(AudioPlaceholderFile, out var image))
-                {
-                    var geladen = Bildlader.Lade(AudioPlaceholderFile);
-
-                    if (geladen != null)
-                        _imageCache[AudioPlaceholderFile] = geladen;
-
-                    image = geladen!;
-                }
-
-                // Anders als beim eigentlichen Bild kein Hinweis: der Platzhalter ist Schmuck,
-                // der Ton laeuft ohne ihn genauso. Ein Satz darueber waere nur Laerm.
-                if (image != null)
-                {
-                    AudioPlaceholder.Source = image;
-                    AudioPlaceholder.Visibility = Visibility.Visible;
-                    MedienSymbol.Visibility = Visibility.Collapsed;
-                }
-            }
-
+            ZeigePlatzhalter(AudioPlaceholderFile);
             MediaPlayerBorder.Visibility = Visibility.Visible;
             MediaContainer.Visibility = Visibility.Visible;
         }
@@ -245,6 +235,7 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed
         {
             MediaPlayer.Source = new Uri(fullPath, UriKind.Absolute);
             ZeigeMedienkarte(video: true);
+            ZeigePlatzhalter(VideoPlaceholderFile);
             MediaPlayerBorder.Visibility = Visibility.Visible;
             MediaContainer.Visibility = Visibility.Visible;
         }

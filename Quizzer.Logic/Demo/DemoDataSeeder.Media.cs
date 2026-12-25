@@ -43,10 +43,7 @@ namespace Quizzer.Logic.Demo
         /// </para>
         /// </summary>
         private static readonly string[] KeineInhalte =
-        [
-            "AudioPlaceholderFile",
-            .. ThemeAssets.Texturen.Select(t => Path.GetFileNameWithoutExtension(t.Dateiname)),
-        ];
+            [.. ThemeAssets.Texturen.Select(t => Path.GetFileNameWithoutExtension(t.Dateiname))];
 
         /// <summary>
         /// Haengt der Frage ein Medium an, wenn sie eine der beiden vorgesehenen ist.

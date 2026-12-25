@@ -49,9 +49,6 @@ namespace Quizzer.DataModels
         /// <summary>Unterordner für Fragen-Ressourcen (Bilder, Videos, Audio).</summary>
         public static string ResourceRootFolder => Path.Combine(FilePathQuizzer, "Resources");
 
-        /// <summary>Platzhalterbild für Audio-Ressourcen ohne eigenes Vorschaubild.</summary>
-        public static string AudioPlaceholderFile => ResolveGrundtextur("AudioPlaceholderFile.png");
-
         /// <summary>
         /// Der Ordner neben dem Programm mit dem mitgelieferten Design (M44). Nur die
         /// WPF-Anwendung bringt ihn mit. Für Tests umlenkbar.

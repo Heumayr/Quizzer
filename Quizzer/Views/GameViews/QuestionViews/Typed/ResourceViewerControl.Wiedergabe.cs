@@ -1,3 +1,4 @@
+using Quizzer.Base;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.Views.GameViews.QuestionViews.Typed.Media;
@@ -66,6 +67,20 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed
             SymbolVideo.Visibility = video ? Visibility.Visible : Visibility.Collapsed;
             Pegel.Laeuft = false;
             ZeigeVideobild(false);
+        }
+
+        /// <summary>
+        /// Das Bild des Designs statt des gezeichneten Zeichens. Fehlt es oder lässt es sich nicht lesen, bleibt das Zeichen
+        /// und es kommt kein Hinweis: der Platzhalter ist Schmuck, das Medium läuft ohne ihn genauso.
+        /// </summary>
+        private void ZeigePlatzhalter(string? pfad)
+        {
+            // LadeAktuell: im Design-Fenster wird das Bild unter demselben Namen ersetzt.
+            var bild = string.IsNullOrWhiteSpace(pfad) ? null : Bildlader.LadeAktuell(pfad);
+
+            Platzhalter.Source = bild;
+            Platzhalter.Visibility = bild == null ? Visibility.Collapsed : Visibility.Visible;
+            MedienSymbol.Visibility = bild == null ? Visibility.Visible : Visibility.Collapsed;
         }
 
         /// <summary>
