@@ -167,15 +167,12 @@ namespace Quizzer.Views
 
             using (var ctrlSpiele = new GamesController())
             {
-                var leitet = new List<string>();
+                var spiele = await ctrlSpiele.GameNamesModeratedByAsync(toRemove.Select(p => p.Id));
 
-                foreach (var player in toRemove)
-                {
-                    var spiele = await ctrlSpiele.GameNamesModeratedByAsync(player.Id);
-
-                    if (spiele.Count > 0)
-                        leitet.Add($"{player.CalculatedDisplayName} - leitet: {string.Join(", ", spiele)}");
-                }
+                var leitet = toRemove
+                    .Where(p => spiele.ContainsKey(p.Id))
+                    .Select(p => $"{p.CalculatedDisplayName} - leitet: {string.Join(", ", spiele[p.Id])}")
+                    .ToList();
 
                 if (leitet.Count > 0)
                 {

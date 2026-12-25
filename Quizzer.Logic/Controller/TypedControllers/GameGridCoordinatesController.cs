@@ -50,24 +50,29 @@ namespace Quizzer.Logic.Controller.TypedControllers
         }
 
         /// <summary>
-        /// Liefert die Bezeichnungen der Spiele, in deren Raster die genannte Frage liegt.
+        /// Liefert je Frage die Bezeichnungen der Spiele, in deren Raster sie liegt - eine Abfrage für alle (AP18). Fragen ohne Spiel fehlen.
         /// <para>
-        /// Gebraucht wird das vor dem Loeschen einer Frage:
+        /// Gebraucht wird das vor dem Loeschen von Fragen:
         /// <c>GameGridCoordinate.QuestionBaseId</c> steht auf NO ACTION, das Loeschen scheitert
         /// also in der Datenbank. Ohne diese Abfrage bekaeme der Spielleiter einen rohen
         /// Fremdschluesselfehler zu sehen.
         /// </para>
         /// </summary>
-        public async Task<List<string>> GameNamesUsingQuestionAsync(Guid questionId)
+        public async Task<Dictionary<Guid, List<string>>> GameNamesUsingQuestionsAsync(IEnumerable<Guid> questionIds)
         {
-            if (questionId == Guid.Empty)
+            var ids = questionIds.Where(id => id != Guid.Empty).Distinct().ToList();
+
+            if (ids.Count == 0)
                 return [];
 
-            return await EntitySet
-                .Where(c => c.QuestionBaseId == questionId)
-                .Select(c => c.Game.Designation)
+            var treffer = await EntitySet
+                .Where(c => c.QuestionBaseId != null && ids.Contains(c.QuestionBaseId.Value))
+                .Select(c => new { QuestionId = c.QuestionBaseId!.Value, c.Game.Designation })
                 .Distinct()
+                .OrderBy(t => t.Designation)
                 .ToListAsync();
+
+            return treffer.GroupBy(t => t.QuestionId).ToDictionary(g => g.Key, g => g.Select(t => t.Designation).ToList());
         }
 
         /// <summary>

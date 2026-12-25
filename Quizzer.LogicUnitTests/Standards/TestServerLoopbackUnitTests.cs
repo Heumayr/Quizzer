@@ -6,8 +6,8 @@ namespace Quizzer.LogicUnitTests.Standards
     /// <summary>
     /// Kein Test bindet über 127.0.0.1 hinaus (V14, Nutzermeldung 2026-11-16: „der testhost verlangt zugriff auf
     /// privates netzwerk"). Jeder <c>testhost.exe</c> aus einem neuen Arbeitsbaum ist für Windows ein neues
-    /// Programm, und auf allen Adressen stünde der Testserver im Heimnetz. Den Buzzer-Server starten nur die
-    /// beiden Helfer, und die binden an <c>TestNetwork.Address</c>.
+    /// Programm, und auf allen Adressen stünde der Testserver im Heimnetz. Den Buzzer-Server starten nur
+    /// zwei Helfer, den Quizzer-Server mit echter Verbindung einer; alle drei binden an 127.0.0.1.
     /// </summary>
     [TestClass]
     public class TestServerLoopbackUnitTests
@@ -19,6 +19,7 @@ namespace Quizzer.LogicUnitTests.Standards
         [
             Path.Combine("Quizzer.LogicUnitTests", "LocalBuzzer", "HubTest.cs"),
             Path.Combine("Quizzer.UnitTests", "Views", "BuzzerViews", "BuzzerServerTestBasis.cs"),
+            Path.Combine("Quizzer.Server.Tests", "HttpsTestServer.cs"),
         ];
 
         /// <summary>Was nur ein Helfer darf: Optionen bauen, Port oder Adresse setzen, starten, Kestrel einrichten.</summary>

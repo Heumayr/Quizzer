@@ -5,6 +5,7 @@ using Quizzer.DataModels.Enumerations;
 using Quizzer.Logic.Controller.TypedControllers;
 using Quizzer.Logic.Demo;
 using Quizzer.Logic.Transfer;
+using Quizzer.LogicUnitTests.Shared;
 
 namespace Quizzer.LogicUnitTests.Logic
 {
@@ -108,6 +109,19 @@ namespace Quizzer.LogicUnitTests.Logic
             await GameExporter.ExportAsync(demo.Spiel.Id, datei, tresor);
 
             return (demo.Spiel.Id, datei);
+        }
+
+        /// <summary>AP18: gezählt werden Abfragen, die Schritte lesen - vorher eine je Frage des Spiels.</summary>
+        [TestMethod]
+        public async Task AllQuestionsAreReadInOneQuery()
+        {
+            var demo = await DemoDataSeeder.CreateAsync();
+
+            using var sql = new SqlMitschrift();
+            var ergebnis = await GameExporter.ExportAsync(demo.Spiel.Id, Path.Combine(arbeitsordner, "eine" + GameExporter.Extension), tresor);
+
+            Assert.IsTrue(ergebnis.Fragen > 1, "Mit einer Frage prüft das nichts.");
+            Assert.AreEqual(1, sql.Reads("QuestionStepResource").Count);
         }
 
         /// <summary>
