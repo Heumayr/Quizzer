@@ -34,6 +34,7 @@ namespace Quizzer.Views.GameViews
         private async Task OnAllPlayersSubmittedInput(ConcurrentDictionary<Guid, InputResult> inputs)
         {
             BeratungszeitAbgegeben(); // R5-5
+            Antwortzeit.Beantwortet();
             AppreciateOutcome = EvaluateGuesses(inputs);
 
             PlayersResultViewModel?.ApplyAppreciateOutcome(AppreciateOutcome, inputs);

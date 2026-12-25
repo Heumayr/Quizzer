@@ -166,11 +166,13 @@ namespace Quizzer.Views.GameViews
 
             // V22: erst nach dem Ausspielen - das setzt selbst zurueck.
             MeldeAntwortRundeAn(layout);
+            Antwortzeit.FrageAusgespielt();
         }
 
         private async Task OnAllPlayersSelectedKeys(ConcurrentDictionary<Guid, BuzzerKeySelector.SelectionResult> dictionary)
         {
             BeratungszeitAbgegeben(); // R5-5
+            Antwortzeit.Beantwortet();
             PlayersResultViewModel?.SelectionResultsDic = dictionary;
             await TeamAbstimmungZuAsync(dictionary);
             await OpenResultsAsync();

@@ -151,6 +151,7 @@ namespace Quizzer.Views.GameViews
             var buzzer = BuzzerControlsViewModel;
             _ = buzzer?.GibEingabenFreiAsync();
             beratungszeitLaeuft = false; // P4-2: ab jetzt läuft die Uhr der Spielleitung - die Sprecher beenden sie nicht
+            Antwortzeit.VonHand();
             Countdown?.Starte(sekunden, () => _ = buzzer?.SperreWegenZeitAsync());
         });
 
@@ -321,6 +322,7 @@ namespace Quizzer.Views.GameViews
         private async Task OnWinnerDeclared(Player? player, int round)
         {
             MediaPreviewCoordinator.StopRegisterdMedia(); //TODO other events bounded to on buzzer
+            Antwortzeit.Beantwortet();
 
             PlayersResultViewModel?.CurrentBuzzerWinner = player;
 

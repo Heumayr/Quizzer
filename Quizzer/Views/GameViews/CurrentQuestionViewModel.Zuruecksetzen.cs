@@ -14,10 +14,13 @@ namespace Quizzer.Views.GameViews
         /// <summary>Nach dem Ausspielen der Antworten (Eingabe oder Tastenwahl), mit und ohne Teamregel (P2-3).</summary>
         private void MeldeAntwortRundeAn(BuzzerControlsLayout layout)
         {
-            if (BuzzerControlsViewModel == null || layout is not (BuzzerControlsLayout.Input or BuzzerControlsLayout.KeySelect))
+            if (BuzzerControlsViewModel == null)
                 return;
 
-            BuzzerControlsViewModel.AnswerRoundReset = OnAntwortRundeReset;
+            if (layout == BuzzerControlsLayout.Buzzer)
+                BuzzerControlsViewModel.AnswerRoundReset = Antwortzeit.NeueRunde;
+            else if (layout is BuzzerControlsLayout.Input or BuzzerControlsLayout.KeySelect)
+                BuzzerControlsViewModel.AnswerRoundReset = OnAntwortRundeReset;
         }
 
         private void OnAntwortRundeReset()
@@ -40,6 +43,7 @@ namespace Quizzer.Views.GameViews
 
             WerteSonderregel();
             BeratungszeitNachZuruecksetzen();
+            Antwortzeit.NeueRunde();
         }
 
         /// <summary>Antworten und Bewertungen der alten Runde - auch eine von Hand: sie galt einer Antwort, die es nicht mehr gibt.</summary>

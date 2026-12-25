@@ -89,6 +89,9 @@ namespace Quizzer.DataModels.Transfer
             public bool IsTeamGame { get; set; }
             public TeamMinigameScoring TeamMinigameScoring { get; set; } = TeamMinigameScoring.Average;
             public int TeamCouncilSeconds { get; set; } = 30;
+
+            /// <summary>Antwortzeit je Frage (M52); fehlt sie, gibt es keine.</summary>
+            public int AnswerSeconds { get; set; }
         }
 
         /// <summary>Ein Team: Name, Farbe, Platz in der Reihenfolge. Kein Sprecherstand - der gehört zum Abend.</summary>
@@ -158,6 +161,9 @@ namespace Quizzer.DataModels.Transfer
             public int Points { get; set; }
             public int MinusPoints { get; set; }
             public Difficulty Difficulty { get; set; } = Difficulty.Level1;
+
+            /// <summary>Eigene Antwortzeit (M52); <c>null</c> heißt wie im Spiel.</summary>
+            public int? AnswerSeconds { get; set; }
 
             public bool UseProportionalScoreReductionOnStep { get; set; }
 
@@ -241,6 +247,10 @@ namespace Quizzer.DataModels.Transfer
 
             /// <summary>Zeigt in <see cref="Medien"/>. <c>null</c> heißt: kein Medium.</summary>
             public string? MedienSchluessel { get; set; }
+
+            /// <summary>Anfang und Ende von Ton oder Video in Millisekunden (M52); <c>null</c> heißt die ganze Datei.</summary>
+            public int? MediaStartMs { get; set; }
+            public int? MediaEndMs { get; set; }
         }
 
         /// <summary>Das Design samt seinen eigenen Texturen.</summary>

@@ -92,6 +92,9 @@ namespace Quizzer.DataModels.Models
         /// <summary>Schwierigkeitsgrad der Frage; beeinflusst den berechneten Punktewert.</summary>
         public Difficulty Difficulty { get; set; } = Difficulty.Level1;
 
+        /// <summary>Eigene Antwortzeit in Sekunden (M52); <c>null</c> heißt wie im Spiel, 0 ohne Countdown.</summary>
+        public int? AnswerSeconds { get; set; }
+
         /// <summary>Wenn <c>true</c>, warnt der Spielleiter beim Erreichen des Ergebnis-Schritts.</summary>
         public bool WarnOnResultStep { get; set; } = true;
 
@@ -383,6 +386,7 @@ namespace Quizzer.DataModels.Models
             target.Notes = Notes;
             target.Typ = Typ;
             target.Difficulty = Difficulty;
+            target.AnswerSeconds = AnswerSeconds;
             target.WarnOnResultStep = WarnOnResultStep;
             target.WarnOnFinishStep = WarnOnFinishStep;
             target.UseRandomSequenceOnNoneFinishSteps = UseRandomSequenceOnNoneFinishSteps;

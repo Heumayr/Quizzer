@@ -41,6 +41,8 @@ namespace Quizzer.UnitTests.Views.QuestionTypes
             [nameof(ModelBase.Designation)] = ["Kurzform"],
             // M12 Zuordnung: das Gegenstück steht in derselben Zeile wie der Begriff.
             [nameof(QuestionStepResource.PartnerText)] = ["Partner"],
+            [nameof(QuestionStepResource.MediaStartMs)] = ["Ausschnitt.Von"],
+            [nameof(QuestionStepResource.MediaEndMs)] = ["Ausschnitt.Bis"],
         };
 
         /// <summary>

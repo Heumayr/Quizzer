@@ -87,6 +87,7 @@ namespace Quizzer.Views.QuestionTypes
             RaiseLayoutChanged();
             Schaetzwert.MeldeAlles();
             Punktekurve.MeldeAlles();
+            Antwortzeit.MeldeAlles();
             CommandManager.InvalidateRequerySuggested();
         }
 

@@ -255,7 +255,7 @@
                 </StackPanel>
 
                 <!-- E1 (M31): selten Gebrauchtes zugeklappt - der Inhalt steht oben. -->
-                <Expander Header="Weitere Einstellungen - Bezeichnung, Minuspunkte, Warnungen, Teilen, Notizen" Margin="5,12,5,5" Padding="4">
+                <Expander Header="Weitere Einstellungen - Bezeichnung, Minuspunkte, Antwortzeit, Warnungen, Teilen, Notizen" Margin="5,12,5,5" Padding="4">
                     <StackPanel>
                 <StackPanel Style="{StaticResource FieldRow}">
                     <Label Style="{StaticResource FieldLabel}" Content="Bezeichnung *"
@@ -285,6 +285,13 @@
                             </Binding>
                         </TextBox.Text>
                     </TextBox>
+                </StackPanel>
+                <StackPanel Style="{StaticResource FieldRow}" Visibility="{Binding Antwortzeit.Visibility}">
+                    <Label Style="{StaticResource FieldLabel}" Content="Antwortzeit (s)"
+                           ToolTip="Wie lange die Mitspieler für diese Frage haben, 0 bis 600 Sekunden. Der Countdown startet von selbst." />
+                    <TextBox VerticalContentAlignment="Center" MinWidth="120"
+                             Text="{Binding Antwortzeit.Text, UpdateSourceTrigger=LostFocus}" />
+                    <TextBlock Text="{Binding Antwortzeit.Hinweis}" Opacity="0.75" VerticalAlignment="Center" />
                 </StackPanel>
                 <StackPanel Style="{StaticResource FieldRow}" Visibility="{Binding ShowTextOnKeySelectVisibility}">
                     <Label Style="{StaticResource FieldLabel}" Content="Text auf den Tasten"
