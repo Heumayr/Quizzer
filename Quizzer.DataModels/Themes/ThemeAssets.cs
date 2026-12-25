@@ -42,7 +42,7 @@ namespace Quizzer.DataModels.Themes
             new("AuswahlfeldRichtig", "GridBackgroundResult.png", "Antwortfeld als Lösung",
                 "Die aufgedeckte richtige Antwort."),
             new("Schrittleiste", "HorizontalBackground.png", "Schrittleiste",
-                "Der Grund hinter den Frageschritten."),
+                "Der Grund hinter den Hinweisen. Ohne eigene Textur stehen sie auf dem Antwortfeld."),
             new("Spielerkarte", "PlayerCardBackground.png", "Spielerkarte",
                 "Die Karte eines Mitspielers im Punktestand."),
             new("SpielerkarteSieger", "PlayerCardBackgroundWinner.png", "Spielerkarte des Siegers",
@@ -83,6 +83,15 @@ namespace Quizzer.DataModels.Themes
 
             return Settings.ResolveGrundtextur(dateiname);
         }
+
+        /// <summary>
+        /// Der Pfad des Bildes, das im Spiel wirklich erscheint. Wie <see cref="Resolve"/> - nur die Schrittleiste nimmt ohne
+        /// eigene Textur das Antwortfeld des Designs, denn die mitgelieferte Leiste ist fast schwarz (M45).
+        /// </summary>
+        public static string ResolveShown(string? folderName, string dateiname)
+            => Resolve(folderName, dateiname == "HorizontalBackground.png" && !IsOwn(folderName, dateiname)
+                ? "GridBackground.png"
+                : dateiname);
 
         /// <summary>
         /// Liefert zu jeder Textur, ob das Design sie selbst mitbringt. Der Editor zeigt damit

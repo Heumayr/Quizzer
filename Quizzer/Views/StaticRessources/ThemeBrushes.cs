@@ -41,7 +41,10 @@ namespace Quizzer.Views.StaticRessources
             ZeilenKopf = Lade("HeaderRowBackground.png", Stretch.Fill, StaticResources.HeaderRowImageBrush);
             Auswahlfeld = Lade("GridBackground.png", Stretch.Fill, StaticResources.ChoiceBackgroundImageBrush);
             AuswahlfeldRichtig = Lade("GridBackgroundResult.png", Stretch.Fill, StaticResources.ChoiceBackgroundResultImageBrush);
-            Schrittleiste = Lade("HorizontalBackground.png", Stretch.Fill, StaticResources.HorizontalBackgroundImageBrush);
+
+            // Ohne eigene Leiste das Antwortfeld, wie ThemeAssets.ResolveShown.
+            Schrittleiste = Lade("HorizontalBackground.png", Stretch.Fill, Auswahlfeld);
+
             Spielerkarte = Lade("PlayerCardBackground.png", Stretch.Fill, StaticResources.PlayerCardImageBrush);
             SpielerkarteSieger = Lade("PlayerCardBackgroundWinner.png", Stretch.Fill, StaticResources.PlayerCardWinnerImageBrush);
             SpielerPlatzhalter = Lade("PlaceholderPlayer.png", Stretch.Fill, StaticResources.PlayerPlaceHolderImageBrush);

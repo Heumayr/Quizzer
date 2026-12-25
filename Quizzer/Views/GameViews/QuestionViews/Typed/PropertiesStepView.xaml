@@ -22,7 +22,7 @@
         <DataTemplate x:Key="StepItemTemplate">
             <Border base:Bewegung.EinblendenWenn="{Binding IstNeu}" base:Bewegung.Stil="Gleiten"
                     Margin="10,8"
-                    Padding="24,8"
+                    Padding="54,16"
                     MaxHeight="220"
                     CornerRadius="20"
                     Background="{Binding VerticalBackground}"
