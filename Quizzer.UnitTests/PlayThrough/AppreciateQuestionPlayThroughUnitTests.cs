@@ -90,7 +90,7 @@ namespace Quizzer.UnitTests.PlayThrough
                 outcome, Inputs(world, "3000", "3750", "5000"));
 
             var contexts = vm.PlayersResultViewModel.PlayerResultContextList;
-            var winner = contexts.Single(c => c.IsAppreciateWinner);
+            var winner = contexts.Single(c => c.Schaetztipp.IstAmNaechsten);
 
             Assert.AreEqual(world.Players[1].Id, winner.Player.Id);
             Assert.AreEqual(PlayerResultContext.ScoreSuggestion.Right, winner.Suggestion);
@@ -110,7 +110,7 @@ namespace Quizzer.UnitTests.PlayThrough
             vm.PlayersResultViewModel!.ApplyAppreciateOutcome(vm.Schaetzung.EvaluateGuesses(inputs), inputs);
 
             var losers = vm.PlayersResultViewModel.PlayerResultContextList
-                .Where(c => !c.IsAppreciateWinner).ToList();
+                .Where(c => !c.Schaetztipp.IstAmNaechsten).ToList();
 
             Assert.AreEqual(2, losers.Count);
             Assert.IsTrue(losers.All(c => c.Suggestion == PlayerResultContext.ScoreSuggestion.None));
@@ -126,7 +126,7 @@ namespace Quizzer.UnitTests.PlayThrough
             vm.PlayersResultViewModel!.ApplyAppreciateOutcome(vm.Schaetzung.EvaluateGuesses(inputs), inputs);
 
             var winners = vm.PlayersResultViewModel.PlayerResultContextList
-                .Where(c => c.IsAppreciateWinner).ToList();
+                .Where(c => c.Schaetztipp.IstAmNaechsten).ToList();
 
             Assert.AreEqual(2, winners.Count);
             Assert.IsTrue(winners.All(c => c.Suggestion == PlayerResultContext.ScoreSuggestion.Right));
@@ -144,9 +144,9 @@ namespace Quizzer.UnitTests.PlayThrough
             var contexts = vm.PlayersResultViewModel.PlayerResultContextList;
             var unreadable = contexts.Single(c => c.Player.Id == world.Players[0].Id);
 
-            Assert.IsFalse(unreadable.IsAppreciateWinner);
-            Assert.AreEqual("nicht lesbar", unreadable.AppreciateDistanceText);
-            Assert.AreEqual(world.Players[1].Id, contexts.Single(c => c.IsAppreciateWinner).Player.Id);
+            Assert.IsFalse(unreadable.Schaetztipp.IstAmNaechsten);
+            Assert.AreEqual("nicht lesbar", unreadable.Schaetztipp.Abstandstext);
+            Assert.AreEqual(world.Players[1].Id, contexts.Single(c => c.Schaetztipp.IstAmNaechsten).Player.Id);
         }
 
         [TestMethod]
@@ -164,7 +164,7 @@ namespace Quizzer.UnitTests.PlayThrough
             vm.PlayersResultViewModel!.ApplyAppreciateOutcome(vm.Schaetzung.EvaluateGuesses(inputs), inputs);
 
             var winner = vm.PlayersResultViewModel.PlayerResultContextList
-                .Single(c => c.IsAppreciateWinner);
+                .Single(c => c.Schaetztipp.IstAmNaechsten);
 
             Assert.AreEqual(world.Players[1].Id, winner.Player.Id);
         }
@@ -185,7 +185,7 @@ namespace Quizzer.UnitTests.PlayThrough
             vm.PlayersResultViewModel!.ApplyAppreciateOutcome(vm.Schaetzung.EvaluateGuesses(inputs), inputs);
 
             var winner = vm.PlayersResultViewModel.PlayerResultContextList
-                .Single(c => c.IsAppreciateWinner);
+                .Single(c => c.Schaetztipp.IstAmNaechsten);
 
             Assert.AreEqual(world.Players[0].Id, winner.Player.Id);
         }
@@ -220,7 +220,7 @@ namespace Quizzer.UnitTests.PlayThrough
             var ctx = vm.PlayersResultViewModel.PlayerResultContextList
                 .Single(c => c.Player.Id == world.Players[0].Id);
 
-            Assert.AreEqual("42", ctx.AppreciateGuessText);
+            Assert.AreEqual("42", ctx.Schaetztipp.Text);
         }
     }
 }

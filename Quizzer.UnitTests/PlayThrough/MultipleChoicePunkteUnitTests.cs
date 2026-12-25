@@ -2,6 +2,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Quizzer.Base;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Questions;
+using Quizzer.Views.GameViews.Spielerkarte;
 using Quizzer.Views.GameViews.Sub;
 
 namespace Quizzer.UnitTests.PlayThrough
@@ -45,7 +46,7 @@ namespace Quizzer.UnitTests.PlayThrough
         /// gerechnet werden.
         /// <para>
         /// <b>Das ist der springende Punkt dieser Probe.</b> Die erste Fassung nahm dafür
-        /// <c>GezeigteSchritte</c> - also genau den Wert, den auch die Punkterechnung benutzt.
+        /// <c>GezeigteHinweise</c> - also genau den Wert, den auch die Punkterechnung benutzt.
         /// Sie verglich damit die Formel gegen sich selbst und blieb grün, als der Fehler
         /// absichtlich wieder eingebaut wurde. Gemessen wird jetzt gegen eine <b>unabhängige</b>
         /// Größe: was der Spieler sieht.
@@ -91,7 +92,7 @@ namespace Quizzer.UnitTests.PlayThrough
 
                 verlauf.Add(new Messpunkt(
                     vm.CurrentStepContext?.DisplaySteps?.Count(d => d.IsVisibleSlot) ?? -1,
-                    karte.RegularStepCount,
+                    Hinweispunkte.HinweiseVon(karte.Coordinate),
                     karte.Coordinate?.CurrentPoints ?? 0,
                     karte.CurrentScoreManipulation,
                     vm.CurrentStep?.IsFinish == true));

@@ -267,8 +267,8 @@ namespace Quizzer.Views.GameViews.Minispiele
                 return;
 
             var messwerte = karten.PlayerResultContextList
-                .Where(k => k.Messwert.HasValue)
-                .ToDictionary(k => k.Player.Id, k => k.Messwert.GetValueOrDefault());
+                .Where(k => k.Bestwert.Messwert.HasValue)
+                .ToDictionary(k => k.Player.Id, k => k.Bestwert.Messwert.GetValueOrDefault());
 
             // Arten ohne Bestwert melden keine Messwerte - dann fragt auch keiner die Datenbank.
             if (messwerte.Count == 0)

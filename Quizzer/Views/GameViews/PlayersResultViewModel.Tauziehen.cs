@@ -1,6 +1,7 @@
 using Quizzer.DataModels.Questions.Minispiele;
 using Quizzer.DataModels.Questions.Teams;
 using Quizzer.Views.GameViews.Minispiele;
+using Quizzer.Views.GameViews.Spielerkarte;
 using Quizzer.Views.GameViews.Sub;
 
 namespace Quizzer.Views.GameViews
@@ -19,7 +20,7 @@ namespace Quizzer.Views.GameViews
                 return;
 
             var karten = PlayerResultContextList.Where(k => k.Player != null).ToList();
-            var feldwert = PlayerResultContext.PunkteJetzt(zelle, CurrentQuestionViewModel);
+            var feldwert = Hinweispunkte.PunkteJetzt(zelle, CurrentQuestionViewModel);
             var vorschlaege = Teamwertung.TauziehenVorschlaege(
                 spiel, karten.Select(k => (k.Result, k.Player.CalculatedDisplayName)), ergebnis, feldwert);
 
@@ -29,7 +30,7 @@ namespace Quizzer.Views.GameViews
                     ? Satz(zug, ergebnis, TauziehenAblauf.TeamTitel(spiel.GameTeams.FirstOrDefault(t => t.Id == zug.TeamId)))
                     : ergebnis.Teams.Count > 0 ? "Zog nicht mit – von Hand werten" : string.Empty;
 
-                karte.UebernimmTauziehen(satz, vorschlaege.GetValueOrDefault(karte.Player.Id));
+                karte.Minispiel.UebernimmTeamspiel(satz, vorschlaege.GetValueOrDefault(karte.Player.Id));
             }
         }
 

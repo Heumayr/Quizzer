@@ -48,7 +48,7 @@ namespace Quizzer.Views.GameViews
                 ctx.InputResult = input;
 
                 var guess = outcome?.Guesses.FirstOrDefault(g => g.PlayerId == ctx.Player.Id);
-                ctx.AppreciateGuess = guess;
+                ctx.Schaetztipp.Auswertung = guess;
 
                 if (guess?.IsWinner == true)
                     ctx.Suggestion = PlayerResultContext.ScoreSuggestion.Right;

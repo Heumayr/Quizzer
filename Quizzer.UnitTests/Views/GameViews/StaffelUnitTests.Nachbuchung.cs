@@ -1,6 +1,7 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Quizzer.Logic.Controller.TypedControllers;
 using Quizzer.UnitTests.PlayThrough;
+using Quizzer.Views.GameViews.Spielerkarte;
 using static Quizzer.Views.GameViews.Sub.PlayerResultContext;
 
 namespace Quizzer.UnitTests.Views.GameViews
@@ -22,7 +23,7 @@ namespace Quizzer.UnitTests.Views.GameViews
         public async Task AcceptingAfterTheBookingProposesTheDifference()
         {
             var vm = await OeffneAsync();
-            var feld = PunkteJetzt(world!.Coordinate, vm);
+            var feld = Hinweispunkte.PunkteJetzt(world!.Coordinate, vm);
             await vm.Minispielsteuerung.StartMinispielRundeAsync();
 
             // Wie oben: das erste Team löst Teil 1 (gelten lassen), das andere Teil 2, beide verfehlen Teil 3 - Gleichstand.
