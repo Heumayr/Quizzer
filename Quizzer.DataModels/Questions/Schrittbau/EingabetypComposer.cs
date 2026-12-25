@@ -29,6 +29,8 @@ namespace Quizzer.DataModels.Questions.Schrittbau
         public override QuestionType Typ => QuestionType.TopList;
 
         public override string ZeilenTitel => "Hinweise (optional)";
+
+        public override string AbschlussTitel => "Was am Ende zusätzlich steht (optional)";
     }
 
     /// <summary>„Lied erkennen" (M54): je Stufe ein Schritt; Datei, Anfang und Längen stellt die Maske ein.</summary>
@@ -43,10 +45,11 @@ namespace Quizzer.DataModels.Questions.Schrittbau
         public override Schrittbild Lies(QuestionBase frage)
         {
             var bild = base.Lies(frage);
-            var stufen = Liedstufen.Lies(frage).WendeAn(bild.Zeilen.Select(z => z.Schritt).ToList());
 
-            bild.Zeilen.Clear();
-            bild.Zeilen.AddRange(stufen.Select(s => new StepZeile(s)));
+            // Nur das leere Gerüst entsteht hier: Lesen darf vorhandene Schritte nicht verändern.
+            if (bild.Zeilen.Count == 0)
+                bild.Zeilen.AddRange(Liedstufen.Lies(frage).WendeAn([]).Select(s => new StepZeile(s)));
+
             VergibTasten(frage, bild.Zeilen);
 
             return bild;

@@ -45,6 +45,8 @@ namespace Quizzer.LogicUnitTests.DataModels
             yield return [Entwurf(QuestionType.Ordering, Z("Erst"), Z("Dann"), Z("Zuletzt"))];
             yield return [Entwurf(QuestionType.Matching, Z("Österreich", partner: "Wien"), Z("Schweiz", partner: "Bern"), Z("Deutschland", partner: "Berlin"))];
             yield return [Entwurf(QuestionType.TrueFalse, Z("Wale sind Säugetiere.", true), Z("Spinnen sind Insekten."))];
+            yield return [Entwurf(QuestionType.TopList, Z("Merkur"), Z("Venus"), Z("Erde"))];
+            yield return [Entwurf(QuestionType.FreeText, Z("Großglockner | Glockner"))];
         }
 
         [TestMethod]
@@ -125,6 +127,8 @@ namespace Quizzer.LogicUnitTests.DataModels
             yield return [new KiFrageEntwurf { Typ = QuestionType.Reveal, Fragetext = "?", Aufloesung = "x", BildIndex = 3 }, "braucht ein Bild"];
             yield return [Entwurf(QuestionType.Ordering, Z("A"), Z("B")), "mindestens drei"];
             yield return [Entwurf(QuestionType.Matching, Z("A", partner: "1"), Z("B"), Z("C")), "drei Paare"];
+            yield return [Entwurf(QuestionType.TopList, Z("A"), Z("B")), "mindestens 3"];
+            yield return [Entwurf(QuestionType.FreeText), "mindestens eine"];
             yield return [new KiFrageEntwurf { Typ = QuestionType.Default, Fragetext = "  " }, "keinen Fragetext"];
             yield return [new KiFrageEntwurf { Typ = QuestionType.Default, Fragetext = "?" }, "keine Auflösung"];
         }
@@ -137,6 +141,18 @@ namespace Quizzer.LogicUnitTests.DataModels
 
             Assert.IsNull(ergebnis.Frage);
             Assert.IsTrue(ergebnis.Hinweise.Any(h => h.Contains(grund, StringComparison.OrdinalIgnoreCase)), string.Join("; ", ergebnis.Hinweise));
+        }
+
+        /// <summary>M54: die Liste steht an der Frage, nicht in Hinweisen am Beamer - und eine ganze „Top 10" passt hinein.</summary>
+        [TestMethod]
+        public void AListOfTenArrivesWholeAndNeverAsHints()
+        {
+            var entwurf = Entwurf(QuestionType.TopList, Enumerable.Range(1, 10).Select(i => Z($"Begriff {i}")).ToArray());
+
+            var frage = (TopListQuestion)KiEntwurfUebersetzer.Baue(entwurf, Kategorie, Bild, Heute).Frage!;
+
+            Assert.AreEqual(10, Begriffsliste.Lies(frage.Entries).Count);
+            Assert.IsFalse(frage.Steps.Any(s => !s.IsFinish && s.StepText.Contains("Begriff")), "Die Lösung steht als Hinweis am Beamer.");
         }
 
         /// <summary>Was die KI liefert, ist nicht vertrauenswürdig: Längen und Zahlen werden begrenzt.</summary>

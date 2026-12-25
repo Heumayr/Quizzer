@@ -65,8 +65,9 @@ namespace Quizzer.DataModels.Questions
         private string Stufentext(int index)
         {
             var sekunden = LaengenMs[index] / 1000.0;
+            var einheit = LaengenMs[index] == 1000 ? "Sekunde" : "Sekunden";
 
-            return $"Stufe {index + 1}: {sekunden:0.#} {(LaengenMs[index] == 1000 ? "Sekunde" : "Sekunden")}";
+            return $"Stufe {index + 1}: {sekunden:0.#} {einheit}";
         }
 
         private static IEnumerable<QuestionStepResource> Schritte(QuestionBase frage)

@@ -35,6 +35,8 @@ namespace Quizzer.Server.Tests
         [DataRow("zahl", false, "datum=1989-11-09")]
         [DataRow("reihenfolge", false, "zeile1=a", "zeile2=b", "zeile3=c")]
         [DataRow("bild", true, "antwort=Stephansdom")]
+        [DataRow("text", false, "zeile1=Großglockner", "zeile2=Glockner")]
+        [DataRow("top10", false, "zeile1=Merkur", "zeile2=Venus", "zeile3=Erde")]
         public void EveryKindBecomesAValidQuestion(string art, bool bild, params string[] felder)
         {
             var (entwurf, fehler) = Pruefe(art, bild, felder);
@@ -56,6 +58,8 @@ namespace Quizzer.Server.Tests
         [DataRow("gleich", "auswahl", false, "zeile1=Wien", "marke1=ja", "zeile2=wien")]
         [DataRow("jeder Aussage", "wahr", false, "zeile1=a", "marke1=ja", "zeile2=b")]
         [DataRow("mindestens 3", "reihenfolge", false, "zeile1=a", "zeile2=b")]
+        [DataRow("mindestens 3", "top10", false, "zeile1=a", "zeile2=b")]
+        [DataRow("mindestens", "text", false)]
         [DataRow("entweder", "zahl", false)]
         [DataRow("entweder", "zahl", false, "wert=5", "datum=1989-11-09")]
         [DataRow("ohne Punkte", "zahl", false, "wert=1.000", "einheit=Meter")]
