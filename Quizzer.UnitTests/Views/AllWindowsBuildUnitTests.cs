@@ -59,6 +59,7 @@ namespace Quizzer.UnitTests.Views
             typeof(Quizzer.Server.SyncRejectionsView),
             typeof(Quizzer.Views.HelperViewModels.PromptView),
             typeof(Quizzer.Server.KiEinstellungenView),
+            typeof(Quizzer.Server.Einreichungen.EinreichungenView),
             typeof(Quizzer.Views.QuestionTypes.KiEntwurfView),
             typeof(Quizzer.Views.Spielaufbau.KiLueckenView),
             typeof(Quizzer.Views.Spielaufbau.NewGameWizardView),
