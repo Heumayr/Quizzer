@@ -45,7 +45,8 @@ namespace Quizzer.DataModels
             string? OtherServerUrl = null,
             string? OtherServerCertificateSha256 = null,
             string? OtherLastUserName = null,
-            string? EinreichAdresse = null);
+            string? EinreichAdresse = null,
+            double Zoom = 1);
 
         /// <summary>
         /// Womit eine neue Frage beginnt - Typ, Kategorie, Punkte der zuletzt gespeicherten
@@ -157,6 +158,18 @@ namespace Quizzer.DataModels
             Directory.CreateDirectory(Folder);
 
             var werte = Load() with { Animationen = an };
+
+            File.WriteAllText(
+                FilePath,
+                JsonSerializer.Serialize(werte, new JsonSerializerOptions { WriteIndented = true }));
+        }
+
+        /// <summary>Merkt sich die Vergrößerung der Fenster vor dem Spiel (M67); 1 = Originalgröße.</summary>
+        public static void SaveZoom(double faktor)
+        {
+            Directory.CreateDirectory(Folder);
+
+            var werte = Load() with { Zoom = faktor };
 
             File.WriteAllText(
                 FilePath,
