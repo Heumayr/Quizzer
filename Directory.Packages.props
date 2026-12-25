@@ -1,0 +1,49 @@
+<Project>
+
+  <!--
+    Die Fassung jedes Pakets steht hier und nur hier (AP7); die .csproj nennen nur noch den Namen.
+    Ein Paket, das hier fehlt, laesst den Bau scheitern (NU1010) - das ist gewollt.
+    Regeln fuers Aufnehmen und Anheben: .harness-core/regeln/bei-bedarf/standards-abhaengigkeiten.md.
+  -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <!-- Daten und Zugriff -->
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.3" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Abstractions" Version="10.0.3" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.3" />
+    <!-- dotnet-ef in dotnet-tools.json traegt dieselbe Fassung. -->
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.3" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.FileExtensions" Version="10.0.3" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Json" Version="10.0.3" />
+    <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
+    <!-- Sicherheitsfix (M34, 2026-10-23): SqlClient 6.1.1 bringt Pkcs 9.0.4 mit, betroffen von
+         CVE-2026-84008 (high) und CVE-2026-70162 (DoS). Fest auf die behobene Fassung, bis
+         SqlClient selbst sie mitbringt - dann diese Zeile und den Verweis in Quizzer.Logic.csproj streichen. -->
+    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
+  </ItemGroup>
+
+  <!-- Server -->
+  <ItemGroup>
+    <PackageVersion Include="Anthropic" Version="13.1.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.3" />
+  </ItemGroup>
+
+  <!-- WPF-Anwendung und tools/AppIcon -->
+  <ItemGroup>
+    <PackageVersion Include="QRCoder" Version="1.7.0" />
+    <PackageVersion Include="SkiaSharp" Version="3.119.2" />
+    <PackageVersion Include="System.Security.Cryptography.ProtectedData" Version="10.0.3" />
+  </ItemGroup>
+
+  <!-- Tests -->
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.3" />
+    <PackageVersion Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.13" />
+    <PackageVersion Include="MSTest" Version="4.2.1" />
+    <PackageVersion Include="MSTest.TestAdapter" Version="4.2.1" />
+  </ItemGroup>
+
+</Project>

@@ -61,7 +61,8 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
         public async Task APhoneJoinsOnlyAfterTheGameMasterAccepts()
         {
             var candidates = await http.GetFromJsonAsync<List<Candidate>>("/join/candidates");
-            CollectionAssert.AreEquivalent(new[] { "Anna", "Bert" }, candidates!.Select(c => c.Name).ToList());
+            Assert.IsNotNull(candidates);
+            CollectionAssert.AreEquivalent(new[] { "Anna", "Bert" }, candidates.Select(c => c.Name).ToList());
 
             var bertsKennung = candidates.Single(c => c.Name == "Bert").CandidateId;
 

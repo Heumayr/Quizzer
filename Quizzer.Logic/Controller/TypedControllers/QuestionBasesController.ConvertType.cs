@@ -89,16 +89,7 @@ namespace Quizzer.Logic.Controller.TypedControllers
                 parameters.Add(new SqlParameter("@rowVersion", System.Data.SqlDbType.Timestamp) { Value = expectedRowVersion });
 
             var updated = await context.Database.ExecuteSqlRawAsync(
-                """
-                UPDATE [question].[QuestionBase]
-                   SET [Typ] = @typ,
-                       [BuzzerControlsLayout] = @buzzerLayout,
-                       [StepDisplayLayoutMode] = @stepLayout,
-                       [QuestionViewKeyType] = @keyType,
-                       [UseRandomSequenceOnNoneFinishSteps] = @random,
-                       [UseProportionalScoreReductionOnStep] = @proportional
-                 WHERE [Id] = @id
-                """ + (expectedRowVersion != null ? " AND [RowVersion] = @rowVersion" : ""),
+                expectedRowVersion != null ? UpdateBaseRowGuarded : UpdateBaseRow,
                 parameters, cancellationToken).ConfigureAwait(false);
 
             if (expectedRowVersion != null && updated != 1)
@@ -140,6 +131,24 @@ namespace Quizzer.Logic.Controller.TypedControllers
         /// Die einzigen Tabellennamen, die in eine SQL-Anweisung dieser Klasse gelangen duerfen:
         /// die Untertabellen der vier Fragetypen, wie sie in den Profilen stehen.
         /// </summary>
+        /// <summary>
+        /// Zwei feste Texte statt eines zusammengesetzten (AP6, EF1003): was an die Datenbank geht, steht
+        /// hier vollstaendig - Werte kommen nur als Parameter hinein.
+        /// </summary>
+        private const string UpdateBaseRow =
+            """
+            UPDATE [question].[QuestionBase]
+               SET [Typ] = @typ,
+                   [BuzzerControlsLayout] = @buzzerLayout,
+                   [StepDisplayLayoutMode] = @stepLayout,
+                   [QuestionViewKeyType] = @keyType,
+                   [UseRandomSequenceOnNoneFinishSteps] = @random,
+                   [UseProportionalScoreReductionOnStep] = @proportional
+             WHERE [Id] = @id
+            """;
+
+        private const string UpdateBaseRowGuarded = UpdateBaseRow + " AND [RowVersion] = @rowVersion";
+
         private static readonly HashSet<string> KnownTables =
             QuestionTypeProfiles.All.Select(p => p.TableName).ToHashSet(StringComparer.Ordinal);
 

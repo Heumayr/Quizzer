@@ -6,8 +6,6 @@
         xmlns:local="clr-namespace:Quizzer.Views.GameViews"
         xmlns:base="clr-namespace:Quizzer.Base"
         xmlns:helper="clr-namespace:Quizzer.Views.HelperViewModels"
-        xmlns:typed="clr-namespace:Quizzer.Views.GameViews.QuestionViews.Typed"
-        xmlns:questions="clr-namespace:Quizzer.Views.GameViews.QuestionViews"
         xmlns:sub="clr-namespace:Quizzer.Views.GameViews.Sub"
         mc:Ignorable="d"
         Title="Spieleransicht (Beamer)" Height="450" Width="800">
@@ -22,28 +20,6 @@
              base:MatrixGridBehavior.CellWidth="{Binding DataContext.CellWidth, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
              base:MatrixGridBehavior.CellHeight="{Binding DataContext.CellHeight, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
         </ItemsPanelTemplate>
-
-        <questions:QuestionStepTemplateSelector x:Key="QuestionStepTemplateSelector" />
-
-        <DataTemplate x:Key="DefaultStepTemplate">
-            <typed:DefaultStepView IsMasterView="False" />
-        </DataTemplate>
-
-        <DataTemplate x:Key="MultipleChoiceStepTemplate">
-            <typed:MultipleChoiceStepView IsMasterView="False" />
-        </DataTemplate>
-
-        <DataTemplate x:Key="PropertiesStepTemplate">
-            <typed:PropertiesStepView IsMasterView="False" />
-        </DataTemplate>
-
-        <DataTemplate x:Key="AppreciateStepTemplate">
-            <typed:AppreciateStepView IsMasterView="False" />
-        </DataTemplate>
-
-        <DataTemplate x:Key="ReaktionStepTemplate">
-            <typed:ReaktionStepView IsMasterView="False" />
-        </DataTemplate>
 
         <base:BottomStatsRowHeightConverter x:Key="BottomStatsRowHeightConverter" />
         <base:MainContentRowHeightConverter x:Key="MainContentRowHeightConverter" />

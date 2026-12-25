@@ -50,6 +50,14 @@ namespace Quizzer.DataModels.Models.Base
         /// </summary>
         public const AnimationScheme ShippedAnimationScheme = AnimationScheme.DarkFantasy;
 
+        /// <summary>
+        /// Der eine Rückfall für eine Zahl, die dieser Stand nicht kennt (neuere Fassung, fremde Hand): der Auslieferungsstand.
+        /// Beamer, Vorschau und Import gehen hier durch; das Telefon tut dasselbe in <c>setzeStil</c> (<c>JS/bewegung.js</c>).
+        /// Bis 2026-12-25 fiel der Beamer auf Party und das Telefon auf Dark Fantasy (AP8).
+        /// </summary>
+        public static AnimationScheme KnownOrShipped(AnimationScheme scheme)
+            => Enum.IsDefined(scheme) ? scheme : ShippedAnimationScheme;
+
         /// <summary>Wie sich Beamer und Telefone mit diesem Design bewegen.</summary>
         public AnimationScheme AnimationScheme { get; set; } = ShippedAnimationScheme;
 

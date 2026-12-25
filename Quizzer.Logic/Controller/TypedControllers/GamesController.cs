@@ -54,7 +54,11 @@ namespace Quizzer.Logic.Controller.TypedControllers
                  .Include(q => q.PlayerXGames).ThenInclude(t => t.Player)
                  .Include(q => q.Moderator)
                  .Include(q => q.GameTheme)
-                 .Include(q => q.GameTeams);
+                 .Include(q => q.GameTeams)
+
+                 // AP1: vier Sammlungen in EINER Abfrage vervielfachen sich (Kopfzeilen x Ergebnisse x Plaetze x Teams) -
+                 // gemessen 26 s fuer ein gespieltes 10x10-Spiel, geteilt 33 ms. Gehalten von SpielLadenGeteiltUnitTests.
+                 .AsSplitQuery();
             }
 
             return base.SetQueryAttributes(query, action);

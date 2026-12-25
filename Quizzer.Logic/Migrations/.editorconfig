@@ -1,0 +1,5 @@
+# Gilt nur fuer diesen Ordner (AP6). Die Migrationsklassen sind erzeugt und heissen wie ihr Befehl
+# ("dotnet ef migrations add konten") - klein geschrieben. CS8981 meldete das bei jedem Bau 30-mal
+# und verdeckte die Warnungen, die etwas bedeuten. Ueberall sonst bleibt CS8981 an.
+[*.cs]
+dotnet_diagnostic.CS8981.severity = none

@@ -73,6 +73,7 @@ namespace Quizzer.Server.Tests
                 throw new InvalidOperationException($"Die Testdatenbank muss auf _Tests enden, nicht '{database}'.");
 
             Settings.ConnectionString = ConnectionString;
+            Quizzer.Logic.Context.DataContext.ThrowOnUnsplitCollections = true; // AP1: eine Abfrage, die Sammlungen vervielfacht, wird rot
 
             using (var context = new DataContext())
             {

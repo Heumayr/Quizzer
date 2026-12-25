@@ -43,18 +43,14 @@ namespace LocalBuzzer.Service
 
         public ServerState ServerState { get; private set; } = ServerState.None;
 
-        public async Task StartAsync(BuzzerServerOptions? options = null, CancellationToken ct = default, bool rebuild = false)
+        public async Task StartAsync(BuzzerServerOptions? options = null, CancellationToken ct = default)
         {
             await _gate.WaitAsync(ct);
             try
             {
-                // If already running and no rebuild requested => no-op
-                if (_app != null && !rebuild && ServerState == ServerState.Running)
-                    return;
-
-                // If something exists (running or error), dispose it before rebuild/start
+                // Laeuft schon => nichts zu tun. _app steht nur, solange der Server laeuft: StopAsync raeumt es immer weg.
                 if (_app != null)
-                    await StopAsync(ct);
+                    return;
 
                 ServerState = ServerState.Starting;
 

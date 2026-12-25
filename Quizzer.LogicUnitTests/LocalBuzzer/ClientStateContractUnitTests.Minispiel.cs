@@ -1,6 +1,7 @@
 using LocalBuzzer.Service.Base.States.Minispiele;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Quizzer.DataModels.Enumerations;
+using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Questions.Minispiele;
 using System.Reflection;
 using System.Text.RegularExpressions;
@@ -155,6 +156,26 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
             CollectionAssert.AreEquivalent(cs.ToList(), js.ToList(),
                 $"{name} in constants.js weicht von {aufzaehlung.Name} ab - JS: "
                 + string.Join(", ", js.Select(e => $"{e.Key}={e.Value}")));
+        }
+
+        /// <summary>
+        /// AP8: eine unbekannte Zahl wird am PC wie am Telefon zum Auslieferungsstand. Das Telefon nennt ihn in
+        /// <c>bewegung.js</c> beim Namen - aendert sich <c>GameTheme.ShippedAnimationScheme</c>, wird diese Probe rot.
+        /// </summary>
+        [TestMethod]
+        public void AnUnknownAnimationSchemeFallsBackToTheShippedOneOnPcAndPhone()
+        {
+            const AnimationScheme unbekannt = (AnimationScheme)99;
+            Assert.IsFalse(Enum.IsDefined(unbekannt));
+            Assert.AreEqual(GameTheme.ShippedAnimationScheme, GameTheme.KnownOrShipped(unbekannt));
+
+            foreach (var bekannt in Enum.GetValues<AnimationScheme>())
+                Assert.AreEqual(bekannt, GameTheme.KnownOrShipped(bekannt));
+
+            var rueckfall = Regex.Match(ReadScript("bewegung.js"), @"STILE\.get\(schema\)\s*\?\?\s*STILE\.get\(AnimationSchemes\.(?<name>\w+)\)");
+
+            Assert.IsTrue(rueckfall.Success, "Der Rueckfall in setzeStil (bewegung.js) ist nicht mehr zu finden.");
+            Assert.AreEqual(GameTheme.ShippedAnimationScheme.ToString(), rueckfall.Groups["name"].Value);
         }
 
         /// <summary>Die Disziplinen des Duells sind keine Aufzaehlung, sondern Spielweisen - dieselbe Probe von Hand (M35 C2).</summary>

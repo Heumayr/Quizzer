@@ -1,5 +1,4 @@
 ﻿using Quizzer.Base;
-using Quizzer.Controller;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.Logic.Controller.TypedControllers;
 using System.Collections.ObjectModel;

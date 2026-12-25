@@ -1,5 +1,6 @@
 ﻿using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Logging;
 using Quizzer.DataModels;
 using Quizzer.DataModels.Exceptions;
@@ -19,6 +20,13 @@ namespace Quizzer.Logic.Context
                 Settings.LoadSettings();
             }
         }
+
+        /// <summary>
+        /// Macht aus der EF-Warnung „mehrere Sammlungen in einer Abfrage" eine Ausnahme (AP1). Die Testprojekte schalten es
+        /// ein: so faellt eine neue Abfrage auf, die ihre Sammlungen miteinander vervielfacht, statt <c>AsSplitQuery()</c>
+        /// zu nennen. Im Programm bleibt es aus - dort waere ein Abbruch schlimmer als eine langsame Abfrage.
+        /// </summary>
+        internal static bool ThrowOnUnsplitCollections { get; set; }
 
         private readonly string? connectionStringOverride;
 
@@ -47,6 +55,9 @@ namespace Quizzer.Logic.Context
             }
 
             optionsBuilder.UseSqlServer(connectionString);
+
+            if (ThrowOnUnsplitCollections)
+                optionsBuilder.ConfigureWarnings(w => w.Throw(RelationalEventId.MultipleCollectionIncludeWarning));
 
             base.OnConfiguring(optionsBuilder);
         }
@@ -159,42 +170,6 @@ namespace Quizzer.Logic.Context
         public DbSet<RefreshToken> RefreshTokens { get; set; }
         public DbSet<AccountRecoveryCode> AccountRecoveryCodes { get; set; }
 
-        /// <summary>
-        /// Get the data set according to the entity type.
-        /// </summary>
-        /// <typeparam name="TEntity">entity type</typeparam>
-        /// <returns></returns>
-        /// <exception cref="LogicException">Thrown if no data set is found.</exception>
-        //internal DbSet<TEntity> GetDbSet<TEntity>() where TEntity : ModelBase
-        //{
-        //    DbSet<TEntity>? dbSet = null;
-
-        //    if (typeof(Category) == typeof(TEntity))
-        //        dbSet = Categories as DbSet<TEntity>;
-        //    else if (typeof(Game) == typeof(TEntity))
-        //        dbSet = Games as DbSet<TEntity>;
-        //    else if (typeof(GameGridCoordinate) == typeof(TEntity))
-        //        dbSet = GameGridCoordinates as DbSet<TEntity>;
-        //    else if (typeof(Player) == typeof(TEntity))
-        //        dbSet = Players as DbSet<TEntity>;
-        //    else if (typeof(Header) == typeof(TEntity))
-        //        dbSet = Headers as DbSet<TEntity>;
-        //    else if (typeof(PlayerXGame) == typeof(TEntity))
-        //        dbSet = PlayerXGames as DbSet<TEntity>;
-        //    else if (typeof(QuestionResult) == typeof(TEntity))
-        //        dbSet = QuestionResults as DbSet<TEntity>;
-        //    else if (typeof(QuestionStepResource) == typeof(TEntity))
-        //        dbSet = QuestionStepResources as DbSet<TEntity>;
-        //    else if (typeof(QuestionBase) == typeof(TEntity))
-        //        dbSet = QuestionBases as DbSet<TEntity>;
-
-        //    else if (typeof(DefaultQuestion) == typeof(TEntity))
-        //        dbSet = DefaultQuestions as DbSet<TEntity>;
-        //    else if (typeof(MultipleChoiceQuestion) == typeof(TEntity))
-        //        dbSet = MultipleChoiceQuestions as DbSet<TEntity>;
-
-        //    return dbSet ?? throw new RuntimeException("No database set found.");
-        //}
         internal DbSet<TEntity> GetDbSet<TEntity>() where TEntity : ModelBase
         {
             try
