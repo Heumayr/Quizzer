@@ -121,7 +121,7 @@ namespace Quizzer.Base.Zoom
         /// <summary>Überträgt die Stufe in die Vorlage. Die entsteht erst beim Auslegen, deshalb auch aus <c>OnApplyTemplate</c>.</summary>
         internal void WendeAn()
         {
-            if (fenster.Template?.FindName("Flaeche", fenster) is not Zoomflaeche flaeche)
+            if (fenster.Template?.FindName("PART_Zoom", fenster) is not Zoomflaeche flaeche)
                 return;
 
             flaeche.Faktor = Zoomstufe.Aktuell.Faktor;

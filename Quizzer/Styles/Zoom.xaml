@@ -9,7 +9,7 @@
         <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                 BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
             <Grid>
-                <zoom:Zoomflaeche x:Name="Flaeche">
+                <zoom:Zoomflaeche x:Name="PART_Zoom">
                     <AdornerDecorator>
                         <ContentPresenter />
                     </AdornerDecorator>

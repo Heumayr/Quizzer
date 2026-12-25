@@ -239,7 +239,7 @@ namespace Quizzer.UnitTests.Views
                     using var wegraeumen = new FensterAufraeumer(typ);
                     var fenster = wegraeumen.Fenster;
                     fenster.ApplyTemplate();
-                    var flaeche = (Zoomflaeche)fenster.Template.FindName("Flaeche", fenster);
+                    var flaeche = (Zoomflaeche)fenster.Template.FindName("PART_Zoom", fenster);
                     var platz = new Size(1904, fenster.SizeToContent == SizeToContent.Height ? double.PositiveInfinity : 1001);
 
                     flaeche.Measure(platz);
