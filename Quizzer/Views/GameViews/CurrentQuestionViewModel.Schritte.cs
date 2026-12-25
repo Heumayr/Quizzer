@@ -28,9 +28,17 @@ namespace Quizzer.Views.GameViews
                 Leiste.RaiseStepFlow();
                 Vorlesen.Melde();
                 Kopf.MeldePunkte();
+                DeckeAntwortenAuf();
                 Regeln.Beratungszeit.StarteWennLesbar(); // R5-5
                 Antwortzeit.SchrittGewechselt();
             }
+        }
+
+        /// <summary>Die Telefone ziehen mit dem Beamer nach (M62) - vor den Uhren, die auf die letzte Antwort warten.</summary>
+        private void DeckeAntwortenAuf()
+        {
+            if (Aufdeckung.Zeige(currentStep) && Question is { } frage && Aufdeckung.Tasten is { } tasten)
+                _ = BuzzerControlsViewModel?.RevealKeysAsync(frage.Id, tasten);
         }
 
         private QuestionStepResource? finishStep;

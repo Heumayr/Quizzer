@@ -205,12 +205,25 @@ body {
 /* ===== KeySelect layout ===== */
 .layout-keyselect {
     display: grid;
-    grid-template-rows: 1fr auto;
+    grid-template-rows: auto 1fr auto;
     gap: var(--space-md);
     height: 100%;
     min-height: 0;
     padding-bottom: var(--safe-bottom);
     box-sizing: border-box;
+}
+
+/* Feste Zeilen: mit der Zeile oben rutschten die Tasten sonst in die schmale letzte (M62). */
+.layout-keyselect > .prompt-line {
+    grid-row: 1;
+}
+
+.layout-keyselect > .keys-wrap {
+    grid-row: 2;
+}
+
+.layout-keyselect > .commit-btn {
+    grid-row: 3;
 }
 
 .keys-wrap {

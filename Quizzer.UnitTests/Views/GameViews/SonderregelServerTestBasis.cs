@@ -135,6 +135,10 @@ namespace Quizzer.UnitTests.Views.GameViews
                 $"{player.Designation} ist nicht verbunden.");
         }
 
+        /// <summary>Blättert am Beamer bis zur letzten Antwort - vorher kennen die Telefone nicht alle Tasten (M62).</summary>
+        private protected static Task ZeigeAntwortenAsync(TestableCurrentQuestionViewModel vm)
+            => vm.OpenStepCommand!.ExecuteAsync(vm.QuestionOrderedSteps.Last(s => !s.IsFinish));
+
         /// <summary>Der letzte Zustand, den dieses Telefon bekam.</summary>
         protected ClientLayoutStateDto? Stand(int telefon)
         {

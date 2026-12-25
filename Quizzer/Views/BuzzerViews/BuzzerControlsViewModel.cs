@@ -272,8 +272,9 @@ namespace Quizzer.Views.BuzzerViews
         /// <summary>
         /// Stellt die Tastenwahl auf die Frage ein. <paramref name="showDesignations"/> wurde bis
         /// 2026-09-05 durch ein festes <c>true</c> ersetzt - der Schalter des Editors blieb wirkungslos.
+        /// <paramref name="revealed"/>: die schon aufgedeckten Tasten, <c>null</c> für alle (M62).
         /// </summary>
-        public async Task SetKeySelectorDictionary(Dictionary<string, string>? keySelectorDic, int maxAllowedSelections = 1, bool showDesignations = true, Guid? questionId = null, bool ordered = false, List<string>? prompts = null, bool trueFalse = false)
+        public async Task SetKeySelectorDictionary(Dictionary<string, string>? keySelectorDic, int maxAllowedSelections = 1, bool showDesignations = true, Guid? questionId = null, bool ordered = false, List<string>? prompts = null, bool trueFalse = false, IReadOnlyCollection<string>? revealed = null)
         {
             var info = new BuzzerKeySelectorInfo()
             {
@@ -286,7 +287,21 @@ namespace Quizzer.Views.BuzzerViews
                 TrueFalse = trueFalse
             };
 
-            BuzzerController?.StateManager.BuzzerKeySelector.Infos = info;
+            BuzzerController?.StateManager.BuzzerKeySelector.SetKeys(info, revealed);
+        }
+
+        /// <summary>Der Beamer hat Antworten aufgedeckt (M62). Ohne laufenden Server geschieht nichts.</summary>
+        public async Task RevealKeysAsync(Guid questionId, IReadOnlyCollection<string> keys)
+        {
+            try
+            {
+                if (BuzzerController is { } steuerung)
+                    await steuerung.RevealKeysAsync(questionId, keys);
+            }
+            catch (Exception ex)
+            {
+                ExceptionManager.HandleException(ex);
+            }
         }
 
         /// <summary>
