@@ -56,20 +56,17 @@ namespace Quizzer.UnitTests.Views.GameViews
             StringAssert.EndsWith(vm.Leiste.StepChips[4].Title, "✓");
         }
 
-        /// <summary>Die leere Vorschau sagt, was der Beamer zeigt - und schweigt, sobald ein Hinweis steht.</summary>
+        /// <summary>Neben „Als Nächstes“ steht, was der nächste Schritt den Mitspielern zeigt - gewarnt wird vor der Lösung.</summary>
         [TestMethod]
-        public async Task TheEmptyPreviewSaysWhatThePlayersSee()
+        public async Task TheNextHintWarnsBeforeTheAnswer()
         {
             var vm = Baue();
 
             await vm.StartStepCommnad!.ExecuteAsync(null);
-            StringAssert.Contains(vm.Leiste.EmptyPreviewText, "Fragenart");
+            Assert.AreEqual("nur die Frage", vm.Leiste.NextHintText);
 
             await vm.NextStepCommnad!.ExecuteAsync(null);
-            StringAssert.Contains(vm.Leiste.EmptyPreviewText, "die Frage");
-
             await vm.NextStepCommnad!.ExecuteAsync(null);
-            Assert.AreEqual(string.Empty, vm.Leiste.EmptyPreviewText);
             Assert.AreEqual("nur bei dir", vm.Leiste.NextHintText);
 
             await vm.NextStepCommnad!.ExecuteAsync(null);
@@ -100,7 +97,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             await vm.StartStepCommnad!.ExecuteAsync(null);
 
             CollectionAssert.IsSubsetOf(
-                new[] { nameof(vm.Leiste.StepChips), nameof(vm.Leiste.StepCounterText), nameof(vm.Leiste.EmptyPreviewText), nameof(vm.Leiste.NextHintText) },
+                new[] { nameof(vm.Leiste.StepChips), nameof(vm.Leiste.StepCounterText), nameof(vm.Leiste.NextHintText) },
                 gemeldet);
         }
     }
