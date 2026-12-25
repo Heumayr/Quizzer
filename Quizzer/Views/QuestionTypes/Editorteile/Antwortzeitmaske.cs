@@ -38,7 +38,7 @@ namespace Quizzer.Views.QuestionTypes.Editorteile
         };
 
         /// <summary>Minispiele haben ihre eigene Uhr.</summary>
-        public Visibility Visibility => editor.Question?.Typ == QuestionType.Minigame ? Visibility.Collapsed : Visibility.Visible;
+        public Visibility Visibility => editor.Question is { } frage && QuestionTypeProfiles.For(frage.Typ).HasOwnFlow ? Visibility.Collapsed : Visibility.Visible;
 
         internal void MeldeAlles()
         {

@@ -134,6 +134,7 @@ namespace Quizzer.DataModels.Questions
             ShowShowTextOnKeySelect = true,
             ShowIsResultPerStep = false,
             FinishShowsMedium = true,
+            KnowsMinusPoints = false,
             MinNormalSteps = 3,
             RequiresResultStep = false,
 
@@ -208,6 +209,8 @@ namespace Quizzer.DataModels.Questions
             ShowShowTextOnKeySelect = true,
             ShowIsResultPerStep = false,
 
+            KnowsMinusPoints = false,
+            KiCanDraft = false,
             // Was die Art braucht, prueft MinigameChecks je Art - eine Reaktion hat gar keine Zeilen.
             MinNormalSteps = 0,
             RequiresResultStep = false,
@@ -228,7 +231,10 @@ namespace Quizzer.DataModels.Questions
             UseRandomSequenceOnNoneFinishSteps = false,
             UseProportionalScoreReductionOnStep = false,
             FinishShowsSolution = true,
+            NeedsContentStep = true,
             PlayableWithoutSteps = true,
+            KnowsMinusPoints = false,
+            KiCanDraft = false,
             MinNormalSteps = 0,
             RequiresResultStep = false,
             AllowsMultipleResultSteps = false,
@@ -249,6 +255,7 @@ namespace Quizzer.DataModels.Questions
             // Wer frueh erkennt, bekommt mehr - das ist der Sinn der Sache und keine Einstellung.
             UseProportionalScoreReductionOnStep = true,
             FinishShowsMedium = true,
+            KiCanDraft = false,
             MinNormalSteps = 1,
             RequiresResultStep = false,
             AllowsMultipleResultSteps = false,
@@ -268,7 +275,9 @@ namespace Quizzer.DataModels.Questions
             UseProportionalScoreReductionOnStep = false,
             HasOwnFlow = true,
             FinishShowsSolution = true,
+            NeedsContentStep = true,
             PlayableWithoutSteps = true,
+            KnowsMinusPoints = false,
             MinNormalSteps = 0,
             RequiresResultStep = false,
             AllowsMultipleResultSteps = false,

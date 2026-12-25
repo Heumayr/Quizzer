@@ -52,6 +52,17 @@
                 <TextBlock Text="{Binding Regelzeile}" Opacity="0.75" Margin="5,0,5,6" TextWrapping="Wrap" />
             </StackPanel>
         </DataTemplate>
+
+        <!-- M54: die Masken der neuen Fragetypen. -->
+        <DataTemplate DataType="{x:Type local:BegriffslisteViewModel}">
+            <local:UcBegriffslisteView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type local:LiedViewModel}">
+            <local:UcLiedView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type local:OrtViewModel}">
+            <local:UcOrtView />
+        </DataTemplate>
     </UserControl.Resources>
 
     <StackPanel>

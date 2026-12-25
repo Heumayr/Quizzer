@@ -313,6 +313,21 @@ namespace Quizzer.Views.QuestionTypes.Typed
             return klon;
         }
 
+        /// <summary>Tauscht die Zeilen aus (M54, Lied) - auch neue gelten danach als bekannt, sonst nähme das Speichern sie doppelt mit.</summary>
+        protected void ErsetzeZeilen(IEnumerable<DataModels.Models.Base.QuestionStepResource> schritte)
+        {
+            Zeilen.Clear();
+
+            foreach (var zeile in schritte.Select(s => new StepZeile(s)))
+            {
+                Beobachte(zeile);
+                bekannt.Add(zeile.Schritt.Id);
+                Zeilen.Add(zeile);
+            }
+
+            Geaendert();
+        }
+
         /// <summary>Meldet der Schale, dass sich etwas geändert hat - sie prüft dann neu.</summary>
         protected void Geaendert()
         {

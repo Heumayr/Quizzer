@@ -1,4 +1,5 @@
 using Quizzer.DataModels.Enumerations;
+using Quizzer.DataModels.Questions;
 using Quizzer.DataModels.Transfer.Ki;
 using System.Text;
 using System.Text.Json;
@@ -54,6 +55,13 @@ namespace Quizzer.Server.Ki
               aufloesung leer lassen.
             - TrueFalse (Wahr oder falsch): zeilen = 3 bis 6 Aussagen, richtig=true heißt wahr. Mische
               wahre und falsche. aufloesung leer lassen.
+            - FreeText (Freitext für alle): alle tippen dieselbe Antwort gleichzeitig. zeilen = die zulässigen
+              Antworten, die gebräuchlichste zuerst; weitere Schreibweisen derselben Antwort mit | in
+              derselben Zeile („USA | Vereinigte Staaten"). Eine kurze, eindeutige Antwort, kein Satz.
+              aufloesung = gern eine Ergänzung, sonst leer.
+            - TopList (Top 10): die Mitspieler nennen reihum Einträge einer Liste. zeilen = die Einträge in
+              ihrer Rangfolge, 5 bis 10, weitere Schreibweisen mit |. Die Frage nennt Maß, Gebiet und Stand
+              („Die zehn größten Städte Österreichs nach Einwohnern, 2024"). aufloesung leer lassen.
 
             Felder:
             - fragetext: die Frage, wie sie vorgelesen wird.
@@ -131,7 +139,7 @@ namespace Quizzer.Server.Ki
                 ["properties"] = eigenschaften,
             };
 
-            var typen = new JsonArray(Enum.GetNames<QuestionType>().Where(n => n != nameof(QuestionType.Minigame)).Select(n => (JsonNode)n).ToArray());
+            var typen = new JsonArray(QuestionTypeProfiles.All.Where(p => p.KiCanDraft).Select(p => (JsonNode)p.Typ.ToString()).ToArray());
             var einheiten = new JsonArray(Enum.GetNames<AppreciateUnit>().Where(n => n != nameof(AppreciateUnit.Datum)).Select(n => (JsonNode)n).ToArray());
 
             var zeile = Objekt(new JsonObject

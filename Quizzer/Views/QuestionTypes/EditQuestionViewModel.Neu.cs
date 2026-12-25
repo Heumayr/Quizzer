@@ -55,7 +55,7 @@ namespace Quizzer.Views.QuestionTypes
             neu.CategoryId = alt.CategoryId;
             neu.Category = alt.Category;
             neu.Points = alt.Points;
-            neu.MinusPoints = typ is QuestionType.Ordering or QuestionType.Minigame ? 0 : alt.MinusPoints;
+            neu.MinusPoints = QuestionTypeProfiles.For(typ).KnowsMinusPoints ? alt.MinusPoints : 0;
             neu.Difficulty = alt.Difficulty;
             neu.Notes = alt.Notes;
             neu.IsShared = alt.IsShared;
@@ -80,6 +80,9 @@ namespace Quizzer.Views.QuestionTypes
                 b.Text = a.Text;
 
             if (nach.ZeilenAendernVisibility != Visibility.Visible)
+                return;
+
+            if (nach is Typed.BegriffslisteViewModel liste && liste.Uebernimm(von))
                 return;
 
             var i = 0;

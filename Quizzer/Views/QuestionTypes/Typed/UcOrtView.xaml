@@ -1,0 +1,25 @@
+<UserControl x:Class="Quizzer.Views.QuestionTypes.Typed.UcOrtView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <TextBlock Text="Bild und Ziel" Style="{StaticResource SectionHeader}" />
+        <StackPanel Orientation="Horizontal" Margin="5,0,5,4">
+            <Button Content="Bild wählen …" Command="{Binding WaehleCommand}" Padding="10,4" Margin="0"
+                    ToolTip="Das Bild, auf das die Mitspieler am Telefon tippen. Es sollte die Lösung nicht als Beschriftung zeigen." />
+            <TextBlock Text="{Binding Zielzeile}" VerticalAlignment="Center" Margin="10,0,0,0" TextWrapping="Wrap" MaxWidth="480" />
+        </StackPanel>
+        <Grid x:Name="Flaeche" HorizontalAlignment="Left" Margin="5,0,5,6" Cursor="Cross" Background="Transparent"
+              MouseLeftButtonDown="Flaeche_MouseLeftButtonDown" SizeChanged="Flaeche_SizeChanged">
+            <Image Source="{Binding Kartenbild}" Stretch="Uniform" StretchDirection="Both" MaxHeight="380" />
+            <Canvas IsHitTestVisible="False">
+                <Grid x:Name="Marke" Width="34" Height="34" Visibility="Collapsed">
+                    <Ellipse Stroke="Black" StrokeThickness="7" />
+                    <Ellipse Stroke="LimeGreen" StrokeThickness="4" Margin="2" />
+                    <Ellipse Fill="LimeGreen" Stroke="Black" Width="8" Height="8" />
+                </Grid>
+            </Canvas>
+        </Grid>
+        <TextBlock Opacity="0.75" Margin="5,0,5,6" TextWrapping="Wrap"
+                   Text="Wer am nächsten am Ziel liegt, bekommt den Vorschlag „richtig“. Das Ziel geht nie auf die Telefone; am Beamer erscheint es mit allen Punkten erst auf dem Abschluss." />
+    </StackPanel>
+</UserControl>

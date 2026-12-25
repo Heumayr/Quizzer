@@ -12,7 +12,7 @@ namespace Quizzer.DataModels.Questions
         public bool IstLeer => this == new Sammelaenderung();
 
         /// <summary>Reihenfolge und Minispiel kennen keine Minuspunkte - dieselbe Ausnahme wie bei einer neuen Frage.</summary>
-        public static bool KenntMinuspunkte(QuestionBase frage) => frage.Typ is not (QuestionType.Ordering or QuestionType.Minigame);
+        public static bool KenntMinuspunkte(QuestionBase frage) => QuestionTypeProfiles.For(frage.Typ).KnowsMinusPoints;
 
         /// <summary>Setzt die genannten Felder; <c>true</c>, wenn sich dadurch etwas geändert hat.</summary>
         public bool Wende(QuestionBase frage)
