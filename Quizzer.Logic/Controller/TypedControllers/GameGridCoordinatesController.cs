@@ -91,6 +91,14 @@ namespace Quizzer.Logic.Controller.TypedControllers
                     || CurrentContext.PlayerJokers.Any(j => j.GameGridCoordinateId == c.Id)));
         }
 
+        /// <summary>Alle Fragen, die auf irgendeinem Spielfeld liegen - ohne das genannte Spiel.</summary>
+        public async Task<HashSet<Guid>> QuestionIdsOnOtherFieldsAsync(Guid? exceptGameId)
+            => await EntitySet
+                .Where(c => c.QuestionBaseId != null && c.GameId != exceptGameId)
+                .Select(c => c.QuestionBaseId!.Value)
+                .Distinct()
+                .ToHashSetAsync();
+
         public async Task<int> DeleteByGameIdAsync(Guid gameId)
         {
             return await EntitySet.Where(qr => qr.GameId == gameId)
