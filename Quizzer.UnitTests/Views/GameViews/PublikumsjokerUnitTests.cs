@@ -113,6 +113,7 @@ namespace Quizzer.UnitTests.Views.GameViews
 
             Assert.IsTrue(await WarteAsync(() => Zuschauerstand is { Options.Count: 0 }), "Nach dem Verlassen steht die Frage noch bei den Zuschauern.");
             Assert.IsTrue(await WarteAsync(() => Stand(0) is { Audience: null }));
+            Assert.AreEqual(0, serverVm!.BuzzerControlsViewModel!.BuzzerController!.StateManager!.Audience.WaitingAskers().Count, "Bei der naechsten Frage duerfte Anna ohne Joker nachsehen.");
             Assert.IsFalse((await AusDerDatenbankAsync()).IsRedeemed, "Der Joker blieb eingeloest, obwohl nichts gewertet ist.");
         }
 

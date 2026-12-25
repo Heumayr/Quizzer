@@ -59,7 +59,7 @@ pruefe(isGuid(kennung({ getItem() { throw new Error("gesperrt"); } })), "Ohne Sp
 
 await starteZuschauer();
 pruefe(adresse === `/zuschauer?kennung=${speicher.get(ZUSCHAUER_KEY)}`, "Verbunden wird mit: " + adresse);
-pruefe(kennung(window.localStorage) === speicher.get(ZUSCHAUER_KEY), "Die Kennung wechselt beim Neuladen.");
+pruefe(adresse.endsWith(kennung(window.localStorage)), "Die Kennung wechselt beim Neuladen.");
 
 // --- Nichts abzustimmen: der Satz und der Weg zurueck zum Mitspielen ---
 ereignis.SpectatorState(stand({ options: {}, open: false }));
@@ -112,6 +112,13 @@ pruefe(tasten().every(t => !t.disabled), "Nach dem Wiederverbinden bleiben die T
 await ereignis.Replaced("anderes Fenster");
 ereignis.close();
 pruefe(gestoppt === 1 && host.querySelector(".notice-text")?.textContent === "anderes Fenster", "Die Abloesung steht nicht da.");
+
+// --- index.js: ?zuschauer=1 fuehrt hierher, nicht auf die Beitrittsseite ---
+adresse = "";
+dokument.addEventListener = dokument.removeEventListener = () => {};
+await import("../../../LocalBuzzer.Service/wwwroot/JS/index.js");
+await new Promise(r => setTimeout(r, 0));
+pruefe(adresse.startsWith("/zuschauer?kennung="), "Die Seite verbindet mit ?zuschauer=1 zu: " + adresse);
 
 if (fehler > 0) {
     console.error(`${fehler} Pruefung(en) rot.`);

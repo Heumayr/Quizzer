@@ -131,6 +131,20 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer.Base
             Assert.IsFalse(Publikum.TryLook(Anna, states.ResetCount), "Nach dem Schluss geht der Blick noch.");
         }
 
+        /// <summary>Schon die letzte Tastenwahl der Mitspieler schliesst - nicht erst das Schliessen der Runde kurz danach.</summary>
+        [TestMethod]
+        public void TheLastChoiceOfThePlayersEndsTheVote()
+        {
+            var x = Zuschauer();
+            Assert.IsTrue(Stimme(x, "A"));
+
+            Assert.IsTrue(states.BuzzerKeySelector.SetSelectedKeys(new() { Player = new() { Id = Bert }, SelectedKeys = ["B"] }), "Die Wahl schliesst nicht - der Fall misst nichts.");
+            Assert.IsFalse(states.AllLocked, "Die Runde ist schon ganz zu - der Fall misst nichts.");
+
+            Assert.IsFalse(Stimme(x, "B"), "Nach der letzten Wahl zaehlt noch eine Stimme.");
+            Assert.AreEqual("A1/100 B0/0 C0/0", Zeilen(Publikum.StateFor(x.Id).Results));
+        }
+
         [TestMethod]
         public void AfterTheCountdownNobodyVotes()
         {
