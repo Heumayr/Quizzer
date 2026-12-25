@@ -88,6 +88,10 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
         [TestMethod]
         public void TheInputLayoutSurvivesARoundReset() => LaufeMit("inputLayout.test.mjs");
 
+        /// <summary>„Wo ist das?" (M54): der Punkt gilt als Anteil des Bildes, geht als solcher ab und fällt mit der Runde weg.</summary>
+        [TestMethod]
+        public void ATapOnTheImageIsSentAsAShareOfIt() => LaufeMit("bildtipp.test.mjs");
+
         /// <summary>
         /// Der Buzzer: ein zweiter Druck sendet nichts mehr, und die neue Runde geht wieder.
         /// <para>

@@ -10,8 +10,8 @@
             <TextBox MinWidth="70" VerticalContentAlignment="Center" AutomationProperties.Name="Anfang der Wiedergabe"
                      Text="{Binding Ausschnitt.Von, UpdateSourceTrigger=LostFocus}"
                      ToolTip="Wo Ton oder Video beginnt, zum Beispiel 1:23 oder 1:23,5. Leer heißt: am Anfang der Datei." />
-            <TextBlock Text="bis" VerticalAlignment="Center" Margin="6,0" />
-            <TextBox MinWidth="70" VerticalContentAlignment="Center" AutomationProperties.Name="Ende der Wiedergabe"
+            <TextBlock x:Name="BisText" Text="bis" VerticalAlignment="Center" Margin="6,0" />
+            <TextBox x:Name="BisFeld" MinWidth="70" VerticalContentAlignment="Center" AutomationProperties.Name="Ende der Wiedergabe"
                      Text="{Binding Ausschnitt.Bis, UpdateSourceTrigger=LostFocus}"
                      ToolTip="Wo Ton oder Video aufhört, zum Beispiel 1:43. Leer heißt: am Schluss der Datei." />
             <Button x:Name="Probe" Content="Anhören" Click="Probe_Click" Padding="10,4" Margin="8,0,0,0"

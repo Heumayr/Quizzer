@@ -1,0 +1,48 @@
+<UserControl x:Class="Quizzer.Views.GameViews.Top10.Top10View"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- „Top 10" bei der Spielleitung (M54): die ganze Liste mit Lösungen - sie steht nur hier, nie auf Beamer oder Telefon. -->
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Quizzer;component/Styles/Spielleitung.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Border Style="{StaticResource LeitungKarteStil}" BorderBrush="{StaticResource LeitungAkzent}" Margin="0,0,0,8"
+            Visibility="{Binding SteuerungVisibility}">
+        <StackPanel>
+            <TextBlock Style="{StaticResource LeitungTitel}" Text="Top 10" Margin="0,0,0,4" />
+            <TextBlock Text="{Binding Kopfzeile}" FontWeight="Bold" FontSize="16" TextWrapping="Wrap" Foreground="WhiteSmoke" />
+            <TextBlock Text="{Binding Meldung}" TextWrapping="Wrap" Foreground="{StaticResource LeitungAkzent}" Margin="0,2,0,0" />
+            <TextBlock Style="{StaticResource LeitungHinweis}" Text="{Binding Teilnehmerzeile}" Margin="0,2,0,6" />
+
+            <ItemsControl ItemsSource="{Binding Loesung}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="0,1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="28" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding Nummer, StringFormat={}{0}.}" Foreground="WhiteSmoke" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="{Binding Name}" Foreground="WhiteSmoke" TextWrapping="Wrap" VerticalAlignment="Center" />
+                            <Button Grid.Column="2" Style="{StaticResource LeitungKnopf}" Content="{Binding Knopftext}" MaxWidth="130"
+                                    Padding="8,2" Margin="6,0,0,0"
+                                    Command="{Binding DataContext.GeltenLassenCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}" ToolTipService.ShowOnDisabled="True"
+                                    ToolTip="Deckt diesen Platz für den auf, der an der Reihe ist – etwa wenn die Antwort laut kam oder anders geschrieben war." />
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Button Style="{StaticResource LeitungHauptknopf}" Content="Daneben oder gepasst" Command="{Binding DanebenCommand}" Margin="0,8,0,0"
+                    ToolTip="Wer an der Reihe ist, scheidet aus." ToolTipService.ShowOnDisabled="True" />
+            <Button Style="{StaticResource LeitungKnopf}" Content="Letzten Zug zurücknehmen" Command="{Binding ZuruecknehmenCommand}"
+                    ToolTip="Macht die letzte Nennung oder das letzte Ausscheiden ungeschehen. Danach lässt sich der richtige Platz mit „Gilt“ aufdecken."
+                    ToolTipService.ShowOnDisabled="True" />
+        </StackPanel>
+    </Border>
+</UserControl>

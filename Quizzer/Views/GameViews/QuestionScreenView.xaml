@@ -39,6 +39,14 @@
         <DataTemplate x:Key="RevealStepTemplate">
             <typed:RevealStepView />
         </DataTemplate>
+
+        <DataTemplate x:Key="OrtStepTemplate">
+            <typed:OrtStepView />
+        </DataTemplate>
+
+        <DataTemplate x:Key="Top10StepTemplate">
+            <typed:Top10StepView />
+        </DataTemplate>
     </UserControl.Resources>
 
     <!-- Alle Masse gelten auf der Buehne: 900 Einheiten hoch, egal wie gross Beamer oder Vorschau sind. -->

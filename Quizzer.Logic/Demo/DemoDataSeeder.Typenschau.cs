@@ -232,6 +232,10 @@ namespace Quizzer.Logic.Demo
                 [("Der Mount Everest steht in den Alpen.", false), ("Gold ist magnetisch.", false),
                  ("Ein Oktopus hat zehn Arme.", false)]);
 
+            // --- M54, gebaut in DemoDataSeeder.NeueTypen.cs ---
+            foreach (var neu in TypenschauNeueTypen(kat, mitBildern))
+                yield return neu;
+
             // --- Minispiel (M35 B2), gebaut in DemoDataSeeder.Minispiele.cs ---
             foreach (var minispiel in TypenschauMinispiele(kat))
                 yield return minispiel;

@@ -64,6 +64,8 @@ namespace Quizzer.DataModels.Questions
             ValidateFinishText(question, profile, issues);
             ValidateOrdering(question, issues);
 
+            issues.AddRange(NeueTypenChecks.Content(question));
+
             if (question is MinigameQuestion minispiel)
                 issues.AddRange(Minispiele.MinigameChecks.Content(minispiel));
 
@@ -357,6 +359,10 @@ namespace Quizzer.DataModels.Questions
             // den Sollwert, ohne dass ein Schritt dafuer noetig waere
             // (QuestionStepViewContext.AppreciateExpectedVisibility schaltet bei IsFinish frei).
             if (profile.ShowExpectedValue)
+                return;
+
+            // Wo der Abschluss die Loesung selbst zeigt (Bild, Liste, hinterlegte Antwort), ist ein Text Zugabe.
+            if (profile.FinishShowsSolution)
                 return;
 
             // Und wo die Punkte je Hinweis sinken, verlangt FinishStepMissing den gefuellten

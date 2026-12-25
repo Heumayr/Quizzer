@@ -1,6 +1,7 @@
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Helpers;
 using Quizzer.DataModels.Models;
+using Quizzer.DataModels.Questions;
 using System.IO;
 
 namespace Quizzer.Views.QuestionTypes
@@ -59,7 +60,7 @@ namespace Quizzer.Views.QuestionTypes
         {
             frage.CategoryId = kategorie;
             frage.Points = punkte;
-            frage.MinusPoints = frage.Typ is QuestionType.Ordering or QuestionType.Minigame ? 0 : minuspunkte;
+            frage.MinusPoints = QuestionTypeProfiles.For(frage.Typ).KnowsMinusPoints ? minuspunkte : 0;
             frage.Difficulty = schwierigkeit;
         }
 

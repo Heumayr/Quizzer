@@ -5,6 +5,7 @@ using Quizzer.Views.GameViews.Sonderregeln;
 using Quizzer.Views.GameViews.Spielerkarte;
 using Quizzer.Views.GameViews.Sub;
 using Quizzer.Views.GameViews.Teamregeln;
+using Quizzer.Views.GameViews.Top10;
 
 namespace Quizzer.Views.GameViews
 {
@@ -12,7 +13,7 @@ namespace Quizzer.Views.GameViews
     /// Der Anschluss der Themen an das Fragefenster (AP11): jedes ist eine eigene Klasse mit eigenen Bindungen; hier steht nur,
     /// wie es am Fenster hängt und was es von ihm braucht.
     /// </summary>
-    public partial class CurrentQuestionViewModel : IJokerFenster, IMinispielFenster, IRegelFenster, IAblaufFenster, IAntwortzeitFenster
+    public partial class CurrentQuestionViewModel : IJokerFenster, IMinispielFenster, IRegelFenster, IAblaufFenster, IAntwortzeitFenster, ITop10Fenster
     {
         private JokerSteuerung? joker;
         private PublikumSteuerung? publikum;
@@ -23,6 +24,7 @@ namespace Quizzer.Views.GameViews
         private Fragenkopf? kopf;
         private Buzzerhinweis? buzzerhinweis;
         private AntwortzeitSteuerung? antwortzeit;
+        private Top10Steuerung? top10;
 
         /// <summary>Die Joker an dieser Frage: Runde davor, Wirkung, Sperre aufheben.</summary>
         public JokerSteuerung Joker => joker ??= new JokerSteuerung(this);
@@ -50,6 +52,9 @@ namespace Quizzer.Views.GameViews
 
         /// <summary>Der Countdown, der von selbst startet (M52).</summary>
         internal AntwortzeitSteuerung Antwortzeit => antwortzeit ??= new AntwortzeitSteuerung(this);
+
+        /// <summary>„Top 10" (M54): wer nennt, was aufgedeckt ist, wer gewinnt.</summary>
+        public Top10Steuerung Top10 => top10 ??= new Top10Steuerung(this);
 
         // --- Was Beamer, Karten und die übrigen Teile lesen ---
 
@@ -114,6 +119,14 @@ namespace Quizzer.Views.GameViews
         void IRegelFenster.TelefonlayoutGeaendert() => TelefonlayoutGeaendert();
 
         Task IRegelFenster.SpieleFrageAusAsync() => PrepareBuzzerlayoutAsync();
+
+        // --- ITop10Fenster ---
+
+        IEnumerable<PlayerResultContext> ITop10Fenster.Karten => Karten;
+
+        bool ITop10Fenster.IstGebucht => IsDone || PlayersResultViewModel is { HatGebucht: true };
+
+        Task ITop10Fenster.OpenResultsAsync() => OpenResultsAsync();
 
         // --- IAntwortzeitFenster ---
 

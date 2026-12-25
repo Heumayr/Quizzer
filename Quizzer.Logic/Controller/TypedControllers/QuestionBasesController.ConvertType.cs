@@ -202,6 +202,9 @@ namespace Quizzer.Logic.Controller.TypedControllers
 
             // Aus dem Konstruktor gelesen, nicht abgeschrieben - die Vorgaben stehen im Minispiel-Profil.
             [nameof(MinigameQuestion)] = MinigameStartwerte(new MinigameQuestion()),
+            [nameof(LocationQuestion)] = "([Id], [ImageFileName], [TargetX], [TargetY]) VALUES (@id, N'', NULL, NULL)",
+            [nameof(TopListQuestion)] = "([Id], [Entries]) VALUES (@id, N'')",
+            [nameof(FreeTextQuestion)] = "([Id], [AcceptedAnswers]) VALUES (@id, N'')",
         };
 
         private static string MinigameStartwerte(MinigameQuestion vorgabe)
@@ -278,6 +281,12 @@ namespace Quizzer.Logic.Controller.TypedControllers
             if (from == QuestionType.Minigame)
                 effects.Add("Art und Einstellungen des Minispiels gehen verloren.");
 
+            if (VerlustDerNeuenTypen(from) is { } verlust)
+                effects.Add(verlust);
+
+            if (NachholenBeiNeuenTypen(to) is { } nachholen)
+                effects.Add(nachholen);
+
             if (!target.AllowsMultipleResultSteps)
                 effects.Add($"{target.DisplayName} verträgt nur eine Lösungsmarkierung - "
                           + "weitere werden entfernt.");
@@ -291,5 +300,22 @@ namespace Quizzer.Logic.Controller.TypedControllers
 
             return effects;
         }
+
+        private static string? VerlustDerNeuenTypen(QuestionType from) => from switch
+        {
+            QuestionType.Location => "Bild und Ziel gehen verloren.",
+            QuestionType.TopList => "Die Liste geht verloren.",
+            QuestionType.FreeText => "Die hinterlegten Antworten gehen verloren.",
+            _ => null,
+        };
+
+        private static string? NachholenBeiNeuenTypen(QuestionType to) => to switch
+        {
+            QuestionType.Location => "Bild und Ziel müssen danach in der Maske gesetzt werden.",
+            QuestionType.Song => "Die Hinweise werden beim nächsten Speichern durch die Liedstufen ersetzt.",
+            QuestionType.TopList => "Die Liste muss danach in der Maske eingetragen werden.",
+            QuestionType.FreeText => "Die richtigen Antworten müssen danach in der Maske eingetragen werden.",
+            _ => null,
+        };
     }
 }

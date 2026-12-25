@@ -39,25 +39,12 @@ namespace Quizzer.Views.GameViews.Spielerkarte
         public Visibility Sichtbarkeit => eingabe() != null ? Visibility.Visible : Visibility.Collapsed;
 
         /// <summary>Der Tipp, wie der Spieler ihn eingegeben hat.</summary>
-        public string Text => eingabe()?.Value ?? string.Empty;
+        public string Text => Eingabewertung.Anzeige(zelle()?.QuestionBase, eingabe()?.Value);
 
-        /// <summary>Der Abstand zum Sollwert im Klartext, oder ein Hinweis auf Unlesbares.</summary>
-        public string Abstandstext
-        {
-            get
-            {
-                if (Auswertung == null)
-                    return string.Empty;
+        public string Titel => zelle()?.QuestionBase is AppreciateQestion ? "Geschätzt" : "Antwort";
 
-                // Der Abstand steht in der Basiseinheit; der Evaluator rechnet ihn in die
-                // Einheit der Frage zurueck. Ungerechnet hiesse "100" bei einer km-Frage
-                // in Wahrheit 100 Meter.
-                if (zelle()?.QuestionBase is AppreciateQestion question)
-                    return AppreciateEvaluator.DescribeDistance(question, Auswertung);
-
-                return Auswertung.IsValid ? string.Empty : "nicht lesbar";
-            }
-        }
+        /// <summary>Was die Auswertung zu diesem Tipp sagt: Abstand, passt oder nicht lesbar.</summary>
+        public string Abstandstext => Eingabewertung.Urteilssatz(zelle()?.QuestionBase, Auswertung);
 
         /// <summary>Ob dieser Spieler am naechsten dran liegt.</summary>
         public bool IstAmNaechsten => Auswertung?.IsWinner ?? false;
@@ -69,6 +56,7 @@ namespace Quizzer.Views.GameViews.Spielerkarte
         internal void Melde()
         {
             OnPropertyChanged(nameof(Sichtbarkeit));
+            OnPropertyChanged(nameof(Titel));
             OnPropertyChanged(nameof(Text));
             OnPropertyChanged(nameof(Abstandstext));
             OnPropertyChanged(nameof(IstAmNaechsten));

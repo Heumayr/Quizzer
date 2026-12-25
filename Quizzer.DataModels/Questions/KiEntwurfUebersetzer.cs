@@ -25,6 +25,11 @@ namespace Quizzer.DataModels.Questions
         public const int MaxZeile = 300;
         public const int MaxZeilen = 8;
 
+        /// <summary>Für die Liste von „Top 10" (M54) - dort ist eine Zeile ein Platz.</summary>
+        public const int MaxListenplaetze = 20;
+
+        private static int MaxZeilenFuer(QuestionType typ) => typ == QuestionType.TopList ? MaxListenplaetze : MaxZeilen;
+
         /// <summary>Das Ergebnis: die Frage - oder <c>null</c> mit dem Grund, warum keine daraus wird.</summary>
         public sealed record Ergebnis(QuestionBase? Frage, IReadOnlyList<string> Hinweise);
 
@@ -47,12 +52,12 @@ namespace Quizzer.DataModels.Questions
 
             var zeilen = entwurf.Zeilen
                 .Where(z => z != null && !string.IsNullOrWhiteSpace(z.Text))
-                .Take(MaxZeilen)
+                .Take(MaxZeilenFuer(entwurf.Typ))
                 .Select(z => new KiZeile { Text = Kappe(z.Text, MaxZeile), Richtig = z.Richtig, Partner = Kappe(z.Partner, MaxZeile) })
                 .ToList();
 
-            if (entwurf.Zeilen.Count > MaxZeilen)
-                hinweise.Add($"Nur die ersten {MaxZeilen} Zeilen übernommen.");
+            if (entwurf.Zeilen.Count > MaxZeilenFuer(entwurf.Typ))
+                hinweise.Add($"Nur die ersten {MaxZeilenFuer(entwurf.Typ)} Zeilen übernommen.");
 
             var frage = Factory.CreateNewQuestion(entwurf.Typ);
             frage.Id = Guid.NewGuid();
@@ -76,6 +81,8 @@ namespace Quizzer.DataModels.Questions
                 QuestionType.Ordering => Reihenfolge(frage, zeilen),
                 QuestionType.Matching => Zuordnung(frage, zeilen),
                 QuestionType.TrueFalse => WahrFalsch(frage, zeilen),
+                QuestionType.TopList => Top10((TopListQuestion)frage, zeilen, aufloesung),
+                QuestionType.FreeText => Freitext((FreeTextQuestion)frage, zeilen, aufloesung),
                 _ => $"Unbekannter Fragetyp {entwurf.Typ}.",
             };
 
@@ -251,6 +258,35 @@ namespace Quizzer.DataModels.Questions
 
             frage.BuzzerMaxAllowedKeySelect = zeilen.Count;
             return null;
+        }
+
+        private static string? Top10(TopListQuestion frage, List<KiZeile> zeilen, string aufloesung)
+        {
+            if (zeilen.Count < NeueTypenChecks.MinListe)
+                return $"„Top 10“ braucht mindestens {NeueTypenChecks.MinListe} Begriffe.";
+
+            frage.MinusPoints = 0;
+            frage.Entries = string.Join(Environment.NewLine, zeilen.Select(z => z.Text));
+            SchreibAbschluss(frage, aufloesung);
+            return null;
+        }
+
+        private static string? Freitext(FreeTextQuestion frage, List<KiZeile> zeilen, string aufloesung)
+        {
+            // Ohne eigene Liste ist die Auflösung die Antwort - als Satz („Wien, weil …") taugte sie nicht zum Vergleichen.
+            if (zeilen.Count == 0)
+                return "„Freitext für alle“ braucht mindestens eine zulässige Antwort.";
+
+            frage.AcceptedAnswers = string.Join(Environment.NewLine, zeilen.Select(z => z.Text));
+            SchreibAbschluss(frage, aufloesung);
+            return null;
+        }
+
+        /// <summary>Die Lösung zeigt der Abschluss dieser Typen von selbst - ein Text ist Zugabe.</summary>
+        private static void SchreibAbschluss(QuestionBase frage, string aufloesung)
+        {
+            if (aufloesung.Length > 0)
+                frage.Steps.Add(Schritt(frage.Id, 900, aufloesung, istAbschluss: true));
         }
 
         /// <summary>

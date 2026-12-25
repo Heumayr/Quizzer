@@ -51,6 +51,10 @@ namespace Quizzer.Views.BuzzerViews
                 state.Infos = new BuzzerInputInfo { InputType = "text", Placeholder = placeholder, QuestionId = questionId };
         }
 
+        /// <summary>„Wo ist das?" (M54): die Telefone zeigen das Bild, getippt wird darauf.</summary>
+        public void SetImageInputInfo(byte[] bild, string beschriftung, Guid? questionId)
+            => BuzzerController?.StateManager.BuzzerInputState.ZeigeBild(bild, beschriftung, questionId);
+
         /// <summary>Finale (M37 E4): jeder gibt genau einmal ab - bis das nächste Layout kommt.</summary>
         public void SetzeEinmalAbgabe()
         {

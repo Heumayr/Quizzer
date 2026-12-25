@@ -32,6 +32,12 @@ namespace Quizzer.Views.GameViews.QuestionViews
                 QuestionType.Minigame => fe.FindResource("MultipleChoiceStepTemplate") as DataTemplate,
                 QuestionType.Properties => fe.FindResource("PropertiesStepTemplate") as DataTemplate,
                 QuestionType.Appreciate => fe.FindResource("AppreciateStepTemplate") as DataTemplate,
+                QuestionType.FreeText => fe.FindResource("AppreciateStepTemplate") as DataTemplate,
+
+                // Die Stufen eines Lieds sind Hinweise mit Medium - dieselbe Ansicht (M54).
+                QuestionType.Song => fe.FindResource("PropertiesStepTemplate") as DataTemplate,
+                QuestionType.Location => fe.FindResource("OrtStepTemplate") as DataTemplate,
+                QuestionType.TopList => fe.FindResource("Top10StepTemplate") as DataTemplate,
                 QuestionType.Reveal => fe.FindResource("RevealStepTemplate") as DataTemplate,
                 _ => fe.FindResource("DefaultStepTemplate") as DataTemplate
             };

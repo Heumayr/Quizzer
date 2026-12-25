@@ -24,6 +24,8 @@ namespace Quizzer.Server.Einreichung
             new("auswahl", "Multiple Choice", QuestionType.MultipleChoice, 2, 6),
             new("wahr", "Wahr oder falsch", QuestionType.TrueFalse, 2, 6),
             new("zahl", "Schätzfrage", QuestionType.Appreciate, 0, 0),
+            new("text", "Freitext für alle", QuestionType.FreeText, 1, 4),
+            new("top10", "Top 10", QuestionType.TopList, 3, 12),
             new("reihenfolge", "Reihenfolge", QuestionType.Ordering, 3, 8),
             new("bild", "Bilderrätsel", QuestionType.Reveal, 0, 0),
         ];

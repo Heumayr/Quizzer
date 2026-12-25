@@ -26,7 +26,8 @@ namespace Quizzer.Server.Einreichungen
                 {
                     QuestionType.MultipleChoice => (z.Richtig ? "✓ " : "✗ ") + z.Text,
                     QuestionType.TrueFalse => (z.Richtig ? "wahr: " : "falsch: ") + z.Text,
-                    QuestionType.Ordering => $"{i + 1}. {z.Text}",
+                    QuestionType.Ordering or QuestionType.TopList => $"{i + 1}. {z.Text}",
+                    QuestionType.FreeText => $"gilt: {z.Text}",
                     _ => $"Hinweis {i + 1}: {z.Text}",
                 }).ToList();
 

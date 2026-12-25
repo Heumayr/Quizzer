@@ -161,7 +161,7 @@
                     Background="{Binding Schaetztipp.Hintergrund}"
                     Visibility="{Binding Schaetztipp.Sichtbarkeit}">
                 <StackPanel>
-                    <TextBlock Text="Geschätzt" FontWeight="Bold" Foreground="White" />
+                    <TextBlock Text="{Binding Schaetztipp.Titel}" FontWeight="Bold" Foreground="White" />
                     <TextBlock Text="{Binding Schaetztipp.Text}" FontSize="18"
                                Foreground="White" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding Schaetztipp.Abstandstext}" Opacity="0.8"

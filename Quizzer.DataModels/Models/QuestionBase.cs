@@ -289,6 +289,10 @@ namespace Quizzer.DataModels.Models
                 });
             }
 
+            // Nur in dieser Liste, nie in Steps - wie der Startschritt darunter.
+            if (normalSteps.Count == 0 && QuestionTypeProfiles.For(Typ).NeedsContentStep)
+                normalSteps.Add(new QuestionStepResource { Id = Guid.NewGuid() });
+
             // Ein leerer Startschritt, wenn keiner hinterlegt ist - spiegelbildlich zum
             // Abschlussschritt darueber.
             //

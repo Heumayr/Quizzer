@@ -103,7 +103,7 @@ namespace Quizzer.UnitTests.Views.QuestionTypes
                 + string.Join(Environment.NewLine, eng));
         }
 
-        private static IEnumerable<T> Nachfahren<T>(DependencyObject wurzel)
+        internal static IEnumerable<T> Nachfahren<T>(DependencyObject wurzel)
             where T : DependencyObject
         {
             var anzahl = VisualTreeHelper.GetChildrenCount(wurzel);

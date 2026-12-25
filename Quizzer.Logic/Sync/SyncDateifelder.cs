@@ -28,6 +28,7 @@ namespace Quizzer.Logic.Sync
         {
             [nameof(QuestionStepResource)] = [(nameof(QuestionStepResource.ResourceFileName), MediaPaths.ForResource)],
             [nameof(RevealQuestion)] = [(nameof(RevealQuestion.ImageFileName), MediaPaths.ForResource)],
+            [nameof(LocationQuestion)] = [(nameof(LocationQuestion.ImageFileName), MediaPaths.ForResource)],
             [nameof(Player)] = [(nameof(Player.UserPictureFileName), name => name)],
 
             // Ein Ordnername ist kein Dateipfad - geprueft wird er ueber eine Probedatei darin.

@@ -25,6 +25,13 @@ namespace Quizzer.Views.QuestionTypes.Typed
             DataContextChanged += (_, _) => Raeume();
         }
 
+        /// <summary>Ohne „bis" - beim Lied (M54) ergibt sich das Ende aus den Stufen.</summary>
+        public bool NurAnfang
+        {
+            get => BisFeld.Visibility != Visibility.Visible;
+            set => BisText.Visibility = BisFeld.Visibility = value ? Visibility.Collapsed : Visibility.Visible;
+        }
+
         private void Probe_Click(object sender, RoutedEventArgs e)
         {
             if (spieler is { Laeuft: true })

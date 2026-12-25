@@ -33,6 +33,10 @@ namespace Quizzer.DataModels.Helpers
                 QuestionType.Matching => new MatchingQuestion(),
                 QuestionType.TrueFalse => new TrueFalseQuestion(),
                 QuestionType.Minigame => new MinigameQuestion(),
+                QuestionType.Location => new LocationQuestion(),
+                QuestionType.Song => new SongQuestion(),
+                QuestionType.TopList => new TopListQuestion(),
+                QuestionType.FreeText => new FreeTextQuestion(),
                 _ => new DefaultQuestion()
             };
         }

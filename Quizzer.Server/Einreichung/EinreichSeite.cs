@@ -85,6 +85,8 @@ namespace Quizzer.Server.Einreichung
                 QuestionType.MultipleChoice => ("Antworten, die richtigen ankreuzen", "Antwort"),
                 QuestionType.TrueFalse => ("Aussagen, mindestens zwei", "Aussage"),
                 QuestionType.Ordering => ("In der richtigen Reihenfolge, mindestens drei", "Platz"),
+                QuestionType.FreeText => ("Was als richtig gilt, die übliche Antwort zuerst", "Antwort"),
+                QuestionType.TopList => ("Die Liste vom ersten Platz an, mindestens drei", "Platz"),
                 _ => ("Hinweise (optional), der schwerste zuerst", "Hinweis"),
             };
 

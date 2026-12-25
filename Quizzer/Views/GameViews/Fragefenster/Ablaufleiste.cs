@@ -1,5 +1,7 @@
 using Quizzer.Base;
+using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.Base;
+using Quizzer.DataModels.Questions;
 using System.Windows;
 using System.Windows.Media;
 
@@ -50,10 +52,16 @@ namespace Quizzer.Views.GameViews.Fragefenster
         /// Fragebildschirm tragen keinen eigenen Inhalt. Ein Minispiel zeigt dort seine Regeln.
         /// </summary>
         public string EmptyPreviewText =>
-            CurrentStep == null || fenster.Question?.Typ == DataModels.Enumerations.QuestionType.Minigame ? string.Empty
+            CurrentStep == null || fenster.Question?.Typ == QuestionType.Minigame ? string.Empty
             : CurrentStep.IsQuestionOnly ? "Die Mitspieler sehen jetzt die Frage."
             : CurrentStep.IsStart && !CurrentQuestionViewModel.HasSomethingToShow(CurrentStep) ? "Die Mitspieler sehen nur die Fragenart – jetzt vorlesen."
             : string.Empty;
+
+        /// <summary>Unten, wo die Vorschau der Spielleitung schon etwas zeigt (Lösung, Ziel, Liste) - mittig stünde der Satz darauf.</summary>
+        public VerticalAlignment EmptyPreviewAlignment => fenster.Question is { } frage
+            && (QuestionTypeProfiles.For(frage.Typ).NeedsContentStep || Eingabewertung.Loesung(frage).Length > 0)
+                ? VerticalAlignment.Bottom
+                : VerticalAlignment.Center;
 
         public Visibility EmptyPreviewVisibility =>
             EmptyPreviewText.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
@@ -80,6 +88,7 @@ namespace Quizzer.Views.GameViews.Fragefenster
             OnPropertyChanged(nameof(StepCounterText));
             OnPropertyChanged(nameof(EmptyPreviewText));
             OnPropertyChanged(nameof(EmptyPreviewVisibility));
+            OnPropertyChanged(nameof(EmptyPreviewAlignment));
             RaiseNextHint();
         }
     }

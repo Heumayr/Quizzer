@@ -30,6 +30,9 @@ namespace Quizzer.Views.QuestionTypes.Typed
                 QuestionType.Matching => new ZuordnungViewModel(composer, frage, melde),
                 QuestionType.TrueFalse => new WahrFalschViewModel(composer, frage, melde),
                 QuestionType.Minigame => new MinispielViewModel(composer, frage, melde),
+                QuestionType.Location => new OrtViewModel(composer, frage, melde),
+                QuestionType.Song => new LiedViewModel(composer, frage, melde),
+                QuestionType.TopList or QuestionType.FreeText => new BegriffslisteViewModel(composer, frage, melde),
                 _ => new HinweisleiterViewModel(composer, frage, melde),
             };
     }

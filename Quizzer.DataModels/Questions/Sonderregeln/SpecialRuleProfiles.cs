@@ -59,7 +59,11 @@ namespace Quizzer.DataModels.Questions.Sonderregeln
         public string QuestionTypeHint { get; init; } = string.Empty;
 
         /// <summary>Ob die Regel an dieser Frage gespielt wird - ohne Einschränkung an jeder, ohne Frage nie (fail-closed).</summary>
-        public bool PasstZuFrage(QuestionBase? frage) => frage != null && (QuestionTypes is not { } typen || typen.Contains(frage.Typ));
+        public bool PasstZuFrage(QuestionBase? frage)
+            => frage != null && (QuestionTypes is not { } typen || typen.Contains(frage.Typ)) && !(NeedsWords && frage.Typ == QuestionType.Location);
+
+        /// <summary>Ob die Regel Antworten in Worten braucht, weil sie sie vergleicht oder am Beamer zeigt - ein Punkt im Bild ist keines (M54).</summary>
+        public bool NeedsWords { get; init; }
 
         /// <summary>Ob die Regel in einem Spiel mit oder ohne Teams gespielt wird; eine unbekannte Eignung nie (fail-closed).</summary>
         public bool PasstZu(bool teamspiel) => Teamspiel switch
@@ -164,12 +168,16 @@ namespace Quizzer.DataModels.Questions.Sonderregeln
                 + "eigenen Einsatz, falsch verliert ihn.")
             {
                 EinmalJeSpiel = true,
+                NeedsWords = true,
+                QuestionTypeHint = "braucht Antworten in Worten",
             },
             new(CellSpecialRule.SameThought, "Gleich gedacht",
                 "Jeder schreibt am Telefon für sich, ohne Absprache. Es zählt nur, was im Team gleich ist: Schreiben mindestens "
                 + "zwei dasselbe, bekommt jeder von ihnen seinen Anteil an den Feldpunkten – bei mehreren Gruppen nur die größte, "
                 + "gleich große alle. Ob die Antwort stimmt, zählt nicht; ein Minus gibt es nicht.")
             {
+                NeedsWords = true,
+                QuestionTypeHint = "braucht Antworten in Worten",
                 HasPrePhase = false,
                 Teamspiel = TeamspielEignung.Nur,
             },
@@ -231,7 +239,7 @@ namespace Quizzer.DataModels.Questions.Sonderregeln
                && TryFor(zelle.SpecialRule, out var profil)
                && profil.PasstZu(teamspiel)
                && frage != null
-               && frage.Typ != QuestionType.Minigame
+               && !QuestionTypeProfiles.For(frage.Typ).HasOwnFlow
                && profil.PasstZuFrage(frage);
 
         /// <summary>Was Spielaufbau und Verteilen anbieten: nur Regeln, die zu diesem Spiel passen (M37 T5).</summary>

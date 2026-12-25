@@ -220,6 +220,14 @@ namespace Quizzer.DataModels.Transfer
             public int? Rounds { get; set; }
             public int? Share { get; set; }
             public int? Variant { get; set; }
+
+            // Wo ist das? (M54) - das Bild steht in BildSchluessel.
+            public double? TargetX { get; set; }
+            public double? TargetY { get; set; }
+
+            // Top 10, Freitext für alle (M54)
+            public string? Entries { get; set; }
+            public string? AcceptedAnswers { get; set; }
         }
 
         /// <summary>Ein Schritt einer Frage.</summary>

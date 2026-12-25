@@ -844,6 +844,34 @@ namespace Quizzer.Logic.Migrations
                     b.ToTable("DefaultQuestion", "question");
                 });
 
+            modelBuilder.Entity("Quizzer.DataModels.Models.QuestionTypes.FreeTextQuestion", b =>
+                {
+                    b.HasBaseType("Quizzer.DataModels.Models.QuestionBase");
+
+                    b.Property<string>("AcceptedAnswers")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.ToTable("FreeTextQuestion", "question");
+                });
+
+            modelBuilder.Entity("Quizzer.DataModels.Models.QuestionTypes.LocationQuestion", b =>
+                {
+                    b.HasBaseType("Quizzer.DataModels.Models.QuestionBase");
+
+                    b.Property<string>("ImageFileName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double?>("TargetX")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("TargetY")
+                        .HasColumnType("float");
+
+                    b.ToTable("LocationQuestion", "question");
+                });
+
             modelBuilder.Entity("Quizzer.DataModels.Models.QuestionTypes.MatchingQuestion", b =>
                 {
                     b.HasBaseType("Quizzer.DataModels.Models.QuestionBase");
@@ -913,6 +941,24 @@ namespace Quizzer.Logic.Migrations
                         .HasColumnType("int");
 
                     b.ToTable("RevealQuestion", "question");
+                });
+
+            modelBuilder.Entity("Quizzer.DataModels.Models.QuestionTypes.SongQuestion", b =>
+                {
+                    b.HasBaseType("Quizzer.DataModels.Models.QuestionBase");
+
+                    b.ToTable("SongQuestion", "question");
+                });
+
+            modelBuilder.Entity("Quizzer.DataModels.Models.QuestionTypes.TopListQuestion", b =>
+                {
+                    b.HasBaseType("Quizzer.DataModels.Models.QuestionBase");
+
+                    b.Property<string>("Entries")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.ToTable("TopListQuestion", "question");
                 });
 
             modelBuilder.Entity("Quizzer.DataModels.Models.QuestionTypes.TrueFalseQuestion", b =>
@@ -1139,6 +1185,24 @@ namespace Quizzer.Logic.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Quizzer.DataModels.Models.QuestionTypes.FreeTextQuestion", b =>
+                {
+                    b.HasOne("Quizzer.DataModels.Models.QuestionBase", null)
+                        .WithOne()
+                        .HasForeignKey("Quizzer.DataModels.Models.QuestionTypes.FreeTextQuestion", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Quizzer.DataModels.Models.QuestionTypes.LocationQuestion", b =>
+                {
+                    b.HasOne("Quizzer.DataModels.Models.QuestionBase", null)
+                        .WithOne()
+                        .HasForeignKey("Quizzer.DataModels.Models.QuestionTypes.LocationQuestion", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Quizzer.DataModels.Models.QuestionTypes.MatchingQuestion", b =>
                 {
                     b.HasOne("Quizzer.DataModels.Models.QuestionBase", null)
@@ -1189,6 +1253,24 @@ namespace Quizzer.Logic.Migrations
                     b.HasOne("Quizzer.DataModels.Models.QuestionBase", null)
                         .WithOne()
                         .HasForeignKey("Quizzer.DataModels.Models.QuestionTypes.RevealQuestion", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Quizzer.DataModels.Models.QuestionTypes.SongQuestion", b =>
+                {
+                    b.HasOne("Quizzer.DataModels.Models.QuestionBase", null)
+                        .WithOne()
+                        .HasForeignKey("Quizzer.DataModels.Models.QuestionTypes.SongQuestion", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Quizzer.DataModels.Models.QuestionTypes.TopListQuestion", b =>
+                {
+                    b.HasOne("Quizzer.DataModels.Models.QuestionBase", null)
+                        .WithOne()
+                        .HasForeignKey("Quizzer.DataModels.Models.QuestionTypes.TopListQuestion", "Id")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

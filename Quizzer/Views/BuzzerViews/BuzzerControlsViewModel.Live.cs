@@ -1,7 +1,6 @@
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models;
 using Quizzer.DataModels.Models.Base;
-using Quizzer.DataModels.Models.QuestionTypes;
 using Quizzer.DataModels.Questions;
 using System.Collections.ObjectModel;
 using System.Windows;
@@ -42,13 +41,10 @@ namespace Quizzer.Views.BuzzerViews
         {
             get
             {
-                if (roundQuestion is AppreciateQestion appreciate)
-                    return AppreciateEvaluator.DescribeExpected(appreciate);
-
                 if (roundQuestion?.Typ == QuestionType.MultipleChoice)
                     return DescribeCorrectKeys(roundQuestion);
 
-                return string.Empty;
+                return Eingabewertung.Loesung(roundQuestion);
             }
         }
 
@@ -96,9 +92,9 @@ namespace Quizzer.Views.BuzzerViews
         private PlayerLiveContext? Find(Guid playerId) =>
             LivePlayers.FirstOrDefault(p => p.PlayerId == playerId);
 
-        /// <summary>Traegt den Tipp einer Schaetzfrage ein.</summary>
+        /// <summary>Traegt eine Eingabe ein.</summary>
         internal void TrackInput(Guid playerId, string value) =>
-            RunOnUi(() => Find(playerId)?.SetAnswer(value));
+            RunOnUi(() => Find(playerId)?.SetAnswer(Eingabewertung.Anzeige(roundQuestion, value)));
 
         /// <summary>Traegt die gewaehlten Antworttasten ein.</summary>
         internal void TrackSelection(Guid playerId, IEnumerable<string>? keys)

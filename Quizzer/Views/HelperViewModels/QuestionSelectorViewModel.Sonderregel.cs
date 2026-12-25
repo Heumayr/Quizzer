@@ -42,6 +42,7 @@ namespace Quizzer.Views.HelperViewModels
         {
             null => "Erst eine Frage wählen – eine leere Zelle trägt keine Sonderregel.",
             { Typ: QuestionType.Minigame } => "Ein Minispiel trägt keine Sonderregel.",
+            { Typ: QuestionType.TopList } => "„Top 10“ trägt keine Sonderregel – dort wird reihum gespielt.",
             _ when Coordinate.IsDone => "Die Zelle ist schon gespielt.",
             _ when Profil is { } profil && !profil.PasstZu(Teamspiel) => profil.IstTeamregel
                 ? $"„{profil.DisplayName}“ gibt es nur im Teamspiel – sie wird nicht gespielt."
