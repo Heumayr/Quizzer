@@ -64,6 +64,22 @@ namespace Quizzer.UnitTests.Views.GameViews
             Assert.IsFalse(Hub.ZeitAbgelaufen, "Das frühe Ende sperrt wegen der Zeit.");
         }
 
+        /// <summary>P4-2: startet die Spielleitung während der Beratung ihren eigenen Countdown, endet er nicht mit der letzten Abgabe.</summary>
+        [TestMethod]
+        public async Task ACountdownStartedByHandSurvivesTheLastAnswer()
+        {
+            var vm = await OeffneMitBeratungszeitAsync(30);
+            await ZurFrageAsync(vm);
+            vm.StartCountdownCommand.Execute("60");
+
+            await phones[0].InvokeAsync("SubmitInput", new { value = "Paris" });
+            await phones[2].InvokeAsync("SubmitInput", new { value = "Rom" });
+            Assert.IsTrue(await WarteAsync(() => Karte(vm, 2).InputResult?.Value == "Rom"), "Die letzte Antwort kam nicht an.");
+            await Task.Delay(300);
+
+            Assert.IsTrue(vm.Countdown!.Laeuft, "Der Countdown der Spielleitung endet mit der Beratung.");
+        }
+
         /// <summary>
         /// P2-2: nach „Runde zurücksetzen" läuft die Beratungszeit neu. Der Hub hebt dabei die Zeitsperre auf - ohne neue Uhr
         /// wären die Telefone ohne Zeit offen.
