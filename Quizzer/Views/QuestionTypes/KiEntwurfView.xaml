@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:Quizzer.Views.QuestionTypes"
         xmlns:base="clr-namespace:Quizzer.Base"
-        Title="Entwurf mit KI" Height="760" Width="1060" MinWidth="900" MinHeight="560"
+        Title="Entwurf mit KI" Height="760" Width="1060" MinWidth="960" MinHeight="560"
         WindowStartupLocation="CenterOwner">
     <base:WindowBase.DataContext>
         <local:KiEntwurfViewModel />
