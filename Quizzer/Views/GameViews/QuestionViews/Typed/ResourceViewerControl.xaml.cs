@@ -18,7 +18,7 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed
         private string? _lastRefreshKey;
         private readonly Ausschnittspieler spieler;
 
-        private static readonly Dictionary<string, BitmapImage> _imageCache = new();
+        private static readonly Bildvorrat Bilder = new(256L * 1024 * 1024, pfad => Bildlader.Lade(pfad));
 
         public ResourceViewerControl()
         {
@@ -196,21 +196,10 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed
 
         private void ShowImage(string fullPath)
         {
-            if (!_imageCache.TryGetValue(fullPath, out var image))
+            if (Bilder.Hole(fullPath) is not { } image)
             {
-                var geladen = Bildlader.Lade(fullPath);
-
-                if (geladen == null)
-                {
-                    // Nicht in den Zwischenspeicher: ein spaeter ersetztes Bild soll beim
-                    // naechsten Schritt wieder versucht werden.
-                    ZeigeHinweis($"Dieses Bild lässt sich nicht anzeigen: {Path.GetFileName(fullPath)}");
-
-                    return;
-                }
-
-                image = geladen;
-                _imageCache[fullPath] = image;
+                ZeigeHinweis($"Dieses Bild lässt sich nicht anzeigen: {Path.GetFileName(fullPath)}");
+                return;
             }
 
             ImgPreview.Source = image;
