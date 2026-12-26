@@ -69,7 +69,7 @@
 
                 <CheckBox Content="Admin" IsChecked="{Binding NewIsAdmin}" Margin="0,10,0,0" />
 
-                <Button Content="Konto anlegen" Command="{Binding CreateCommand}" Height="34" FontWeight="Bold" Margin="0,14,0,0"
+                <Button Content="Konto anlegen" Style="{StaticResource Hauptknopf}" Command="{Binding CreateCommand}" Height="34" Margin="0,14,0,0"
                         ToolTip="Legt das Konto am Server an." />
             </StackPanel>
         </Border>

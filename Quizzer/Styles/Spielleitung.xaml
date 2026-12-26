@@ -9,7 +9,7 @@
     <SolidColorBrush x:Key="LeitungGrund" Color="#0D0D0D" />
     <SolidColorBrush x:Key="LeitungKarte" Color="#1B1B1B" />
     <SolidColorBrush x:Key="LeitungRand" Color="#3A3A3A" />
-    <SolidColorBrush x:Key="LeitungAkzent" Color="Wheat" />
+    <SolidColorBrush x:Key="LeitungAkzent" Color="#C9B583" />
     <SolidColorBrush x:Key="LeitungGedaempft" Color="#BABABA" />
 
     <!-- Eine Karte je Aufgabe - der Rahmen gruppiert, die Ueberschrift sagt, worum es geht. -->
@@ -22,7 +22,7 @@
     </Style>
 
     <Style x:Key="LeitungTitel" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="WhiteSmoke" />
+        <Setter Property="Foreground" Value="{StaticResource LeitungAkzent}" />
         <Setter Property="FontWeight" Value="Bold" />
         <Setter Property="FontSize" Value="14" />
     </Style>

@@ -56,6 +56,8 @@ namespace Quizzer.UnitTests.Views
 
                 var griff = Alle<Thumb>(b).Single();
                 Assert.IsTrue((senkrecht ? griff.ActualHeight : griff.ActualWidth) >= 28, $"{b.Orientation}: der Griff ist bei langem Inhalt zu klein");
+                var ton = Alle<Border>(griff).Where(g => g.Background is SolidColorBrush { Color.A: > 0 }).Max(g => Helligkeit(g.Background));
+                Assert.IsTrue(ton is > 3 * 0x2B and < 3 * 0x55, $"{b.Orientation}: der Griff ist zu hell oder unsichtbar");
                 Assert.AreEqual(2, Alle<RepeatButton>(b).Count(), $"{b.Orientation}: nur die Bahn, keine Pfeile");
             }
         });

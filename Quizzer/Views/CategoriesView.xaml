@@ -18,7 +18,7 @@
 
         <Border Style="{StaticResource Seitenleiste}">
             <StackPanel Width="200">
-                <Button Content="Speichern" Command="{Binding SaveCommand}" Height="32"
+                <Button Content="Speichern" Style="{StaticResource Hauptknopf}" Command="{Binding SaveCommand}" Height="32" Margin="0,0,0,6"
                         ToolTip="Schreibt alle Zeilen der Liste, auch die neu angelegten. Leere Zeilen werden übergangen." />
 
                 <TextBlock TextWrapping="Wrap" Opacity="0.75" FontSize="12" Margin="0,12,0,0"

@@ -152,8 +152,8 @@
                         HorizontalAlignment="Right">
                 <Button Content="Abbrechen"
                         ToolTip="Schließt die Einrichtung, ohne sie zu übernehmen." Click="Abbrechen_Click" Margin="0,0,8,0" Padding="10,4" />
-                <Button Content="Übernehmen"
-                        ToolTip="Übernimmt Flächen und Schärfestufen in die Frage." Click="Uebernehmen_Click" Padding="14,4" FontWeight="Bold" />
+                <Button Content="Übernehmen" Style="{StaticResource Hauptknopf}"
+                        ToolTip="Übernimmt Flächen und Schärfestufen in die Frage." Click="Uebernehmen_Click" Padding="14,4" />
             </StackPanel>
         </Border>
     </Grid>
