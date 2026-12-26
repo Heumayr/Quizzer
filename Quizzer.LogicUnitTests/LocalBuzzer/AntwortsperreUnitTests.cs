@@ -103,6 +103,31 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
             Assert.IsTrue(await WarteAsync(() => Steuerung.StateManager.BuzzerState.Winner?.Id == anna.Id), "Anna kann nicht buzzern.");
         }
 
+        /// <summary>Spielmodus „Sperre statt Minuspunkte": wer aussetzt, ist auch über „Runde zurücksetzen" gesperrt, bis er frei ist.</summary>
+        [TestMethod]
+        public async Task APlayerSittingOutCannotBuzzUntilHeIsReleased()
+        {
+            var (bertTelefon, bertStaende) = await VerbindeAsync(bert);
+            await Steuerung.ResetRoundAsync(1, BuzzerControlsLayout.Buzzer);
+
+            await Steuerung.SetSittingOutAsync(new Dictionary<Guid, string> { [bert.Id] = "Du setzt aus." });
+            Steuerung.StateManager.AnswerLock.Clear(); // die Regeln der Zelle räumen auf - das Aussetzen bleibt
+            await Steuerung.ResetRoundAsync(2, BuzzerControlsLayout.Buzzer);
+
+            Assert.IsTrue(await WarteAsync(() => Letzter(bertStaende) is { ExcludedFromQuestion: true, ExcludedReason: "Du setzt aus." }),
+                "Berts Telefon sagt nicht, warum es gesperrt ist.");
+            await bertTelefon.InvokeAsync("Buzz");
+            await Task.Delay(200);
+            Assert.IsNull(Steuerung.StateManager.BuzzerState.Winner, "Bert buzzert, obwohl er aussetzt.");
+
+            await Steuerung.SetSittingOutAsync(new Dictionary<Guid, string>());
+
+            Assert.IsTrue(await WarteAsync(() => Letzter(bertStaende) is { ExcludedFromQuestion: false, ExcludedReason: null, CurrentLayoutLocked: false }),
+                "Nach der Freigabe ist Berts Telefon weiter gesperrt.");
+            await bertTelefon.InvokeAsync("Buzz");
+            Assert.IsTrue(await WarteAsync(() => Steuerung.StateManager.BuzzerState.Winner?.Id == bert.Id), "Bert kann nach der Freigabe nicht buzzern.");
+        }
+
         [TestMethod]
         public async Task AnExcludedSelectionIsDroppedAndTheRoundClosesWithoutHim()
         {

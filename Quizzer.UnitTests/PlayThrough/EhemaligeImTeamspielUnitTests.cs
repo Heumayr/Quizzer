@@ -159,6 +159,7 @@ namespace Quizzer.UnitTests.PlayThrough
             var vm = new Quizzer.Views.GameViews.GamePlayersViewModel { GameId = world.Game.Id };
             await vm.LoadForTestAsync();
             vm.Choices.Single(c => c.Player.Id == world.Players[0].Id).IsChecked = false;
+            vm.Moduswahl.Angebote[0].IstGewaehlt = true;
             await ((AsyncRelayCommand)vm.ConfirmCommand).ExecuteAsync(null);
 
             Assert.AreEqual(0, prompt.Confirms.Count, "„Wer spielt mit?“ nennt Punkte, die nie gebucht wurden: "
@@ -181,6 +182,7 @@ namespace Quizzer.UnitTests.PlayThrough
             var vm = new Quizzer.Views.GameViews.GamePlayersViewModel { GameId = world.Game.Id };
             await vm.LoadForTestAsync();
             vm.Choices.Single(c => c.Player.Id == world.Players[0].Id).IsChecked = false;
+            vm.Moduswahl.Angebote[0].IstGewaehlt = true;
             await ((AsyncRelayCommand)vm.ConfirmCommand).ExecuteAsync(null);
 
             Assert.IsFalse(vm.Confirmed, "Trotz verneinter Rückfrage ging es weiter.");

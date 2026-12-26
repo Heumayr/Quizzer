@@ -78,6 +78,18 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer.Base
             Assert.AreSame(TeamRoster.Empty, TeamRoster.From(null));
         }
 
+        /// <summary>Im Spielmodus „Sperre statt Minuspunkte" sperrt nicht das Buzzern, sondern erst die falsche Antwort.</summary>
+        [TestMethod]
+        public void WithoutTheBuzzLockATeammateMayStillBuzz()
+        {
+            manager.TeamBuzzLock.Enabled = false;
+            Assert.IsTrue(manager.BuzzerState.TryBuzz(anna));
+
+            Zuruecksetzen();
+
+            Assert.IsTrue(manager.BuzzerState.TryBuzz(bert), "Annas Buzzer sperrt ihr Team, obwohl das abgeschaltet ist.");
+        }
+
         [TestMethod]
         public void ATeammateCannotBuzzAfterTheResetButTheOtherTeamCan()
         {
