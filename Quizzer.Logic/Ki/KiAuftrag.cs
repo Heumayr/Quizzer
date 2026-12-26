@@ -46,8 +46,10 @@ namespace Quizzer.Logic.Ki
               eine, nie alle). Falsche Antworten plausibel. aufloesung = kurze Erklärung der Lösung.
             - Appreciate (Schätzfrage): zeilen leer. Entweder sollwert (Zahl) mit einheit, oder sollDatum
               (yyyy-MM-dd) für ein Datum. aufloesung = Wert mit Einheit und gern eine Einordnung.
-            - Reveal (Aufdeckfrage): ein mitgeschicktes Bild wird schrittweise aufgedeckt. Nur wählen, wenn
-              ein passendes Bild mitgeschickt wurde; bildIndex = dessen Nummer. zeilen leer.
+            - Reveal (Aufdeckfrage): ein Bild wird schrittweise aufgedeckt. Nur wählen, wenn ein passendes
+              Bild mitgeschickt wurde (bildIndex = dessen Nummer) oder wenn „Bildersuche: ja" gilt
+              (bildsuche = was zu sehen sein soll). zeilen leer. aufdeckart = Areas (Flächen fallen weg),
+              Blur (wird schärfer) oder Pixelate (Raster wird feiner), stufen = 3 bis 9 Schritte.
               aufloesung = was auf dem Bild zu sehen ist.
             - Ordering (Reihenfolge): zeilen = 3 bis 6 Elemente in der RICHTIGEN Reihenfolge (das Spiel
               mischt sie selbst). Die Frage nennt das Ordnungskriterium. aufloesung leer lassen.
@@ -76,6 +78,46 @@ namespace Quizzer.Logic.Ki
             - quellen: die Links (aus den mitgeschickten), auf die sich die Frage stützt. Keine
               erfundenen Links.
 
+            - punktekurve (nur Properties und Reveal): Linear (gleichmäßig) oder Halving (jeder Schritt
+              halbiert, für 5 oder mehr Schritte). Sonst null.
+            - aufdeckart, stufen: nur bei Reveal, sonst null.
+            - artikel: der Titel des deutschen Wikipedia-Artikels zur Antwort, sonst null. Daraus wird ein
+              Link, mit dem der Spielleiter während des Spiels nachsieht.
+            - videosuche: was der Spielleiter zeigen oder abspielen könnte, sonst null. Bei Filmen, Serien und
+              Spielen „<Titel> Trailer deutsch", bei Musik „<Interpret> <Titel>", sonst nur für ein bekanntes
+              Ereignis (Tor, Rede, Start einer Rakete). Daraus wird ein Link zur Videosuche.
+            - kategorie: genau einer der Namen aus „Kategorien", sonst null. Die Vorauswahl gilt, wenn sie
+              halbwegs passt.
+
+            Notizen des Spielleiters:
+            Steht statt eines Themas „Notizen des Spielleiters" da, beschreibt er in Stichworten eine
+            bestimmte Frage. Baue genau diese fertig. Was er festlegt (Fragetyp, Antwort, Hinweise, Punkte,
+            Wortwahl), gilt; was fehlt, ergänzt du sinnvoll: passender Fragetyp, Stufen vom schweren zum
+            leichten, plausible falsche Antworten, Auflösung, Punkte und Schwierigkeit. „Buzzer" meint
+            Default. Widerspricht eine Notiz den Tatsachen, nimm die richtige Angabe und sage es in den
+            notizen. Verlangt er einen Typ, den es hier nicht gibt, nimm den nächstliegenden und sage es
+            in „hinweise".
+
+            Bilder:
+            Nur bei „Bildersuche: ja" füllst du bildsuche und loesungsbild; sonst sind sie null. Das
+            Programm sucht damit Bilder bei Wikipedia und Wikimedia Commons. Die Fragen sollen reich bebildert
+            sein: nutze jede Stelle, an der ein Bild passt. Schreibe den Namen der abgebildeten Sache, wie der
+            Wikipedia-Artikel heißt, erst deutsch, dann nach | den Titel des englischen Artikels („Kölner Dom |
+            Cologne Cathedral", „Der Pate (Film) | The Godfather"). Beide immer angeben. Kurz, keine Sätze,
+            keine Stimmungen. Bei Filmen, Serien, Spielen, Büchern und Alben ist das Titelbild des
+            englischen Artikels das Plakat oder Cover: suche nach dem Werk, nicht nach einem Schauspieler.
+            - loesungsbild: fast immer, wenn die Antwort etwas Sichtbares ist (Person, Ort, Tier, Werk,
+              Ding, Film, Album, Marke), auch bei einfachen Buzzerfragen (Default). Es erscheint erst mit der Auflösung. Null
+              bei TopList und Reveal.
+            - bildsuche an einer Zeile: bei MultipleChoice an allen Antworten oder an keiner, sonst verrät
+              das Bild die richtige; immer dann, wenn alle Antworten etwas Sichtbares sind. Bei Ordering und
+              Matching ebenso. Bei Default und Properties nur, wenn ein Hinweis selbst ein Bild sein soll.
+              Bei TrueFalse, FreeText und TopList null.
+            - bildsuche am Entwurf: das Bild, nach dem gefragt wird („Welches Bauwerk ist das?"). Nur bei
+              Default, Properties, FreeText und Reveal. Es ist zu sehen, bevor jemand antwortet, darf also
+              die Antwort nur zeigen, wenn genau das Erkennen die Aufgabe ist. Kein Plakat, Cover oder Logo,
+              auf dem die Antwort geschrieben steht.
+
             Fakten:
             - Wurden Quellen oder Text mitgeschickt, stütze die Fragen darauf.
             - Bist du bei einer Tatsache nicht sicher, schreibe das in die notizen („Bitte prüfen: …")
@@ -91,7 +133,17 @@ namespace Quizzer.Logic.Ki
         {
             var b = new StringBuilder();
 
-            b.AppendLine($"Thema: {anfrage.Thema.Trim()}");
+            if (anfrage.AusNotizen)
+            {
+                b.AppendLine("Notizen des Spielleiters:");
+                b.AppendLine(anfrage.Thema.Trim());
+                b.AppendLine();
+            }
+            else
+            {
+                b.AppendLine($"Thema: {anfrage.Thema.Trim()}");
+            }
+
             b.AppendLine($"Anzahl Entwürfe: {anfrage.Anzahl}");
             b.AppendLine(anfrage.Typ is { } typ ? $"Fragetyp: {typ} (nur diesen Typ)" : "Fragetyp: wähle je Entwurf den passendsten");
 
@@ -100,6 +152,16 @@ namespace Quizzer.Logic.Ki
 
             if (!string.IsNullOrWhiteSpace(anfrage.Wuensche))
                 b.AppendLine($"Wünsche: {anfrage.Wuensche.Trim()}");
+
+            b.AppendLine($"Bildersuche: {(anfrage.BilderSuchen ? "ja" : "nein")}");
+
+            if (anfrage.Kategorien.Count > 0)
+            {
+                b.AppendLine($"Kategorien: {string.Join("; ", anfrage.Kategorien)}");
+
+                if (!string.IsNullOrWhiteSpace(anfrage.Vorauswahl))
+                    b.AppendLine($"Vorauswahl: {anfrage.Vorauswahl}");
+            }
 
             for (var i = 0; i < anfrage.Bilder.Count; i++)
                 b.AppendLine($"Bild {i}: „{anfrage.Bilder[i].Name}\" (ist angehängt)");
@@ -140,6 +202,7 @@ namespace Quizzer.Logic.Ki
             };
 
             var typen = new JsonArray(QuestionTypeProfiles.All.Where(p => p.KiCanDraft).Select(p => (JsonNode)p.Typ.ToString()).ToArray());
+            static JsonArray Namen<T>() where T : struct, Enum => new(Enum.GetNames<T>().Select(n => (JsonNode)n).ToArray());
             var einheiten = new JsonArray(Enum.GetNames<AppreciateUnit>().Where(n => n != nameof(AppreciateUnit.Datum)).Select(n => (JsonNode)n).ToArray());
 
             var zeile = Objekt(new JsonObject
@@ -147,6 +210,7 @@ namespace Quizzer.Logic.Ki
                 ["text"] = Text(),
                 ["richtig"] = new JsonObject { ["type"] = "boolean" },
                 ["partner"] = OderNull(Text()),
+                ["bildsuche"] = OderNull(Text()),
             });
 
             var entwurf = Objekt(new JsonObject
@@ -164,6 +228,14 @@ namespace Quizzer.Logic.Ki
                 ["einheit"] = OderNull(new JsonObject { ["type"] = "string", ["enum"] = einheiten }),
                 ["sollDatum"] = OderNull(Text()),
                 ["bildIndex"] = OderNull(new JsonObject { ["type"] = "integer" }),
+                ["bildsuche"] = OderNull(Text()),
+                [JsonNamingPolicy.CamelCase.ConvertName(nameof(KiFrageEntwurf.Loesungsbild))] = OderNull(Text()),
+                ["artikel"] = OderNull(Text()),
+                ["videosuche"] = OderNull(Text()),
+                ["aufdeckart"] = OderNull(new JsonObject { ["type"] = "string", ["enum"] = Namen<RevealMode>() }),
+                ["stufen"] = OderNull(new JsonObject { ["type"] = "integer" }),
+                ["punktekurve"] = OderNull(new JsonObject { ["type"] = "string", ["enum"] = Namen<ScoreReductionMode>() }),
+                ["kategorie"] = OderNull(Text()),
                 ["notizen"] = Text(),
                 ["quellen"] = new JsonObject { ["type"] = "array", ["items"] = Text() },
             });

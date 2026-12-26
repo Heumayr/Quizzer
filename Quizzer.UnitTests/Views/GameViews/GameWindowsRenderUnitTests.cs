@@ -3,7 +3,9 @@ using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Models.QuestionTypes;
+using Quizzer.DataModels.Questions;
 using Quizzer.Views.GameViews;
+using Quizzer.Views.HelperViewModels;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -207,6 +209,45 @@ namespace Quizzer.UnitTests.Views.GameViews
                 Assert.AreEqual(0, wache.Errors.Count,
                     "Im Fragefenster greifen Bindungen ins Leere: "
                     + string.Join(" || ", wache.Errors));
+            });
+        }
+
+        /// <summary>M77: Links in den Notizen sind Knöpfe, und keiner davon nimmt der Eingabetaste das Weiterschalten.</summary>
+        [TestMethod]
+        public void SourcesInTheNotesOpenFromTheQuestionWindow()
+        {
+            OnUiThread(() =>
+            {
+                var geoeffnet = new List<Uri>();
+                var vorher = Quellenoeffner.Starte;
+                Quellenoeffner.Starte = geoeffnet.Add;
+
+                try
+                {
+                    using var wache = new BindingErrorWatch();
+                    var vm = BuildQuestionViewModel();
+                    vm.Question!.Notes += "\r\nQuellen: https://www.orf.at/berge";
+                    var inhalt = Layout(new QuestionMasterView { DataContext = vm }, 1300, 800);
+                    var knopf = Descendants<Button>(inhalt).Single(k => k.CommandParameter is Quellenlink);
+
+                    Assert.IsTrue(IsLaidOutAndVisible(knopf));
+                    Assert.IsFalse(knopf.Focusable);
+                    StringAssert.Contains(VisibleTexts(knopf).Single(), "orf.at");
+                    StringAssert.Contains((string)knopf.ToolTip, "https://www.orf.at/berge");
+
+                    knopf.Command.Execute(knopf.CommandParameter);
+                    Assert.AreEqual("https://www.orf.at/berge", geoeffnet.Single().AbsoluteUri);
+                    Assert.AreEqual(0, wache.Errors.Count, string.Join(" || ", wache.Errors));
+
+                    vm.Question.Notes = "Ohne Link";
+                    vm.Kopf.MeldeAlles();
+                    inhalt.UpdateLayout();
+                    Assert.IsFalse(Descendants<Button>(inhalt).Any(k => k.CommandParameter is Quellenlink));
+                }
+                finally
+                {
+                    Quellenoeffner.Starte = vorher;
+                }
             });
         }
 

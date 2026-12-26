@@ -55,6 +55,16 @@ namespace Quizzer.Logic.Ki
             foreach (var e in entwuerfe.Where(e => e.BildIndex is { } i && (i < 0 || i >= anfrage.Bilder.Count)))
                 e.BildIndex = null;
 
+            // Wer keine Bilder sucht, bekäme sonst etwa eine Aufdeckfrage, deren Bild niemand holt.
+            if (!anfrage.BilderSuchen)
+            {
+                foreach (var e in entwuerfe)
+                {
+                    e.Bildsuche = e.Loesungsbild = null;
+                    e.Zeilen.ForEach(z => z.Bildsuche = null);
+                }
+            }
+
             return new KiEntwurfAntwort
             {
                 Entwuerfe = entwuerfe,
@@ -88,8 +98,11 @@ namespace Quizzer.Logic.Ki
             if (a.Bilder.Count > KiEntwurfAnfrage.MaxBilder)
                 return $"Höchstens {KiEntwurfAnfrage.MaxBilder} Bilder.";
 
-            if ((a.Text?.Length ?? 0) > KiEntwurfAnfrage.MaxTextZeichen || (a.Thema?.Length ?? 0) > 500 || (a.Wuensche?.Length ?? 0) > 1000)
+            if ((a.Text?.Length ?? 0) > KiEntwurfAnfrage.MaxTextZeichen || (a.Thema?.Length ?? 0) > (a.AusNotizen ? KiEntwurfAnfrage.MaxNotizen : 500) || (a.Wuensche?.Length ?? 0) > 1000)
                 return "Der Text ist zu lang.";
+
+            if (a.Kategorien.Count > KiEntwurfAnfrage.MaxKategorien || a.Kategorien.Append(a.Vorauswahl).Any(k => k?.Length > 200))
+                return "Zu viele oder zu lange Kategorien.";
 
             foreach (var bild in a.Bilder)
             {

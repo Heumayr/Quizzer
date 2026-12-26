@@ -7,6 +7,8 @@
         xmlns:base="clr-namespace:Quizzer.Base"
         xmlns:val="clr-namespace:Quizzer.Validators"
         xmlns:typed="clr-namespace:Quizzer.Views.QuestionTypes.Typed"
+        xmlns:teile="clr-namespace:Quizzer.Views.QuestionTypes.Editorteile"
+        xmlns:helpers="clr-namespace:Quizzer.Views.HelperViewModels"
         mc:Ignorable="d"
         Title="Frage bearbeiten" Height="720" Width="980" MinWidth="820" MinHeight="520">
     <base:WindowBase.DataContext>
@@ -48,6 +50,9 @@
                     <Button DockPanel.Dock="Right" Content="Falsche Antworten vorschlagen" Command="{Binding Ki.AblenkerCommand}"
                             Visibility="{Binding Ki.AblenkerVisibility}" MinWidth="200" Margin="8,0,0,0"
                             ToolTip="Die KI ergänzt zur Frage und der angehakten richtigen Antwort plausible falsche - bis vier Antworten. Zählt einen Aufruf des Tageslimits." />
+                    <Button DockPanel.Dock="Right" Content="Bilder suchen" Command="{Binding Ki.Bilder.SucheZurFrageCommand}"
+                            Visibility="{Binding Ki.Bilder.KnopfVisibility}" MinWidth="120" Margin="8,0,0,0"
+                            ToolTip="Sucht Bilder zu den Antworten und zur Auflösung, bei Wikipedia und Wikimedia Commons. Geht auch ohne KI." />
                     <Button DockPanel.Dock="Right" Content="Mit KI entwerfen …" Command="{Binding Ki.KiCommand}"
                             Visibility="{Binding Ki.KiVisibility}" MinWidth="170" Margin="8,0,0,0" FontWeight="Bold"
                             ToolTip="Thema, Links, Text oder Bilder angeben - die KI des Servers schlägt Fragen vor. Gespeichert wird erst hier." />
@@ -160,6 +165,29 @@
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="5">
 
+                <!-- M77: Stichworte hinein, die Frage steht darunter. -->
+                <Border Style="{StaticResource Karte}" Margin="5,5,5,8" Padding="6" Visibility="{Binding Ki.KiVisibility}">
+                    <StackPanel>
+                        <TextBlock Text="Aus Notizen vorbauen" Style="{StaticResource SectionHeader}" Margin="5,2,5,4" />
+                        <TextBlock Text="Beschreib die Frage in Stichworten. Fragetyp, Stufen, Antworten, Auflösung und Punkte füllt die KI aus; was du festlegst, gilt."
+                                   TextWrapping="Wrap" Opacity="0.75" Margin="5,0,5,4" />
+                        <TextBox x:Name="NotizenFeld" Margin="5,0,5,4" Text="{Binding Ki.Notizen, UpdateSourceTrigger=PropertyChanged}"
+                                 AcceptsReturn="True" TextWrapping="Wrap" MaxLength="4000"
+                                 VerticalScrollBarVisibility="Auto" MinHeight="54" MaxHeight="160"
+                                 ToolTip="Etwa „Buzzer, gesucht Eiffelturm, 4 Hinweise, erster ganz schwer“ oder „MC Flaggen, welche ist Peru“. Links werden gelesen. Strg+Enter baut vor." />
+                        <WrapPanel Margin="5,0,5,2">
+                            <Button Content="Vorbauen" Style="{StaticResource Hauptknopf}" Command="{Binding Ki.VorbauenCommand}" MinWidth="120" Margin="0,0,8,0"
+                                    ToolTip="Die KI baut die Frage und setzt sie ungespeichert in den Editor. Die KI des Servers zählt einen Aufruf des Tageslimits." />
+                            <Button Content="Abbrechen" Command="{Binding Ki.VorbauAbbrechenCommand}" Visibility="{Binding Ki.AbbrechenVisibility}" Margin="0,0,8,0"
+                                    ToolTip="Bricht die laufende Anfrage ab. Die Frage im Editor bleibt, wie sie ist." />
+                            <CheckBox Content="Bilder dazu suchen" IsChecked="{Binding Ki.BilderSuchen}" VerticalAlignment="Center"
+                                      ToolTip="Sucht Bilder bei Wikipedia und Wikimedia Commons: zur Auflösung, zu den Antworten und für Aufdeckfragen." />
+                        </WrapPanel>
+                        <TextBlock Text="{Binding Ki.VorbauStatus}" Visibility="{Binding Ki.VorbauStatusVisibility}" TextWrapping="Wrap"
+                                   Opacity="0.85" Margin="5,4,5,2" />
+                    </StackPanel>
+                </Border>
+
                 <Border Style="{StaticResource Karte}" Margin="5,5,5,8" Padding="6">
                     <StackPanel>
                         <TextBlock Text="Frage" Style="{StaticResource SectionHeader}" Margin="5,2,5,4" />
@@ -167,8 +195,11 @@
                         <!-- M32: ein KI-Entwurf bleibt "ungeprueft", bis jemand die Fakten bestaetigt. -->
                         <Border Visibility="{Binding Ki.KiPruefungVisibility}" Margin="5,0,5,6" Padding="8,6" CornerRadius="4"
                                 BorderBrush="Orange" BorderThickness="1">
-                            <CheckBox Content="Fakten geprüft - Frage und Lösung stimmen" IsChecked="{Binding Ki.FaktenGeprueft}"
-                                      ToolTip="Nimmt die Marke „ungeprüft“ weg. Solange sie steht, zeigt die Fragenliste die Frage unter „Nur ungeprüfte KI-Entwürfe“." />
+                            <StackPanel>
+                                <CheckBox Content="Fakten geprüft - Frage und Lösung stimmen" IsChecked="{Binding Ki.FaktenGeprueft}"
+                                          ToolTip="Nimmt die Marke „ungeprüft“ weg. Solange sie steht, zeigt die Fragenliste die Frage unter „Nur ungeprüfte KI-Entwürfe“." />
+                                <helpers:UcQuellenView DataContext="{Binding Text, ElementName=FragenotizenFeld}" />
+                            </StackPanel>
                         </Border>
 
                         <TextBox x:Name="FragetextFeld" Margin="5,0,5,4"
@@ -226,6 +257,10 @@
                             </ContentControl.ContentTemplate>
                         </ContentControl>
                     </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Karte}" Margin="5,5,5,8" Padding="6" Visibility="{Binding Ki.Bilder.Visibility}">
+                    <teile:UcBildvorschlaegeView DataContext="{Binding Ki.Bilder}" />
                 </Border>
 
                 <Border Style="{StaticResource Karte}" Margin="5,5,5,8" Padding="6">
@@ -363,10 +398,15 @@
                 <StackPanel Style="{StaticResource FieldRow}">
                     <Label Style="{StaticResource FieldLabel}" Content="Notizen" VerticalAlignment="Top"
                            ToolTip="Nur für den Spielleiter. Die Spieler sehen das nicht." />
-                    <TextBox Text="{Binding Question.Notes, UpdateSourceTrigger=PropertyChanged}"
+                    <TextBox x:Name="FragenotizenFeld" Text="{Binding Question.Notes, UpdateSourceTrigger=PropertyChanged}"
                              AcceptsReturn="True" TextWrapping="Wrap"
                              VerticalScrollBarVisibility="Auto"
                              MinWidth="500" MinHeight="50" MaxHeight="140" />
+                </StackPanel>
+                <StackPanel Style="{StaticResource FieldRow}">
+                    <Label Style="{StaticResource FieldLabel}" Content="Quellen öffnen"
+                           ToolTip="Jeder Link in den Notizen wird ein Knopf - hier und im Spiel beim Spielleiter." />
+                    <helpers:UcQuellenView DataContext="{Binding Text, ElementName=FragenotizenFeld}" />
                 </StackPanel>
 
                 <!-- Vom Typ gesetzt: sichtbar, aber nicht aenderbar -->

@@ -27,7 +27,8 @@ namespace Quizzer.Views.GameViews.Fragefenster
 
         private string QuestionCategory => Question?.Category?.Designation ?? string.Empty;
 
-        private string QuestionNotes => Question?.Notes ?? string.Empty;
+        /// <summary>Die Notizen im Wortlaut - auch die Knöpfe zu den Quellen darin lesen sie.</summary>
+        public string QuestionNotes => Question?.Notes ?? string.Empty;
 
         private int Phase => Coordinate?.Phase ?? 0;
 
@@ -114,6 +115,7 @@ namespace Quizzer.Views.GameViews.Fragefenster
         {
             OnPropertyChanged(nameof(WindowTitle));
             OnPropertyChanged(nameof(QuestionSummary));
+            OnPropertyChanged(nameof(QuestionNotes));
             OnPropertyChanged(nameof(QuestionNotesLine));
             OnPropertyChanged(nameof(NotesVisibility));
             MeldeAbschluss();

@@ -174,5 +174,117 @@ namespace Quizzer.LogicUnitTests.DataModels
             Assert.IsTrue(frage.Steps.All(s => s.StepText.Length <= KiEntwurfUebersetzer.MaxZeile));
             Assert.IsTrue(ergebnis.Hinweise.Any(h => h.Contains("ersten")));
         }
+
+        // ---- M77: Bilder, Stufen, Punktekurve ----
+
+        [TestMethod]
+        public void TheAnswerPictureOfABuzzerQuestionBelongsToTheResolution()
+        {
+            var entwurf = Entwurf(QuestionType.Default, Z("Hinweis 1"), Z("Hinweis 2"));
+            entwurf.Loesungsbild = "Eiffelturm | Eiffel Tower";
+
+            var ergebnis = KiEntwurfUebersetzer.Baue(entwurf, Kategorie, Bild, Heute);
+
+            var platz = ergebnis.Bildplaetze.Single();
+            Assert.AreEqual("Eiffelturm | Eiffel Tower", platz.Suchworte);
+            Assert.AreEqual(ergebnis.Frage!.Steps.Single(s => s.IsFinish).Id, platz.SchrittId);
+        }
+
+        [TestMethod]
+        public void EveryAnswerOfAMultipleChoiceQuestionGetsItsOwnPicture()
+        {
+            var entwurf = Entwurf(QuestionType.MultipleChoice, Z("Peru", true), Z("Chile"), Z("Kuba"));
+            foreach (var z in entwurf.Zeilen)
+                z.Bildsuche = "Flagge " + z.Text;
+
+            var ergebnis = KiEntwurfUebersetzer.Baue(entwurf, Kategorie, Bild, Heute);
+
+            foreach (var platz in ergebnis.Bildplaetze)
+                Assert.AreEqual("Flagge " + ergebnis.Frage!.Steps.Single(s => s.Id == platz.SchrittId).StepText, platz.Suchworte);
+
+            CollectionAssert.AreEqual(new[] { "Antwort 1", "Antwort 2", "Antwort 3" }, ergebnis.Bildplaetze.Select(p => p.Titel).ToArray());
+        }
+
+        [TestMethod]
+        public void APairWithoutACounterpartDoesNotShiftThePictures()
+        {
+            var entwurf = Entwurf(QuestionType.Matching, Z("Österreich", partner: "Wien"), Z("Nichts"), Z("Schweiz", partner: "Bern"), Z("Italien", partner: "Rom"));
+            entwurf.Zeilen[2].Bildsuche = "Bern";
+
+            var ergebnis = KiEntwurfUebersetzer.Baue(entwurf, Kategorie, Bild, Heute);
+
+            Assert.AreEqual("Bern", ergebnis.Frage!.Steps.Single(s => s.Id == ergebnis.Bildplaetze.Single().SchrittId).StepText);
+        }
+
+        [TestMethod]
+        public void ARevealWithoutAnImageWaitsForTheSearchAndTakesItsStages()
+        {
+            var ohne = new KiFrageEntwurf { Typ = QuestionType.Reveal, Fragetext = "Was ist das?", Aufloesung = "Ein Turm" };
+            Assert.IsNull(KiEntwurfUebersetzer.Baue(ohne, Kategorie, Bild, Heute).Frage, "Ohne Bild und ohne Suchworte gibt es nichts aufzudecken.");
+
+            ohne.Bildsuche = "Eiffelturm";
+            ohne.Aufdeckart = "Pixelate";
+            ohne.Stufen = 7;
+            ohne.Punktekurve = "Halving";
+
+            var ergebnis = KiEntwurfUebersetzer.Baue(ohne, Kategorie, Bild, Heute);
+            var frage = (RevealQuestion)ergebnis.Frage!;
+
+            Assert.AreEqual(RevealMode.Pixelate, frage.Mode);
+            Assert.AreEqual(7, frage.Steps.Count(s => !s.IsFinish));
+            Assert.AreEqual(ScoreReductionMode.Halving, frage.ScoreReductionMode);
+            Assert.IsNull(ergebnis.Bildplaetze.Single().SchrittId);
+
+            // Das mitgeschickte Bild geht vor, dann wird nicht gesucht.
+            ohne.BildIndex = 0;
+            Assert.AreEqual(0, KiEntwurfUebersetzer.Baue(ohne, Kategorie, Bild, Heute).Bildplaetze.Count);
+        }
+
+        [TestMethod]
+        [DataRow(3, 4)]
+        [DataRow(6, 6)]
+        [DataRow(8, 8)]
+        [DataRow(99, 9)]
+        [DataRow(null, 6)]
+        public void TheAreasOfARevealMatchItsSteps(int? stufen, int erwartet)
+        {
+            var entwurf = new KiFrageEntwurf { Typ = QuestionType.Reveal, Fragetext = "Was?", Aufloesung = "Das", BildIndex = 0, Stufen = stufen, Aufdeckart = "Unfug" };
+            var frage = (RevealQuestion)KiEntwurfUebersetzer.Baue(entwurf, Kategorie, Bild, Heute).Frage!;
+
+            Assert.AreEqual(erwartet, RevealAreas.Parse(frage.AreasJson).Count);
+            Assert.AreEqual(erwartet, frage.Steps.Count(s => !s.IsFinish));
+            Assert.AreEqual(1.0, RevealAreas.Parse(frage.AreasJson).Sum(f => f.W * f.H), 1e-9, "Das Bild muss anfangs ganz verdeckt sein.");
+        }
+
+        [TestMethod]
+        public void ArticleAndVideoReachTheNotesAsLinks()
+        {
+            var entwurf = new KiFrageEntwurf { Typ = QuestionType.Default, Fragetext = "Welcher Film?", Aufloesung = "Der Pate", Artikel = "Der Pate (Film)", Videosuche = "Der Pate Trailer" };
+            var links = Quellenlinks.Lies(KiEntwurfUebersetzer.Baue(entwurf, Kategorie, Bild, Heute).Frage!.Notes);
+            CollectionAssert.AreEqual(new[] { "Wikipedia", "Video" }, links.Select(l => l.Beschriftung).ToArray());
+
+            entwurf.Artikel = " ";
+            entwurf.Videosuche = null;
+            Assert.AreEqual(0, Quellenlinks.Lies(KiEntwurfUebersetzer.Baue(entwurf, Kategorie, Bild, Heute).Frage!.Notes).Count);
+        }
+
+        [TestMethod]
+        [DynamicData(nameof(GuteEntwuerfe))]
+        public void WishingForPicturesEverywhereNeverBreaksAQuestion(KiFrageEntwurf entwurf)
+        {
+            entwurf.Bildsuche = entwurf.Loesungsbild = "Bild";
+            entwurf.Zeilen.ForEach(z => z.Bildsuche = "Zeile");
+
+            var ergebnis = KiEntwurfUebersetzer.Baue(entwurf, Kategorie, Bild, Heute);
+            var schritte = ergebnis.Frage!.Steps.Select(s => (Guid?)s.Id).ToHashSet();
+
+            Assert.IsTrue(ergebnis.Bildplaetze.All(p => p.SchrittId == null || schritte.Contains(p.SchrittId)));
+            Assert.AreEqual(QuestionTypeProfiles.For(entwurf.Typ).FinishShowsMedium, ergebnis.Bildplaetze.Any(p => p.Titel == "Auflösung"));
+
+            // Findet sich kein Bild, bleibt die Frage nach dem Weg durch die Maske spielbar.
+            var composer = StepComposers.For(entwurf.Typ);
+            composer.Schreib(ergebnis.Frage, composer.Lies(ergebnis.Frage));
+            Assert.AreEqual(0, QuestionValidator.Validate(ergebnis.Frage).Count(i => i.IsError));
+        }
     }
 }
