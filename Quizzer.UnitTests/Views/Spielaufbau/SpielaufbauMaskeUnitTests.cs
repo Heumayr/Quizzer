@@ -68,6 +68,12 @@ namespace Quizzer.UnitTests.Views.Spielaufbau
                 await ((EditGameViewModel)fenster.DataContext).LoadModel(world.Game.Id);
                 Lege(inhalt);
 
+                // Zugeklappte Bereiche haben noch keine Felder im Baum (M75, FP8).
+                foreach (var bereich in Baum.Alle<Expander>(inhalt).ToList())
+                    bereich.IsExpanded = true;
+
+                Lege(inhalt);
+
                 foreach (var element in Baum.Alle<FrameworkElement>(inhalt))
                     Lies(element, werte);
 

@@ -197,6 +197,7 @@ namespace Quizzer.ViewModels
                 OnPropertyChanged(nameof(Question));
                 OnPropertyChanged(nameof(DisplayCoords));
                 OnPropertyChanged(nameof(DisplayText));
+                OnPropertyChanged(nameof(PunkteImAufbau));
             }
         }
 
@@ -207,6 +208,13 @@ namespace Quizzer.ViewModels
         public string DifficultyDisplay => _coordinate.QuestionBase?.Difficulty.DescriptionOrString() ?? string.Empty;
 
         public string PointsDisplay => _coordinate != null ? $"{_coordinate?.CurrentPoints} / −{_coordinate?.CurrentMinusPoints} Punkte" : string.Empty;
+
+        /// <summary>Die Überschriften von Spalte und Zeile - leer, solange beide leer sind (M75, FP8).</summary>
+        public string LageImAufbau
+            => string.IsNullOrWhiteSpace(ColumnHeader?.TextShort) && string.IsNullOrWhiteSpace(RowHeader?.TextShort) ? string.Empty : DisplayCoordsFull;
+
+        /// <summary>Eine leere Zelle hat keine Punkte - „0 / −0 Punkte" stand sonst auf jeder.</summary>
+        public string PunkteImAufbau => _coordinate.QuestionBase == null ? string.Empty : PointsDisplay;
 
         // M35 C3: die Marke der Sonderregel. Spielleiter und Beamer teilen diese Instanz - welche Marke
         // gilt, sagt das Steuerelement (UcCellViewPlay.ZeigtVerdeckteRegeln), nicht CellView.
@@ -264,6 +272,7 @@ namespace Quizzer.ViewModels
 
             OnPropertyChanged(nameof(DifficultyDisplay));
             OnPropertyChanged(nameof(PointsDisplay));
+            OnPropertyChanged(nameof(PunkteImAufbau));
             OnPropertyChanged(nameof(DisplayCoords));
 
             OnPropertyChanged(nameof(DisplayText));
