@@ -39,6 +39,17 @@ public partial class EditQuestionsView : WindowBase
         };
     }
 
+    /// <summary>Das Menü hinter „Weitere“ geht auch mit der linken Taste und der Tastatur auf.</summary>
+    private void WeitereOeffnen(object sender, RoutedEventArgs e)
+    {
+        if (sender is not System.Windows.Controls.Button { ContextMenu: { } menue } knopf)
+            return;
+
+        menue.PlacementTarget = knopf;
+        menue.Placement = System.Windows.Controls.Primitives.PlacementMode.Top;
+        menue.IsOpen = true;
+    }
+
     private void StrgEnter(object sender, KeyEventArgs e)
     {
         if (e.Key != Key.Return || Keyboard.Modifiers != ModifierKeys.Control || DataContext is not EditQuestionViewModel vm)

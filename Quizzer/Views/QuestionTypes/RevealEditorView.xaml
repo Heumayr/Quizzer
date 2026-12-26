@@ -52,7 +52,7 @@
                     <RadioButton x:Name="ArtAufdecken" GroupName="Art" Checked="Art_Changed" Margin="0,0,0,4">
                         <StackPanel>
                             <TextBlock Text="Aufdecken" FontWeight="Bold" />
-                            <TextBlock Text="Sie zeichnen Flächen über das Bild - je Schritt fällt eine Gruppe weg."
+                            <TextBlock Text="Du zeichnest Flächen über das Bild - je Schritt fällt eine Gruppe weg."
                                        FontSize="12" Opacity="0.8" TextWrapping="Wrap" MaxWidth="260" />
                         </StackPanel>
                     </RadioButton>
@@ -95,7 +95,7 @@
 
                     <StackPanel x:Name="ZeichenBlock" Visibility="Collapsed">
                         <TextBlock TextWrapping="Wrap" FontSize="12" Opacity="0.8" Margin="2,0,0,6"
-                                   Text="Ziehen Sie mit gedrückter Maustaste Flächen über das Bild. Mehrere Flächen dürfen zusammen zu einem Schritt gehören - erst „Nächster Schritt“ beginnt den nächsten. Ein Klick ohne Ziehen wählt eine Fläche aus; ein zweiter an derselben Stelle die darunter." />
+                                   Text="Zieh mit gedrückter Maustaste Flächen über das Bild. Mehrere Flächen dürfen zusammen zu einem Schritt gehören - erst „Nächster Schritt“ beginnt den nächsten. Ein Klick ohne Ziehen wählt eine Fläche aus; ein zweiter an derselben Stelle die darunter." />
 
                         <TextBlock Text="Form" FontSize="12" Opacity="0.8" Margin="2,4,0,2" />
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,6">

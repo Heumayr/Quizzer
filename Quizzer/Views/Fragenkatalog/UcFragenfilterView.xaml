@@ -26,6 +26,9 @@
                   ToolTip="Zeigt nur Fragen dieser Schwierigkeit." />
         <CheckBox Content="nie gespielt" IsChecked="{Binding NurNieGespielte}" VerticalAlignment="Center" Margin="0,0,12,4"
                   ToolTip="Zeigt nur Fragen, die noch in keinem Spiel abgeschlossen wurden." />
+        <!-- M32: KI-Entwuerfe, deren Fakten noch niemand bestaetigt hat. -->
+        <CheckBox Content="{Binding UngeprueftText}" IsChecked="{Binding NurUngepruefte}" VerticalAlignment="Center" Margin="0,0,12,4"
+                  ToolTip="Zeigt nur KI-Entwürfe, bei denen im Editor noch nicht „Fakten geprüft“ angehakt ist." />
         <Button Content="Filter zurücksetzen" Command="{Binding ZuruecksetzenCommand}" Margin="0,0,8,4" Padding="8,2"
                 ToolTip="Leert die Suche und zeigt wieder alle Fragen." />
         <TextBlock Text="{Binding Treffertext}" VerticalAlignment="Center" Opacity="0.8" Margin="0,0,0,4" />

@@ -1,4 +1,5 @@
-﻿using Quizzer.DataModels.Enumerations;
+﻿using Quizzer.Base;
+using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.Views.StaticRessources;
 using System.Windows;
@@ -6,7 +7,7 @@ using System.Windows.Media;
 
 namespace Quizzer.Views.GameViews.QuestionViews.Typed
 {
-    public sealed partial class StepDisplayItem
+    public sealed partial class StepDisplayItem : UcViewModelBase
     {
         private readonly QuestionStepViewContext owner;
 

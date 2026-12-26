@@ -30,11 +30,13 @@ namespace Quizzer.Views.GameViews
 
         public Brush PlayGroundBackGroundBrush => ThemeBrushes.Current.Hintergrund;
 
-        protected override async Task OnloadAsync()
+        /// <summary>Das Raster hat <see cref="LoadModel"/> schon gebaut; hier noch einmal verdoppelte die Zeit (M75, FP4).</summary>
+        protected override Task OnloadAsync()
         {
-            await OnModelChangedAsync();
             GamePlayerViewModel.Game = Game;
             GamePlayerViewModel.GameMasterViewModel = this;
+
+            return Task.CompletedTask;
         }
 
         protected override Task OnWindow_SourceInitializedAsync()

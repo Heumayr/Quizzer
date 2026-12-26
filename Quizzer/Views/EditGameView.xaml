@@ -10,7 +10,7 @@
         xmlns:aufbau="clr-namespace:Quizzer.Views.Spielaufbau"
         xmlns:helper="clr-namespace:Quizzer.Views.HelperViewModels"
         mc:Ignorable="d"
-        Title="Spiel bearbeiten" Height="760" Width="1200">
+        Title="Spiel bearbeiten" Height="800" Width="1400">
     <base:WindowBase.DataContext>
         <local:EditGameViewModel />
     </base:WindowBase.DataContext>
@@ -35,40 +35,57 @@
 
         <Border Style="{StaticResource Seitenleiste}">
             <StackPanel MinWidth="170">
-                <Button Content="Speichern"
+                <Button Content="Speichern" Style="{StaticResource Hauptknopf}" Margin="0,0,0,6"
                         ToolTip="Schreibt den Spielaufbau, ohne das Fenster zu schließen." Command="{Binding SaveCommand}" />
                 <Button Content="Speichern und schließen"
                         ToolTip="Schreibt den Spielaufbau und kehrt zur Spieleliste zurück." Command="{Binding SaveAndCloseCommand}" />
                 <Button Content="Spielaufbau zurücksetzen"
                         ToolTip="Räumt das Spielfeld leer: Fragen, Überschriften, Mitspieler, Ergebnisse und Joker gehen aus diesem Spiel weg. In der Fragenliste bleiben die Fragen, die Teams auch. Fragt vorher nach." Command="{Binding ResetGameBuildCommand}" Style="{StaticResource DangerButton}" Margin="0,0,0,6" />
-                <Button Content="Bearbeiten freigeben"
-                        ToolTip="Gibt einen laufenden Abend wieder zum Ändern frei. Vorsicht: der Punktestand hängt am Aufbau." Command="{Binding SetToBuildingModeCommand}" />
+                <Button Content="Bearbeiten freigeben" Margin="0,0,0,6"
+                        ToolTip="Gibt einen laufenden Abend wieder zum Ändern frei. Vorsicht: der Punktestand hängt am Aufbau." Command="{Binding SetToBuildingModeCommand}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsBuilding}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                <CheckBox x:Name="EinstellungenZeigen" Content="Einstellungen zeigen" IsChecked="True" Margin="6,14,6,0"
+                          ToolTip="Ausgeschaltet bekommt das Spielfeld den ganzen Platz." />
             </StackPanel>
         </Border>
 
-        <!-- Rollbar: auf einem kleinen Bildschirm sind die Einstellungen hoeher als das Fenster. -->
-        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <!-- Eine Karte je Thema (M74): vorher standen achtzehn Zeilen ohne Trennung untereinander. -->
-        <StackPanel IsEnabled="{Binding IsBuilding}" Margin="12,12,8,0">
-            <Border Style="{StaticResource Karte}" Margin="0,0,0,12" Padding="6,8">
-                <StackPanel>
-                    <TextBlock Text="Spiel" Style="{StaticResource SectionHeader}" Margin="10,0,0,4" />
-                    <StackPanel Orientation="Horizontal" Margin="5">
-                        <Label MinWidth="210" Content="Beim Start zurücksetzen:" VerticalAlignment="Center" />
-                        <CheckBox VerticalContentAlignment="Center" IsChecked="{Binding Restart}" MinWidth="200" Margin="5,0,0,0" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="5">
-                        <Label MinWidth="210" Content="Bezeichnung:" VerticalAlignment="Center" />
-                        <TextBox VerticalContentAlignment="Center" Text="{Binding Path=Designation}" MinWidth="200" Margin="5,0,0,0" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="5">
-                        <Label MinWidth="210" Content="Gamemaster:" VerticalAlignment="Center"
+        <!-- Klappbereiche statt einer langen Maske (M75, FP8): offen ist, was fast jeder Abend braucht. Gesperrt wird der
+             Inhalt, nicht der Kopf - auch ein gespieltes Spiel laesst sich so nachsehen. -->
+        <ScrollViewer Grid.Column="1" Width="420" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <ScrollViewer.Style>
+            <Style TargetType="ScrollViewer">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsChecked, ElementName=EinstellungenZeigen}" Value="False">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </ScrollViewer.Style>
+        <StackPanel Margin="12,12,8,0">
+            <Expander Header="Spiel" IsExpanded="True" Margin="0,0,0,10" Padding="6,0,6,8"
+                      ToolTip="Name, Design und Mitspieler dieses Abends.">
+                <StackPanel IsEnabled="{Binding IsBuilding}">
+                    <WrapPanel Margin="5">
+                        <Label MinWidth="100" Content="Bezeichnung:" VerticalAlignment="Center" />
+                        <TextBox VerticalContentAlignment="Center" Text="{Binding Path=Designation}" Width="240" Margin="5,0,0,0" />
+                    </WrapPanel>
+                    <WrapPanel Margin="5">
+                        <Label MinWidth="100" Content="Gamemaster:" VerticalAlignment="Center"
                                ToolTip="Wer das Spiel angelegt hat, leitet es. Am Server darf nur der Gamemaster das Spiel ändern." />
                         <TextBlock Text="{Binding Mitspieler.GameMasterName}" VerticalAlignment="Center" FontWeight="SemiBold" Margin="5,8,10,8" />
-                    </StackPanel>
+                    </WrapPanel>
                     <!-- Das Design gehoert zum Spielabend. Das Raster rechts zeigt die Wahl sofort. -->
-                    <StackPanel Orientation="Horizontal" Margin="5">
-                        <Label MinWidth="210" Content="Design:" VerticalAlignment="Center"
+                    <WrapPanel Margin="5">
+                        <Label MinWidth="100" Content="Design:" VerticalAlignment="Center"
                                ToolTip="Texturen und Farben dieses Spielabends. Das Raster rechts zeigt die Wahl sofort." />
                         <ComboBox ItemsSource="{Binding Design.AvailableThemes}"
                                   DisplayMemberPath="DisplayName"
@@ -78,156 +95,30 @@
                         <Button Content="Designs bearbeiten" Command="{Binding Design.OpenThemesCommand}"
                                 Height="30" MinWidth="150"
                                 ToolTip="Designs anlegen und ihre Texturen austauschen." />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="5,0,5,5">
-                        <Label MinWidth="210" Content="" />
+                    </WrapPanel>
+                    <WrapPanel Margin="5,0,5,5">
                         <TextBlock Text="{Binding Design.ThemeHint}" Margin="5,0,0,0" Opacity="0.6" FontSize="12"
-                                   TextWrapping="Wrap" MaxWidth="420" VerticalAlignment="Center" />
-                    </StackPanel>
+                                   TextWrapping="Wrap" MaxWidth="340" VerticalAlignment="Center" />
+                    </WrapPanel>
+                    <CheckBox Content="Beim Start zurücksetzen" IsChecked="{Binding Restart}" Margin="10,4,5,4"
+                              ToolTip="Beim nächsten Start beginnt das Spiel von vorn: Ergebnisse und gespielte Zellen gehen weg, die Fragen bleiben. Fragt vorher nach." />
                     <!-- M9: Mitspieler werden beim Start geholt, nicht im Aufbau. Die Liste zeigt die vom letzten Start. -->
-                    <StackPanel Orientation="Horizontal" Margin="5">
-                        <Label MinWidth="210" Content="Mitspieler:" VerticalAlignment="Top" />
+                    <WrapPanel Margin="5">
+                        <Label MinWidth="100" Content="Mitspieler:" VerticalAlignment="Top" />
                         <StackPanel>
                             <TextBlock Text="Werden beim Start des Spiels gewählt - auch Gäste ohne Konto." Opacity="0.7"
-                                       FontSize="12" Margin="5,6,0,4" TextWrapping="Wrap" MaxWidth="420" />
+                                       FontSize="12" Margin="5,6,0,4" TextWrapping="Wrap" MaxWidth="240" />
                             <ListView Margin="5,0,0,0" MinHeight="20" MinWidth="200" MaxWidth="250" IsEnabled="False"
                                       ItemsSource="{Binding Mitspieler.Mitspieler}" />
                         </StackPanel>
-                    </StackPanel>
+                    </WrapPanel>
                 </StackPanel>
-            </Border>
-            <Border Style="{StaticResource Karte}" Margin="0,0,0,12" Padding="6,8">
-                <StackPanel>
-                    <TextBlock Text="Ablauf" Style="{StaticResource SectionHeader}" Margin="10,0,0,4" />
-                    <StackPanel Orientation="Horizontal" Margin="5">
-                        <Label MinWidth="210" Content="Phasen im Abend:" VerticalAlignment="Center"
-                               ToolTip="In wie viele gleich große Blöcke der Abend geteilt wird. Nach jedem Block fragt das Spiel, ob die nächste Phase beginnen soll - und die Punkte steigen. 1 heißt: keine Steigerung." />
-                        <TextBox VerticalContentAlignment="Center" MinWidth="50" Margin="5,8,5,8">
-                            <TextBox.Text>
-                                <Binding Path="Punkte.SuggestedPhases" UpdateSourceTrigger="LostFocus" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
-                                    <Binding.ValidationRules>
-                                        <val:PositiveIntValidationRule />
-                                    </Binding.ValidationRules>
-                                </Binding>
-                            </TextBox.Text>
-                        </TextBox>
-                    </StackPanel>
-                    <!-- M52: der Countdown, der bei jeder Frage von selbst startet. -->
-                    <StackPanel Orientation="Horizontal" Margin="5">
-                        <Label MinWidth="210" Content="Antwortzeit je Frage (s):" Target="{Binding ElementName=AntwortzeitBox}" VerticalAlignment="Center"
-                               ToolTip="Wie lange die Mitspieler je Frage haben, 0 bis 600 Sekunden. Der Countdown startet von selbst, sobald die Frage am Beamer steht, und mit jedem neuen Schritt von vorn. 0 heißt: ohne Countdown. Eine Frage kann eine eigene Zeit haben." />
-                        <TextBox x:Name="AntwortzeitBox" VerticalContentAlignment="Center" MinWidth="50" Margin="5,8,5,8"
-                                 Text="{Binding AnswerSeconds, UpdateSourceTrigger=LostFocus}" />
-                        <TextBlock Text="0 heißt ohne Countdown" Opacity="0.75" VerticalAlignment="Center" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="5">
-                        <CheckBox Content="Kontostand darf unter 0 fallen" Margin="5,4,0,4" VerticalAlignment="Center"
-                                  IsChecked="{Binding AllowNegativeScore}"
-                                  ToolTip="Ausgeschaltet nimmt kein Minus-Vorschlag auf der Spielerkarte einem Spieler mehr, als er hat - weder eine falsche Antwort noch ein Klau oder ein verlorener Einsatz. Ein eigener Wert, den der Spielleiter selbst einträgt, bleibt frei." />
-                    </StackPanel>
-                </StackPanel>
-            </Border>
-            <Border Style="{StaticResource Karte}" Margin="0,0,0,12" Padding="6,8">
-                <StackPanel>
-                    <TextBlock Text="Teams" Style="{StaticResource SectionHeader}" Margin="10,0,0,4" />
-                    <!-- M37 T2: Teamspiel. Teams, Zuteilung und Auslosen im eigenen Dialog; die Einstellungen gehen mit „Speichern“. -->
-                    <StackPanel Orientation="Horizontal" Margin="5">
-                        <CheckBox Content="Teamspiel" Margin="5,0,0,0" VerticalAlignment="Center" IsChecked="{Binding Teams.IsTeamGame}"
-                                  ToolTip="Die Mitspieler spielen in Teams. Die Punkte bleiben am Spieler, das Team zählt die Summe." />
-                        <Button Content="Teams bearbeiten …" Command="{Binding Teams.EditTeamsCommand}" Margin="10,0,0,0"
-                                ToolTip="Teams anlegen, benennen und färben, die Mitspieler zuteilen oder auslosen. Geht nur im Teamspiel." />
-                        <TextBlock Text="{Binding Teams.TeamUebersicht}" Opacity="0.75" VerticalAlignment="Center" Margin="10,0,0,0"
-                                   TextWrapping="Wrap" MaxWidth="260" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="5" Visibility="{Binding Teams.TeamEinstellungenVisibility}">
-                        <Label Content="Beratungszeit (s):" Target="{Binding ElementName=BeratungszeitBox}" VerticalAlignment="Center" />
-                        <TextBox x:Name="BeratungszeitBox" VerticalContentAlignment="Center" MinWidth="50" Margin="5,8,5,8"
-                                 Text="{Binding Teams.TeamCouncilSeconds, UpdateSourceTrigger=LostFocus}"
-                                 ToolTip="Wie lange ein Team bei der Teamberatung beraten darf, 0 bis 600 Sekunden. 0 heißt: ohne Countdown." />
-                        <Label Content="Minispiele im Team:" VerticalAlignment="Center" Margin="10,0,0,0" />
-                        <RadioButton Content="Durchschnitt" GroupName="TeamWertung" IsChecked="{Binding Teams.TeamMinigameAverage}" VerticalAlignment="Center"
-                                     ToolTip="Das Team bekommt den Durchschnitt der Einzelergebnisse - ein großes Team gewinnt nicht durch seine Größe." />
-                        <RadioButton Content="Summe" GroupName="TeamWertung" IsChecked="{Binding Teams.TeamMinigameSum}" VerticalAlignment="Center" Margin="8,0,0,0"
-                                     ToolTip="Das Team bekommt die Summe der Einzelergebnisse." />
-                    </StackPanel>
-                </StackPanel>
-            </Border>
-            <Border Style="{StaticResource Karte}" Margin="0,0,0,12" Padding="6,8">
-                <StackPanel>
-                    <TextBlock Text="Punkte" Style="{StaticResource SectionHeader}" Margin="10,0,0,4" />
-                    <StackPanel Orientation="Horizontal" Margin="5">
-                        <Label MinWidth="210" Content="Schwierigkeit Faktor / Zuschlag:" ToolTip="Punkte = Fragepunkte × (Faktor × Schwierigkeit + 1) + Zuschlag × Schwierigkeit." VerticalAlignment="Center" />
-                        <TextBox VerticalContentAlignment="Center" MinWidth="50" Margin="5,0,0,0">
-                            <TextBox.Text>
-                                <Binding Path="Punkte.DifficultyMultiplier" UpdateSourceTrigger="LostFocus" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
-                                    <Binding.ValidationRules>
-                                        <val:PositiveDoubleValidationRule />
-                                    </Binding.ValidationRules>
-                                </Binding>
-                            </TextBox.Text>
-                        </TextBox>
-                        <TextBox VerticalContentAlignment="Center" MinWidth="50" Margin="5,0,0,0">
-                            <TextBox.Text>
-                                <Binding Path="Punkte.DifficultyAddition" UpdateSourceTrigger="PropertyChanged" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
-                                    <Binding.ValidationRules>
-                                        <val:PositiveIntValidationRule />
-                                    </Binding.ValidationRules>
-                                </Binding>
-                            </TextBox.Text>
-                        </TextBox>
-                    </StackPanel>
-                    <!-- Eigene Zeile: nebeneinander brauchten beide Paare zusammen rund 730 Bildpunkte,
-                         das Fenster ist 800 breit und die Knopfspalte nimmt davon 164. Gemessen
-                         2026-09-06, nachdem die Beschriftungen ausgeschrieben wurden. -->
-                    <StackPanel Orientation="Horizontal" Margin="5">
-                        <Label MinWidth="210" Content="Minuspunkte Faktor / Zuschlag:" ToolTip="Dieselbe Rechnung für die Minuspunkte einer Zelle." VerticalAlignment="Center" />
-                        <TextBox VerticalContentAlignment="Center" MinWidth="50" Margin="5,0,0,0">
-                            <TextBox.Text>
-                                <Binding Path="Punkte.DifficultyMinusMultiplier" UpdateSourceTrigger="LostFocus" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
-                                    <Binding.ValidationRules>
-                                        <val:PositiveDoubleValidationRule />
-                                    </Binding.ValidationRules>
-                                </Binding>
-                            </TextBox.Text>
-                        </TextBox>
-                        <TextBox VerticalContentAlignment="Center" MinWidth="50" Margin="5,0,0,0">
-                            <TextBox.Text>
-                                <Binding Path="Punkte.DifficultyMinusAddition" UpdateSourceTrigger="PropertyChanged" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
-                                    <!--<Binding.ValidationRules>
-                                        <val:PositiveIntValidationRule />
-                                    </Binding.ValidationRules>-->
-                                </Binding>
-                            </TextBox.Text>
-                        </TextBox>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="5">
-                        <Label MinWidth="210" Content="Phase Faktor / Zuschlag:" ToolTip="Wirkt zusätzlich auf beide Werte, sobald das Spiel in eine höhere Phase geht." VerticalAlignment="Center" />
-                        <TextBox VerticalContentAlignment="Center" MinWidth="50" Margin="5,0,0,0">
-                            <TextBox.Text>
-                                <Binding Path="Punkte.PhaseMultiplier" UpdateSourceTrigger="LostFocus" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
-                                    <Binding.ValidationRules>
-                                        <val:PositiveDoubleValidationRule />
-                                    </Binding.ValidationRules>
-                                </Binding>
-                            </TextBox.Text>
-                        </TextBox>
-                        <TextBox VerticalContentAlignment="Center" MinWidth="50" Margin="5,0,0,0">
-                            <TextBox.Text>
-                                <Binding Path="Punkte.PhaseAddition" UpdateSourceTrigger="PropertyChanged" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
-                                    <Binding.ValidationRules>
-                                        <val:PositiveIntValidationRule />
-                                    </Binding.ValidationRules>
-                                </Binding>
-                            </TextBox.Text>
-                        </TextBox>
-                    </StackPanel>
-                </StackPanel>
-            </Border>
-            <Border Style="{StaticResource Karte}" Margin="0,0,0,12" Padding="6,8">
-                <StackPanel>
-                    <TextBlock Text="Spielfeld" Style="{StaticResource SectionHeader}" Margin="10,0,0,4" />
-                    <StackPanel Orientation="Horizontal" Margin="5">
-                        <Label MinWidth="210" Content="Zeilen / Spalten:" ToolTip="Größe des Spielfelds, je Richtung höchstens 30. Verkleinern geht nur, solange die wegfallenden Zellen nicht gespielt sind." VerticalAlignment="Center" />
+            </Expander>
+            <Expander Header="Spielfeld" IsExpanded="True" Margin="0,0,0,10" Padding="6,0,6,8"
+                      ToolTip="Größe des Rasters, leere Zellen füllen, Ansicht einer Phase.">
+                <StackPanel IsEnabled="{Binding IsBuilding}">
+                    <WrapPanel Margin="5">
+                        <Label MinWidth="185" Content="Zeilen / Spalten:" ToolTip="Größe des Spielfelds, je Richtung höchstens 30. Verkleinern geht nur, solange die wegfallenden Zellen nicht gespielt sind." VerticalAlignment="Center" />
                         <TextBox VerticalContentAlignment="Center" MinWidth="50" Margin="5,0,0,0">
                             <TextBox.Text>
                                 <Binding Path="Raster.Height" UpdateSourceTrigger="LostFocus" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
@@ -255,9 +146,9 @@
                                 </Binding>
                             </TextBox.Text>
                         </TextBox>-->
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="5">
-                        <Label MinWidth="210" Content="Zellengröße Höhe / Breite:" VerticalAlignment="Center" />
+                    </WrapPanel>
+                    <WrapPanel Margin="5">
+                        <Label MinWidth="185" Content="Zellengröße Höhe / Breite:" VerticalAlignment="Center" />
                         <TextBox VerticalContentAlignment="Center" MinWidth="50" Margin="5,0,0,0">
                             <TextBox.Text>
                                 <Binding Path="Raster.CellHeight" UpdateSourceTrigger="PropertyChanged" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
@@ -276,16 +167,15 @@
                                 </Binding>
                             </TextBox.Text>
                         </TextBox>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="5">
-                        <Label MinWidth="210" Content="Spielfeld:" VerticalAlignment="Center" />
+                    </WrapPanel>
+                    <WrapPanel Margin="5">
                         <Button Content="Leere Zellen füllen"
                                 ToolTip="Belegt leere Zellen mit freien Fragen der Kategorie, die über der Spalte steht - noch nie gespielte zuerst, leichte oben, schwere unten. Fragt vorher nach; ungeprüfte KI-Entwürfe bleiben draußen." Command="{Binding Fueller.FillEmptyCellsCommand}" />
                         <Button Content="Lücken mit KI füllen …" Visibility="{Binding KiLueckenVisibility}"
                                 ToolTip="Lässt die KI Fragen für die leeren Zellen entwerfen, passend zur Überschrift der Spalte. Du siehst sie durch, bevor etwas gespeichert wird." Command="{Binding KiLueckenCommand}" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="5">
-                        <Label MinWidth="210" Content="Phase zur Ansicht:"></Label>
+                    </WrapPanel>
+                    <WrapPanel Margin="5">
+                        <Label MinWidth="185" Content="Phase zur Ansicht:" VerticalAlignment="Center" />
                         <TextBox VerticalContentAlignment="Center" MinWidth="50" Margin="5,8,5,8">
                             <TextBox.Text>
                                 <Binding Path="Raster.TestPhase" UpdateSourceTrigger="PropertyChanged" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
@@ -297,10 +187,142 @@
                         </TextBox>
                         <Button Content="Raster neu aufbauen"
                                 ToolTip="Rechnet die Punkte auf den Kacheln so, wie sie in der Phase links daneben wären. Die Fragen bleiben liegen." Command="{Binding Raster.RefreshGridCommand}" />
-                    </StackPanel>
+                    </WrapPanel>
+                </StackPanel>
+            </Expander>
+            <Expander Header="Ablauf" IsExpanded="False" Margin="0,0,0,10" Padding="6,0,6,8"
+                      ToolTip="Phasen, Antwortzeit und ob der Kontostand unter 0 fallen darf.">
+                <StackPanel IsEnabled="{Binding IsBuilding}">
+                    <WrapPanel Margin="5">
+                        <Label MinWidth="185" Content="Phasen im Abend:" VerticalAlignment="Center"
+                               ToolTip="In wie viele gleich große Blöcke der Abend geteilt wird. Nach jedem Block fragt das Spiel, ob die nächste Phase beginnen soll - und die Punkte steigen. 1 heißt: keine Steigerung." />
+                        <TextBox VerticalContentAlignment="Center" MinWidth="50" Margin="5,8,5,8">
+                            <TextBox.Text>
+                                <Binding Path="Punkte.SuggestedPhases" UpdateSourceTrigger="LostFocus" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
+                                    <Binding.ValidationRules>
+                                        <val:PositiveIntValidationRule />
+                                    </Binding.ValidationRules>
+                                </Binding>
+                            </TextBox.Text>
+                        </TextBox>
+                    </WrapPanel>
+                    <!-- M52: der Countdown, der bei jeder Frage von selbst startet. -->
+                    <WrapPanel Margin="5">
+                        <Label MinWidth="185" Content="Antwortzeit je Frage (s):" Target="{Binding ElementName=AntwortzeitBox}" VerticalAlignment="Center"
+                               ToolTip="Wie lange die Mitspieler je Frage haben, 0 bis 600 Sekunden. Der Countdown startet von selbst, sobald die Frage am Beamer steht, und mit jedem neuen Schritt von vorn. 0 heißt: ohne Countdown. Eine Frage kann eine eigene Zeit haben." />
+                        <TextBox x:Name="AntwortzeitBox" VerticalContentAlignment="Center" MinWidth="50" Margin="5,8,5,8"
+                                 Text="{Binding AnswerSeconds, UpdateSourceTrigger=LostFocus}" />
+                        <TextBlock Text="0 heißt ohne Countdown" Opacity="0.75" VerticalAlignment="Center" />
+                    </WrapPanel>
+                    <WrapPanel Margin="5">
+                        <CheckBox Content="Kontostand darf unter 0 fallen" Margin="5,4,0,4" VerticalAlignment="Center"
+                                  IsChecked="{Binding AllowNegativeScore}"
+                                  ToolTip="Ausgeschaltet nimmt kein Minus-Vorschlag auf der Spielerkarte einem Spieler mehr, als er hat - weder eine falsche Antwort noch ein Klau oder ein verlorener Einsatz. Ein eigener Wert, den der Spielleiter selbst einträgt, bleibt frei." />
+                    </WrapPanel>
+                </StackPanel>
+            </Expander>
+            <Expander Header="Teams" IsExpanded="False" Margin="0,0,0,10" Padding="6,0,6,8"
+                      ToolTip="Teamspiel einschalten, Teams und ihre Wertung.">
+                <StackPanel IsEnabled="{Binding IsBuilding}">
+                    <!-- M37 T2: Teamspiel. Teams, Zuteilung und Auslosen im eigenen Dialog; die Einstellungen gehen mit „Speichern“. -->
+                    <WrapPanel Margin="5">
+                        <CheckBox Content="Teamspiel" Margin="5,0,0,0" VerticalAlignment="Center" IsChecked="{Binding Teams.IsTeamGame}"
+                                  ToolTip="Die Mitspieler spielen in Teams. Die Punkte bleiben am Spieler, das Team zählt die Summe." />
+                        <Button Content="Teams bearbeiten …" Command="{Binding Teams.EditTeamsCommand}" Margin="10,0,0,0"
+                                ToolTip="Teams anlegen, benennen und färben, die Mitspieler zuteilen oder auslosen. Geht nur im Teamspiel." />
+                        <TextBlock Text="{Binding Teams.TeamUebersicht}" Opacity="0.75" VerticalAlignment="Center" Margin="10,0,0,0"
+                                   TextWrapping="Wrap" MaxWidth="260" />
+                    </WrapPanel>
+                    <WrapPanel Margin="5" Visibility="{Binding Teams.TeamEinstellungenVisibility}">
+                        <Label Content="Beratungszeit (s):" Target="{Binding ElementName=BeratungszeitBox}" VerticalAlignment="Center" />
+                        <TextBox x:Name="BeratungszeitBox" VerticalContentAlignment="Center" MinWidth="50" Margin="5,8,5,8"
+                                 Text="{Binding Teams.TeamCouncilSeconds, UpdateSourceTrigger=LostFocus}"
+                                 ToolTip="Wie lange ein Team bei der Teamberatung beraten darf, 0 bis 600 Sekunden. 0 heißt: ohne Countdown." />
+                        <Label Content="Minispiele im Team:" VerticalAlignment="Center" Margin="10,0,0,0" />
+                        <RadioButton Content="Durchschnitt" GroupName="TeamWertung" IsChecked="{Binding Teams.TeamMinigameAverage}" VerticalAlignment="Center"
+                                     ToolTip="Das Team bekommt den Durchschnitt der Einzelergebnisse - ein großes Team gewinnt nicht durch seine Größe." />
+                        <RadioButton Content="Summe" GroupName="TeamWertung" IsChecked="{Binding Teams.TeamMinigameSum}" VerticalAlignment="Center" Margin="8,0,0,0"
+                                     ToolTip="Das Team bekommt die Summe der Einzelergebnisse." />
+                    </WrapPanel>
+                </StackPanel>
+            </Expander>
+            <Expander Header="Punkte" IsExpanded="False" Margin="0,0,0,10" Padding="6,0,6,8"
+                      ToolTip="Wie Schwierigkeit und Phase die Punkte einer Zelle verändern.">
+                <StackPanel IsEnabled="{Binding IsBuilding}">
+                    <WrapPanel Margin="5">
+                        <Label MinWidth="215" Content="Schwierigkeit Faktor / Zuschlag:" ToolTip="Punkte = Fragepunkte × (Faktor × Schwierigkeit + 1) + Zuschlag × Schwierigkeit." VerticalAlignment="Center" />
+                        <TextBox VerticalContentAlignment="Center" MinWidth="50" Margin="5,0,0,0">
+                            <TextBox.Text>
+                                <Binding Path="Punkte.DifficultyMultiplier" UpdateSourceTrigger="LostFocus" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
+                                    <Binding.ValidationRules>
+                                        <val:PositiveDoubleValidationRule />
+                                    </Binding.ValidationRules>
+                                </Binding>
+                            </TextBox.Text>
+                        </TextBox>
+                        <TextBox VerticalContentAlignment="Center" MinWidth="50" Margin="5,0,0,0">
+                            <TextBox.Text>
+                                <Binding Path="Punkte.DifficultyAddition" UpdateSourceTrigger="PropertyChanged" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
+                                    <Binding.ValidationRules>
+                                        <val:PositiveIntValidationRule />
+                                    </Binding.ValidationRules>
+                                </Binding>
+                            </TextBox.Text>
+                        </TextBox>
+                    </WrapPanel>
+                    <!-- Eigene Zeile: nebeneinander brauchten beide Paare zusammen rund 730 Bildpunkte,
+                         das Fenster ist 800 breit und die Knopfspalte nimmt davon 164. Gemessen
+                         2026-09-06, nachdem die Beschriftungen ausgeschrieben wurden. -->
+                    <WrapPanel Margin="5">
+                        <Label MinWidth="215" Content="Minuspunkte Faktor / Zuschlag:" ToolTip="Dieselbe Rechnung für die Minuspunkte einer Zelle." VerticalAlignment="Center" />
+                        <TextBox VerticalContentAlignment="Center" MinWidth="50" Margin="5,0,0,0">
+                            <TextBox.Text>
+                                <Binding Path="Punkte.DifficultyMinusMultiplier" UpdateSourceTrigger="LostFocus" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
+                                    <Binding.ValidationRules>
+                                        <val:PositiveDoubleValidationRule />
+                                    </Binding.ValidationRules>
+                                </Binding>
+                            </TextBox.Text>
+                        </TextBox>
+                        <TextBox VerticalContentAlignment="Center" MinWidth="50" Margin="5,0,0,0">
+                            <TextBox.Text>
+                                <Binding Path="Punkte.DifficultyMinusAddition" UpdateSourceTrigger="PropertyChanged" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
+                                    <!--<Binding.ValidationRules>
+                                        <val:PositiveIntValidationRule />
+                                    </Binding.ValidationRules>-->
+                                </Binding>
+                            </TextBox.Text>
+                        </TextBox>
+                    </WrapPanel>
+                    <WrapPanel Margin="5">
+                        <Label MinWidth="215" Content="Phase Faktor / Zuschlag:" ToolTip="Wirkt zusätzlich auf beide Werte, sobald das Spiel in eine höhere Phase geht." VerticalAlignment="Center" />
+                        <TextBox VerticalContentAlignment="Center" MinWidth="50" Margin="5,0,0,0">
+                            <TextBox.Text>
+                                <Binding Path="Punkte.PhaseMultiplier" UpdateSourceTrigger="LostFocus" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
+                                    <Binding.ValidationRules>
+                                        <val:PositiveDoubleValidationRule />
+                                    </Binding.ValidationRules>
+                                </Binding>
+                            </TextBox.Text>
+                        </TextBox>
+                        <TextBox VerticalContentAlignment="Center" MinWidth="50" Margin="5,0,0,0">
+                            <TextBox.Text>
+                                <Binding Path="Punkte.PhaseAddition" UpdateSourceTrigger="PropertyChanged" ValidatesOnDataErrors="True" ValidatesOnExceptions="True" NotifyOnValidationError="True">
+                                    <Binding.ValidationRules>
+                                        <val:PositiveIntValidationRule />
+                                    </Binding.ValidationRules>
+                                </Binding>
+                            </TextBox.Text>
+                        </TextBox>
+                    </WrapPanel>
+                </StackPanel>
+            </Expander>
+            <Expander Header="Sonderregeln" IsExpanded="False" Margin="0,0,0,10" Padding="6,0,6,8"
+                      ToolTip="Einsatz, Risiko und die anderen Regeln zufällig auf Zellen verteilen.">
+                <StackPanel IsEnabled="{Binding IsBuilding}">
                     <!-- M35 C3, V3: Sonderregeln zufaellig verteilen; je Zelle waehlt man sie im Auswahldialog der Zelle. -->
-                    <StackPanel Orientation="Horizontal" Margin="5">
-                        <Label Content="Sonderregeln:" VerticalAlignment="Center"
+                    <WrapPanel Margin="5">
+                        <Label Content="Anzahl der Zellen:" VerticalAlignment="Center"
                                ToolTip="Wie viele Zellen beim Verteilen eine Sonderregel bekommen (Einsatz, Risiko)." />
                         <TextBox VerticalContentAlignment="Center" MinWidth="40" Margin="5,8,5,8"
                                  Text="{Binding Sonderregeln.SonderregelAnzahl, UpdateSourceTrigger=PropertyChanged}"
@@ -312,9 +334,9 @@
                                 ToolTip="Legt die Regeln zufällig auf Zellen mit einer gewöhnlichen Frage, die noch nicht gespielt sind - nie auf ein Minispiel. Liegen schon welche, wird vorher gefragt." />
                         <Button Content="Alle entfernen" Command="{Binding Sonderregeln.RemoveSpecialRulesCommand}" Margin="5,0,0,0"
                                 ToolTip="Nimmt jede Sonderregel vom Raster." />
-                    </StackPanel>
+                    </WrapPanel>
                 </StackPanel>
-            </Border>
+            </Expander>
         </StackPanel>
         </ScrollViewer>
         <!-- M51, Nummer 4: was vor dem Abend noch fehlt. Unter dem Spielfeld, damit beides zugleich zu sehen ist. -->

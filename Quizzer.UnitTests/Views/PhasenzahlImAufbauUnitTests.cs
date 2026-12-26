@@ -74,6 +74,12 @@ namespace Quizzer.UnitTests.Views
                 inhalt.Arrange(new Rect(0, 0, 1200, 800));
                 inhalt.UpdateLayout();
 
+                // Der Bereich „Ablauf“ ist zugeklappt (M75, FP8), sein Inhalt entsteht erst beim Aufklappen.
+                foreach (var bereich in Descendants<Expander>(inhalt).ToList())
+                    bereich.IsExpanded = true;
+
+                inhalt.UpdateLayout();
+
                 foreach (var feld in Descendants<TextBox>(inhalt))
                 {
                     var bindung = BindingOperations.GetBinding(feld, TextBox.TextProperty);

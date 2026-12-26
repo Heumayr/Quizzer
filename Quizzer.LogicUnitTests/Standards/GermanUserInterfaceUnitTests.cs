@@ -57,6 +57,39 @@ namespace Quizzer.LogicUnitTests.Standards
         }
 
         /// <summary>
+        /// Das Programm sagt „du" (M75, FP12). Ein grosses „Sie" mitten im Satz ist immer die Anrede; am Satzanfang kann es
+        /// auch „sie" heissen und bleibt deshalb aussen vor.
+        /// </summary>
+        [TestMethod]
+        public void NobodyIsAddressedFormally()
+        {
+            var root = RepoRoot();
+            var anrede = new Regex(@"[a-zäöüß,“] (Sie|Ihnen|Ihr|Ihre[nmrs]?)\b");
+            var trenner = Path.DirectorySeparatorChar;
+            var funde = new List<string>();
+            var zeilen = 0;
+
+            foreach (var projekt in new[] { "Quizzer", "Quizzer.DataModels", "Quizzer.Logic", "Quizzer.Client", "Quizzer.Server", "LocalBuzzer.Service" })
+            {
+                foreach (var datei in Directory.EnumerateFiles(Path.Combine(root, projekt), "*.*", SearchOption.AllDirectories)
+                    .Where(d => Path.GetExtension(d) is ".cs" or ".xaml" or ".js" or ".html")
+                    .Where(d => !new[] { "obj", "bin", "Migrations", "lib" }.Any(o => d.Contains($"{trenner}{o}{trenner}"))))
+                {
+                    var text = Regex.Replace(File.ReadAllText(datei), @"<!--.*?-->|/\*.*?\*/|^\s*//.*?$", string.Empty,
+                        RegexOptions.Singleline | RegexOptions.Multiline);
+                    zeilen += text.Count(z => z == '\n');
+
+                    // Nur in Zeichenketten und Attributen steht Anzeigetext; ein Kommentar hinter dem Code zaehlt nicht.
+                    funde.AddRange(anrede.Matches(Regex.Replace(text, @"(?<=[;{})])\s*//.*?$", string.Empty, RegexOptions.Multiline))
+                        .Select(m => $"{Path.GetFileName(datei)}: …{text.Substring(Math.Max(0, Math.Min(m.Index, text.Length - 60)), Math.Min(60, text.Length)).ReplaceLineEndings(" ")}"));
+                }
+            }
+
+            Assert.IsTrue(zeilen > 10_000, $"Nur {zeilen} Zeilen gelesen - die Suche laeuft ins Leere.");
+            Assert.AreEqual(string.Empty, string.Join("\n", funde), "Hier wird gesiezt.");
+        }
+
+        /// <summary>
         /// Kein Fenster traegt den Namen seiner Datei als Titel.
         /// </summary>
         [TestMethod]

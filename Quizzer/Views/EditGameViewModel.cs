@@ -56,10 +56,14 @@ namespace Quizzer.Views
             Aenderung.MarkSaved();
         }
 
+        /// <summary>
+        /// Nur, was <see cref="LoadModel"/> nicht geholt hat. Das Raster steht schon: es hier noch einmal zu bauen, verdoppelte
+        /// die Zeit bis zum fertigen Fenster (M75, FP4).
+        /// </summary>
         protected override async Task OnloadAsync()
         {
             await Mitspieler.LadeAsync();
-            await OnModelChangedAsync();
+            Mitspieler.Aktualisiere();
         }
 
         /// <summary>

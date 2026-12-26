@@ -90,7 +90,7 @@ namespace Quizzer.Views.QuestionTypes
         private string Buehnentext()
         {
             if (string.IsNullOrWhiteSpace(bilddatei))
-                return "Wählen Sie rechts unter Schritt 2 ein Bild.";
+                return "Wähle rechts unter Schritt 2 ein Bild.";
 
             if (art == RevealMode.Areas)
             {
@@ -99,7 +99,7 @@ namespace Quizzer.Views.QuestionTypes
                 var kopf = $"Schritt {aktuellerSchritt + 1} von "
                     + $"{Math.Max(RevealAreas.Schrittzahl(flaechen), aktuellerSchritt + 1)} - "
                     + (imSchritt == 0
-                        ? "noch keine Fläche. Ziehen Sie eine über das Bild."
+                        ? "noch keine Fläche. Zieh eine über das Bild."
                         : $"{imSchritt} Fläche(n) in diesem Schritt.");
 
                 // Was gewaehlt ist, steht im Klartext daneben - die Randstaerke allein traegt das

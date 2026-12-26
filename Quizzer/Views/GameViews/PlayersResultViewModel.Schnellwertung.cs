@@ -21,7 +21,7 @@ namespace Quizzer.Views.GameViews
     public partial class PlayersResultViewModel
     {
         public const string KeyHint =
-            "Strg+1…9 Karte wählen · Strg+R richtig · Strg+F falsch · Strg+0 ohne Wertung · "
+            "Strg+1…9 Karte wählen · Strg+R richtig · Strg+F falsch · Strg+0 ohne Wertung · Strg+E eigener Wert · "
             + "Strg+S speichern · Strg+Enter speichern und Zelle abschließen";
 
         public PlayerResultContext? SelectedContext { get; private set; }
@@ -87,6 +87,10 @@ namespace Quizzer.Views.GameViews
 
         public ICommand QuickNoneCommand => quickNoneCommand ??= new RelayCommand(
             _ => SelectedContext?.NoneSuggestionCommand.Execute(null));
+
+        /// <summary>Gibt das Zahlenfeld der gewählten Karte frei (M75, FP2).</summary>
+        public ICommand QuickCorrectionCommand => field ??= new RelayCommand(
+            _ => SelectedContext?.CorrectionSuggestionCommand.Execute(null));
 
         private RelayCommand? winnerRightCommand;
 

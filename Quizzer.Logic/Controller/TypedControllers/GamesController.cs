@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Quizzer.DataModels.Anzeige;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models;
 using Quizzer.DataModels.Models.Base;
@@ -45,6 +46,29 @@ namespace Quizzer.Logic.Controller.TypedControllers
                 .ToListAsync();
 
             return treffer.GroupBy(t => t.PlayerId).ToDictionary(g => g.Key, g => g.Select(t => t.Designation).ToList());
+        }
+
+        /// <summary>Belegte und gespielte Zellen und die Mitspieler je Spiel, für die Spieleliste - zwei Abfragen für alle (M75, FP10).</summary>
+        public async Task<Dictionary<Guid, SpielUebersicht>> UebersichtJeSpielAsync()
+        {
+            var zellen = await CurrentContext.GameGridCoordinates.AsNoTracking()
+                .Where(c => c.QuestionBaseId != null)
+                .GroupBy(c => c.GameId)
+                .Select(g => new { Spiel = g.Key, Fragen = g.Count(), Gespielt = g.Count(c => c.IsDone) })
+                .ToDictionaryAsync(z => z.Spiel);
+
+            var plaetze = await CurrentContext.PlayerXGames.AsNoTracking()
+                .Select(p => new { Spiel = p.GameId, p.Player.DisplayName, p.Player.Designation })
+                .ToListAsync();
+
+            var namen = plaetze
+                .GroupBy(p => p.Spiel, p => string.IsNullOrWhiteSpace(p.DisplayName) ? p.Designation : p.DisplayName)
+                .ToDictionary(g => g.Key, g => g.Order(StringComparer.CurrentCultureIgnoreCase).ToList());
+
+            return zellen.Keys.Union(namen.Keys).ToDictionary(id => id, id => new SpielUebersicht(
+                zellen.GetValueOrDefault(id)?.Fragen ?? 0,
+                zellen.GetValueOrDefault(id)?.Gespielt ?? 0,
+                namen.GetValueOrDefault(id) ?? []));
         }
 
         protected override IQueryable<Game> SetQueryAttributes(IQueryable<Game> query, Actions action)

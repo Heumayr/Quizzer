@@ -57,7 +57,7 @@ namespace Quizzer.Views.Fragenkatalog
 
         public string Anleitung => KannZusammenfuehren
             ? $"{Ziele.Count} Kategorien ausgewählt. Diese bleibt und bekommt alle Fragen:"
-            : "Wählen Sie mit gedrückter Strg-Taste mindestens zwei Zeilen aus.";
+            : "Wähle mit gedrückter Strg-Taste mindestens zwei Zeilen aus.";
 
         private AsyncRelayCommand? zusammenfuehrenCommand;
         public ICommand ZusammenfuehrenCommand => zusammenfuehrenCommand
@@ -92,7 +92,7 @@ namespace Quizzer.Views.Fragenkatalog
             var danach = mitglied == null
                 ? (quellen.Count == 1 ? "Die alte Kategorie wird danach entfernt." : "Die alten Kategorien werden danach entfernt.")
                   + " Das lässt sich nicht rückgängig machen."
-                : "Es wandern nur Ihre eigenen Fragen und die ohne Besitzer. Entfernen kann Kategorien am Server nur der Admin, die alten bleiben also stehen.";
+                : "Es wandern nur deine eigenen Fragen und die ohne Besitzer. Entfernen kann Kategorien am Server nur der Admin, die alten bleiben also stehen.";
 
             if (!UserPrompt.Confirm($"Alle Fragen aus {namen} nach „{bleibt.Designation}“ legen?"
                     + Environment.NewLine + Environment.NewLine + danach, Titel))

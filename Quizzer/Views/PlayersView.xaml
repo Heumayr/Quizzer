@@ -32,13 +32,34 @@
                 base:DataGridSelectedItemsBehavior.SelectedItems="{Binding SelectedPlayers}"
                 base:DataGridRowDoubleClickBehavior.DoubleClickCommand="{Binding OpenPlayerCommand}">
             <DataGrid.Columns>
+                <DataGridTemplateColumn Header="" Width="Auto">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button Content="Bearbeiten" Margin="2" Padding="8,2"
+                                    ToolTip="Öffnet den Mitspieler. Ein Doppelklick auf die Zeile tut dasselbe."
+                                    Command="{Binding DataContext.OpenPlayerCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                    CommandParameter="{Binding}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
                 <!-- M43: das Bild, wenn eins hinterlegt ist - sonst bleibt die Zelle leer. -->
                 <DataGridTemplateColumn Header="Bild" Width="Auto" IsReadOnly="True">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <Image Source="{Binding UserPictureFileName, Converter={StaticResource Spielerbild}}"
                                    Width="40" Height="40" Stretch="UniformToFill" Margin="2"
-                                   RenderOptions.BitmapScalingMode="HighQuality" />
+                                   RenderOptions.BitmapScalingMode="HighQuality">
+                                <!-- Ohne Bild bleibt die Zeile niedrig (M75, FP10). -->
+                                <Image.Style>
+                                    <Style TargetType="Image">
+                                        <Style.Triggers>
+                                            <Trigger Property="Source" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Image.Style>
+                            </Image>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>

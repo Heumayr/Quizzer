@@ -79,9 +79,9 @@
                     <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Bezeichnung" Binding="{Binding Designation}" Width="2*" />
                     <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Typ" Binding="{Binding TypDisplayName}" Width="*" />
                     <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Kategorie" Binding="{Binding Category.Designation}" Width="*" />
-                    <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Schwierigkeit" Binding="{Binding Difficulty}" Width="*" />
-                    <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Punkte" Binding="{Binding Points}" Width="*" />
-                    <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Minuspunkte" Binding="{Binding MinusPoints}" Width="*" />
+                    <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Schwierigkeit" Binding="{Binding Difficulty, Converter={x:Static base:AnzeigenameConverter.Instance}}" SortMemberPath="Difficulty" Width="*" />
+                    <DataGridTextColumn ElementStyle="{StaticResource Zellzahl}" HeaderStyle="{StaticResource Zahlenkopf}" Header="Punkte" Binding="{Binding Points}" Width="*" />
+                    <DataGridTextColumn ElementStyle="{StaticResource Zellzahl}" HeaderStyle="{StaticResource Zahlenkopf}" Header="Minuspunkte" Binding="{Binding MinusPoints}" Width="*" />
                     <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Gespielt" Binding="{Binding Statistik.GespieltText}" Width="0.7*"
                                         SortMemberPath="Statistik.Gespielt" />
                 </DataGrid.Columns>

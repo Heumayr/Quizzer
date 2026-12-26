@@ -51,11 +51,11 @@
                 </Style>
             </StackPanel.Resources>
 
-            <Label Foreground="{Binding IsDoneTextBrush}" Content="{Binding DisplayCoords}" />
-            <Label Foreground="{Binding IsDoneTextBrush}" Content="{Binding DisplayCoordsFull}" />
-            <Label Foreground="{Binding IsDoneTextBrush}" Content="{Binding DisplayText}" />
+            <Label Foreground="{Binding IsDoneTextBrush}" Opacity="0.75" Content="{Binding LageImAufbau}" />
+            <TextBlock Foreground="{Binding IsDoneTextBrush}" FontWeight="SemiBold" Text="{Binding DisplayText}"
+                       TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="36" />
             <Label Foreground="{Binding IsDoneTextBrush}" Content="{Binding DifficultyDisplay}" />
-            <Label Foreground="{Binding IsDoneTextBrush}" Content="{Binding PointsDisplay}" />
+            <Label Foreground="{Binding IsDoneTextBrush}" Content="{Binding PunkteImAufbau}" />
             <!-- M35 C3: Sonderregel der Zelle, mit Hinweis, ob die Gaeste sie sehen. -->
             <Label Foreground="Gold" FontWeight="Bold" Content="{Binding SonderregelMarkeSpielleiter}"
                    Visibility="{Binding SonderregelSpielleiterVisibility}" />

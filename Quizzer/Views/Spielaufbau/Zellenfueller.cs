@@ -8,9 +8,10 @@ namespace Quizzer.Views.Spielaufbau
     /// <summary>
     /// „Leere Zellen füllen" (M32, 2026-10-23): schlägt für jede leere Zelle eine Frage vor -
     /// Kategorie nach der Spaltenüberschrift, nie gespielte zuerst (M51), leicht oben, schwer unten - und belegt erst nach
-    /// der Rückfrage. Die Regeln stehen in <see cref="SpielfeldFueller"/>.
+    /// der Rückfrage. Die Regeln stehen in <see cref="SpielfeldFueller"/>. <c>UcViewModelBase</c>, weil WPF ein Fenster festhält,
+    /// das an eine Klasse ohne <c>INotifyPropertyChanged</c> bindet (M75, FP5).
     /// </summary>
-    public sealed class Zellenfueller(ISpielaufbauFenster fenster)
+    public sealed class Zellenfueller(ISpielaufbauFenster fenster) : UcViewModelBase
     {
         public ICommand FillEmptyCellsCommand => field ??= new AsyncRelayCommand(_ => FuelleAsync(), _ => fenster.IsBuilding);
 

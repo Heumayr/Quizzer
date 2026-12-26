@@ -4,6 +4,7 @@ using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Models.QuestionTypes;
+using Quizzer.Extentions;
 using Quizzer.Logic.Controller.TypedControllers;
 using Quizzer.Views.QuestionTypes;
 using System;
@@ -75,7 +76,7 @@ namespace Quizzer.Views.HelperViewModels
         /// </para>
         /// </summary>
         public string CurrentSelectedQuestionDisplay => Coordinate?.QuestionBase != null
-            ? $"{Coordinate.QuestionBase.Category?.Designation} {Coordinate.QuestionBase.Designation} {Coordinate.QuestionBase.Difficulty} {Coordinate.QuestionBase.Points}"
+            ? $"{Coordinate.QuestionBase.Category?.Designation} {Coordinate.QuestionBase.Designation} {Coordinate.QuestionBase.Difficulty.DescriptionOrString()} {Coordinate.QuestionBase.Points}"
             : "Keine Frage ausgewählt";
 
         public void SetDependencys(Game game, GameGridCoordinate coordinate)
@@ -135,6 +136,7 @@ namespace Quizzer.Views.HelperViewModels
 
             var choices = AllQuestion
                 .Where(q => q.Id != Guid.Empty && !used.Contains(q.Id) && PasstZumSpiel(q))
+                .OrderBy(q => q.Designation, StringComparer.CurrentCultureIgnoreCase)
                 .ToList();
 
             //if (SelectedQuestion != null && !choices.Contains(SelectedQuestion))
