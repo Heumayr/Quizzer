@@ -14,6 +14,12 @@ namespace LocalBuzzer.Service.Base
         private readonly object gate = new();
         private readonly HashSet<Guid> gesperrt = new();
 
+        /// <summary>
+        /// Ob ein Buzzer sein Team sperrt. Im Spielmodus „Sperre statt Minuspunkte" nicht: dort sperrt erst die falsche Antwort
+        /// (<see cref="AnswerLock.SitOut"/>), und bei Hinweisfragen nur bis zum übernächsten Schritt.
+        /// </summary>
+        public bool Enabled { get; set; } = true;
+
         /// <summary>Die gesperrten Schlüssel, als Kopie.</summary>
         public IReadOnlyCollection<Guid> LockedTeams
         {
@@ -27,6 +33,9 @@ namespace LocalBuzzer.Service.Base
 
         internal void Lock(Guid key)
         {
+            if (!Enabled)
+                return;
+
             lock (gate) gesperrt.Add(key);
         }
 

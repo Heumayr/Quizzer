@@ -90,7 +90,7 @@
                         <Button Content="Richtig" Background="DarkGreen" Command="{Binding RightSuggestionCommand}"
                                 ToolTip="Gibt die vollen Punkte der Zelle. Bei Hinweisfragen die, die nach den bisher gezeigten Hinweisen noch übrig sind." />
                         <Button Content="Falsch" Command="{Binding WrongSuggestionCommand}"
-                                ToolTip="Zieht die Minuspunkte der Zelle ab." />
+                                ToolTip="{Binding FalschTooltip}" />
                         <Button Content="Ohne Wertung" Command="{Binding NoneSuggestionCommand}"
                                 ToolTip="Weder Punkte noch Abzug - für alle, die gar nicht dran waren." />
                         <Button Content="Eigener Wert" Command="{Binding CorrectionSuggestionCommand}"

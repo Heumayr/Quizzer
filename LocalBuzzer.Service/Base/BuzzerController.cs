@@ -136,6 +136,16 @@ namespace LocalBuzzer.Service.Base
             await SendStateAsync(ct);
         }
 
+        /// <summary>Spielmodus „Sperre statt Minuspunkte": diese setzen aus, mit dem Satz für ihr Telefon; leer gibt alle frei.</summary>
+        public async Task SetSittingOutAsync(IReadOnlyDictionary<Guid, string> saetze, CancellationToken ct = default)
+        {
+            CheckServerRunning();
+
+            StateManager.AnswerLock.SitOut(saetze);
+
+            await SendStateAsync(ct);
+        }
+
         private void CheckServerRunning()
         {
             if (HubContext is null || EventBus is null || StateManager is null || Registry is null)

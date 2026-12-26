@@ -61,6 +61,9 @@ namespace Quizzer.DataModels.Models.Base
         /// <summary>Darf ein Kontostand unter 0 fallen? Nein kappt jeden Minus-Vorschlag am Kontostand (M35 E2).</summary>
         public bool AllowNegativeScore { get; set; } = true;
 
+        /// <summary>Was eine falsche Antwort kostet - gewählt beim Start in „Wer spielt mit?", nicht im Spielaufbau.</summary>
+        public WrongAnswerMode WrongAnswerMode { get; set; } = WrongAnswerMode.MinusPoints;
+
         /// <summary>Ein Teamspiel (M37 T1): die Spielleitung teilt die Mitspieler in <see cref="GameTeams"/> ein.</summary>
         public bool IsTeamGame { get; set; }
 
@@ -220,6 +223,7 @@ namespace Quizzer.DataModels.Models.Base
                 RegularChoosingPlayerId = RegularChoosingPlayerId,
                 CurrentChoosingPlayerId = CurrentChoosingPlayerId,
                 AllowNegativeScore = AllowNegativeScore,
+                WrongAnswerMode = WrongAnswerMode,
                 IsTeamGame = IsTeamGame,
                 TeamMinigameScoring = TeamMinigameScoring,
                 TeamCouncilSeconds = TeamCouncilSeconds,

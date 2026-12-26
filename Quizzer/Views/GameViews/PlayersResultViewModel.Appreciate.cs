@@ -1,3 +1,4 @@
+using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Questions;
 using Quizzer.Views.GameViews.Sub;
 using System.Collections.Concurrent;
@@ -42,6 +43,9 @@ namespace Quizzer.Views.GameViews
         public void ApplyAppreciateOutcome(
             AppreciateOutcome? outcome, ConcurrentDictionary<Guid, InputResult> inputs)
         {
+            // Beim Schätzen liegt niemand „falsch"; beim Freitext schon - im Sperrmodus steht das gleich auf der Karte.
+            var freitext = Coordinate?.QuestionBase?.Typ == QuestionType.FreeText;
+
             foreach (var ctx in PlayerResultContextList)
             {
                 inputs.TryGetValue(ctx.Player.Id, out var input);
@@ -52,6 +56,8 @@ namespace Quizzer.Views.GameViews
 
                 if (guess?.IsWinner == true)
                     ctx.Suggestion = PlayerResultContext.ScoreSuggestion.Right;
+                else if (freitext && !string.IsNullOrWhiteSpace(input?.Value) && CurrentQuestionViewModel?.Sperre.SchlaegtFalschVor == true)
+                    ctx.Suggestion = PlayerResultContext.ScoreSuggestion.Wrong;
             }
 
             OnPropertyChanged(nameof(PlayerResultContextList));

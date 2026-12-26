@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:base="clr-namespace:Quizzer.Base"
         xmlns:local="clr-namespace:Quizzer.Views.GameViews"
-        Title="Wer spielt mit?" Height="620" Width="520"
+        Title="Wer spielt mit?" Height="760" Width="560"
         WindowStartupLocation="CenterScreen">
     <base:WindowBase.DataContext>
         <local:GamePlayersViewModel />
@@ -19,6 +19,7 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
@@ -55,7 +56,24 @@
                         ToolTip="Legt einen Mitspieler ohne Konto an und nimmt ihn in dieses Spiel auf." />
             </StackPanel>
 
-            <TextBlock Grid.Row="3" Text="{Binding Message}" TextWrapping="Wrap" Margin="0,10,0,0" Foreground="#FFD180" />
+            <StackPanel Grid.Row="3" Margin="0,16,0,0" DataContext="{Binding Moduswahl}">
+                <TextBlock Text="Falsche Antwort" Style="{StaticResource SectionHeader}" />
+                <ItemsControl ItemsSource="{Binding Angebote}" IsEnabled="{Binding IstOffen}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <RadioButton GroupName="FalscheAntwort" IsChecked="{Binding IstGewaehlt}" Margin="4,5">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Titel}" FontSize="16" />
+                                    <TextBlock Text="{Binding Erklaerung}" TextWrapping="Wrap" Opacity="0.75" />
+                                </StackPanel>
+                            </RadioButton>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{Binding Hinweis}" Visibility="{Binding HinweisVisibility}" TextWrapping="Wrap" Opacity="0.75" Margin="4,4,0,0" />
+            </StackPanel>
+
+            <TextBlock Grid.Row="4" Text="{Binding Message}" TextWrapping="Wrap" Margin="0,10,0,0" Foreground="#FFD180" />
         </Grid>
 
         <Border Grid.Row="1" Style="{StaticResource Fussleiste}" Padding="20,12">

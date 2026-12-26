@@ -10,6 +10,7 @@ namespace LocalBuzzer.Service.Base
     {
         private volatile HashSet<Guid>? antwortende;
         private volatile IReadOnlyDictionary<Guid, string>? gruende;
+        private volatile IReadOnlyDictionary<Guid, string> ausgesetzt = new Dictionary<Guid, string>();
 
         /// <summary>Nur einige duerfen antworten.</summary>
         public bool Active => antwortende != null;
@@ -27,6 +28,16 @@ namespace LocalBuzzer.Service.Base
             antwortende = erlaubt?.ToHashSet();
         }
 
+        /// <summary>
+        /// Wer nach einer falschen Antwort aussetzt (Spielmodus „Sperre statt Minuspunkte"), mit dem Satz fuer sein Telefon.
+        /// Ersetzt die vorige Menge; leer hebt sie auf. Unabhaengig von <see cref="Restrict"/>: beide Gruende sperren.
+        /// </summary>
+        public void SitOut(IReadOnlyDictionary<Guid, string> saetze) => ausgesetzt = saetze.ToDictionary();
+
+        /// <summary>Wer gerade aussetzt.</summary>
+        public IReadOnlyCollection<Guid> SittingOut => ausgesetzt.Keys.ToList();
+
+        /// <summary>Hebt nur <see cref="Restrict"/> auf - wer aussetzt, setzt weiter aus.</summary>
         public void Clear()
         {
             antwortende = null;
@@ -34,8 +45,8 @@ namespace LocalBuzzer.Service.Base
         }
 
         /// <summary>Der Satz fuer das Telefon eines Gesperrten; <c>null</c>: keiner.</summary>
-        public string? ReasonFor(Guid playerId) => gruende?.GetValueOrDefault(playerId);
+        public string? ReasonFor(Guid playerId) => gruende?.GetValueOrDefault(playerId) ?? ausgesetzt.GetValueOrDefault(playerId);
 
-        public bool Allows(Guid playerId) => antwortende is not { } nur || nur.Contains(playerId);
+        public bool Allows(Guid playerId) => !ausgesetzt.ContainsKey(playerId) && (antwortende is not { } nur || nur.Contains(playerId));
     }
 }

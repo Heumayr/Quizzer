@@ -2,6 +2,7 @@
 using Quizzer.DataModels.Attributes;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.QuestionTypes;
+using Quizzer.DataModels.Questions.Sperre;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -116,7 +117,7 @@ namespace Quizzer.DataModels.Models.Base
 
             var calculatedMinus = QuestionBase.MinusPoints * (Game.DifficultyMinusMultiplier * (int)QuestionBase.Difficulty + 1) + (Game.DifficultyMinusAddition * (int)QuestionBase.Difficulty);
             calculatedMinus = calculatedMinus * (Game.PhaseMultiplier * Phase) + (Game.PhaseAddition * Phase);
-            CurrentMinusPoints = (int)calculatedMinus;
+            CurrentMinusPoints = Sperrmodus.Gilt(Game) ? 0 : (int)calculatedMinus;
         }
 
         public void RaisePhase()
@@ -166,7 +167,11 @@ namespace Quizzer.DataModels.Models.Base
         public string DisplayBuild => $"{QuestionBase?.Designation}";
 
         [NotMapped]
-        public string DisplayPlay => $"{CurrentPoints} / −{CurrentMinusPoints} Punkte";
+        public string DisplayPlay => PunkteText;
+
+        /// <summary>„300 / −50 Punkte", im Spielmodus „Sperre" ohne den Abzug - dort kostet „falsch" keine Punkte.</summary>
+        [NotMapped]
+        public string PunkteText => Sperrmodus.Gilt(Game) ? $"{CurrentPoints} Punkte" : $"{CurrentPoints} / −{CurrentMinusPoints} Punkte";
 
         [NotMapped]
         public string DisplayMaster => !string.IsNullOrEmpty(QuestionBase?.DesignationShort) ? $"{QuestionBase?.DesignationShort}" : DisplayBuild;

@@ -31,6 +31,7 @@ namespace Quizzer.Views.GameViews
                 DeckeAntwortenAuf();
                 Regeln.Beratungszeit.StarteWennLesbar(); // R5-5
                 Antwortzeit.SchrittGewechselt();
+                Sperre.SchrittGewechselt();
             }
         }
 

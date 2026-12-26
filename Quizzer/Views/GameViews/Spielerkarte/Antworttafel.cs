@@ -10,7 +10,7 @@ namespace Quizzer.Views.GameViews.Spielerkarte
     /// <summary>
     /// Die Antwort des Spielers auf seiner Karte: die gewählten Tasten und ein Satz dazu, etwa „2 von 4 Plätzen richtig". Fragen
     /// mit Tasten wertet sie selbst und legt den Vorschlag auf die Karte - alles richtig gibt „richtig", ein Teil einen eigenen
-    /// Wert, nichts bleibt offen: Minuspunkte gibt es nie von selbst.
+    /// Wert, nichts bleibt offen: Minuspunkte gibt es nie von selbst. Nur im Spielmodus „Sperre statt Minuspunkte" steht dann „falsch" da.
     /// </summary>
     public sealed class Antworttafel : UcViewModelBase
     {
@@ -81,7 +81,7 @@ namespace Quizzer.Views.GameViews.Spielerkarte
 
             karte.Suggestion = tasten.All(t => t.IsCorrect) && frage.BuzzerMaxAllowedKeySelect == tasten.Count
                 ? ScoreSuggestion.Right
-                : ScoreSuggestion.None;
+                : tasten.Any(t => !t.IsCorrect) ? NichtRichtig : ScoreSuggestion.None;
 
             Zeige(tasten, Visibility.Visible, Satz);
         }
@@ -125,6 +125,8 @@ namespace Quizzer.Views.GameViews.Spielerkarte
             return true;
         }
 
+        private ScoreSuggestion NichtRichtig => karte.SchlaegtFalschVor ? ScoreSuggestion.Wrong : ScoreSuggestion.None;
+
         /// <summary>
         /// Teilweise richtig wird zum eigenen Wert, nicht zu „richtig": „richtig" gibt immer den vollen Wert und zählt in der
         /// Statistik als richtig beantwortet.
@@ -136,7 +138,7 @@ namespace Quizzer.Views.GameViews.Spielerkarte
             else if (richtige > 0)
                 karte.SchlageTeilwertVor(punkte);
             else
-                karte.Suggestion = ScoreSuggestion.None;
+                karte.Suggestion = NichtRichtig;
         }
     }
 

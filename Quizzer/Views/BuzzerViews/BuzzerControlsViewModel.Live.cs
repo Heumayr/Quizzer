@@ -86,6 +86,8 @@ namespace Quizzer.Views.BuzzerViews
 
                 foreach (var player in Game?.Players ?? Enumerable.Empty<Player>())
                     LivePlayers.Add(new PlayerLiveContext(player));
+
+                MarkiereAussetzende();
             });
         }
 

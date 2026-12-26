@@ -70,6 +70,8 @@ namespace Quizzer.Views.GameViews
 
             await OnModeldChanged();
 
+            await Sperre.BeginneAsync();
+
             //Buzzer
             await PrepareBuzzerlayoutAsync();
 
@@ -125,6 +127,8 @@ namespace Quizzer.Views.GameViews
 
             // Das Ergebnisfenster geht mit (sonst landeten spätere Bewertungen auf der vorigen Zelle) und bucht dabei.
             await SchliesseErgebnisfensterAsync();
+
+            await Sperre.BeendeAsync();
 
             await ClearBuzzerLayouts();
 

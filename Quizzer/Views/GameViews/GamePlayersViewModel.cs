@@ -53,6 +53,9 @@ namespace Quizzer.Views.GameViews
 
         public string GameMasterName { get; private set; } = string.Empty;
 
+        /// <summary>Was eine falsche Antwort kostet - beim Start zu wählen.</summary>
+        public Sperre.Moduswahl Moduswahl { get; } = new();
+
         public string NewGuestName
         {
             get => newGuestName;
@@ -96,6 +99,8 @@ namespace Quizzer.Views.GameViews
             Choices.Clear();
             foreach (var player in all.Where(p => p.Id != game.ModeratorPlayerId).OrderBy(p => p.CalculatedDisplayName, StringComparer.CurrentCultureIgnoreCase))
                 Choices.Add(new Choice(player, seated.Contains(player.Id), withResults.Contains(player.Id)));
+
+            Moduswahl.Lade(game);
 
             OnPropertyChanged(nameof(GameName));
             OnPropertyChanged(nameof(GameMasterName));
@@ -145,6 +150,12 @@ namespace Quizzer.Views.GameViews
                 return;
             }
 
+            if (Moduswahl.Gewaehlt is not { } modus)
+            {
+                Message = "Bitte wählen, was eine falsche Antwort kostet.";
+                return;
+            }
+
             var leaving = game.PlayerXGames.Where(x => !chosen.Contains(x.PlayerId)).ToList();
             var leavingWithPoints = Choices.Where(c => c.HasResults && leaving.Any(l => l.PlayerId == c.Player.Id)).Select(c => c.Name).ToList();
 
@@ -169,6 +180,7 @@ namespace Quizzer.Views.GameViews
                 await seats.InsertAsync(new PlayerXGame { GameId = game.Id, PlayerId = playerId });
 
             await seats.SaveChangesAsync();
+            await Sperre.Moduswahl.SpeichereAsync(game.Id, modus);
 
             Confirmed = true;
             Window?.Close();

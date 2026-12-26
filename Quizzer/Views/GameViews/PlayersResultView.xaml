@@ -49,7 +49,7 @@
                             ToolTip="Setzt für den Buzzer-Gewinner „richtig“. Gespeichert wird mit Speichern (Strg+S), Abschließen (Strg+Enter) - oder spätestens beim Schließen des Fensters." />
                     <Button Content="{Binding WinnerWrongText}" Command="{Binding WinnerWrongCommand}"
                             Background="DarkRed" FontSize="18" FontWeight="Bold" Padding="18,6"
-                            ToolTip="Setzt für den Buzzer-Gewinner „falsch“ mit den Minuspunkten der Zelle. Gespeichert wird mit Speichern oder spätestens beim Schließen." />
+                            ToolTip="{Binding WinnerWrongTooltip}" />
                 </StackPanel>
             </DockPanel>
         </Border>

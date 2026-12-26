@@ -73,6 +73,8 @@ namespace Quizzer.Views.GameViews.Sub
             SetzeTeilwert(punkte);
         }
 
+        bool IWertungskarte.SchlaegtFalschVor => CurrentQuestionViewModel?.Sperre.SchlaegtFalschVor == true;
+
         void IWertungskarte.WerteMinispiel() => PlayersResultViewModel?.WerteMinispiel();
     }
 }
