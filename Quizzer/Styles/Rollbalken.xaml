@@ -1,4 +1,4 @@
-<!-- Ein Rollbalken fuer alle Fenster (M74): schmal, ohne Pfeile, der Griff wird unter dem Zeiger heller und breiter. -->
+<!-- Ein Rollbalken fuer alle Fenster (M74): schmal, ohne Pfeile, der Griff wird unter dem Zeiger etwas heller und breiter. -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=System.Runtime"
@@ -16,18 +16,18 @@
                 <ControlTemplate TargetType="Thumb">
                     <!-- Der durchsichtige Grund haelt die volle Breite greifbar, obwohl der Griff schmaler ist. -->
                     <Border Background="Transparent">
-                        <Border x:Name="griff" Background="{StaticResource RollgriffBrush}" CornerRadius="3" Margin="3" />
+                        <Border x:Name="griff" Background="{StaticResource RollgriffBrush}" CornerRadius="2" Margin="4" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="griff" Property="Background" Value="{StaticResource RollgriffHoverBrush}" />
-                            <Setter TargetName="griff" Property="Margin" Value="2" />
-                            <Setter TargetName="griff" Property="CornerRadius" Value="4" />
+                            <Setter TargetName="griff" Property="Margin" Value="3" />
+                            <Setter TargetName="griff" Property="CornerRadius" Value="3" />
                         </Trigger>
                         <Trigger Property="IsDragging" Value="True">
-                            <Setter TargetName="griff" Property="Background" Value="{StaticResource ForegroundBrush}" />
-                            <Setter TargetName="griff" Property="Margin" Value="2" />
-                            <Setter TargetName="griff" Property="CornerRadius" Value="4" />
+                            <Setter TargetName="griff" Property="Background" Value="{StaticResource RollgriffZiehenBrush}" />
+                            <Setter TargetName="griff" Property="Margin" Value="3" />
+                            <Setter TargetName="griff" Property="CornerRadius" Value="3" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

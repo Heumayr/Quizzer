@@ -1,5 +1,8 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Palette.xaml" />
+    </ResourceDictionary.MergedDictionaries>
 
     <!-- Theme tokens (colors) -->
     <Color x:Key="BtnBg">#262626</Color>
@@ -87,6 +90,20 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+        <Style.Triggers>
+            <!-- Was die Eingabetaste ausloest, traegt den Akzent auch ohne eigenen Stil. -->
+            <Trigger Property="IsDefault" Value="True">
+                <Setter Property="BorderBrush" Value="{StaticResource AkzentBrush}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Der eine Knopf, auf den ein Fenster hinauslaeuft: Speichern, Anlegen, Uebernehmen. -->
+    <Style x:Key="Hauptknopf"
+           TargetType="{x:Type Button}"
+           BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="BorderBrush" Value="{StaticResource AkzentBrush}" />
+        <Setter Property="FontWeight" Value="Bold" />
     </Style>
 
     <!--
@@ -113,6 +130,6 @@
     <Style x:Key="DangerButton"
            TargetType="{x:Type Button}"
            BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Background" Value="#8B0000" />
+        <Setter Property="Background" Value="{StaticResource GefahrBrush}" />
     </Style>
 </ResourceDictionary>

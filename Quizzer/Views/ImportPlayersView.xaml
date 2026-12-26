@@ -38,8 +38,8 @@
                         ToolTip="Bricht den Import ab - es wird nichts übernommen." Command="{Binding CancelCommand}" Margin="0,0,8,0" Padding="10,4" />
                 <Button Content="Ohne Mitspieler" Command="{Binding NoneCommand}" Margin="0,0,8,0" Padding="10,4"
                         ToolTip="Legt das Spiel an, ohne jemanden einzutragen." />
-                <Button Content="Übernehmen"
-                        ToolTip="Übernimmt die gewählten Mitspieler aus dem Bündel." Command="{Binding AcceptCommand}" Padding="14,4" FontWeight="Bold" />
+                <Button Content="Übernehmen" Style="{StaticResource Hauptknopf}"
+                        ToolTip="Übernimmt die gewählten Mitspieler aus dem Bündel." Command="{Binding AcceptCommand}" Padding="14,4" />
             </StackPanel>
         </Border>
     </Grid>

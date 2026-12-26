@@ -64,7 +64,7 @@
     <Style TargetType="CheckBox">
         <Setter Property="Foreground" Value="{StaticResource ForegroundBrush}" />
         <Setter Property="Background" Value="{StaticResource ControlBgBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource RollgriffHoverBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource FeldRandHoverBrush}" />
         <Setter Property="Padding" Value="7,0,0,0" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Template">
@@ -91,11 +91,11 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="haken" Property="Visibility" Value="Visible" />
-                            <Setter TargetName="kasten" Property="Background" Value="{StaticResource CommonWitheBrush}" />
+                            <Setter TargetName="kasten" Property="Background" Value="{StaticResource AkzentBrush}" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="{x:Null}">
                             <Setter TargetName="teils" Property="Visibility" Value="Visible" />
-                            <Setter TargetName="kasten" Property="Background" Value="{StaticResource CommonWitheBrush}" />
+                            <Setter TargetName="kasten" Property="Background" Value="{StaticResource AkzentBrush}" />
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="kasten" Property="BorderBrush" Value="{StaticResource CommonWitheBrush}" />
@@ -115,7 +115,7 @@
     <Style TargetType="RadioButton">
         <Setter Property="Foreground" Value="{StaticResource ForegroundBrush}" />
         <Setter Property="Background" Value="{StaticResource ControlBgBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource RollgriffHoverBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource FeldRandHoverBrush}" />
         <Setter Property="Padding" Value="7,0,0,0" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Template">
@@ -129,7 +129,7 @@
                         <Border x:Name="kreis" Width="17" Height="17" CornerRadius="8.5" BorderThickness="1.5"
                                 Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                                 VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
-                            <Ellipse x:Name="punkt" Margin="3" Fill="{StaticResource CommonWitheBrush}" Visibility="Collapsed" />
+                            <Ellipse x:Name="punkt" Margin="3" Fill="{StaticResource AkzentBrush}" Visibility="Collapsed" />
                         </Border>
                         <ContentPresenter Grid.Column="1" Margin="{TemplateBinding Padding}" RecognizesAccessKey="True"
                                           HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"

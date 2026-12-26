@@ -198,8 +198,8 @@
                         ToolTip="Löscht die eigenen Werte. Danach gelten wieder die ausgelieferten." />
                 <Button Content="Abbrechen"
                         ToolTip="Verwirft die Änderungen an den Einstellungen." Command="{Binding CancelCommand}" Margin="0,0,8,0" Padding="10,4" />
-                <Button Content="Speichern"
-                        ToolTip="Schreibt die Einstellungen. Pfad und Datenbank wirken erst beim nächsten Start vollständig." Command="{Binding SaveCommand}" Padding="14,4" FontWeight="Bold" />
+                <Button Content="Speichern" Style="{StaticResource Hauptknopf}"
+                        ToolTip="Schreibt die Einstellungen. Pfad und Datenbank wirken erst beim nächsten Start vollständig." Command="{Binding SaveCommand}" Padding="14,4" />
             </StackPanel>
         </Border>
     </Grid>

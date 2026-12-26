@@ -117,7 +117,7 @@
                     </StackPanel>
                 </WrapPanel>
                 <WrapPanel Margin="0,12,0,0">
-                    <Button Content="Freigeben" Command="{Binding FreigebenCommand}" MinWidth="120" Height="34" Margin="0,0,8,0" FontWeight="Bold"
+                    <Button Content="Freigeben" Style="{StaticResource Hauptknopf}" Command="{Binding FreigebenCommand}" MinWidth="120" Height="34" Margin="0,0,8,0"
                             ToolTip="Legt die Frage im Fragenkatalog an und zeigt die nächste." />
                     <Button Content="Freigeben und bearbeiten" Command="{Binding BearbeitenCommand}" MinWidth="190" Height="34" Margin="0,0,8,0"
                             ToolTip="Legt die Frage im Fragenkatalog an und öffnet sie im Frageneditor." />
