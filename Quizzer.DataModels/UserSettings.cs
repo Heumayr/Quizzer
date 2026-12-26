@@ -47,7 +47,13 @@ namespace Quizzer.DataModels
             string? OtherLastUserName = null,
             string? EinreichAdresse = null,
             Dictionary<string, int>? Demostand = null,
-            double Zoom = 1);
+            double Zoom = 1,
+            ClaudeCodeWerte? ClaudeCode = null);
+
+        /// <summary>Claude Code auf diesem Rechner als KI (M71).</summary>
+        /// <param name="Modell">Kurzname (<c>opus</c>) oder voller Name; leer heißt: was Claude Code selbst vorgibt.</param>
+        /// <param name="Programm">Pfad zur <c>claude.exe</c>; leer heißt: suchen.</param>
+        public sealed record ClaudeCodeWerte(bool Aktiv, string? Modell = null, string? Programm = null);
 
         /// <summary>
         /// Womit eine neue Frage beginnt - Typ, Kategorie, Punkte der zuletzt gespeicherten
@@ -171,6 +177,18 @@ namespace Quizzer.DataModels
             Directory.CreateDirectory(Folder);
 
             var werte = Load() with { Zoom = faktor };
+
+            File.WriteAllText(
+                FilePath,
+                JsonSerializer.Serialize(werte, new JsonSerializerOptions { WriteIndented = true }));
+        }
+
+        /// <summary>Merkt sich, ob und wie Claude Code auf diesem Rechner Fragen entwirft (M71).</summary>
+        public static void SaveClaudeCode(ClaudeCodeWerte claudeCode)
+        {
+            Directory.CreateDirectory(Folder);
+
+            var werte = Load() with { ClaudeCode = claudeCode };
 
             File.WriteAllText(
                 FilePath,

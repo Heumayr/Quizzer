@@ -110,7 +110,7 @@
                     <Button Content="Leere Zellen füllen"
                             ToolTip="Belegt leere Zellen mit freien Fragen der Kategorie, die über der Spalte steht - noch nie gespielte zuerst, leichte oben, schwere unten. Fragt vorher nach; ungeprüfte KI-Entwürfe bleiben draußen." Command="{Binding Fueller.FillEmptyCellsCommand}" />
                     <Button Content="Lücken mit KI füllen …" Visibility="{Binding KiLueckenVisibility}"
-                            ToolTip="Lässt die KI des Servers Fragen für die leeren Zellen entwerfen, passend zur Überschrift der Spalte. Du siehst sie durch, bevor etwas gespeichert wird." Command="{Binding KiLueckenCommand}" />
+                            ToolTip="Lässt die KI Fragen für die leeren Zellen entwerfen, passend zur Überschrift der Spalte. Du siehst sie durch, bevor etwas gespeichert wird." Command="{Binding KiLueckenCommand}" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="5">
                     <Label MinWidth="210" Content="Phasen im Abend:" VerticalAlignment="Center"

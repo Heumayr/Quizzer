@@ -306,6 +306,7 @@ namespace Quizzer
         /// <summary>Vor dem Beenden noch Offenes an den Server schicken (hoechstens wenige Sekunden).</summary>
         protected override void OnExit(ExitEventArgs e)
         {
+            Server.KiZugang.Shutdown();
             Server.ServerSession.Shutdown();
             base.OnExit(e);
         }

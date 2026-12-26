@@ -50,7 +50,7 @@ namespace Quizzer.Server.Infrastructure
             services.AddHttpClient(nameof(Ki.OpenAiModell), c => c.Timeout = TimeSpan.FromMinutes(5));
             services.AddSingleton<Ki.KiSpeicher>();
             services.AddSingleton<Ki.IKiModellFabrik, Ki.KiModellFabrik>();
-            services.AddSingleton<Func<Ki.LinkAbruf>>(_ => () => new Ki.LinkAbruf());
+            services.AddSingleton<Func<Logic.Ki.LinkAbruf>>(_ => () => new Logic.Ki.LinkAbruf());
             services.AddSingleton<Ki.KiDienst>();
 
             services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();

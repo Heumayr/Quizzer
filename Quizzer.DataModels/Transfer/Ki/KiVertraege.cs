@@ -47,7 +47,8 @@ namespace Quizzer.DataModels.Transfer.Ki
     }
 
     /// <summary>Was ein Konto über die KI wissen muss, bevor es den Dialog öffnet.</summary>
-    public sealed record KiStatusDto(bool Verfuegbar, string Grund, int VerbleibendHeute, bool LinksAbrufen, string Beschreibung);
+    /// <param name="VerbleibendHeute"><c>null</c>: ohne Tageslimit (Claude Code auf diesem Rechner, M71).</param>
+    public sealed record KiStatusDto(bool Verfuegbar, string Grund, int? VerbleibendHeute, bool LinksAbrufen, string Beschreibung);
 
     /// <summary>Ein mitgeschicktes Bild: als Vorlage für die KI und, wenn gewünscht, als Medium der Frage.</summary>
     public sealed class KiBild
@@ -157,6 +158,7 @@ namespace Quizzer.DataModels.Transfer.Ki
         /// <summary>Was der Server dazu sagt: nicht abrufbare Links, abgelehnte Entwürfe.</summary>
         public List<string> Hinweise { get; set; } = new();
 
-        public int VerbleibendHeute { get; set; }
+        /// <summary>Aufrufe, die heute noch frei sind; <c>null</c> ohne Tageslimit.</summary>
+        public int? VerbleibendHeute { get; set; }
     }
 }

@@ -103,6 +103,9 @@ dort an, wer sie benutzen darf (Admins immer). Im Frageneditor erscheint dann be
 Frage *Mit KI entwerfen …*: Thema, Links, Text oder Bilder hinein, Entwürfe heraus - sie öffnen
 **ungespeichert** im Editor.
 
+Ohne API-Schlüssel und ohne Server geht es über Claude Code auf dem eigenen Rechner, im selben Fenster
+oben einzuschalten (M71). Dann fragt dieser Rechner den Server nicht.
+
 - **Anbieter:** Claude (API-Schlüssel aus der Claude Console, Modell `claude-opus-5-6`) oder
   jede OpenAI-kompatible Schnittstelle - OpenAI (`https://api.openai.com/v1`), Ollama, LM Studio,
   vLLM. Die Adresse geht bis einschließlich `/v1`.

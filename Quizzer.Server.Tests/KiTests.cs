@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Transfer.Ki;
+using Quizzer.Logic.Ki;
 using Quizzer.Server.Ki;
 using System.Net;
 using System.Net.Http.Json;

@@ -11,7 +11,7 @@ using System.Windows.Input;
 namespace Quizzer.Views.QuestionTypes.Editorteile
 {
     /// <summary>
-    /// Entwürfe von der KI des Servers (M31, 2026-10-23). Der Dialog liefert Entwürfe, der
+    /// Entwürfe von der KI (M31, 2026-10-23; Claude Code auf diesem Rechner seit M71). Der Dialog liefert Entwürfe, der
     /// <see cref="KiEntwurfUebersetzer"/> baut daraus Fragen - <b>ungespeichert</b>: die erste
     /// steht danach in diesem Editor, die übrigen kommen mit „Speichern und nächste" dran.
     /// <para>
@@ -27,7 +27,7 @@ namespace Quizzer.Views.QuestionTypes.Editorteile
         private QuestionBase? Question => editor.Question;
 
         public Visibility KiVisibility
-            => editor.IstNeu && ServerSession.IsActive && !ServerSession.IsOffline ? Visibility.Visible : Visibility.Collapsed;
+            => editor.IstNeu && KiZugang.Moeglich ? Visibility.Visible : Visibility.Collapsed;
 
         private bool kiPruefungSichtbar;
 
@@ -73,7 +73,7 @@ namespace Quizzer.Views.QuestionTypes.Editorteile
 
         /// <summary>„Falsche Antworten vorschlagen" - bei jeder Multiple-Choice-Frage, auch einer gespeicherten (M32).</summary>
         public Visibility AblenkerVisibility
-            => Question?.Typ == DataModels.Enumerations.QuestionType.MultipleChoice && ServerSession.IsActive && !ServerSession.IsOffline
+            => Question?.Typ == DataModels.Enumerations.QuestionType.MultipleChoice && KiZugang.Moeglich
                 ? Visibility.Visible : Visibility.Collapsed;
 
         /// <summary>So viele Antworten soll eine Frage nach dem Vorschlag haben.</summary>
@@ -87,7 +87,7 @@ namespace Quizzer.Views.QuestionTypes.Editorteile
         /// </summary>
         public ICommand AblenkerCommand => ablenkerCommand ??= new AsyncRelayCommand(async _ =>
         {
-            if (Question == null || editor.Zeileneditor is not { } maske || ServerSession.Api is not { } api)
+            if (Question == null || editor.Zeileneditor is not { } maske)
                 return;
 
             var belegt = maske.Zeilen.Where(z => !string.IsNullOrWhiteSpace(z.Text)).ToList();
@@ -106,7 +106,7 @@ namespace Quizzer.Views.QuestionTypes.Editorteile
             System.Windows.Input.Mouse.OverrideCursor = System.Windows.Input.Cursors.Wait;
             try
             {
-                var antwort = await api.PostKiEntwurfAsync(anfrage);
+                var antwort = await KiZugang.EntwurfAsync(anfrage);
                 var vorschlaege = NeueAblenker(antwort.Entwuerfe, richtige.Concat(falsche), anzahl);
 
                 if (vorschlaege.Count == 0)
@@ -131,10 +131,10 @@ namespace Quizzer.Views.QuestionTypes.Editorteile
                 // Eine „falsche" Antwort, die in Wahrheit stimmt, ist ein Faktenfehler wie jeder andere.
                 Question.KiUngeprueft = true;
                 MeldeKiPruefung();
-                KiHinweis = $"{vorschlaege.Count} falsche Antwort(en) von der KI ergänzt - bitte prüfen, dass keine davon doch stimmt. Heute noch {antwort.VerbleibendHeute} Aufrufe.";
+                KiHinweis = $"{vorschlaege.Count} falsche Antwort(en) von der KI ergänzt - bitte prüfen, dass keine davon doch stimmt{KiZugang.Rest(antwort.VerbleibendHeute)}.";
                 editor.Revalidate();
             }
-            catch (Exception e) when (e is Client.ApiException or Client.ServerUnreachableException)
+            catch (Exception e) when (KiZugang.IstMeldung(e))
             {
                 UserPrompt.Inform(e.Message, "Falsche Antworten");
             }

@@ -153,10 +153,9 @@ namespace Quizzer.Views
 
         private RelayCommand? kiCommand;
 
-        /// <summary>M31: die KI für Fragenentwürfe - Anbieter, Schlüssel, Limit, Freigaben.</summary>
+        /// <summary>Die KI für Fragenentwürfe: Claude Code auf diesem Rechner (M71) für jeden, die KI des Servers (M31) nur für den Admin.</summary>
         public ICommand KiCommand => kiCommand ??= new RelayCommand(
-            _ => new Server.KiEinstellungenView().ShowDialog(),
-            _ => Server.ServerSession.IsAdmin);
+            _ => new Server.KiEinstellungenView().ShowDialog());
 
         private RelayCommand? resetDataCommand;
 
