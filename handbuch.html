@@ -703,7 +703,7 @@
         <div class="step-num">4</div>
         <div class="step-body">
           <h4>Lücken mit KI füllen …</h4>
-          <p>Nur mit Server, wenn die KI dort eingerichtet ist: Sie entwirft Fragen für die leeren Zellen jeder angekreuzten Spalte, passend zur Überschrift. Das Fenster zeigt vorher, wie viele Aufrufe das kostet. Gespeichert wird erst, was du mit <strong>Übernehmen</strong> bestätigst. Die Fakten prüfst du: bis zum Haken „Fakten geprüft“ im Frageneditor bleibt die Frage gekennzeichnet. Mehr unter <a href="#ki">Fragen mit KI entwerfen</a>.</p>
+          <p>Nur mit eingerichteter KI: Sie entwirft Fragen für die leeren Zellen jeder angekreuzten Spalte, passend zur Überschrift. Das Fenster zeigt vorher, wie viele Aufrufe das kostet. Gespeichert wird erst, was du mit <strong>Übernehmen</strong> bestätigst. Die Fakten prüfst du: bis zum Haken „Fakten geprüft“ im Frageneditor bleibt die Frage gekennzeichnet. Mehr unter <a href="#ki">Fragen mit KI entwerfen</a>.</p>
         </div>
       </div>
       <div class="step">
@@ -1146,7 +1146,7 @@
 
   <section id="ki">
     <h2>🤖 Fragen mit KI entwerfen</h2>
-    <p>Die KI schreibt Entwürfe, du prüfst und speicherst sie. Das gibt es nur im <strong>Servermodus</strong> und nur mit Verbindung zum Server.</p>
+    <p>Die KI schreibt Entwürfe, du prüfst und speicherst sie. Dafür nimmt Quizzer entweder <strong>Claude Code auf deinem Rechner</strong>, auch ohne Server, oder die KI, die der Admin am Server eingerichtet hat.</p>
 
     <h3>Entwürfe holen</h3>
     <div class="steps">
@@ -1183,7 +1183,11 @@
       <span class="info-icon">💡</span>
       <div>Bei Multiple Choice ergänzt <strong>Falsche Antworten vorschlagen</strong> nur die falschen Antworten. Frage und richtige Antwort bleiben, wie sie sind.</div>
     </div>
-    <h3>Einrichten (nur Admin)</h3>
+    <h3>Claude Code auf deinem Rechner</h3>
+    <p>Startfenster → <strong>KI einrichten</strong> → Haken bei <strong>Fragen mit Claude Code entwerfen</strong>. Einen API-Schlüssel brauchst du nicht, die Entwürfe laufen über dein Claude-Konto und zählen auf dessen Kontingent.</p>
+    <p>Fehlt Claude Code noch, steht dort der Befehl zum Installieren. <strong>Anmelden</strong> öffnet einmal ein Terminal mit der Anmeldung. Danach wählst du das <strong>Modell</strong> und prüfst mit <strong>Claude Code testen</strong>, ob es antwortet.</p>
+    <p>Die erste Anfrage startet Claude Code unsichtbar im Hintergrund, die weiteren gehen in dieselbe Sitzung. Nach zehn Minuten Pause und beim Beenden von Quizzer schließt sie sich. Ist der Haken gesetzt, wird die KI am Server nicht gefragt.</p>
+    <h3>KI am Server (nur Admin)</h3>
     <p>Startfenster → <strong>KI einrichten</strong>: Anbieter (Claude oder eine OpenAI-kompatible Schnittstelle, auch lokal mit Ollama), Modell, API-Schlüssel, Tageslimit je Konto und wer die KI benutzen darf. <strong>Speichern und testen</strong> prüft die Verbindung.</p>
     <div class="warning">
       <span class="info-icon">⚠️</span>
