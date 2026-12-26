@@ -103,7 +103,7 @@
                         Command="{Binding SaveAndNextCommand}" Margin="0,3,8,3"
                         ToolTip="Speichert und öffnet gleich die nächste neue Frage - mit Typ, Kategorie und Punkten dieser. Strg+Enter." />
                 <Button Content="Speichern und schließen" Command="{Binding SaveAndCloseCommand}"
-                        FontWeight="Bold" BorderBrush="{StaticResource FokusBrush}" Margin="0,3,0,3"
+                        Style="{StaticResource Hauptknopf}" Margin="0,3,0,3"
                         ToolTip="Schreibt die Frage samt ihren Schritten und kehrt zur Liste zurück." />
             </WrapPanel>
 

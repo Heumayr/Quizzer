@@ -158,7 +158,12 @@ namespace Quizzer.DataModels.Models
 
         /// <summary>Für die Fragenliste: was an der Frage auffällt - ein KI-Entwurf ohne Bestätigung (M32), zu leicht, zu schwer (V5).</summary>
         [NotMapped]
-        public string HinweisText => string.Join(", ", new[] { KiUngeprueft ? "KI ungeprüft" : string.Empty, Statistik.Einschaetzung }.Where(t => t.Length > 0));
+        public string HinweisText => (KiUngeprueft, Statistik.Einschaetzung) switch
+        {
+            (false, var gelaufen) => gelaufen,
+            (true, "") => "KI ungeprüft",
+            (true, var gelaufen) => $"KI ungeprüft, {gelaufen}",
+        };
 
         /// <summary>V5: wie die Frage gelaufen ist - von der Fragenliste gesetzt, nicht gespeichert.</summary>
         [NotMapped]
