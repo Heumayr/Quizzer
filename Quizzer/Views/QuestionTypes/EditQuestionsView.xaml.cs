@@ -55,6 +55,16 @@ public partial class EditQuestionsView : WindowBase
         if (e.Key != Key.Return || Keyboard.Modifiers != ModifierKeys.Control || DataContext is not EditQuestionViewModel vm)
             return;
 
+        // Im Notizfeld ist mit Strg+Enter das Vorbauen gemeint, nicht das Speichern.
+        if (NotizenFeld.IsKeyboardFocusWithin)
+        {
+            if (vm.Ki.VorbauenCommand.CanExecute(null))
+                vm.Ki.VorbauenCommand.Execute(null);
+
+            e.Handled = true;
+            return;
+        }
+
         // Erst die Bindung des Feldes unter dem Cursor abschließen - LostFocus-Felder wie der
         // Sollwert hätten den getippten Wert sonst noch nicht übergeben.
         if (Keyboard.FocusedElement is System.Windows.Controls.TextBox feld)

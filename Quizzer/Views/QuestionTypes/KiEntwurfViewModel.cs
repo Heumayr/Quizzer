@@ -74,6 +74,9 @@ namespace Quizzer.Views.QuestionTypes
 
         public string Wuensche { get; set; } = string.Empty;
 
+        /// <summary>Ob der Editor zu den übernommenen Entwürfen Bilder sucht (M77).</summary>
+        public bool BilderSuchen { get; set; } = true;
+
         /// <summary>Was übernommen wird - gefüllt erst mit „Übernehmen".</summary>
         public List<KiFrageEntwurf> Gewaehlt { get; } = new();
 
@@ -214,6 +217,7 @@ namespace Quizzer.Views.QuestionTypes
                 Text = string.IsNullOrWhiteSpace(Text) ? null : Text,
                 Bilder = [.. BildListe],
                 Wuensche = string.IsNullOrWhiteSpace(Wuensche) ? null : Wuensche.Trim(),
+                BilderSuchen = BilderSuchen,
             };
 
             abbruch = new CancellationTokenSource();

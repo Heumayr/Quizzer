@@ -48,5 +48,16 @@ namespace Quizzer.Views.QuestionTypes
         }
 
         void IKiEditor.WarteschlangeGeaendert() => OnPropertyChanged(nameof(NaechsteText));
+
+        void IKiEditor.AufdeckbildGeaendert() => Aufdecken.MeldeRevealGeaendert();
+
+        void IKiEditor.NotizenGeaendert() => OnPropertyChanged(nameof(Question));
+
+        /// <summary>Ein geschlossener Editor nimmt nichts mehr an - laufende Anfragen und Bildersuchen enden.</summary>
+        protected override Task OnClosed()
+        {
+            Ki.Beende();
+            return base.OnClosed();
+        }
     }
 }

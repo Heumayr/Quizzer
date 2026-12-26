@@ -31,7 +31,16 @@ namespace Quizzer.DataModels.Questions
         private static int MaxZeilenFuer(QuestionType typ) => typ == QuestionType.TopList ? MaxListenplaetze : MaxZeilen;
 
         /// <summary>Das Ergebnis: die Frage - oder <c>null</c> mit dem Grund, warum keine daraus wird.</summary>
-        public sealed record Ergebnis(QuestionBase? Frage, IReadOnlyList<string> Hinweise);
+        public sealed record Ergebnis(QuestionBase? Frage, IReadOnlyList<string> Hinweise)
+        {
+            /// <summary>Wo noch ein Bild hingehört (M77). Gesucht wird es vom Editor, wenn die Frage schon dasteht.</summary>
+            public IReadOnlyList<Bildplatz> Bildplaetze { get; init; } = [];
+        }
+
+        /// <summary>Mehr Suchen auf einmal wären für einen Entwurf nur Wartezeit.</summary>
+        public const int MaxBildplaetze = 10;
+
+        private const int MaxSuchworte = 150;
 
         /// <param name="entwurf">Was die KI geliefert hat.</param>
         /// <param name="kategorieId">Die Kategorie, in die der Entwurf gehört (der Editor kann sie ändern).</param>
@@ -53,7 +62,7 @@ namespace Quizzer.DataModels.Questions
             var zeilen = entwurf.Zeilen
                 .Where(z => z != null && !string.IsNullOrWhiteSpace(z.Text))
                 .Take(MaxZeilenFuer(entwurf.Typ))
-                .Select(z => new KiZeile { Text = Kappe(z.Text, MaxZeile), Richtig = z.Richtig, Partner = Kappe(z.Partner, MaxZeile) })
+                .Select(z => new KiZeile { Text = Kappe(z.Text, MaxZeile), Richtig = z.Richtig, Partner = Kappe(z.Partner, MaxZeile), Bildsuche = Kappe(z.Bildsuche, MaxSuchworte) })
                 .ToList();
 
             if (entwurf.Zeilen.Count > MaxZeilenFuer(entwurf.Typ))
@@ -77,7 +86,7 @@ namespace Quizzer.DataModels.Questions
                 QuestionType.Default or QuestionType.Properties => Hinweisfrage(frage, zeilen, aufloesung, entwurf.BildIndex, bildDatei),
                 QuestionType.MultipleChoice => MultipleChoice((MultipleChoiceQuestion)frage, zeilen, aufloesung),
                 QuestionType.Appreciate => Schaetzfrage((AppreciateQestion)frage, entwurf, aufloesung),
-                QuestionType.Reveal => Aufdeckfrage((RevealQuestion)frage, aufloesung, entwurf.BildIndex, bildDatei),
+                QuestionType.Reveal => Aufdeckfrage((RevealQuestion)frage, entwurf, aufloesung, bildDatei),
                 QuestionType.Ordering => Reihenfolge(frage, zeilen),
                 QuestionType.Matching => Zuordnung(frage, zeilen),
                 QuestionType.TrueFalse => WahrFalsch(frage, zeilen),
@@ -95,7 +104,70 @@ namespace Quizzer.DataModels.Questions
             frage.Notes = Notizen(entwurf, heute);
             frage.KiUngeprueft = true;
 
-            return new Ergebnis(frage, hinweise);
+            if (frage.UseProportionalScoreReductionOnStep && Name<ScoreReductionMode>(entwurf.Punktekurve) is { } kurve)
+                frage.ScoreReductionMode = kurve;
+
+            return new Ergebnis(frage, hinweise) { Bildplaetze = Plaetze(frage, entwurf, zeilen) };
+        }
+
+        private static T? Name<T>(string? text) where T : struct, Enum
+            => Enum.TryParse<T>(text?.Trim(), ignoreCase: true, out var wert) && Enum.IsDefined(wert) ? wert : null;
+
+        /// <summary>
+        /// Wohin die Bilder gehören, die der Entwurf wünscht. Wo ein mitgeschicktes Bild steht, wird keines gesucht. Legt an, was
+        /// das Bild tragen soll (Hinweis, Abschluss); findet sich keines, räumt der Editor den leeren Schritt beim Speichern weg.
+        /// </summary>
+        private static List<Bildplatz> Plaetze(QuestionBase frage, KiFrageEntwurf entwurf, List<KiZeile> zeilen)
+        {
+            var plaetze = new List<Bildplatz>();
+            var frageBild = Kappe(entwurf.Bildsuche, MaxSuchworte);
+            var loesungsbild = Kappe(entwurf.Loesungsbild, MaxSuchworte);
+
+            if (frage is RevealQuestion aufdecken)
+            {
+                if (frageBild.Length > 0 && aufdecken.ImageFileName.Length == 0)
+                    plaetze.Add(new Bildplatz(null, "Aufdeckbild", frageBild));
+            }
+            else
+            {
+                var hatHinweise = frage.Typ is QuestionType.Default or QuestionType.Properties;
+
+                if (frageBild.Length > 0 && (hatHinweise || frage.Typ == QuestionType.FreeText) && !frage.Steps.Any(s => !s.IsFinish))
+                    frage.Steps.Add(Schritt(frage.Id, 10, string.Empty));
+
+                // Zeile i ist Schritt i - nur bei der Zuordnung fallen Zeilen ohne Gegenstück weg.
+                if (frage.Typ == QuestionType.Matching)
+                    zeilen = zeilen.Where(z => !string.IsNullOrWhiteSpace(z.Partner)).ToList();
+
+                var alsSchritt = frage.Typ is not (QuestionType.FreeText or QuestionType.TopList or QuestionType.Appreciate);
+                var nummer = 0;
+
+                foreach (var schritt in frage.Steps.Where(s => !s.IsFinish).OrderBy(s => s.SequenceNumber))
+                {
+                    var worte = alsSchritt ? zeilen.ElementAtOrDefault(nummer)?.Bildsuche ?? string.Empty : string.Empty;
+
+                    if (worte.Length == 0 && nummer == 0 && (hatHinweise || frage.Typ == QuestionType.FreeText))
+                        worte = frageBild;
+
+                    nummer++;
+
+                    if (worte.Length > 0 && schritt.ResourceTyp == ResourceType.None)
+                        plaetze.Add(new Bildplatz(schritt.Id, $"{(hatHinweise || !alsSchritt ? "Hinweis" : "Antwort")} {nummer}", worte));
+                }
+            }
+
+            if (loesungsbild.Length > 0 && QuestionTypeProfiles.For(frage.Typ).FinishShowsMedium)
+            {
+                var abschluss = frage.Steps.FirstOrDefault(s => s.IsFinish);
+
+                if (abschluss == null)
+                    frage.Steps.Add(abschluss = Schritt(frage.Id, 900, string.Empty, istAbschluss: true));
+
+                // Vorne, damit die Grenze nicht gerade das Bild der Lösung wegschneidet.
+                plaetze.Insert(0, new Bildplatz(abschluss.Id, "Auflösung", loesungsbild));
+            }
+
+            return plaetze.Take(MaxBildplaetze).ToList();
         }
 
         private static string? Hinweisfrage(QuestionBase frage, List<KiZeile> zeilen, string aufloesung, int? bildIndex, Func<int, string?> bildDatei)
@@ -173,26 +245,36 @@ namespace Quizzer.DataModels.Questions
             return null;
         }
 
-        private static string? Aufdeckfrage(RevealQuestion frage, string aufloesung, int? bildIndex, Func<int, string?> bildDatei)
+        private static string? Aufdeckfrage(RevealQuestion frage, KiFrageEntwurf entwurf, string aufloesung, Func<int, string?> bildDatei)
         {
-            if (bildIndex is not { } index || bildDatei(index) is not { } datei)
+            var datei = entwurf.BildIndex is { } index ? bildDatei(index) : null;
+
+            if (datei == null && string.IsNullOrWhiteSpace(entwurf.Bildsuche))
                 return "Eine Aufdeckfrage braucht ein Bild - keines mitgeschickt oder angegeben.";
 
             if (aufloesung.Length == 0)
                 return "Der Entwurf hat keine Auflösung.";
 
-            // Wie die Typenschau: ein Raster aus 3 × 2 Flächen, im Aufdeck-Editor änderbar.
-            frage.Mode = RevealMode.Areas;
-            frage.ImageFileName = datei;
+            frage.Mode = Name<RevealMode>(entwurf.Aufdeckart) ?? RevealMode.Areas;
+            frage.ImageFileName = datei ?? string.Empty;
 
-            var flaechen = new List<RevealArea>();
-            for (var zeile = 0; zeile < 2; zeile++)
-                for (var spalte = 0; spalte < 3; spalte++)
-                    flaechen.Add(new RevealArea(spalte / 3.0, zeile / 2.0, 1 / 3.0, 0.5));
+            var schritte = Math.Clamp(entwurf.Stufen ?? 6, 3, 9);
 
-            frage.AreasJson = RevealAreas.ToJson(flaechen);
+            if (frage.Mode == RevealMode.Areas)
+            {
+                // Ein Raster, im Aufdeck-Editor änderbar. Ohne Wunsch wie die Typenschau: 3 × 2.
+                var (spalten, reihen) = schritte switch { <= 4 => (2, 2), <= 6 => (3, 2), <= 8 => (4, 2), _ => (3, 3) };
+                var flaechen = new List<RevealArea>();
 
-            for (var i = 0; i < RevealAreas.Schrittzahl(flaechen); i++)
+                for (var zeile = 0; zeile < reihen; zeile++)
+                    for (var spalte = 0; spalte < spalten; spalte++)
+                        flaechen.Add(new RevealArea(spalte / (double)spalten, zeile / (double)reihen, 1.0 / spalten, 1.0 / reihen));
+
+                frage.AreasJson = RevealAreas.ToJson(flaechen);
+                schritte = RevealAreas.Schrittzahl(flaechen);
+            }
+
+            for (var i = 0; i < schritte; i++)
             {
                 var schritt = Schritt(frage.Id, (i + 1) * 10, string.Empty);
                 schritt.Designation = $"Aufdecken {i + 1}";

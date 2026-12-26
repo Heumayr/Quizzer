@@ -1,0 +1,123 @@
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Quizzer.Logic.Bilder;
+using Quizzer.Logic.Ki;
+using System.Net;
+using System.Net.Http.Headers;
+
+namespace Quizzer.LogicUnitTests.Logic.Bilder
+{
+    /// <summary>M77: die Bildersuche gegen nachgestellte Antworten im Format der MediaWiki-API (formatversion=2).</summary>
+    [TestClass]
+    public sealed class BildersucheUnitTests
+    {
+        private sealed class Netz(Func<Uri, HttpResponseMessage> antwort) : HttpMessageHandler
+        {
+            public List<string> Fragen { get; } = [];
+
+            protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+            {
+                Fragen.Add(Uri.UnescapeDataString(request.RequestUri!.AbsoluteUri));
+                return Task.FromResult(antwort(request.RequestUri));
+            }
+        }
+
+        private static HttpResponseMessage Json(string text) => new(HttpStatusCode.OK) { Content = new StringContent(text, System.Text.Encoding.UTF8, "application/json") };
+
+        private static HttpResponseMessage Bild(string typ = "image/jpeg")
+        {
+            var inhalt = new ByteArrayContent([1, 2, 3]);
+            inhalt.Headers.ContentType = new MediaTypeHeaderValue(typ);
+            return new(HttpStatusCode.OK) { Content = inhalt };
+        }
+
+        private static string Datei(string titel, int index = 1, string mime = "image/jpeg", int breite = 3000, string thumb = "https://upload.wikimedia.org/klein.jpg")
+            => $$$"""
+               {"title":"{{{titel}}}","index":{{{index}}},"imageinfo":[{"thumburl":"{{{thumb}}}","width":{{{breite}}},"mime":"{{{mime}}}",
+                "descriptionurl":"https://commons.wikimedia.org/wiki/x","extmetadata":{"Artist":{"value":"<a href=\"x\">Anna &amp; Bert</a>"},"LicenseShortName":{"value":"CC BY-SA 4.0"} } }]}
+               """;
+
+        private static string Seiten(params string[] seiten) => $$$"""{"query":{"pages":[{{{string.Join(',', seiten)}}}]} }""";
+
+        private static HttpResponseMessage Wikimedia(Uri adresse)
+        {
+            var frage = Uri.UnescapeDataString(adresse.AbsoluteUri);
+
+            if (adresse.Host == "upload.wikimedia.org")
+                return Bild();
+
+            if (frage.Contains("pageimages"))
+                return Json(Seiten("""{"title":"Paris","index":2,"pageimage":"Paris.jpg"}""", """{"title":"Eiffelturm","index":1,"pageimage":"Tour_Eiffel.jpg"}""", """{"title":"Liste","index":3}"""));
+
+            return adresse.Host == "de.wikipedia.org"
+                ? Json(Seiten(Datei("Datei:Paris.jpg"), Datei("Datei:Tour Eiffel.jpg")))
+                : Json(Seiten(Datei("File:Nacht.jpg", 3), Datei("File:Tour Eiffel.jpg", 1), Datei("File:Plan.pdf", 2, "application/pdf"), Datei("File:Mini.png", 4, "image/png", 120)));
+        }
+
+        [TestMethod]
+        public async Task ArticlePicturesComeFirstInSearchOrderAndNothingTwice()
+        {
+            var netz = new Netz(Wikimedia);
+            using var suche = new Bildersuche(netz);
+
+            var treffer = await suche.SucheAsync("Eiffelturm | Eiffel Tower", CancellationToken.None);
+
+            CollectionAssert.AreEqual(new[] { "Tour Eiffel", "Paris", "Nacht" }, treffer.Select(t => t.Titel).ToArray());
+            Assert.AreEqual("Anna & Bert", treffer[0].Urheber);
+            StringAssert.Contains(treffer[0].Nachweis, "CC BY-SA 4.0");
+
+            // Deutsch fragt den deutschen Artikel, Englisch das englisch beschriftete Commons.
+            Assert.IsTrue(netz.Fragen.Any(f => f.Contains("de.wikipedia.org") && f.EndsWith("gsrsearch=Eiffelturm")), string.Join("\n", netz.Fragen));
+            Assert.IsTrue(netz.Fragen.Any(f => f.Contains("commons.wikimedia.org") && f.Contains("Eiffel Tower")), string.Join("\n", netz.Fragen));
+        }
+
+        [TestMethod]
+        public async Task OneSilentSourceDoesNotCostTheOther()
+        {
+            using var halb = new Bildersuche(new Netz(a => a.Host == "de.wikipedia.org" ? new(HttpStatusCode.ServiceUnavailable) : Wikimedia(a)));
+            Assert.AreEqual(2, (await halb.SucheAsync("Eiffelturm", CancellationToken.None)).Count);
+
+            using var gesperrt = new Bildersuche(new Netz(_ => new(HttpStatusCode.TooManyRequests)));
+            var fehler = await Assert.ThrowsExactlyAsync<KiFehler>(() => gesperrt.SucheAsync("Eiffelturm", CancellationToken.None));
+            StringAssert.Contains(fehler.Message, "Minute");
+        }
+
+        [TestMethod]
+        public async Task TheLargeVersionIsAskedForOnlyWhenAPictureIsTaken()
+        {
+            var netz = new Netz(Wikimedia);
+            using var suche = new Bildersuche(netz);
+            var treffer = (await suche.SucheAsync("Eiffelturm", CancellationToken.None))[0];
+            Assert.IsFalse(netz.Fragen.Any(f => f.Contains("iiurlwidth=1920")));
+
+            var bild = await suche.LadeAsync(treffer, CancellationToken.None);
+
+            Assert.AreEqual("image/jpeg", bild.MediaType);
+            Assert.IsTrue(netz.Fragen.Any(f => f.Contains("iiurlwidth=1920") && f.Contains("Tour Eiffel.jpg")));
+        }
+
+        [TestMethod]
+        [DataRow("https://example.org/klein.jpg")]
+        [DataRow("http://upload.wikimedia.org/klein.jpg")]
+        [DataRow("https://192.168.1.1/klein.jpg")]
+        [DataRow("https://upload.wikimedia.org.example.org/klein.jpg")]
+        public async Task OnlyWikimediaIsEverContacted(string adresse)
+        {
+            var netz = new Netz(_ => Bild());
+            using var suche = new Bildersuche(netz);
+
+            await Assert.ThrowsExactlyAsync<KiFehler>(() => suche.VorschauAsync(
+                new Bildtreffer("commons.wikimedia.org", "File:x.jpg", new Uri(adresse), "", "", ""), CancellationToken.None));
+
+            Assert.AreEqual(0, netz.Fragen.Count);
+        }
+
+        [TestMethod]
+        public async Task AnythingButAPictureIsRefused()
+        {
+            using var suche = new Bildersuche(new Netz(_ => Bild("text/html")));
+
+            await Assert.ThrowsExactlyAsync<KiFehler>(() => suche.VorschauAsync(
+                new Bildtreffer("commons.wikimedia.org", "File:x.jpg", new Uri("https://upload.wikimedia.org/x.jpg"), "", "", ""), CancellationToken.None));
+        }
+    }
+}

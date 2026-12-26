@@ -64,7 +64,7 @@ namespace Quizzer.DataModels.Transfer.Ki
     /// <summary>Die Bitte um einen Entwurf.</summary>
     public sealed class KiEntwurfAnfrage
     {
-        /// <summary>Das Thema in eigenen Worten.</summary>
+        /// <summary>Das Thema in eigenen Worten - mit <see cref="AusNotizen"/> die Notizen des Spielleiters.</summary>
         public string Thema { get; set; } = string.Empty;
 
         /// <summary><c>null</c>: die KI wählt den passenden Typ.</summary>
@@ -85,7 +85,21 @@ namespace Quizzer.DataModels.Transfer.Ki
         /// <summary>Weitere Wünsche („für Kinder", „nicht zu leicht").</summary>
         public string? Wuensche { get; set; }
 
+        /// <summary>Das Thema ist eine Beschreibung der gewünschten Frage in Stichworten (M77): was darin steht, gilt.</summary>
+        public bool AusNotizen { get; set; }
+
+        /// <summary>Der Anfragende sucht Bilder zu den Suchworten des Entwurfs (M77). Ohne das kommen keine.</summary>
+        public bool BilderSuchen { get; set; }
+
+        /// <summary>Aus welchen Kategorien die KI wählen darf (M77); leer: sie wählt keine.</summary>
+        public List<string> Kategorien { get; set; } = new();
+
+        /// <summary>Welche davon im Editor gerade eingestellt ist - sie gilt, wenn sie passt.</summary>
+        public string? Vorauswahl { get; set; }
+
         public const int MaxAnzahl = 5;
+        public const int MaxNotizen = 4000;
+        public const int MaxKategorien = 200;
         public const int MaxLinks = 5;
         public const int MaxBilder = 4;
         public const int MaxTextZeichen = 40_000;
@@ -101,6 +115,9 @@ namespace Quizzer.DataModels.Transfer.Ki
 
         /// <summary>Nur Zuordnung: das Gegenstück zu <see cref="Text"/>.</summary>
         public string? Partner { get; set; }
+
+        /// <summary>Suchworte für ein Bild an dieser Zeile (M77), <c>null</c> ohne.</summary>
+        public string? Bildsuche { get; set; }
     }
 
     /// <summary>
@@ -144,6 +161,24 @@ namespace Quizzer.DataModels.Transfer.Ki
 
         /// <summary>Welches der mitgeschickten Bilder (ab 0) die Frage zeigt - Pflicht bei der Aufdeckfrage.</summary>
         public int? BildIndex { get; set; }
+
+        /// <summary>Suchworte für das Bild der Frage (M77): Aufdeckbild oder Bild am ersten Hinweis.</summary>
+        public string? Bildsuche { get; set; }
+
+        /// <summary>Suchworte für das Bild an der Auflösung (M77).</summary>
+        public string? Loesungsbild { get; set; }
+
+        /// <summary>Aufdeckfrage: Name aus <see cref="RevealMode"/> (M77).</summary>
+        public string? Aufdeckart { get; set; }
+
+        /// <summary>Aufdeckfrage: in wie vielen Schritten das Bild frei wird (M77).</summary>
+        public int? Stufen { get; set; }
+
+        /// <summary>Wo die Punkte je Schritt sinken: Name aus <see cref="ScoreReductionMode"/> (M77).</summary>
+        public string? Punktekurve { get; set; }
+
+        /// <summary>Eine der mitgeschickten Kategorien (M77), <c>null</c> ohne Vorschlag.</summary>
+        public string? Kategorie { get; set; }
 
         /// <summary>Für den Spielleiter: was zu prüfen ist, Hintergrund.</summary>
         public string Notizen { get; set; } = string.Empty;

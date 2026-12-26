@@ -48,5 +48,11 @@ namespace Quizzer.Views.QuestionTypes.Editorteile
 
         /// <summary>Es warten mehr oder weniger Entwürfe - die Beschriftung von „Speichern und nächste" folgt.</summary>
         void WarteschlangeGeaendert();
+
+        /// <summary>Die Aufdeckfrage hat ein anderes Bild (M77).</summary>
+        void AufdeckbildGeaendert();
+
+        /// <summary>Die Notizen der Frage haben sich an der Maske vorbei geändert - die Frage meldet das nicht selbst.</summary>
+        void NotizenGeaendert();
     }
 }

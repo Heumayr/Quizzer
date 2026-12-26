@@ -4,7 +4,6 @@ using Quizzer.DataModels.Models;
 using Quizzer.DataModels.Questions;
 using Quizzer.DataModels.Transfer.Ki;
 using Quizzer.Server;
-using System.IO;
 using System.Windows;
 using System.Windows.Input;
 
@@ -18,11 +17,21 @@ namespace Quizzer.Views.QuestionTypes.Editorteile
     /// Nur für eine neue Frage: eine bestehende zu überschreiben wäre ein stiller Verlust.
     /// </para>
     /// </summary>
-    public sealed class KiHilfe : UcViewModelBase
+    public sealed partial class KiHilfe : UcViewModelBase
     {
         private readonly IKiEditor editor;
 
-        internal KiHilfe(IKiEditor editor) => this.editor = editor;
+        internal KiHilfe(IKiEditor editor)
+        {
+            this.editor = editor;
+            Bilder = new Bildvorschlaege(editor);
+        }
+
+        /// <summary>Der Weg zur KI. Tests setzen eine eigene Quelle ein.</summary>
+        internal Func<KiEntwurfAnfrage, CancellationToken, Task<KiEntwurfAntwort>> FrageKi { get; set; } = KiZugang.EntwurfAsync;
+
+        /// <summary>Gesuchte Bilder zur Frage im Editor (M77).</summary>
+        public Bildvorschlaege Bilder { get; }
 
         private QuestionBase? Question => editor.Question;
 
@@ -106,7 +115,7 @@ namespace Quizzer.Views.QuestionTypes.Editorteile
             System.Windows.Input.Mouse.OverrideCursor = System.Windows.Input.Cursors.Wait;
             try
             {
-                var antwort = await KiZugang.EntwurfAsync(anfrage);
+                var antwort = await FrageKi(anfrage, CancellationToken.None);
                 var vorschlaege = NeueAblenker(antwort.Entwuerfe, richtige.Concat(falsche), anzahl);
 
                 if (vorschlaege.Count == 0)
@@ -170,23 +179,54 @@ namespace Quizzer.Views.QuestionTypes.Editorteile
         }
 
         /// <summary>KI-Entwürfe, die nach der aktuellen Frage drankommen.</summary>
-        private readonly Queue<QuestionBase> warteschlange = new();
+        private readonly Queue<Entwurf> warteschlange = new();
+
+        /// <summary>Eine gebaute Frage und wo sie noch ein Bild bekommt.</summary>
+        private sealed record Entwurf(QuestionBase Frage, IReadOnlyList<Bildplatz> Bildplaetze);
+
+        private IReadOnlyList<Bildplatz> offenePlaetze = [];
 
         internal int Wartend => warteschlange.Count;
 
         /// <summary>Der nächste wartende Entwurf; <c>null</c> ohne.</summary>
-        internal QuestionBase? Naechster() => warteschlange.TryDequeue(out var frage) ? frage : null;
+        internal QuestionBase? Naechster()
+        {
+            if (!warteschlange.TryDequeue(out var entwurf))
+                return null;
+
+            offenePlaetze = entwurf.Bildplaetze;
+            return entwurf.Frage;
+        }
 
         /// <summary>Der Kopf nach „Speichern und nächste" - bei einem Entwurf mit der Bitte zu prüfen, sonst leer.</summary>
-        internal void MeldeNaechste(bool ausKi) => KiHinweis = ausKi
-            ? "KI-Entwurf - Fakten bitte prüfen, dann speichern." + (Wartend > 0 ? $" Danach noch {Wartend}." : string.Empty)
-            : string.Empty;
+        internal void MeldeNaechste(bool ausKi)
+        {
+            KiHinweis = ausKi
+                ? "KI-Entwurf - Fakten bitte prüfen, dann speichern." + (Wartend > 0 ? $" Danach noch {Wartend}." : string.Empty)
+                : string.Empty;
+
+            SucheOffeneBilder();
+        }
+
+        /// <summary>Sucht die Bilder des Entwurfs, der jetzt im Editor steht. Die Frage ist schon zu sehen, die Bilder kommen nach.</summary>
+        private void SucheOffeneBilder()
+        {
+            var plaetze = offenePlaetze;
+            offenePlaetze = [];
+
+            if (plaetze.Count > 0)
+                Bildlauf = Bilder.ZeigeAsync(plaetze);
+        }
+
+        /// <summary>Die laufende Bildersuche - Tests warten darauf.</summary>
+        internal Task Bildlauf { get; private set; } = Task.CompletedTask;
 
         /// <summary>Eine andere Frage steht im Editor: welche Knöpfe gelten und ob der Haken dasteht.</summary>
         internal void MeldeFrage()
         {
             OnPropertyChanged(nameof(KiVisibility));
             OnPropertyChanged(nameof(AblenkerVisibility));
+            Bilder.Verwirf();
             MeldeKiPruefung();
         }
 
@@ -194,7 +234,7 @@ namespace Quizzer.Views.QuestionTypes.Editorteile
 
         public ICommand KiCommand => kiCommand ??= new AsyncRelayCommand(_ =>
         {
-            if (Question == null || !editor.IstNeu)
+            if (Question == null || !editor.IstNeu || Arbeitet)
                 return Task.CompletedTask;
 
             var fenster = new KiEntwurfView { Owner = editor.Window };
@@ -204,18 +244,19 @@ namespace Quizzer.Views.QuestionTypes.Editorteile
                 dialog.Vorgabe(Question.Typ, editor.SelectedCategory, editor.Categories, Question.Difficulty);
                 fenster.ShowDialog();
 
-                if (dialog.Gewaehlt.Count > 0)
-                    Uebernimm(dialog.Gewaehlt, dialog.Bilder, dialog.Kategorie?.Id ?? Question.CategoryId);
+                if (dialog.Gewaehlt.Count > 0 && DarfErsetzen())
+                    Uebernimm(dialog.Gewaehlt, dialog.Bilder, _ => dialog.Kategorie?.Id ?? Question.CategoryId, []);
             }
 
             return Task.CompletedTask;
         });
 
-        private void Uebernimm(IReadOnlyList<KiFrageEntwurf> entwuerfe, IReadOnlyList<KiBild> bilder, Guid kategorie)
+        private void Uebernimm(
+            IReadOnlyList<KiFrageEntwurf> entwuerfe, IReadOnlyList<KiBild> bilder, Func<KiFrageEntwurf, Guid> kategorie, IEnumerable<string> vonDerKi)
         {
             var dateien = new Dictionary<int, string?>();
-            var hinweise = new List<string>();
-            var fragen = new List<QuestionBase>();
+            var hinweise = new List<string>(vonDerKi);
+            var fragen = new List<Entwurf>();
 
             string? Bild(int index)
             {
@@ -227,13 +268,17 @@ namespace Quizzer.Views.QuestionTypes.Editorteile
 
             foreach (var entwurf in entwuerfe)
             {
-                var ergebnis = KiEntwurfUebersetzer.Baue(entwurf, kategorie, Bild, DateTime.Today);
+                var ergebnis = KiEntwurfUebersetzer.Baue(entwurf, kategorie(entwurf), Bild, DateTime.Today);
                 var name = Bezeichnung.AusFragetext(entwurf.Fragetext, 40);
 
                 hinweise.AddRange(ergebnis.Hinweise.Select(h => $"„{name}“: {h}"));
 
                 if (ergebnis.Frage is { } frage)
-                    fragen.Add(frage);
+                {
+                    // Ohne Id bleibt der Entwurf für den Editor eine neue Frage: Typ wählbar, noch einmal vorbauen, Besitzer beim Speichern.
+                    frage.Id = Guid.Empty;
+                    fragen.Add(new Entwurf(frage, ergebnis.Bildplaetze));
+                }
             }
 
             if (fragen.Count == 0)
@@ -250,51 +295,33 @@ namespace Quizzer.Views.QuestionTypes.Editorteile
                 foreach (var frage in fragen.Skip(1))
                     warteschlange.Enqueue(frage);
 
-            editor.ZeigeEntwurf(fragen[0]);
+            editor.ZeigeEntwurf(fragen[0].Frage);
+            offenePlaetze = fragen[0].Bildplaetze;
 
             KiHinweis = "KI-Entwurf - Fakten bitte prüfen, dann speichern."
                 + (warteschlange.Count > 0 ? $" Noch {warteschlange.Count} weitere: „Speichern und nächste“." : string.Empty)
                 + (hinweise.Count > 0 ? "\n" + string.Join("\n", hinweise.Take(6)) : string.Empty);
 
             editor.WarteschlangeGeaendert();
+            SucheOffeneBilder();
         }
 
-        /// <summary>
-        /// Schreibt ein mitgeschicktes Bild in den Ressourcenordner - über denselben Weg wie der
-        /// Medienknopf, damit Name und Umwandlung nach PNG gleich sind.
-        /// </summary>
+        /// <summary>Schreibt ein mitgeschicktes Bild in den Ressourcenordner.</summary>
         private static string? LegeBildAb(IReadOnlyList<KiBild> bilder, int index, List<string> hinweise)
         {
             if (index < 0 || index >= bilder.Count)
                 return null;
 
             var bild = bilder[index];
-            var endung = bild.MediaType switch
-            {
-                "image/jpeg" => ".jpg",
-                "image/gif" => ".gif",
-                "image/webp" => ".webp",
-                _ => ".png",
-            };
-
-            var ordner = Path.Combine(Path.GetTempPath(), "quizzer-ki-" + Guid.NewGuid().ToString("N"));
-            var name = Path.GetFileNameWithoutExtension(bild.Name);
-            var temp = Path.Combine(ordner, (string.IsNullOrWhiteSpace(name) ? "ki-bild" : name) + endung);
 
             try
             {
-                Directory.CreateDirectory(ordner);
-                File.WriteAllBytes(temp, Convert.FromBase64String(bild.Base64));
-                return FileHelper.HandleSelectedResourceFile(temp, Settings.ResourceRootFolder).Filename;
+                return Bildablage.Lege(System.IO.Path.GetFileNameWithoutExtension(bild.Name), bild.MediaType, Convert.FromBase64String(bild.Base64));
             }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException or FormatException or NotSupportedException or ArgumentException)
+            catch (Exception e) when (Bildablage.IstMeldung(e))
             {
                 hinweise.Add($"Bild „{bild.Name}“ ließ sich nicht ablegen: {e.Message}");
                 return null;
-            }
-            finally
-            {
-                try { Directory.Delete(ordner, recursive: true); } catch (IOException) { }
             }
         }
     }
