@@ -96,6 +96,7 @@ namespace Quizzer.Views.GameViews.Sub
                 WendeSonderregelAufBewertungAn(suggestion);
 
                 CorrectAnswered = KorrektNach(value);
+                CurrentQuestionViewModel?.Sperre.Bewertet(Player.Id, value, bucht);
 
                 OnPropertyChanged(nameof(CanNotEditManipulation));
                 OnPropertyChanged(nameof(SuggestionText));
@@ -113,10 +114,23 @@ namespace Quizzer.Views.GameViews.Sub
         public string SuggestionText => Suggestion switch
         {
             ScoreSuggestion.Right => $"Bewertung: richtig, +{CurrentScoreManipulation}{GrundText}",
-            ScoreSuggestion.Wrong => $"Bewertung: falsch, {CurrentScoreManipulation}{GrundText}",
+            ScoreSuggestion.Wrong => $"Bewertung: falsch, {FalschText}{GrundText}",
             ScoreSuggestion.Correction => $"Bewertung: eigener Wert, {CurrentScoreManipulation}{GrundText}",
             _ => "Noch nicht bewertet",
         };
+
+        /// <summary>Was „falsch" bewirkt: die Punkte, im Sperrmodus die Sperre - und beides, wo eine Regel trotzdem Punkte bewegt.</summary>
+        private string FalschText
+        {
+            get
+            {
+                var wirkung = CurrentQuestionViewModel?.Sperre.Wirkung ?? string.Empty;
+
+                return wirkung.Length == 0 ? CurrentScoreManipulation.ToString()
+                    : CurrentScoreManipulation == 0 ? wirkung
+                    : $"{CurrentScoreManipulation}, {wirkung}";
+            }
+        }
 
         private int GetCurrentPoints() => Hinweispunkte.PunkteJetzt(Coordinate, CurrentQuestionViewModel);
 

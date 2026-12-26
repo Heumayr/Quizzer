@@ -49,6 +49,14 @@ namespace Quizzer.Views.GameViews.Sub
         /// <summary>Was „falsch" kostet (negativ).</summary>
         public int PreviewWrongPoints => -(Coordinate?.CurrentMinusPoints ?? 0);
 
+        /// <summary>Ob „falsch" an dieser Zelle sperrt, statt Minuspunkte zu kosten.</summary>
+        internal bool WirdGesperrt => CurrentQuestionViewModel?.Sperre.Wirkung.Length > 0;
+
+        /// <summary>Unter dem Knopf „Falsch": was er bewirkt.</summary>
+        public string FalschTooltip => CurrentQuestionViewModel?.Sperre.Wirkung is { Length: > 0 } wirkung
+            ? $"Zieht keine Punkte ab, sondern {wirkung}. Freigeben lässt sich jederzeit im Fragefenster."
+            : "Zieht die Minuspunkte der Zelle ab.";
+
         private RelayCommand? selectThisCommand;
 
         public ICommand SelectThisCommand => selectThisCommand ??= new RelayCommand(_ => PlayersResultViewModel?.Select(this));
@@ -58,6 +66,7 @@ namespace Quizzer.Views.GameViews.Sub
         {
             OnPropertyChanged(nameof(PreviewRightPoints));
             OnPropertyChanged(nameof(PreviewWrongPoints));
+            OnPropertyChanged(nameof(FalschTooltip));
         }
     }
 }

@@ -1,4 +1,5 @@
 using Quizzer.DataModels.Models.Base;
+using Quizzer.DataModels.Questions.Sperre;
 using Quizzer.ViewModels;
 using Quizzer.Views.GameViews.Sub;
 using System.Windows;
@@ -20,6 +21,9 @@ namespace Quizzer.Views.GameViews.Spielleitung
         bool IsGameFinished { get; }
 
         IEnumerable<GameGridCoordinateViewModel> Zellen { get; }
+
+        /// <summary>Wer die nächste Frage aussetzt.</summary>
+        Aussetzer Aussetzer { get; }
 
         Task VMSaveAsync();
 

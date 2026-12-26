@@ -35,7 +35,9 @@ namespace Quizzer.Views.GameViews
 
         public string WinnerRightText => WinnerContext is { } w ? $"Richtig  +{w.PreviewRightPoints}" : string.Empty;
 
-        public string WinnerWrongText => WinnerContext is { } w ? $"Falsch  {w.PreviewWrongPoints}" : string.Empty;
+        public string WinnerWrongText => WinnerContext is { } w ? w.WirdGesperrt ? "Falsch  sperren" : $"Falsch  {w.PreviewWrongPoints}" : string.Empty;
+
+        public string WinnerWrongTooltip => $"Setzt für den Buzzer-Gewinner „falsch“. {WinnerContext?.FalschTooltip} Gespeichert wird mit Speichern oder spätestens beim Schließen.";
 
         public void Select(PlayerResultContext? context)
         {
@@ -62,6 +64,7 @@ namespace Quizzer.Views.GameViews
             OnPropertyChanged(nameof(WinnerText));
             OnPropertyChanged(nameof(WinnerRightText));
             OnPropertyChanged(nameof(WinnerWrongText));
+            OnPropertyChanged(nameof(WinnerWrongTooltip));
         }
 
         private RelayCommand? selectCardCommand;

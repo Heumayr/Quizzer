@@ -53,6 +53,7 @@ namespace Quizzer.Views.GameViews.Spielleitung
             }
 
             Merke(null);
+            leitung.Aussetzer.NimmZurueck();
 
             leitung.Zellen.FirstOrDefault(c => c.Coordinate == merk.Zelle)?.RefreshFromModel();
             leitung.StatsContext.UpdateScores(leitung.IsGameFinished);

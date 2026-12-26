@@ -1,7 +1,10 @@
+using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.Base;
+using Quizzer.DataModels.Questions.Sperre;
 using Quizzer.Views.GameViews.Fragefenster;
 using Quizzer.Views.GameViews.Minispiele;
 using Quizzer.Views.GameViews.Sonderregeln;
+using Quizzer.Views.GameViews.Sperre;
 using Quizzer.Views.GameViews.Spielerkarte;
 using Quizzer.Views.GameViews.Sub;
 using Quizzer.Views.GameViews.Teamregeln;
@@ -13,7 +16,7 @@ namespace Quizzer.Views.GameViews
     /// Der Anschluss der Themen an das Fragefenster (AP11): jedes ist eine eigene Klasse mit eigenen Bindungen; hier steht nur,
     /// wie es am Fenster hängt und was es von ihm braucht.
     /// </summary>
-    public partial class CurrentQuestionViewModel : IJokerFenster, IMinispielFenster, IRegelFenster, IAblaufFenster, IAntwortzeitFenster, ITop10Fenster, IAufdeckFenster
+    public partial class CurrentQuestionViewModel : IJokerFenster, IMinispielFenster, IRegelFenster, IAblaufFenster, IAntwortzeitFenster, ITop10Fenster, IAufdeckFenster, ISperrFenster
     {
         private JokerSteuerung? joker;
         private PublikumSteuerung? publikum;
@@ -28,6 +31,7 @@ namespace Quizzer.Views.GameViews
         private Antwortaufdeckung? aufdeckung;
         private Top10Steuerung? top10;
         private Aufdecksteuerung? aufdecken;
+        private Antwortsperre? sperre;
 
         /// <summary>Die Joker an dieser Frage: Runde davor, Wirkung, Sperre aufheben.</summary>
         public JokerSteuerung Joker => joker ??= new JokerSteuerung(this);
@@ -67,6 +71,9 @@ namespace Quizzer.Views.GameViews
 
         /// <summary>Die Aufdeckfrage (M78): Stärke von Hand, einzelne Flächen, Automatik.</summary>
         public Aufdecksteuerung Aufdecken => aufdecken ??= new Aufdecksteuerung(this);
+
+        /// <summary>„Sperre statt Minuspunkte": wer nach einer falschen Antwort aussetzt, und die Freigabe von Hand.</summary>
+        public Antwortsperre Sperre => sperre ??= new Antwortsperre(this);
 
         // --- Was Beamer, Karten und die übrigen Teile lesen ---
 
@@ -145,6 +152,14 @@ namespace Quizzer.Views.GameViews
         bool IAufdeckFenster.VorphaseLaeuft => VorphaseLaeuft;
 
         void IAufdeckFenster.Weiter() => SetStepsView(CurrentStep);
+
+        // --- ISperrFenster ---
+
+        BuzzerControlsLayout ISperrFenster.AntwortLayout => Regeln.Team.AntwortLayout;
+
+        bool ISperrFenster.IstGespielt => IsDone || PlayersResultViewModel is { HatGebucht: true };
+
+        Aussetzer? ISperrFenster.Aussetzer => GameMasterViewModel?.Aussetzer;
 
         // --- IAntwortzeitFenster ---
 

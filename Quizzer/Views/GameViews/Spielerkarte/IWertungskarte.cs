@@ -16,6 +16,9 @@ namespace Quizzer.Views.GameViews.Spielerkarte
         /// <summary>Was „richtig" in diesem Moment bringt.</summary>
         int FeldpunkteJetzt { get; }
 
+        /// <summary>„Sperre statt Minuspunkte": eine rundweg falsche Abgabe steht schon als „falsch" auf der Karte.</summary>
+        bool SchlaegtFalschVor { get; }
+
         PlayerResultContext.ScoreSuggestion Suggestion { get; set; }
 
         /// <summary>Legt einen Teilwert als eigenen Wert auf die Karte - änderbar, noch nicht gebucht.</summary>

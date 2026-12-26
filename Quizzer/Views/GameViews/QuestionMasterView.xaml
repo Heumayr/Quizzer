@@ -366,6 +366,29 @@
                                 ToolTip="Wer bei dieser Frage schon gebuzzert hat, darf wieder buzzern – etwa nach einem Versehen. Sonst bleibt das Team bis zum Schließen der Frage gesperrt." />
                     </StackPanel>
 
+                    <!-- Spielmodus „Sperre statt Minuspunkte": wer aussetzt und wie lange - die Spielleitung kann jederzeit freigeben. -->
+                    <StackPanel Visibility="{Binding Sperre.Sichtbarkeit}" Margin="0,8,0,0">
+                        <TextBlock Text="{Binding Sperre.Kopf}" FontWeight="Bold" TextWrapping="Wrap" />
+                        <ScrollViewer MaxHeight="150" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Sperre.Zeilen}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,2,0,0">
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource LeitungKnopf}" Content="Freigeben" Margin="8,0,0,0" Padding="10,3"
+                                                    Command="{Binding DataContext.Sperre.FreigebenCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}"
+                                                    ToolTip="Hebt die Sperre sofort auf – hier und für die nächste Frage." />
+                                            <TextBlock Text="{Binding Text}" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                        <Button Style="{StaticResource LeitungKnopf}" Content="Alle freigeben" Command="{Binding Sperre.AlleFreigebenCommand}"
+                                Visibility="{Binding Sperre.AlleFreigebenVisibility}"
+                                ToolTip="Hebt alle Sperren nach falscher Antwort auf." />
+                    </StackPanel>
+
                     </StackPanel>
                 </Border>
             </Grid>

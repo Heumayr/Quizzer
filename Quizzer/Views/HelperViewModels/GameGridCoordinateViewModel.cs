@@ -207,7 +207,7 @@ namespace Quizzer.ViewModels
 
         public string DifficultyDisplay => _coordinate.QuestionBase?.Difficulty.DescriptionOrString() ?? string.Empty;
 
-        public string PointsDisplay => _coordinate != null ? $"{_coordinate?.CurrentPoints} / −{_coordinate?.CurrentMinusPoints} Punkte" : string.Empty;
+        public string PointsDisplay => _coordinate?.PunkteText ?? string.Empty;
 
         /// <summary>Die Überschriften von Spalte und Zeile - leer, solange beide leer sind (M75, FP8).</summary>
         public string LageImAufbau
