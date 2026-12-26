@@ -31,7 +31,7 @@ namespace Quizzer.Views.QuestionTypes.Editorteile
 
             public ImageSource? Vorschau { get; } = vorschau;
 
-            public string Erklaerung => $"{Treffer.Titel}\n{string.Join(" · ", new[] { Treffer.Urheber, Treffer.Lizenz }.Where(t => t.Length > 0))}\n\nKlick setzt dieses Bild ein.";
+            public string Erklaerung => $"{Treffer.Titel}\n{string.Join(" · ", new[] { Treffer.Urheber, Treffer.Rechte }.Where(t => t.Length > 0))}\n\nKlick setzt dieses Bild ein.";
 
             public bool IstGewaehlt
             {
@@ -253,7 +253,7 @@ namespace Quizzer.Views.QuestionTypes.Editorteile
                 foreach (var k in stelle.Kacheln)
                     k.IstGewaehlt = k == kachel;
 
-                VermerkeNachweis(stelle, "Bild: " + kachel.Treffer.Nachweis);
+                VermerkeNachweis(stelle, Quellenlinks.Bildnachweis + kachel.Treffer.Nachweis);
                 stelle.Status = string.Empty;
             }
             catch (OperationCanceledException)

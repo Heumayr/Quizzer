@@ -119,7 +119,7 @@
                              ToolTip="Etwa „für Kinder“, „mit Jahreszahlen“, „nicht zu leicht“." />
 
                     <CheckBox Content="Passende Bilder suchen" IsChecked="{Binding BilderSuchen}" Margin="0,10,0,0"
-                              ToolTip="Nach dem Übernehmen sucht der Editor freie Bilder bei Wikipedia und Wikimedia Commons - zur Auflösung, zu Antworten und für Aufdeckfragen." />
+                              ToolTip="Nach dem Übernehmen sucht der Editor Bilder bei Wikipedia und Wikimedia Commons - zur Auflösung, zu Antworten und für Aufdeckfragen." />
                 </StackPanel>
             </ScrollViewer>
 

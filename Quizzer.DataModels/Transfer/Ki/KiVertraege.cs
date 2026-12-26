@@ -168,6 +168,12 @@ namespace Quizzer.DataModels.Transfer.Ki
         /// <summary>Suchworte für das Bild an der Auflösung (M77).</summary>
         public string? Loesungsbild { get; set; }
 
+        /// <summary>Der Wikipedia-Artikel zur Antwort (M77) - daraus wird ein Link für den Spielleiter.</summary>
+        public string? Artikel { get; set; }
+
+        /// <summary>Suchworte für einen Trailer, ein Lied, eine Szene (M77) - daraus wird ein Link für den Spielleiter.</summary>
+        public string? Videosuche { get; set; }
+
         /// <summary>Aufdeckfrage: Name aus <see cref="RevealMode"/> (M77).</summary>
         public string? Aufdeckart { get; set; }
 

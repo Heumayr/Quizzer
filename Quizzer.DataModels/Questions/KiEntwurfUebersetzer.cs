@@ -385,6 +385,12 @@ namespace Quizzer.DataModels.Questions
             if (quellen.Count > 0)
                 teile.Add("Quellen: " + string.Join(", ", quellen));
 
+            if (Kappe(entwurf.Artikel, MaxSuchworte) is { Length: > 0 } artikel)
+                teile.Add(Quellenlinks.Artikelzeile(artikel));
+
+            if (Kappe(entwurf.Videosuche, MaxSuchworte) is { Length: > 0 } video)
+                teile.Add(Quellenlinks.Videozeile(video));
+
             return string.Join(Environment.NewLine, teile);
         }
 

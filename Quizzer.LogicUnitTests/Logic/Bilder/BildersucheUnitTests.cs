@@ -30,10 +30,10 @@ namespace Quizzer.LogicUnitTests.Logic.Bilder
             return new(HttpStatusCode.OK) { Content = inhalt };
         }
 
-        private static string Datei(string titel, int index = 1, string mime = "image/jpeg", int breite = 3000, string thumb = "https://upload.wikimedia.org/klein.jpg")
+        private static string Datei(string titel, int index = 1, string mime = "image/jpeg", int breite = 3000, string thumb = "https://upload.wikimedia.org/klein.jpg", string? nichtFrei = null)
             => $$$"""
                {"title":"{{{titel}}}","index":{{{index}}},"imageinfo":[{"thumburl":"{{{thumb}}}","width":{{{breite}}},"mime":"{{{mime}}}",
-                "descriptionurl":"https://commons.wikimedia.org/wiki/x","extmetadata":{"Artist":{"value":"<a href=\"x\">Anna &amp; Bert</a>"},"LicenseShortName":{"value":"CC BY-SA 4.0"} } }]}
+                "descriptionurl":"https://commons.wikimedia.org/wiki/x","extmetadata":{"Artist":{"value":"<a href=\"x\">Anna &amp; Bert</a>"},"LicenseShortName":{"value":"CC BY-SA 4.0"}{{{(nichtFrei == null ? "" : ",\"NonFree\":{\"value\":" + nichtFrei + "}")}}} } }]}
                """;
 
         private static string Seiten(params string[] seiten) => $$$"""{"query":{"pages":[{{{string.Join(',', seiten)}}}]} }""";
@@ -48,7 +48,7 @@ namespace Quizzer.LogicUnitTests.Logic.Bilder
             if (frage.Contains("pageimages"))
                 return Json(Seiten("""{"title":"Paris","index":2,"pageimage":"Paris.jpg"}""", """{"title":"Eiffelturm","index":1,"pageimage":"Tour_Eiffel.jpg"}""", """{"title":"Liste","index":3}"""));
 
-            return adresse.Host == "de.wikipedia.org"
+            return adresse.Host is "de.wikipedia.org" or "en.wikipedia.org"
                 ? Json(Seiten(Datei("Datei:Paris.jpg"), Datei("Datei:Tour Eiffel.jpg")))
                 : Json(Seiten(Datei("File:Nacht.jpg", 3), Datei("File:Tour Eiffel.jpg", 1), Datei("File:Plan.pdf", 2, "application/pdf"), Datei("File:Mini.png", 4, "image/png", 120)));
         }
@@ -70,10 +70,53 @@ namespace Quizzer.LogicUnitTests.Logic.Bilder
             Assert.IsTrue(netz.Fragen.Any(f => f.Contains("commons.wikimedia.org") && f.Contains("Eiffel Tower")), string.Join("\n", netz.Fragen));
         }
 
+        private static HttpResponseMessage Film(Uri adresse, string? nichtFrei)
+        {
+            var frage = Uri.UnescapeDataString(adresse.AbsoluteUri);
+            var englisch = adresse.Host == "en.wikipedia.org";
+
+            if (frage.Contains("pageimages"))
+                return Json(Seiten(englisch ? """{"index":1,"pageimage":"Godfather_ver1.jpg"}""" : """{"index":1,"pageimage":"Marlon.jpg"}"""));
+
+            return adresse.Host switch
+            {
+                "en.wikipedia.org" => Json(Seiten(Datei("File:Godfather ver1.jpg", breite: 250, nichtFrei: nichtFrei))),
+                "de.wikipedia.org" => Json(Seiten(Datei("Datei:Marlon.jpg"))),
+                _ => Json(Seiten(Datei("File:Klein.jpg", breite: 250))),
+            };
+        }
+
+        [TestMethod]
+        [DataRow("\"true\"")]
+        [DataRow("true")]
+        [DataRow("1")]
+        public async Task AFilmShowsItsPosterFirstAndSaysThatItIsProtected(string nichtFrei)
+        {
+            var netz = new Netz(a => Film(a, nichtFrei));
+            using var suche = new Bildersuche(netz);
+
+            var treffer = await suche.SucheAsync("Der Pate (Film) | The Godfather", CancellationToken.None);
+
+            CollectionAssert.AreEqual(new[] { "Godfather ver1", "Marlon" }, treffer.Select(t => t.Titel).ToArray());
+            StringAssert.Contains(treffer[0].Nachweis, "nur privat");
+            Assert.IsFalse(treffer[1].NichtFrei || treffer[1].Nachweis.Contains("privat"));
+            Assert.IsTrue(netz.Fragen.Any(f => f.Contains("en.wikipedia.org") && f.Contains("pilicense=any") && f.EndsWith("gsrsearch=The Godfather")), string.Join("\n", netz.Fragen));
+        }
+
+        [TestMethod]
+        [DataRow("Der Pate | The Godfather", null)]
+        [DataRow("Der Pate | The Godfather", "\"false\"")]
+        [DataRow("Der Pate", "\"true\"")]
+        public async Task OtherwiseTheGermanArticleStaysAhead(string worte, string? nichtFrei)
+        {
+            using var suche = new Bildersuche(new Netz(a => Film(a, nichtFrei)));
+            Assert.AreEqual("Marlon", (await suche.SucheAsync(worte, CancellationToken.None))[0].Titel);
+        }
+
         [TestMethod]
         public async Task OneSilentSourceDoesNotCostTheOther()
         {
-            using var halb = new Bildersuche(new Netz(a => a.Host == "de.wikipedia.org" ? new(HttpStatusCode.ServiceUnavailable) : Wikimedia(a)));
+            using var halb = new Bildersuche(new Netz(a => a.Host.EndsWith("wikipedia.org") ? new(HttpStatusCode.ServiceUnavailable) : Wikimedia(a)));
             Assert.AreEqual(2, (await halb.SucheAsync("Eiffelturm", CancellationToken.None)).Count);
 
             using var gesperrt = new Bildersuche(new Netz(_ => new(HttpStatusCode.TooManyRequests)));

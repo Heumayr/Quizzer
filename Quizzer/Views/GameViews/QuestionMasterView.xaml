@@ -9,6 +9,7 @@
         xmlns:buzzerServer="clr-namespace:Quizzer.Views.BuzzerViews"
         xmlns:typed="clr-namespace:Quizzer.Views.GameViews.QuestionViews.Typed"
         xmlns:beamer="clr-namespace:Quizzer.Base.Beamer"
+        xmlns:helpers="clr-namespace:Quizzer.Views.HelperViewModels"
         xmlns:top10="clr-namespace:Quizzer.Views.GameViews.Top10"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=local:CurrentQuestionViewModel}"
@@ -91,6 +92,7 @@
                            Foreground="{StaticResource LeitungAkzent}" FontSize="13" Margin="0,2,0,0"
                            TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="36"
                            Visibility="{Binding Kopf.NotesVisibility}" />
+                <helpers:UcQuellenView DataContext="{Binding Kopf.QuestionNotes}" />
             </StackPanel>
 
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="20,0,0,0">

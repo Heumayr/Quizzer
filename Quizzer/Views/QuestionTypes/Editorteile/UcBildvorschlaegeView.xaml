@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <StackPanel>
         <TextBlock Text="Bildvorschläge" Style="{StaticResource SectionHeader}" Margin="5,2,5,4" />
-        <TextBlock Text="Freie Bilder von Wikipedia und Wikimedia Commons. Ein Klick setzt das Bild ein; Urheber und Lizenz stehen danach in den Notizen."
+        <TextBlock Text="Von Wikipedia und Wikimedia Commons. Ein Klick setzt das Bild ein; Urheber und Lizenz stehen danach in den Notizen. Filmplakate, Cover und Logos sind geschützt und nur für den privaten Abend gedacht."
                    TextWrapping="Wrap" Opacity="0.75" Margin="5,0,5,4" />
 
         <ItemsControl ItemsSource="{Binding Stellen}">

@@ -81,6 +81,11 @@ namespace Quizzer.Logic.Ki
             - punktekurve (nur Properties und Reveal): Linear (gleichmäßig) oder Halving (jeder Schritt
               halbiert, für 5 oder mehr Schritte). Sonst null.
             - aufdeckart, stufen: nur bei Reveal, sonst null.
+            - artikel: der Titel des deutschen Wikipedia-Artikels zur Antwort, sonst null. Daraus wird ein
+              Link, mit dem der Spielleiter während des Spiels nachsieht.
+            - videosuche: was der Spielleiter zeigen oder abspielen könnte, sonst null. Bei Filmen, Serien und
+              Spielen „<Titel> Trailer deutsch", bei Musik „<Interpret> <Titel>", sonst nur für ein bekanntes
+              Ereignis (Tor, Rede, Start einer Rakete). Daraus wird ein Link zur Videosuche.
             - kategorie: genau einer der Namen aus „Kategorien", sonst null. Die Vorauswahl gilt, wenn sie
               halbwegs passt.
 
@@ -95,11 +100,14 @@ namespace Quizzer.Logic.Ki
 
             Bilder:
             Nur bei „Bildersuche: ja" füllst du bildsuche und loesungsbild; sonst sind sie null. Das
-            Programm sucht damit freie Bilder bei Wikipedia und Wikimedia Commons. Schreibe den Namen der
-            abgebildeten Sache, wie der Wikipedia-Artikel heißt, erst deutsch, dann nach | englisch
-            („Kölner Dom | Cologne Cathedral"). Kurz, keine Sätze, keine Stimmungen.
+            Programm sucht damit Bilder bei Wikipedia und Wikimedia Commons. Die Fragen sollen reich bebildert
+            sein: nutze jede Stelle, an der ein Bild passt. Schreibe den Namen der abgebildeten Sache, wie der
+            Wikipedia-Artikel heißt, erst deutsch, dann nach | den Titel des englischen Artikels („Kölner Dom |
+            Cologne Cathedral", „Der Pate (Film) | The Godfather"). Beide immer angeben. Kurz, keine Sätze,
+            keine Stimmungen. Bei Filmen, Serien, Spielen, Büchern und Alben ist das Titelbild des
+            englischen Artikels das Plakat oder Cover: suche nach dem Werk, nicht nach einem Schauspieler.
             - loesungsbild: fast immer, wenn die Antwort etwas Sichtbares ist (Person, Ort, Tier, Werk,
-              Ding), auch bei einfachen Buzzerfragen (Default). Es erscheint erst mit der Auflösung. Null
+              Ding, Film, Album, Marke), auch bei einfachen Buzzerfragen (Default). Es erscheint erst mit der Auflösung. Null
               bei TopList und Reveal.
             - bildsuche an einer Zeile: bei MultipleChoice an allen Antworten oder an keiner, sonst verrät
               das Bild die richtige; immer dann, wenn alle Antworten etwas Sichtbares sind. Bei Ordering und
@@ -107,7 +115,8 @@ namespace Quizzer.Logic.Ki
               Bei TrueFalse, FreeText und TopList null.
             - bildsuche am Entwurf: das Bild, nach dem gefragt wird („Welches Bauwerk ist das?"). Nur bei
               Default, Properties, FreeText und Reveal. Es ist zu sehen, bevor jemand antwortet, darf also
-              die Antwort nur zeigen, wenn genau das Erkennen die Aufgabe ist.
+              die Antwort nur zeigen, wenn genau das Erkennen die Aufgabe ist. Kein Plakat, Cover oder Logo,
+              auf dem die Antwort geschrieben steht.
 
             Fakten:
             - Wurden Quellen oder Text mitgeschickt, stütze die Fragen darauf.
@@ -221,6 +230,8 @@ namespace Quizzer.Logic.Ki
                 ["bildIndex"] = OderNull(new JsonObject { ["type"] = "integer" }),
                 ["bildsuche"] = OderNull(Text()),
                 [JsonNamingPolicy.CamelCase.ConvertName(nameof(KiFrageEntwurf.Loesungsbild))] = OderNull(Text()),
+                ["artikel"] = OderNull(Text()),
+                ["videosuche"] = OderNull(Text()),
                 ["aufdeckart"] = OderNull(new JsonObject { ["type"] = "string", ["enum"] = Namen<RevealMode>() }),
                 ["stufen"] = OderNull(new JsonObject { ["type"] = "integer" }),
                 ["punktekurve"] = OderNull(new JsonObject { ["type"] = "string", ["enum"] = Namen<ScoreReductionMode>() }),

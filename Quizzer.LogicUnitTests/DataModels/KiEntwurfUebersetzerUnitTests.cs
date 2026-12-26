@@ -257,6 +257,18 @@ namespace Quizzer.LogicUnitTests.DataModels
         }
 
         [TestMethod]
+        public void ArticleAndVideoReachTheNotesAsLinks()
+        {
+            var entwurf = new KiFrageEntwurf { Typ = QuestionType.Default, Fragetext = "Welcher Film?", Aufloesung = "Der Pate", Artikel = "Der Pate (Film)", Videosuche = "Der Pate Trailer" };
+            var links = Quellenlinks.Lies(KiEntwurfUebersetzer.Baue(entwurf, Kategorie, Bild, Heute).Frage!.Notes);
+            CollectionAssert.AreEqual(new[] { "Wikipedia", "Video" }, links.Select(l => l.Beschriftung).ToArray());
+
+            entwurf.Artikel = " ";
+            entwurf.Videosuche = null;
+            Assert.AreEqual(0, Quellenlinks.Lies(KiEntwurfUebersetzer.Baue(entwurf, Kategorie, Bild, Heute).Frage!.Notes).Count);
+        }
+
+        [TestMethod]
         [DynamicData(nameof(GuteEntwuerfe))]
         public void WishingForPicturesEverywhereNeverBreaksAQuestion(KiFrageEntwurf entwurf)
         {

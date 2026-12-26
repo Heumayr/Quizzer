@@ -6,13 +6,17 @@ namespace Quizzer.Logic.Bilder
     /// <summary>Ein gefundenes Bild samt dem, was seine Lizenz zu nennen verlangt.</summary>
     /// <param name="Wiki">Das Wiki, das die Datei kennt - dort wird die große Fassung erfragt.</param>
     /// <param name="Datei">Der Seitentitel der Datei, etwa <c>File:Tour Eiffel.jpg</c>.</param>
-    public sealed record Bildtreffer(string Wiki, string Datei, Uri Vorschau, string Urheber, string Lizenz, string Seite)
+    /// <param name="NichtFrei">Filmplakat, Cover, Logo: gehört jemandem und darf nur im privaten Rahmen gezeigt werden.</param>
+    public sealed record Bildtreffer(string Wiki, string Datei, Uri Vorschau, string Urheber, string Lizenz, string Seite, bool NichtFrei = false)
     {
         /// <summary>Der Dateiname ohne Namensraum und Endung, zum Lesen.</summary>
         public string Titel => Path.GetFileNameWithoutExtension(Datei[(Datei.IndexOf(':') + 1)..]).Replace('_', ' ');
 
+        /// <summary>Die Lizenz, und bei geschützten Bildern die Warnung davor.</summary>
+        public string Rechte => NichtFrei ? "urheberrechtlich geschützt, nur privat zeigen" : Lizenz;
+
         /// <summary>Die Quellenangabe für die Notizen der Frage.</summary>
-        public string Nachweis => string.Join(", ", new[] { $"„{Titel}“", Urheber, Lizenz, Seite }.Where(t => t.Length > 0));
+        public string Nachweis => string.Join(", ", new[] { $"„{Titel}“", Urheber, Rechte, Seite }.Where(t => t.Length > 0));
     }
 
     /// <summary>Ein geladenes Bild.</summary>
@@ -30,8 +34,12 @@ namespace Quizzer.Logic.Bilder
     }
 
     /// <summary>
-    /// Freie Bilder aus Wikipedia und Wikimedia Commons (M77): ohne Schlüssel und ohne Konto. Zuerst die Titelbilder der passenden
+    /// Bilder aus Wikipedia und Wikimedia Commons (M77): ohne Schlüssel und ohne Konto. Zuerst die Titelbilder der passenden
     /// Wikipedia-Artikel - ein Mensch hat sie als das Bild zur Sache gewählt -, dann die Volltextsuche in Commons.
+    /// <para>
+    /// Filmplakate, Cover und Logos sind geschützt und stehen nur in der englischen Wikipedia, klein. Sie sind als
+    /// <see cref="Bildtreffer.NichtFrei"/> gekennzeichnet.
+    /// </para>
     /// <para>
     /// Gesucht wird vom Rechner des Spielleiters, nicht vom Server. Hinaus gehen nur die Suchworte. Verbunden wird nur mit
     /// Wikimedia, auch wenn eine Antwort anderswohin zeigt.
@@ -47,8 +55,12 @@ namespace Quizzer.Logic.Bilder
         internal const int Vollbreite = 1920;
 
         private const int MinBreite = 400;
+
+        /// <summary>Plakate und Cover sind in der englischen Wikipedia absichtlich klein, meist 220 bis 300 Punkte breit.</summary>
+        private const int MinArtikelbreite = 180;
         private const string Commons = "commons.wikimedia.org";
-        private const string Wikipedia = "de.wikipedia.org";
+        private const string Deutsch = "de.wikipedia.org";
+        private const string Englisch = "en.wikipedia.org";
 
         private static readonly string[] Bildtypen = ["image/jpeg", "image/png", "image/gif", "image/webp", "image/svg+xml"];
 
@@ -75,8 +87,13 @@ namespace Quizzer.Logic.Bilder
             var treffer = new List<Bildtreffer>();
             KiFehler? fehler = null;
 
-            // Fällt eine der beiden Quellen aus, zählt die andere.
-            foreach (var quelle in new[] { () => ArtikelbilderAsync(schreibweisen[0], ct), () => CommonsAsync(schreibweisen[^1], ct) })
+            // Fällt eine Quelle aus, zählen die anderen.
+            foreach (var quelle in new[]
+            {
+                () => ArtikelbilderAsync(Deutsch, schreibweisen[0], ct),
+                () => ArtikelbilderAsync(Englisch, schreibweisen[^1], ct),
+                () => CommonsAsync(schreibweisen[^1], ct),
+            })
             {
                 try
                 {
@@ -91,6 +108,14 @@ namespace Quizzer.Logic.Bilder
             if (treffer.Count == 0 && fehler != null)
                 throw fehler;
 
+            // Ein geschütztes Titelbild ist das Plakat oder Cover selbst - das freie Bild daneben zeigt nur etwas Verwandtes.
+            // Mit nur einer Schreibweise ist ungewiss, ob der englische Artikel dieselbe Sache meint.
+            if (schreibweisen.Length > 1 && treffer.FirstOrDefault(t => t.Wiki == Englisch) is { NichtFrei: true } plakat)
+            {
+                treffer.Remove(plakat);
+                treffer.Insert(0, plakat);
+            }
+
             return treffer.DistinctBy(t => Schluessel(t.Datei)).Take(MaxTreffer).ToList();
         }
 
@@ -98,23 +123,23 @@ namespace Quizzer.Logic.Bilder
 
         public async Task<Bilddaten> LadeAsync(Bildtreffer treffer, CancellationToken ct)
         {
-            var gross = (await DateienAsync(treffer.Wiki, "titles=" + Uri.EscapeDataString(treffer.Datei), Vollbreite, ct)).FirstOrDefault()
+            var gross = (await DateienAsync(treffer.Wiki, "titles=" + Uri.EscapeDataString(treffer.Datei), Vollbreite, 0, ct)).FirstOrDefault()
                 ?? throw new KiFehler("Das Bild gibt es dort nicht mehr.");
 
             return await HoleBildAsync(gross.Vorschau, ct);
         }
 
-        private async Task<IEnumerable<Bildtreffer>> ArtikelbilderAsync(string worte, CancellationToken ct)
+        private async Task<IEnumerable<Bildtreffer>> ArtikelbilderAsync(string wiki, string worte, CancellationToken ct)
         {
-            using var antwort = await FrageAsync(Wikipedia,
-                "prop=pageimages&piprop=name&generator=search&gsrnamespace=0&gsrlimit=3&gsrsearch=" + Uri.EscapeDataString(worte), ct);
+            using var antwort = await FrageAsync(wiki,
+                "prop=pageimages&piprop=name&pilicense=any&generator=search&gsrnamespace=0&gsrlimit=3&gsrsearch=" + Uri.EscapeDataString(worte), ct);
 
             var namen = Seiten(antwort).Select(s => Text(s, "pageimage")).Where(n => n.Length > 0).ToList();
 
             if (namen.Count == 0)
                 return [];
 
-            var bilder = await DateienAsync(Wikipedia, "titles=" + Uri.EscapeDataString(string.Join('|', namen.Select(n => "File:" + n))), Vorschaubreite, ct);
+            var bilder = await DateienAsync(wiki, "titles=" + Uri.EscapeDataString(string.Join('|', namen.Select(n => "File:" + n))), Vorschaubreite, MinArtikelbreite, ct);
 
             // Die zweite Antwort kommt in eigener Ordnung - die der Suche zählt.
             return namen.SelectMany(n => bilder.Where(b => Schluessel(b.Datei) == Schluessel(n)));
@@ -122,13 +147,13 @@ namespace Quizzer.Logic.Bilder
 
         private async Task<IEnumerable<Bildtreffer>> CommonsAsync(string worte, CancellationToken ct)
             => await DateienAsync(Commons,
-                "generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch=" + Uri.EscapeDataString("filetype:bitmap|drawing " + worte), Vorschaubreite, ct);
+                "generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch=" + Uri.EscapeDataString("filetype:bitmap|drawing " + worte), Vorschaubreite, MinBreite, ct);
 
         /// <summary>Dateien samt Adresse in der gewünschten Breite, Urheber und Lizenz.</summary>
-        private async Task<List<Bildtreffer>> DateienAsync(string wiki, string welche, int breite, CancellationToken ct)
+        private async Task<List<Bildtreffer>> DateienAsync(string wiki, string welche, int breite, int minBreite, CancellationToken ct)
         {
             using var antwort = await FrageAsync(wiki,
-                $"prop=imageinfo&iiprop=url%7Csize%7Cmime%7Cextmetadata&iiextmetadatafilter=Artist%7CLicenseShortName&iiurlwidth={breite}&{welche}", ct);
+                $"prop=imageinfo&iiprop=url%7Csize%7Cmime%7Cextmetadata&iiextmetadatafilter=Artist%7CLicenseShortName%7CNonFree&iiurlwidth={breite}&{welche}", ct);
 
             var treffer = new List<Bildtreffer>();
 
@@ -139,12 +164,13 @@ namespace Quizzer.Logic.Bilder
 
                 var info = infos[0];
                 var typ = Text(info, "mime");
-                var zuKlein = typ != "image/svg+xml" && info.TryGetProperty("width", out var w) && w.TryGetInt32(out var px) && px < MinBreite;
+                var zuKlein = typ != "image/svg+xml" && info.TryGetProperty("width", out var w) && w.TryGetInt32(out var px) && px < minBreite;
 
                 if (!Bildtypen.Contains(typ) || zuKlein || !Uri.TryCreate(Text(info, "thumburl"), UriKind.Absolute, out var adresse))
                     continue;
 
-                treffer.Add(new Bildtreffer(wiki, Text(seite, "title"), adresse, Angabe(info, "Artist"), Angabe(info, "LicenseShortName"), Text(info, "descriptionurl")));
+                treffer.Add(new Bildtreffer(wiki, Text(seite, "title"), adresse, Angabe(info, "Artist"), Angabe(info, "LicenseShortName"),
+                    Text(info, "descriptionurl"), NichtFrei(info)));
             }
 
             return treffer;
@@ -237,6 +263,12 @@ namespace Quizzer.Logic.Bilder
             var text = LinkAbruf.HtmlZuText(Text(angabe, "value")).ReplaceLineEndings(" ").Trim();
             return text.Length <= 100 ? text : text[..100].TrimEnd() + " …";
         }
+
+        /// <summary>Der Wert kommt je nach Wiki als Text, Zahl oder Wahrheitswert; fehlt er, ist das Bild frei.</summary>
+        private static bool NichtFrei(JsonElement info)
+            => info.TryGetProperty("extmetadata", out var angaben) && angaben.ValueKind == JsonValueKind.Object
+                && angaben.TryGetProperty("NonFree", out var angabe) && angabe.TryGetProperty("value", out var wert)
+                && wert.ToString().ToLowerInvariant() is not ("" or "0" or "false");
 
         private static string Schluessel(string datei) => datei[(datei.IndexOf(':') + 1)..].Replace('_', ' ').ToUpperInvariant();
 
