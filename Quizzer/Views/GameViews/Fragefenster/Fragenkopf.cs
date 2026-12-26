@@ -1,6 +1,7 @@
 using Quizzer.Base;
 using Quizzer.DataModels.Models;
 using Quizzer.DataModels.Models.Base;
+using Quizzer.DataModels.Questions.Sperre;
 using System.Windows;
 
 namespace Quizzer.Views.GameViews.Fragefenster
@@ -30,8 +31,6 @@ namespace Quizzer.Views.GameViews.Fragefenster
         public string QuestionNotes => Question?.Notes ?? string.Empty;
 
         private int Phase => Coordinate?.Phase ?? 0;
-
-        private int CurrentPoints => Coordinate?.CurrentPoints ?? 0;
 
         private int CurrentMinusPoints => Coordinate?.CurrentMinusPoints ?? 0;
 
@@ -67,7 +66,7 @@ namespace Quizzer.Views.GameViews.Fragefenster
 
                 teile.Add(QuestionType);
                 teile.Add($"Stufe {(int)Question.Difficulty}");
-                teile.Add($"{CurrentPoints} / −{CurrentMinusPoints} Punkte");
+                teile.Add(Coordinate?.PunkteText ?? string.Empty);
                 teile.Add($"Phase {Phase}");
 
                 return string.Join(" · ", teile);
@@ -100,7 +99,8 @@ namespace Quizzer.Views.GameViews.Fragefenster
                     return string.Empty;
 
                 var sinkt = Question?.UseProportionalScoreReductionOnStep == true;
-                var text = $"Jetzt: richtig +{punkteJetzt()} · falsch −{CurrentMinusPoints}";
+                var falsch = Sperrmodus.Gilt(Coordinate.Game) ? "keine Punkte" : $"−{CurrentMinusPoints}";
+                var text = $"Jetzt: richtig +{punkteJetzt()} · falsch {falsch}";
 
                 return sinkt ? text + " (sinkt mit jedem Hinweis)" : text;
             }

@@ -11,6 +11,7 @@
         xmlns:beamer="clr-namespace:Quizzer.Base.Beamer"
         xmlns:helpers="clr-namespace:Quizzer.Views.HelperViewModels"
         xmlns:top10="clr-namespace:Quizzer.Views.GameViews.Top10"
+        xmlns:fragefenster="clr-namespace:Quizzer.Views.GameViews.Fragefenster"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=local:CurrentQuestionViewModel}"
         Title="{Binding Kopf.WindowTitle}" Height="800" Width="1300" MinWidth="1000" MinHeight="560">
@@ -273,6 +274,8 @@
 
                     <top10:Top10View DataContext="{Binding Top10}" />
 
+                    <fragefenster:AufdeckView DataContext="{Binding Aufdecken}" />
+
                     <!-- M35 C3: Sonderregel der Zelle - erst die Vorphase am Telefon, dann die Frage. -->
                     <Border Style="{StaticResource LeitungKarteStil}" BorderBrush="{StaticResource LeitungAkzent}" Margin="0,0,0,8" Visibility="{Binding Sonderregel.SpielleiterVisibility}"><StackPanel>
                         <TextBlock Style="{StaticResource LeitungTitel}" Text="{Binding Sonderregel.Bereich}" Margin="0,0,0,4" />
@@ -363,6 +366,29 @@
                         <TextBlock Text="{Binding BuzzerControlsViewModel.TeamSperreText}" FontSize="12" TextWrapping="Wrap" Opacity="0.8" />
                         <Button Style="{StaticResource LeitungKnopf}" Content="Team wieder freigeben" Command="{Binding BuzzerControlsViewModel.TeamFreigebenCommand}"
                                 ToolTip="Wer bei dieser Frage schon gebuzzert hat, darf wieder buzzern – etwa nach einem Versehen. Sonst bleibt das Team bis zum Schließen der Frage gesperrt." />
+                    </StackPanel>
+
+                    <!-- Spielmodus „Sperre statt Minuspunkte": wer aussetzt und wie lange - die Spielleitung kann jederzeit freigeben. -->
+                    <StackPanel Visibility="{Binding Sperre.Sichtbarkeit}" Margin="0,8,0,0">
+                        <TextBlock Text="{Binding Sperre.Kopf}" FontWeight="Bold" TextWrapping="Wrap" />
+                        <ScrollViewer MaxHeight="150" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Sperre.Zeilen}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,2,0,0">
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource LeitungKnopf}" Content="Freigeben" Margin="8,0,0,0" Padding="10,3"
+                                                    Command="{Binding DataContext.Sperre.FreigebenCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}"
+                                                    ToolTip="Hebt die Sperre sofort auf – hier und für die nächste Frage." />
+                                            <TextBlock Text="{Binding Text}" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                        <Button Style="{StaticResource LeitungKnopf}" Content="Alle freigeben" Command="{Binding Sperre.AlleFreigebenCommand}"
+                                Visibility="{Binding Sperre.AlleFreigebenVisibility}"
+                                ToolTip="Hebt alle Sperren nach falscher Antwort auf." />
                     </StackPanel>
 
                     </StackPanel>

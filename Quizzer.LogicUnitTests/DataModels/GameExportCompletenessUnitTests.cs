@@ -41,6 +41,7 @@ namespace Quizzer.LogicUnitTests.DataModels
                 ["Designation"] = "wird geprueft, aber ueber das Spiel-Objekt, nicht ueber diese Schleife",
                 ["Restart"] = "Verlauf",
                 ["State"] = "Verlauf - ein importiertes Spiel beginnt im Aufbau",
+                ["WrongAnswerMode"] = "Verlauf - was eine falsche Antwort kostet, wird beim Start gewaehlt",
                 ["CurrentRound"] = "Verlauf",
                 ["Phase"] = "Verlauf",
                 ["RegularChoosingPlayerId"] = "Verlauf, und eine fremde Spieler-Id dazu",

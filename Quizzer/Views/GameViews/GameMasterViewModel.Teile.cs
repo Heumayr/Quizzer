@@ -1,4 +1,5 @@
 using Quizzer.DataModels.Models.Base;
+using Quizzer.DataModels.Questions.Sperre;
 using Quizzer.ViewModels;
 using Quizzer.Views.GameViews.Spielleitung;
 
@@ -39,6 +40,9 @@ namespace Quizzer.Views.GameViews
         /// <summary>Die Siegerehrung blättern.</summary>
         public Tafelwechsel Tafeln => tafeln ??= new Tafelwechsel(this);
 
+        /// <summary>Wer nach einer falschen Antwort die nächste Frage aussetzt (Spielmodus „Sperre statt Minuspunkte").</summary>
+        internal Aussetzer Aussetzer { get; } = new();
+
         // --- Was Beamer, Fragefenster und Punktekacheln lesen ---
 
         public bool IsGameFinished => Fortschritt.IstFertig;
@@ -74,6 +78,8 @@ namespace Quizzer.Views.GameViews
         IEnumerable<GameGridCoordinateViewModel> ISpielleitung.Zellen => GameGridVMs.CellVMs;
 
         Task ISpielleitung.UpdateGameStateAsync() => UpdateGameStateAsync();
+
+        Aussetzer ISpielleitung.Aussetzer => Aussetzer;
 
         void ISpielleitung.ChoosingPlayerChanged() => ChoosingPlayerChanged();
     }

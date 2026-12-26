@@ -287,6 +287,9 @@ namespace Quizzer.Logic.Migrations
                     b.Property<int>("Width")
                         .HasColumnType("int");
 
+                    b.Property<int>("WrongAnswerMode")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("GameThemeId");
@@ -960,6 +963,10 @@ namespace Quizzer.Logic.Migrations
 
                     b.Property<int>("Mode")
                         .HasColumnType("int");
+
+                    b.Property<string>("OptionsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.ToTable("RevealQuestion", "question");
                 });

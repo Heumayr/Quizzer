@@ -50,9 +50,7 @@ namespace Quizzer.Views.QuestionTypes
                 return;
             }
 
-            var (links, oben, breite, hoehe) = lage.Value;
-
-            var flaeche = RevealFormen.Vieleck(bisher, new Bildlage(links, oben, breite, hoehe), aktuellerSchritt);
+            var flaeche = RevealFormen.Vieleck(bisher, lage.Value, aktuellerSchritt);
 
             vieleck.Clear();
 

@@ -3,13 +3,9 @@ using Quizzer.DataModels;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.QuestionTypes;
 using Quizzer.DataModels.Questions;
+using Quizzer.Views.QuestionTypes.Editorteile;
 using System.IO;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Effects;
-using System.Windows.Media.Imaging;
 
 namespace Quizzer.Views.QuestionTypes
 {
@@ -39,13 +35,6 @@ namespace Quizzer.Views.QuestionTypes
         private Point? zugStart;
         private System.Windows.Shapes.Rectangle? zugRechteck;
 
-        /// <summary>
-        /// Das Bild in voller Auflösung. <b>Nötig, weil die Rasterung die Quelle ersetzt</b> - wer
-        /// stattdessen <c>Bild.Source</c> weiterverwendet, rastert beim nächsten Zug das schon
-        /// gerasterte Bild und landet nach ein paar Zügen bei vier Klötzchen.
-        /// </summary>
-        private BitmapSource? original;
-
         /// <summary>Ob übernommen wurde.</summary>
         public bool Uebernommen { get; private set; }
 
@@ -65,14 +54,18 @@ namespace Quizzer.Views.QuestionTypes
         /// </summary>
         private int gewaehlt = -1;
 
-        private RevealMode art = RevealMode.Areas;
+        /// <summary>Alle Regler rechts; das Fenster zeichnet nur.</summary>
+        private readonly AufdeckEinstellungen einstellungen = new();
+
+        private RevealMode art => einstellungen.Art;
+
         private string bilddatei = string.Empty;
-        private double staerke = 40;
-        private int weicheSchritte = 4;
 
         public RevealEditorView()
         {
             InitializeComponent();
+            DataContext = einstellungen;
+            einstellungen.Geaendert += Zeichne;
         }
 
         /// <summary>Stellt den Editor auf eine Frage ein.</summary>
@@ -80,9 +73,8 @@ namespace Quizzer.Views.QuestionTypes
         {
             frage = vorlage;
 
-            art = vorlage.Mode;
             bilddatei = vorlage.ImageFileName;
-            staerke = vorlage.BlurStart <= 0 ? 40 : vorlage.BlurStart;
+            einstellungen.Lade(vorlage);
 
             flaechen.Clear();
 
@@ -94,14 +86,11 @@ namespace Quizzer.Views.QuestionTypes
             aktuellerSchritt = Math.Max(RevealAreas.Schrittzahl(flaechen) - 1, 0);
             gewaehlt = -1;
 
-            weicheSchritte = Math.Max(vorlage.Steps.Count(s => !s.IsStart && !s.IsFinish), 1);
-
             ArtAufdecken.IsChecked = art == RevealMode.Areas;
             ArtUnschaerfe.IsChecked = art == RevealMode.Blur;
             ArtVerpixelt.IsChecked = art == RevealMode.Pixelate;
-
-            StaerkeSchieber.Value = staerke;
-            SchritteSchieber.Value = Math.Clamp(weicheSchritte, 1, 10);
+            ArtAusschnitt.IsChecked = art == RevealMode.Zoom;
+            ArtLichtkegel.IsChecked = art == RevealMode.Spotlight;
 
             LadeBild();
             Zeichne();
@@ -115,8 +104,7 @@ namespace Quizzer.Views.QuestionTypes
 
             if (string.IsNullOrWhiteSpace(bilddatei))
             {
-                original = null;
-                Bild.Source = null;
+                Bild.Quelle = null;
 
                 return;
             }
@@ -125,8 +113,7 @@ namespace Quizzer.Views.QuestionTypes
 
             if (!File.Exists(pfad))
             {
-                original = null;
-                Bild.Source = null;
+                Bild.Quelle = null;
                 Bildname.Text = bilddatei + " (liegt nicht im Datenordner)";
 
                 return;
@@ -136,31 +123,13 @@ namespace Quizzer.Views.QuestionTypes
 
             if (bitmap == null)
             {
-                original = null;
-                Bild.Source = null;
+                Bild.Quelle = null;
                 Bildname.Text = bilddatei + " (lässt sich nicht anzeigen)";
 
                 return;
             }
 
-            original = bitmap;
-            Bild.Source = bitmap;
-        }
-
-        /// <summary>Wo das Bild wirklich liegt - es sitzt mittig mit Rand.</summary>
-        private (double Links, double Oben, double Breite, double Hoehe)? Bildlage()
-        {
-            if (original is not BitmapSource quelle || Buehne.ActualWidth <= 0)
-                return null;
-
-            var faktor = Math.Min(
-                Buehne.ActualWidth / quelle.PixelWidth,
-                Buehne.ActualHeight / quelle.PixelHeight);
-
-            var breite = quelle.PixelWidth * faktor;
-            var hoehe = quelle.PixelHeight * faktor;
-
-            return ((Buehne.ActualWidth - breite) / 2, (Buehne.ActualHeight - hoehe) / 2, breite, hoehe);
+            Bild.Quelle = bitmap;
         }
 
         /// <summary>
@@ -244,27 +213,11 @@ namespace Quizzer.Views.QuestionTypes
             if (!IsLoaded)
                 return;
 
-            art = ArtUnschaerfe.IsChecked == true ? RevealMode.Blur
+            einstellungen.Art = ArtUnschaerfe.IsChecked == true ? RevealMode.Blur
                 : ArtVerpixelt.IsChecked == true ? RevealMode.Pixelate
+                : ArtAusschnitt.IsChecked == true ? RevealMode.Zoom
+                : ArtLichtkegel.IsChecked == true ? RevealMode.Spotlight
                 : RevealMode.Areas;
-
-            Zeichne();
-        }
-
-        private void Staerke_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
-        {
-            staerke = e.NewValue;
-
-            if (IsLoaded)
-                Zeichne();
-        }
-
-        private void Schritte_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
-        {
-            weicheSchritte = (int)e.NewValue;
-
-            if (IsLoaded)
-                Zeichne();
         }
 
         private void Abbrechen_Click(object sender, RoutedEventArgs e)
@@ -292,7 +245,8 @@ namespace Quizzer.Views.QuestionTypes
         {
             ziel.Mode = art;
             ziel.ImageFileName = bilddatei;
-            ziel.BlurStart = staerke;
+            ziel.BlurStart = einstellungen.Staerke;
+            ziel.OptionsJson = RevealOptions.ToJson(einstellungen.Optionen);
 
             // Normalisiert erzwingt die drei Zusagen, auf denen alles Weitere ruht: sortiert,
             // lueckenlos ab 0, mindestens eine Flaeche je Schritt - und zieht die Huelle nach.
@@ -312,6 +266,6 @@ namespace Quizzer.Views.QuestionTypes
         internal int GewuenschteSchritte
             => art == RevealMode.Areas
                 ? RevealAreas.Schrittzahl(RevealAreas.Normalisiert(flaechen))
-                : weicheSchritte;
+                : einstellungen.Schritte;
     }
 }

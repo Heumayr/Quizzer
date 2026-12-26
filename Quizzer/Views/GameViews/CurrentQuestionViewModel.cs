@@ -70,6 +70,8 @@ namespace Quizzer.Views.GameViews
 
             await OnModeldChanged();
 
+            await Sperre.BeginneAsync();
+
             //Buzzer
             await PrepareBuzzerlayoutAsync();
 
@@ -120,11 +122,14 @@ namespace Quizzer.Views.GameViews
         {
             // Ein Countdown überlebt die Frage nicht - sonst liefe er über dem Raster weiter.
             Countdown?.Stoppe();
+            Aufdecken.Beende();
 
             await RaeumeBeamerAsync(); // P3-2: wartet auf die Speicherung des Abschlusses
 
             // Das Ergebnisfenster geht mit (sonst landeten spätere Bewertungen auf der vorigen Zelle) und bucht dabei.
             await SchliesseErgebnisfensterAsync();
+
+            await Sperre.BeendeAsync();
 
             await ClearBuzzerLayouts();
 
@@ -189,6 +194,7 @@ namespace Quizzer.Views.GameViews
         {
             MediaPreviewCoordinator.StopRegisterdMedia(); //TODO other events bounded to on buzzer
             Antwortzeit.Beantwortet();
+            Aufdecken.Gebuzzert();
 
             PlayersResultViewModel?.CurrentBuzzerWinner = player;
 

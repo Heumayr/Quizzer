@@ -32,23 +32,23 @@ namespace Quizzer.Views.QuestionTypes.Editorteile
         public Visibility RevealVisibility => IsReveal ? Visibility.Visible : Visibility.Collapsed;
 
         /// <summary>Was eingerichtet ist - eine Zeile fuer die Maske.</summary>
-        public string RevealSummary
+        public string RevealSummary => Question is RevealQuestion frage ? Zusammenfassung(frage) : string.Empty;
+
+        internal static string Zusammenfassung(RevealQuestion frage)
         {
-            get
+            if (string.IsNullOrWhiteSpace(frage.ImageFileName))
+                return "Noch kein Bild hinterlegt.";
+
+            var optionen = RevealOptions.Parse(frage.OptionsJson);
+
+            return frage.Mode switch
             {
-                if (Question is not RevealQuestion frage)
-                    return string.Empty;
-
-                if (string.IsNullOrWhiteSpace(frage.ImageFileName))
-                    return "Noch kein Bild hinterlegt.";
-
-                return frage.Mode switch
-                {
-                    RevealMode.Blur => $"Unschärfe von {frage.BlurStart:0} an, je Schritt schärfer.",
-                    RevealMode.Pixelate => $"Raster von {frage.BlurStart:0} an, je Schritt feiner.",
-                    _ => $"{RevealAreas.Parse(frage.AreasJson).Count} Fläche(n) über dem Bild.",
-                };
-            }
+                RevealMode.Blur => $"Unschärfe von {frage.BlurStart:0} an, je Schritt schärfer.",
+                RevealMode.Pixelate => $"Raster von {frage.BlurStart:0} an, je Schritt feiner.",
+                RevealMode.Zoom => $"Ausschnitt, am Anfang {optionen.ZoomFactor:0}-fach vergrößert.",
+                RevealMode.Spotlight => "Lichtkegel, der mit jedem Schritt wächst.",
+                _ => $"{RevealAreas.Parse(frage.AreasJson).Count} Fläche(n) über dem Bild.",
+            };
         }
 
         private RelayCommand? revealCommand;

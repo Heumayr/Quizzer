@@ -68,6 +68,22 @@ namespace Quizzer.Views.BuzzerViews
             }
         }
 
+        /// <summary>Setzt nach einer falschen Antwort aus (Spielmodus „Sperre statt Minuspunkte").</summary>
+        public bool IsLocked
+        {
+            get => field;
+            private set
+            {
+                if (field == value)
+                    return;
+
+                field = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(StatusText));
+                OnPropertyChanged(nameof(StatusBrush));
+            }
+        }
+
         /// <summary>
         /// Ein Wort statt einer blossen Farbe - ein farbiger Punkt allein ist fuer einen Teil
         /// der Leute keine Meldung (Standards, Abschnitt Bedienbarkeit).
@@ -81,6 +97,9 @@ namespace Quizzer.Views.BuzzerViews
 
                 if (IsWinner)
                     return "gebuzzert";
+
+                if (IsLocked)
+                    return "gesperrt";
 
                 return HasAnswered ? "abgegeben" : "wartet";
             }
@@ -96,6 +115,9 @@ namespace Quizzer.Views.BuzzerViews
                 if (IsWinner)
                     return Brushes.Gold;
 
+                if (IsLocked)
+                    return Brushes.Salmon;
+
                 return HasAnswered ? Brushes.LightGreen : Brushes.Wheat;
             }
         }
@@ -103,6 +125,8 @@ namespace Quizzer.Views.BuzzerViews
         public void SetAnswer(string answer) => AnswerText = answer ?? string.Empty;
 
         public void SetWinner(bool isWinner) => IsWinner = isWinner;
+
+        public void SetLocked(bool isLocked) => IsLocked = isLocked;
 
         /// <summary>Neue Runde: Abgabe und Buzzer-Ausgang fallen weg, die Verbindung bleibt.</summary>
         public void ClearRound()

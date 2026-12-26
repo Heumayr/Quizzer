@@ -32,7 +32,7 @@ namespace Quizzer.DataModels.Models.QuestionTypes
             QuestionTypeProfiles.For(QuestionType.Reveal).ApplyTo(this);
         }
 
-        /// <summary>Welche der beiden Betriebsarten gilt.</summary>
+        /// <summary>Welche Betriebsart gilt.</summary>
         public RevealMode Mode { get; set; } = RevealMode.Areas;
 
         /// <summary>
@@ -56,6 +56,12 @@ namespace Quizzer.DataModels.Models.QuestionTypes
         public double BlurStart { get; set; } = 40;
 
         /// <summary>
+        /// Alle weiteren Einstellungen als JSON (<see cref="RevealOptions"/>, M78): Verlauf, Ausschnitt, Lichtkegel, Farbe, Automatik.
+        /// Eine Spalte statt vierzehn, aus demselben Grund wie <see cref="AreasJson"/>; <c>{}</c> heisst „wie vor M78".
+        /// </summary>
+        public string OptionsJson { get; set; } = "{}";
+
+        /// <summary>
         /// Erzeugt die Instanz fuer den Klon - samt den typeigenen Feldern.
         /// <para>
         /// <b>Was hier fehlt, wird nie gespeichert.</b> Der Schreibweg schreibt einen Klon, nie
@@ -70,6 +76,7 @@ namespace Quizzer.DataModels.Models.QuestionTypes
                 ImageFileName = ImageFileName,
                 AreasJson = AreasJson,
                 BlurStart = BlurStart,
+                OptionsJson = OptionsJson,
             };
         }
     }
