@@ -55,18 +55,18 @@ namespace Quizzer.LogicUnitTests.DataModels
         public void TheBlurEndsAtZero()
         {
             var verlauf = Enumerable.Range(0, 5)
-                .Select(i => RevealAreas.Unschaerfe(40, 4, i))
+                .Select(i => 40 * RevealProgress.Share(new(), 4, i, false))
                 .ToArray();
 
             CollectionAssert.AreEqual(new[] { 40.0, 30.0, 20.0, 10.0, 0.0 }, verlauf,
                 "Die Unschaerfe laeuft nicht gleichmaessig auf null: "
                 + string.Join(", ", verlauf));
 
-            Assert.AreEqual(0, RevealAreas.Unschaerfe(40, 0, 0),
+            Assert.AreEqual(0, 40 * RevealProgress.Share(new(), 0, 0, false),
                 "Ohne Inhaltsschritte bleibt das Bild unscharf - dann kann die Frage niemand "
                 + "beantworten.");
 
-            Assert.AreEqual(0, RevealAreas.Unschaerfe(40, 3, 99),
+            Assert.AreEqual(0, 40 * RevealProgress.Share(new(), 3, 99, false),
                 "Ueber das Ende hinaus wird die Unschaerfe negativ oder bleibt stehen.");
         }
 
@@ -94,6 +94,7 @@ namespace Quizzer.LogicUnitTests.DataModels
                 ImageFileName = "bild.png",
                 AreasJson = RevealAreas.ToJson(DreiFlaechen),
                 BlurStart = 55,
+                OptionsJson = RevealOptions.ToJson(new() { ZoomFactor = 5 }),
             };
 
             var klon = (RevealQuestion)frage.CloneWithoutReferences();
@@ -102,6 +103,7 @@ namespace Quizzer.LogicUnitTests.DataModels
             Assert.AreEqual("bild.png", klon.ImageFileName, "Das Bild ging verloren.");
             Assert.AreEqual(3, RevealAreas.Parse(klon.AreasJson).Count, "Die Flaechen gingen verloren.");
             Assert.AreEqual(55, klon.BlurStart, "Die Unschaerfe ging verloren.");
+            Assert.AreEqual(5, RevealOptions.Parse(klon.OptionsJson).ZoomFactor, "Die weiteren Einstellungen gingen verloren.");
         }
 
         /// <summary>
@@ -123,6 +125,7 @@ namespace Quizzer.LogicUnitTests.DataModels
                 ImageFileName = "portraet.png",
                 AreasJson = RevealAreas.ToJson(DreiFlaechen),
                 BlurStart = 33,
+                OptionsJson = RevealOptions.ToJson(new() { Curve = RevealCurve.SlowStart, AutoStart = true }),
             };
 
             var spiel = new Game { Id = Guid.NewGuid(), Designation = "Bilderabend" };
@@ -156,6 +159,7 @@ namespace Quizzer.LogicUnitTests.DataModels
 
             Assert.AreEqual(RevealMode.Areas, zurueck!.Mode);
             Assert.AreEqual(33, zurueck.BlurStart);
+            Assert.AreEqual(RevealCurve.SlowStart, RevealOptions.Parse(zurueck.OptionsJson).Curve, "Die Einstellungen fehlen im Buendel.");
             Assert.AreEqual(3, RevealAreas.Parse(zurueck.AreasJson).Count,
                 "Die Flaechen kamen nicht mit - im Spiel waere das Bild von Anfang an frei.");
 

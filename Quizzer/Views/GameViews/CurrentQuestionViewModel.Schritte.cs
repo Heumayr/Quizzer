@@ -22,7 +22,9 @@ namespace Quizzer.Views.GameViews
             get => currentStep;
             set
             {
+                var vorher = currentStep;
                 currentStep = value;
+                Aufdecken.SchrittGewechselt(vorher); // M78: vor dem Zeichnen - was von Hand galt, gilt dem alten Schritt
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(CurrentStepContext));
                 Leiste.RaiseStepFlow();
@@ -236,6 +238,7 @@ namespace Quizzer.Views.GameViews
         {
             IsDone = true;
             Antwortzeit.Beende();
+            Aufdecken.Beende();
 
             await VMSaveAsync();
 

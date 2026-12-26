@@ -85,8 +85,9 @@ namespace Quizzer.DataModels.Transfer.Sync
         /// 38: Minispiel-Arten Montagsmaler, Hochstapler, Wer von uns?, Hoeher oder tiefer und Farbfolge (M53) - derselbe Grund wie bei 4.
         /// 39: Fragetypen Wo ist das?, Lied erkennen, Top 10 und Freitext fuer alle (M54) - Zeilentypen LocationQuestion,
         ///    SongQuestion, TopListQuestion und FreeTextQuestion; ein altes WPF kennt sie nicht.
+        /// 40: Aufdeckfrage (M78) - Arten Ausschnitt und Lichtkegel, Spalte OptionsJson; ein altes WPF schriebe sie leer zurueck.
         /// </summary>
-        public const int CurrentFormatVersion = 39;
+        public const int CurrentFormatVersion = 40;
 
         public int FormatVersion { get; set; } = CurrentFormatVersion;
 

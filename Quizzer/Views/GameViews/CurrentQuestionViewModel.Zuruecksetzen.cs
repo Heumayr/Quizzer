@@ -18,7 +18,7 @@ namespace Quizzer.Views.GameViews
                 return;
 
             if (layout == BuzzerControlsLayout.Buzzer)
-                BuzzerControlsViewModel.AnswerRoundReset = Antwortzeit.NeueRunde;
+                BuzzerControlsViewModel.AnswerRoundReset = OnBuzzerRundeReset;
             else if (layout is BuzzerControlsLayout.Input or BuzzerControlsLayout.KeySelect)
                 BuzzerControlsViewModel.AnswerRoundReset = OnAntwortRundeReset;
         }
@@ -30,7 +30,13 @@ namespace Quizzer.Views.GameViews
             Schaetzung.Leere();
             LeereKarten();
             Regeln.BeginneAntwortenNeu();
+            OnBuzzerRundeReset();
+        }
+
+        private void OnBuzzerRundeReset()
+        {
             Antwortzeit.NeueRunde();
+            Aufdecken.NeueRunde();
         }
 
         /// <summary>Antworten und Bewertungen der alten Runde - auch eine von Hand: sie galt einer Antwort, die es nicht mehr gibt.</summary>

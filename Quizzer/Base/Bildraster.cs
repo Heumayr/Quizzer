@@ -1,4 +1,3 @@
-using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
@@ -40,28 +39,7 @@ namespace Quizzer.Base
             if (bloecke >= quelle.PixelWidth)
                 return quelle;
 
-            var schrumpf = (double)bloecke / quelle.PixelWidth;
-
-            var klein = new TransformedBitmap(quelle, new ScaleTransform(schrumpf, schrumpf));
-
-            klein.Freeze();
-
-            return klein;
-        }
-
-        /// <summary>Legt das gerasterte Bild ins Ziel und stellt die Skalierungsart passend ein.</summary>
-        internal static void Zeige(
-            Image ziel, BitmapSource? quelle, double blockkante, double anzeigebreite)
-        {
-            var gezeigt = Rastere(quelle, blockkante, anzeigebreite);
-
-            RenderOptions.SetBitmapScalingMode(
-                ziel,
-                ReferenceEquals(gezeigt, quelle)
-                    ? BitmapScalingMode.Unspecified
-                    : BitmapScalingMode.NearestNeighbor);
-
-            ziel.Source = gezeigt;
+            return Bildfilter.Verkleinert(quelle, bloecke);
         }
     }
 }

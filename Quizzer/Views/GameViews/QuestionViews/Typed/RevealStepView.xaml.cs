@@ -3,290 +3,193 @@ using Quizzer.DataModels;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.QuestionTypes;
 using Quizzer.DataModels.Questions;
+using Quizzer.Views.GameViews.Fragefenster;
 using System.IO;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Media;
-using System.Windows.Media.Effects;
-using System.Windows.Media.Imaging;
+using System.Windows.Input;
 
 namespace Quizzer.Views.GameViews.QuestionViews.Typed
 {
     /// <summary>
-    /// Die Aufdeckfrage auf dem Bildschirm - Flächen fallen weg, oder Unschärfe und Raster
-    /// nehmen ab.
-    /// <para>
-    /// <b>Nutzerwunsch vom 2026-09-06.</b> Die Rechnung, was auf welchem Schritt zu sehen ist,
-    /// steht in <see cref="RevealAreas"/> - hier wird sie nur gezeichnet.
-    /// </para>
-    /// <para>
-    /// <b>Die Flächen werden im Code gesetzt, nicht im Markup.</b> Sie sind relativ zum Bild
-    /// angegeben, und wie groß das Bild wirklich ausgelegt wird, weiß erst das Layout: dasselbe
-    /// Bild erscheint auf dem Beamer, im Spielleiterfenster und in der Vorschau in drei
-    /// verschiedenen Größen.
-    /// </para>
+    /// Die Aufdeckfrage auf dem Bildschirm. Was zu sehen ist, sagt <see cref="Aufdecksteuerung"/>, gezeichnet wird in
+    /// <see cref="Aufdeckbild"/>; hier stehen das Laden, die Meldung für die Spielleitung und der Klick ins Bild.
     /// </summary>
     public partial class RevealStepView : UserControlStepViewBase
     {
+        private readonly Aufdeckbild bild = new();
+
+        private Aufdecksteuerung? verbunden;
+        private string? geladen;
+
         public RevealStepView()
         {
             InitializeComponent();
+            Bildplatz.Children.Add(bild);
 
             DataContextChanged += (_, _) => Zeichne();
-            SizeChanged += (_, _) => Zeichne();
             Loaded += (_, _) => Zeichne();
         }
 
         private QuestionStepViewContext? Kontext => DataContext as QuestionStepViewContext;
 
+        /// <summary>
+        /// Beides fragen: die Vorlage setzt <c>IsMasterView</c> an der Ansicht unter Umständen erst nach dem Kontext, und bis zum
+        /// nächsten Zeichnen fehlten dann Meldung und Ränder.
+        /// </summary>
+        private bool FuerLeitung => IsMasterView || Kontext?.IsMasterView == true;
+
         private void Zeichne()
         {
-            Flaechen.Children.Clear();
-            Bild.Effect = null;
+            Verbinde();
             Hinweis.Text = string.Empty;
 
-            if (Kontext?.Question is not RevealQuestion frage)
-                return;
-
-            if (!LadeBild(frage))
+            if (Kontext is not { Question: RevealQuestion frage } kontext || verbunden == null || !LadeBild(frage))
                 return;
 
             var gezeigt = GezeigteSchritte();
-            var schritte = Kontext.LayoutReferenceSteps.Length;
+            var zustand = verbunden.ZustandFuer(kontext.Step, gezeigt, kontext.LayoutReferenceSteps.Length);
 
-            if (frage.Mode == RevealMode.Areas)
-            {
-                var flaechen = RevealAreas.Parse(frage.AreasJson);
+            bild.Zeige(zustand with { MitHilfen = FuerLeitung });
+            Bildplatz.Cursor = KlickWirkt ? Cursors.Hand : null;
 
-                ZeichneFlaechen(flaechen, gezeigt);
-
-                // Gezaehlt werden SCHRITTE, nicht Flaechen - seit Meldung 23 duerfen mehrere
-                // Flaechen zusammen fallen.
-                var aufdeckschritte = RevealAreas.Schrittzahl(flaechen);
-
-                Melde($"{Math.Min(gezeigt, aufdeckschritte)} von {aufdeckschritte} "
-                    + "Aufdeckschritten gezeigt");
-
-                return;
-            }
-
-            VerschleiereGanzesBild(frage, schritte, gezeigt);
+            Melde(frage, zustand, gezeigt);
         }
 
         /// <summary>
-        /// Unschärfe und Raster - beide verschleiern das <b>ganze</b> Bild und nehmen je Schritt
-        /// gleichmäßig ab; verdeckt wird nichts.
+        /// Hängt sich an die Steuerung der Frage. <b>Schwach</b>: die Steuerung lebt so lange wie das Fragefenster, die Ansichten
+        /// wechseln mit jeder Vorlage, und keine von ihnen soll sie festhalten.
         /// </summary>
-        private void VerschleiereGanzesBild(RevealQuestion frage, int schritte, int gezeigt)
+        private void Verbinde()
         {
-            // Die eingestellte Staerke gilt als Anteil der Bildbreite (F13) - erst hier wird
-            // sie auf die Flaeche umgerechnet, auf der das Bild gerade liegt. Ohne das gaebe
-            // der Beamer als groesste Flaeche am meisten preis.
-            var breite = Bildlage()?.Breite ?? 0;
+            var steuerung = Kontext is { Owner: { } fenster, Question: RevealQuestion } ? fenster.Aufdecken : null;
 
-            if (frage.Mode == RevealMode.Pixelate)
-            {
-                var kante = RevealAreas.Rasterung(frage.BlurStart, schritte, gezeigt);
-
-                Bildraster.Zeige(
-                    Bild, Bild.Source as BitmapSource, RevealAreas.Anzeigestaerke(kante, breite), breite);
-
-                Melde(kante > 0 ? $"Raster {kante:0}" : "Bild scharf");
-
+            if (ReferenceEquals(steuerung, verbunden))
                 return;
-            }
 
-            var radius = RevealAreas.Unschaerfe(frage.BlurStart, schritte, gezeigt);
+            if (verbunden != null)
+                WeakEventManager<Aufdecksteuerung, EventArgs>.RemoveHandler(verbunden, nameof(Aufdecksteuerung.Geaendert), SteuerungGeaendert);
 
-            Bild.Effect = radius > 0
-                ? new BlurEffect { Radius = RevealAreas.Anzeigestaerke(radius, breite) }
-                : null;
+            verbunden = steuerung;
 
-            Melde(radius > 0 ? $"Unschärfe {radius:0}" : "Bild scharf");
+            if (verbunden != null)
+                WeakEventManager<Aufdecksteuerung, EventArgs>.AddHandler(verbunden, nameof(Aufdecksteuerung.Geaendert), SteuerungGeaendert);
         }
 
+        private void SteuerungGeaendert(object? sender, EventArgs e) => Zeichne();
+
         /// <summary>
-        /// Wie viele Aufdeckschritte <b>bis einschließlich diesem</b> gezeigt sind.
-        /// <para>
-        /// <b>Gemessen 2026-09-07:</b> hier stand <c>PreviousStepsCount</c>, also die Schritte
-        /// <i>davor</i>. Auf dem ersten Aufdeckschritt fiel damit gar nichts, und die letzte
-        /// Fläche fiel erst auf dem Auflösungsbildschirm - solange geraten werden konnte, war
-        /// das Bild also nie ganz zu sehen. Bei drei Aufdeckschritten deckten nur zwei etwas
-        /// auf. Bei Unschärfe dasselbe: scharf wurde es erst auf der Auflösung.
-        /// </para>
-        /// <para>
-        /// <b>Derselbe Versatz wie beim Punkteabzug</b>, der am selben Tag gefunden wurde - und
-        /// dieselbe Regel: Start- und Fragebildschirm zählen nicht mit, der Abschluss bleibt bei
-        /// der vollen Zahl.
-        /// </para>
+        /// Wie viele Aufdeckschritte <b>bis einschließlich diesem</b> gezeigt sind. Start- und Fragebildschirm zählen nicht mit, der
+        /// Abschluss bleibt bei der vollen Zahl. Bis 2026-09-07 stand hier nur die Zahl davor: der erste Schritt deckte nichts auf.
         /// </summary>
         private int GezeigteSchritte()
         {
-            var schritt = Kontext?.Step;
-
-            if (schritt == null)
+            if (Kontext?.Step is not { } schritt)
                 return 0;
 
             var zaehltMit = !schritt.IsStart && !schritt.IsFinish && !schritt.IsQuestionOnly;
 
-            return zaehltMit
-                ? (Kontext?.PreviousStepsCount ?? 0) + 1
-                : Kontext?.PreviousStepsCount ?? 0;
+            return Kontext.PreviousStepsCount + (zaehltMit ? 1 : 0);
         }
 
-        /// <summary>Der Spielleiter soll sehen, wo er steht - die Mitspieler nicht.</summary>
+        // --- Der Klick der Spielleitung ---
+
+        /// <summary>Nur im großen Bild der Spielleitung, nie am Beamer und nicht in „Als Nächstes".</summary>
+        private bool KlickWirkt => FuerLeitung && verbunden is { Bedienbar: true }
+            && Kontext is { Question: RevealQuestion { Mode: RevealMode.Areas or RevealMode.Zoom or RevealMode.Spotlight } } kontext
+            && ReferenceEquals(kontext.Step, kontext.Owner.CurrentStep);
+
+        private void Bildplatz_MouseLeftButtonDown(object sender, MouseButtonEventArgs e) => Klick(e);
+
+        /// <summary>Den Lichtkegel führt man mit gedrückter Taste über das Bild. Beim Ausschnitt nicht: dort wandert das Bild unter dem Zeiger weg.</summary>
+        private void Bildplatz_MouseMove(object sender, MouseEventArgs e)
+        {
+            if (e.LeftButton == MouseButtonState.Pressed && Kontext?.Question is RevealQuestion { Mode: RevealMode.Spotlight })
+                Klick(e);
+        }
+
+        private void Klick(MouseEventArgs e)
+        {
+            if (KlickWirkt && bild.StelleBei(e.GetPosition(bild)) is { } stelle)
+                verbunden!.KlickAuf(stelle.X, stelle.Y);
+        }
+
+        // --- Meldung für die Spielleitung ---
+
+        /// <summary>Die Spielleitung soll sehen, wo sie steht - die Mitspieler nicht.</summary>
         private void Melde(string text)
         {
-            if (IsMasterView)
+            if (FuerLeitung)
                 Hinweis.Text = text;
         }
 
-        /// <summary>
-        /// Meldet ein fehlendes oder unlesbares Bild - <b>nur dem Spielleiter</b>.
-        /// <para>
-        /// <b>Gemessen 2026-09-07:</b> die drei Meldungen schrieben direkt an das Hinweisfeld und
-        /// damit an <see cref="Melde"/> vorbei. Das Beamerfenster benutzt dieselbe Ansicht, also
-        /// stand mitten im Bild vor den Gästen ein Satz, der für den Spielleiter gedacht ist -
-        /// etwa „Das Bild dieser Frage liegt nicht im Datenordner."
-        /// </para>
-        /// <para>
-        /// Auf dem Beamer bleibt die Zeile leer. Ein neutraler Ersatztext wäre schlechter: die
-        /// Mitspieler sollen gar nicht merken, dass etwas fehlt, sonst raten sie darüber statt
-        /// über die Frage.
-        /// </para>
-        /// </summary>
-        private void MeldeFehlendesBild(string text)
+        private void Melde(RevealQuestion frage, Aufdeckzustand z, int gezeigt)
         {
-            Bild.Source = null;
+            if (z.Ausgeblendet)
+            {
+                Melde("Bild ausgeblendet");
+                return;
+            }
 
-            Melde(IsMasterView ? text : string.Empty);
+            if (frage.Mode == RevealMode.Areas)
+            {
+                // Gezaehlt werden SCHRITTE, nicht Flaechen - mehrere duerfen zusammen fallen.
+                var schritte = RevealAreas.Schrittzahl(RevealAreas.Parse(frage.AreasJson));
+
+                Melde($"{Math.Min(gezeigt, schritte)} von {schritte} Aufdeckschritten gezeigt");
+                return;
+            }
+
+            Melde(z.Anteil <= 0
+                ? frage.Mode is RevealMode.Zoom or RevealMode.Spotlight ? "Ganzes Bild zu sehen" : "Bild scharf"
+                : Beschreibung(z));
         }
 
-        /// <summary>Lädt das Bild. Meldet, ob überhaupt eines da ist.</summary>
+        /// <summary>Wie stark das Bild gerade verschleiert ist, in Worten - auch für die Schrittliste im Editor.</summary>
+        internal static string Beschreibung(Aufdeckzustand z) => z.Mode switch
+        {
+            RevealMode.Pixelate => $"Raster {z.Staerke * z.Anteil:0}",
+            RevealMode.Blur => $"Unschärfe {z.Staerke * z.Anteil:0}",
+            RevealMode.Zoom => $"{1 / RevealProgress.Viewport(z.Optionen.ZoomFactor, z.Anteil, 0.5, 0.5).Size:0.#}-fach vergrößert",
+            _ => $"Lichtkegel zu {100 * (1 - z.Anteil):0} % geöffnet",
+        };
+
+        // --- Laden ---
+
+        /// <summary>
+        /// Lädt das Bild. Was fehlt, erfährt <b>nur die Spielleitung</b>: der Beamer benutzt dieselbe Ansicht, und bis 2026-09-07
+        /// stand der Satz mitten im Bild vor den Gästen.
+        /// </summary>
         private bool LadeBild(RevealQuestion frage)
         {
             if (string.IsNullOrWhiteSpace(frage.ImageFileName))
-            {
-                MeldeFehlendesBild("Für diese Aufdeckfrage ist noch kein Bild hinterlegt.");
-
-                return false;
-            }
+                return Fehlt("Für diese Aufdeckfrage ist noch kein Bild hinterlegt.");
 
             var pfad = Path.Combine(Settings.ResourceRootFolder, frage.ImageFileName);
 
+            // Gezeichnet wird bei laufender Automatik zehnmal in der Sekunde - gelesen nur einmal.
+            if (geladen == pfad && bild.Quelle != null)
+                return true;
+
             if (!File.Exists(pfad))
-            {
-                MeldeFehlendesBild("Das Bild dieser Frage liegt nicht im Datenordner.");
+                return Fehlt("Das Bild dieser Frage liegt nicht im Datenordner.");
 
-                return false;
-            }
+            // Die Datei kann da sein und trotzdem unlesbar - etwa eine .webp ohne deren Codec.
+            if (Bildlader.Lade(pfad) is not { } neu)
+                return Fehlt("Das Bild dieser Frage lässt sich nicht anzeigen.");
 
-            var bitmap = Bildlader.Lade(pfad);
-
-            if (bitmap == null)
-            {
-                // Die Datei liegt da, WPF kann sie nur nicht lesen - etwa eine .webp auf einem
-                // Rechner ohne deren Codec. Ohne diesen Zweig warf der Schrittaufbau.
-                MeldeFehlendesBild("Das Bild dieser Frage lässt sich nicht anzeigen.");
-
-                return false;
-            }
-
-            // Eine vorherige Rasterung darf nicht am Steuerelement hängenbleiben - sonst zeigt der
-            // nächste Schritt das scharfe Bild in Klötzchen.
-            RenderOptions.SetBitmapScalingMode(Bild, BitmapScalingMode.Unspecified);
-
-            Bild.Source = bitmap;
+            geladen = pfad;
+            bild.Quelle = neu;
 
             return true;
         }
 
-        /// <summary>
-        /// Wo das Bild wirklich liegt. <c>Stretch=Uniform</c>: es sitzt mittig, mit Rand oben und
-        /// unten oder links und rechts.
-        /// </summary>
-        private (double Links, double Oben, double Breite, double Hoehe)? Bildlage()
+        private bool Fehlt(string text)
         {
-            if (Bild.Source is not BitmapSource quelle || Buehne.ActualWidth <= 0)
-                return null;
+            geladen = null;
+            bild.Quelle = null;
+            Melde(text);
 
-            var faktor = Math.Min(
-                Buehne.ActualWidth / quelle.PixelWidth,
-                Buehne.ActualHeight / quelle.PixelHeight);
-
-            var breite = quelle.PixelWidth * faktor;
-            var hoehe = quelle.PixelHeight * faktor;
-
-            return ((Buehne.ActualWidth - breite) / 2, (Buehne.ActualHeight - hoehe) / 2, breite, hoehe);
-        }
-
-        /// <summary>
-        /// Zeichnet die noch verdeckenden Flächen - auf die Stelle, an der das Bild wirklich
-        /// liegt.
-        /// </summary>
-        private void ZeichneFlaechen(IReadOnlyList<RevealArea> alle, int aufgedeckt)
-        {
-            var lage = Bildlage();
-
-            if (lage == null)
-                return;
-
-            var (links, oben, breite, hoehe) = lage.Value;
-            var bild = new Bildlage(links, oben, breite, hoehe);
-
-            foreach (var flaeche in RevealAreas.NochVerdeckt(alle, aufgedeckt))
-            {
-                // Ein Vieleck, kein Rechteck mit Transformation: die Ecken stehen so, wie der
-                // Editor sie hingeschrieben hat. Fuer eine Altflaeche ohne Ecken ist es dasselbe
-                // schwarze Viereck an derselben Stelle.
-                var vieleck = new System.Windows.Shapes.Polygon { Fill = Brushes.Black };
-
-                foreach (var (x, y) in RevealFormen.EckenAnzeige(flaeche, bild))
-                    vieleck.Points.Add(new Point(x, y));
-
-                Flaechen.Children.Add(vieleck);
-            }
-
-            BlendeGefalleneAus(alle, aufgedeckt, bild);
-        }
-
-        private int? zuletztAufgedeckt;
-
-        /// <summary>
-        /// Die Flächen, die mit DIESEM Schritt fallen, blenden kurz aus, statt schlagartig zu
-        /// verschwinden - so sieht jeder, wo gerade aufgedeckt wurde (2026-10-21).
-        /// <para>
-        /// <b>Nur beim Schritt nach vorn</b>, nicht bei jedem Neuzeichnen: <c>ZeichneFlaechen</c>
-        /// läuft auch bei jeder Größenänderung, und dann darf nichts noch einmal ausblenden.
-        /// </para>
-        /// </summary>
-        private void BlendeGefalleneAus(IReadOnlyList<RevealArea> alle, int aufgedeckt, Bildlage bild)
-        {
-            var vorher = zuletztAufgedeckt;
-            zuletztAufgedeckt = aufgedeckt;
-
-            if (vorher != aufgedeckt - 1 || !Quizzer.Base.Bewegung.Aktiv)
-                return;
-
-            for (var i = 0; i < alle.Count; i++)
-            {
-                if (RevealAreas.SchrittVon(alle[i], i) != aufgedeckt - 1)
-                    continue;
-
-                var fallend = new System.Windows.Shapes.Polygon { Fill = Brushes.Black, IsHitTestVisible = false };
-
-                foreach (var (x, y) in RevealFormen.EckenAnzeige(alle[i], bild))
-                    fallend.Points.Add(new Point(x, y));
-
-                Flaechen.Children.Add(fallend);
-
-                var ausblenden = new System.Windows.Media.Animation.DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(450))
-                {
-                    EasingFunction = new System.Windows.Media.Animation.QuadraticEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseIn },
-                };
-
-                fallend.BeginAnimation(OpacityProperty, ausblenden);
-            }
+            return false;
         }
     }
 }

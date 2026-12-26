@@ -961,6 +961,10 @@ namespace Quizzer.Logic.Migrations
                     b.Property<int>("Mode")
                         .HasColumnType("int");
 
+                    b.Property<string>("OptionsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.ToTable("RevealQuestion", "question");
                 });
 
