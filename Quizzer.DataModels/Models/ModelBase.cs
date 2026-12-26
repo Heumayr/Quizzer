@@ -1,4 +1,5 @@
 ﻿using System;
+using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 
 namespace Quizzer.DataModels.Models
@@ -9,8 +10,15 @@ namespace Quizzer.DataModels.Models
     /// (<see cref="Designation"/>) und einen optimistischen Sperrmechanismus
     /// (<see cref="RowVersion"/>) bereit.
     /// </summary>
-    public abstract class ModelBase
+    public abstract class ModelBase : INotifyPropertyChanged
     {
+        /// <summary>
+        /// Meldet nie etwas und hält auch keinen Zuhörer. Die Schnittstelle steht hier nur, weil WPF ein Fenster nach dem
+        /// Schließen festhält, wenn es an ein Objekt ohne sie bindet (M75, FP5): jedes Fragefenster eines Abends blieb im
+        /// Speicher. Folge: zwei Felder an derselben Eigenschaft ziehen einander nicht nach, das meldet das ViewModel.
+        /// </summary>
+        event PropertyChangedEventHandler? INotifyPropertyChanged.PropertyChanged { add { } remove { } }
+
         /// <summary>Eindeutiger Primärschlüssel der Entität (GUID).</summary>
         [Key]
         public Guid Id { get; set; }

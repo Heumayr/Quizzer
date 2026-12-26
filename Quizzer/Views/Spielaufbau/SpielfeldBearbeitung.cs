@@ -11,9 +11,9 @@ namespace Quizzer.Views.Spielaufbau
 
     /// <summary>
     /// Fragen im Spielfeld mit der Maus verschieben, tauschen und herunternehmen (M51, Nummer 3). Jeder Zug steht sofort in
-    /// der Datenbank, wie die Auswahl per Klick.
+    /// der Datenbank, wie die Auswahl per Klick. <c>UcViewModelBase</c> aus demselben Grund wie <see cref="Zellenfueller"/>.
     /// </summary>
-    public sealed class SpielfeldBearbeitung(ISpielaufbauFenster fenster)
+    public sealed class SpielfeldBearbeitung(ISpielaufbauFenster fenster) : UcViewModelBase
     {
         private const string Caption = "Spielfeld";
 

@@ -1,10 +1,12 @@
+using Quizzer.Base;
 using Quizzer.DataModels.Models.Base;
 using System.Windows.Input;
 
 namespace Quizzer.Views.GameViews
 {
     /// <summary>Ein Schritt in der Ablaufleiste des Fragefensters (M44).</summary>
-    public sealed class StepChip
+    /// <remarks>Meldet Änderungen, obwohl sich nichts ändert: sonst hält WPF ihn samt Fragefenster fest (M75, FP5).</remarks>
+    public sealed class StepChip : UcViewModelBase
     {
         private const int DetailLength = 60;
 
