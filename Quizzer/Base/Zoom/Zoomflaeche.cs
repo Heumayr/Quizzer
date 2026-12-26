@@ -9,6 +9,9 @@ namespace Quizzer.Base.Zoom
     /// </summary>
     public sealed class Zoomflaeche : ScrollViewer
     {
+        /// <summary>So breit ist jeder Rollbalken im Programm (<c>Styles/Rollbalken.xaml</c>) - nicht so breit, wie Windows sie macht.</summary>
+        public const double Balkenstaerke = 12;
+
         public Zoomflaeche()
         {
             Focusable = false;
@@ -24,8 +27,7 @@ namespace Quizzer.Base.Zoom
 
         protected override Size MeasureOverride(Size constraint)
         {
-            var (breite, hoehe) = Auslegung(constraint, Mindestgroesse, Faktor,
-                SystemParameters.VerticalScrollBarWidth, SystemParameters.HorizontalScrollBarHeight);
+            var (breite, hoehe) = Auslegung(constraint, Mindestgroesse, Faktor, Balkenstaerke, Balkenstaerke);
 
             HorizontalScrollBarVisibility = breite is null ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Visible;
             VerticalScrollBarVisibility = hoehe is null ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Visible;

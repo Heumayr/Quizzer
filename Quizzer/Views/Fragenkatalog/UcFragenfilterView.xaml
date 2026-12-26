@@ -7,7 +7,7 @@
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=local:FragenfilterViewModel}">
     <!-- Suche und Filter ueber einer Fragenliste; umbricht in schmalen Fenstern. -->
-    <WrapPanel Margin="5,5,5,0">
+    <WrapPanel>
         <StackPanel Orientation="Horizontal" Margin="0,0,8,4">
             <TextBlock Text="Suche:" VerticalAlignment="Center" Margin="0,0,6,0" />
             <TextBox x:Name="Suchfeld" Width="200" VerticalContentAlignment="Center"

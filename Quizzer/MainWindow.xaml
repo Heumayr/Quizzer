@@ -21,33 +21,29 @@
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <Border Grid.Column="0"
-                Background="{StaticResource PanelBgBrush}"
-                BorderBrush="{StaticResource BorderBrushDark}"
-                BorderThickness="0,0,1,0"
-                Padding="16">
+        <Border Grid.Column="0" Style="{StaticResource Seitenleiste}" Padding="16,16,6,16">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
-            <StackPanel Width="220">
+            <StackPanel Width="220" Margin="0,0,10,0" HorizontalAlignment="Left">
                 <TextBlock Text="Verwaltung" Style="{StaticResource SectionHeader}" />
 
                 <Button Content="Kategorien"
                         Command="{Binding CategoryCommand}"
-                        Height="38" Margin="0,0,0,4"
+                        Height="38"
                         ToolTip="Themen, denen die Fragen zugeordnet werden." />
 
                 <Button Content="Fragen"
                         Command="{Binding QuestionsCommand}"
-                        Height="38" Margin="0,0,0,4"
+                        Height="38"
                         ToolTip="Fragen anlegen, bearbeiten und in Schritte gliedern." />
 
                 <Button Content="Mitspieler"
                         Command="{Binding PlayersCommand}"
-                        Height="38" Margin="0,0,0,4"
+                        Height="38"
                         ToolTip="Wer mitspielt, samt Bild für den Beamer." />
 
                 <Button Content="Einstellungen"
                         Command="{Binding SettingsCommand}"
-                        Height="38" Margin="0,0,0,4"
+                        Height="38"
                         ToolTip="Datenordner und Datenbank. Die Werte liegen im Benutzerordner und überschreiben die ausgelieferten." />
 
                 <TextBlock Text="Spielabend"
@@ -67,13 +63,13 @@
                 <!-- M37 E03: in jeder Betriebsart, ohne Server aus den Spielen auf diesem Rechner. -->
                 <Button Content="Bestenliste"
                         Command="{Binding BestenlisteCommand}"
-                        Height="32" Margin="0,4,0,0"
+                        Height="32"
                         ToolTip="Die besten Werte aus den Minispielen über alle Abende. Ohne Server gerechnet aus den Spielen auf diesem Rechner, im Servermodus online vom Server." />
 
                 <!-- M71: Claude Code braucht keinen Server; den Teil für den Server sieht im Fenster nur der Admin. -->
                 <Button Content="KI einrichten"
                         Command="{Binding KiCommand}"
-                        Height="32" Margin="0,4,0,0"
+                        Height="32"
                         ToolTip="Welche KI Fragen entwirft: Claude Code auf diesem Rechner, ohne API-Schlüssel. Admins richten hier auch die KI des Servers ein." />
 
                 <!--
@@ -106,7 +102,7 @@
                 <Button Content="{Binding SwitchServerText}"
                         Command="{Binding SwitchServerCommand}"
                         Visibility="{Binding SwitchServerVisibility}"
-                        Height="32" Margin="0,6,0,0"
+                        Height="32"
                         ToolTip="Schickt Offenes zum Server und startet neu am anderen eingetragenen Server - ohne abzumelden. Zurück geht es genauso." />
 
                 <!-- M9: der Abschnitt gibt es nur im Servermodus. -->
@@ -117,28 +113,28 @@
                                Opacity="0.75" Margin="0,0,0,6" />
 
                     <Button Content="Jetzt verbinden" Command="{Binding ReconnectCommand}"
-                            Visibility="{Binding ReconnectVisibility}" Height="32" Margin="0,0,0,4" FontWeight="Bold"
+                            Visibility="{Binding ReconnectVisibility}" Height="32" FontWeight="Bold"
                             ToolTip="Versucht sofort, den Server zu erreichen, und überträgt dann alles, was offline gespeichert wurde. Das geschieht im Hintergrund ohnehin von selbst." />
                     <Button Content="Warum nicht übertragen?" Command="{Binding RejectionsCommand}"
-                            Visibility="{Binding RejectionsVisibility}" Height="32" Margin="0,0,0,4" FontWeight="Bold"
+                            Visibility="{Binding RejectionsVisibility}" Height="32" FontWeight="Bold"
                             ToolTip="Zeigt, welche Änderungen der Server abgewiesen hat, warum, und was dagegen hilft." />
-                    <Button Content="Meine Statistik" Command="{Binding StatisticsCommand}" Height="32" Margin="0,0,0,4"
+                    <Button Content="Meine Statistik" Command="{Binding StatisticsCommand}" Height="32"
                             ToolTip="Deine Spiele mit Platz und Punkten - als Mitspieler und als Gamemaster." />
-                    <Button Content="{Binding Einreichungen.Text}" Command="{Binding Einreichungen.OeffnenCommand}" Height="32" Margin="0,0,0,4"
+                    <Button Content="{Binding Einreichungen.Text}" Command="{Binding Einreichungen.OeffnenCommand}" Height="32"
                             ToolTip="Fragen, die deine Freunde im Browser eingereicht haben: ansehen, freigeben oder ablehnen. Hier gibt es auch die Einladungslinks." />
-                    <Button Content="Jetzt abgleichen" Command="{Binding SyncNowCommand}" Height="32" Margin="0,0,0,4"
+                    <Button Content="Jetzt abgleichen" Command="{Binding SyncNowCommand}" Height="32"
                             ToolTip="Schickt Gespeichertes sofort an den Server, statt auf den nächsten Durchlauf zu warten." />
-                    <Button Content="Vom Server neu laden" Command="{Binding ReloadCommand}" Height="32" Margin="0,0,0,4"
+                    <Button Content="Vom Server neu laden" Command="{Binding ReloadCommand}" Height="32"
                             ToolTip="Holt den aktuellen Stand, etwa nach dem Vorbereiten an einem anderen Rechner." />
-                    <Button Content="Kennwort ändern" Command="{Binding ChangePasswordCommand}" Height="32" Margin="0,0,0,4"
+                    <Button Content="Kennwort ändern" Command="{Binding ChangePasswordCommand}" Height="32"
                             ToolTip="Ändert das Kennwort deines Kontos. Andere Sitzungen werden dabei beendet." />
-                    <Button Content="Zwei-Faktor-Anmeldung" Command="{Binding TwoFactorCommand}" Height="32" Margin="0,0,0,4"
+                    <Button Content="Zwei-Faktor-Anmeldung" Command="{Binding TwoFactorCommand}" Height="32"
                             ToolTip="Schützt dein Konto zusätzlich mit einem Code vom Handy - einrichten oder abschalten. Für Admins Pflicht." />
                     <Button Content="Konten verwalten" Command="{Binding AccountsCommand}" Visibility="{Binding AdminVisibility}"
                             Height="32"
                             ToolTip="Nur für den Admin: Konten anlegen, Kennwörter zurücksetzen, sperren." />
                     <Button Content="Alle Daten löschen" Command="{Binding ResetDataCommand}" Visibility="{Binding AdminVisibility}"
-                            Height="32" Margin="0,4,0,0"
+                            Height="32"
                             ToolTip="Nur für den Admin: setzt den Server auf den Auslieferungsstand zurück, ohne Spiele, Fragen und Demospiele. Fragt nach Kennwort und Code." />
                 </StackPanel>
             </StackPanel>

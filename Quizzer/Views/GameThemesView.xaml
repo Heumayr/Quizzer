@@ -15,9 +15,7 @@
     <DockPanel Background="{StaticResource AppBgBrush}">
 
         <!-- Knopfleiste unten, damit sie bei jeder Fenstergroesse erreichbar bleibt. -->
-        <Border DockPanel.Dock="Bottom" Background="{StaticResource PanelBgBrush}"
-                BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="0,1,0,0"
-                Padding="12">
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource Fussleiste}">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Content="Speichern" Command="{Binding SaveCommand}"
                         MinWidth="150" Height="34" Margin="0,0,8,0"
@@ -43,7 +41,7 @@
                             Height="32" Margin="0,0,0,4"
                             ToolTip="Fügt Schattenriss und Sternenkathedrale hinzu, mit eigenen Texturen, Teamwappen und Animationen." />
                     <Button Content="Design entfernen" Command="{Binding RemoveThemeCommand}"
-                            Height="32" Style="{StaticResource DangerButton}"
+                            Height="32" Margin="0" Style="{StaticResource DangerButton}"
                             ToolTip="Entfernt das Design. Der Ordner mit den Bildern bleibt liegen." />
                 </StackPanel>
 

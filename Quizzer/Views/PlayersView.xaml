@@ -13,20 +13,22 @@
     <base:WindowBase.Resources>
         <base:SpielerbildConverter x:Key="Spielerbild" />
     </base:WindowBase.Resources>
-    <Grid Background="Black">
+    <Grid Background="{StaticResource AppBgBrush}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="auto" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <StackPanel Margin="5">
-            <Button Content="Mitspieler anlegen"
-                    ToolTip="Legt einen neuen Mitspieler an und öffnet ihn zum Bearbeiten." Margin="0,0,0,10" Command="{Binding AddPlayerCommand}" />
-            <Button Content="Mitspieler entfernen"
-                    ToolTip="Löscht den gewählten Mitspieler samt seinen Ergebnissen in allen Abenden." Margin="0,0,0,10" Command="{Binding RemovePlayerCommand}" Style="{StaticResource DangerButton}" />
-        </StackPanel>
+        <Border Style="{StaticResource Seitenleiste}">
+            <StackPanel MinWidth="170">
+                <Button Content="Mitspieler anlegen"
+                        ToolTip="Legt einen neuen Mitspieler an und öffnet ihn zum Bearbeiten." Command="{Binding AddPlayerCommand}" />
+                <Button Content="Mitspieler entfernen"
+                        ToolTip="Löscht den gewählten Mitspieler samt seinen Ergebnissen in allen Abenden." Command="{Binding RemovePlayerCommand}" Style="{StaticResource DangerButton}" Margin="0,0,0,6" />
+            </StackPanel>
+        </Border>
 
-        <DataGrid Grid.Column="1" ItemsSource="{Binding PlayersView}" AutoGenerateColumns="False" Margin="5" CanUserAddRows="False" IsReadOnly="True"
+        <DataGrid Grid.Column="1" ItemsSource="{Binding PlayersView}" AutoGenerateColumns="False" Margin="12" CanUserAddRows="False" IsReadOnly="True"
                 base:DataGridSelectedItemsBehavior.SelectedItems="{Binding SelectedPlayers}"
                 base:DataGridRowDoubleClickBehavior.DoubleClickCommand="{Binding OpenPlayerCommand}">
             <DataGrid.Columns>
@@ -40,7 +42,7 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTextColumn Header="Name" Binding="{Binding Designation}" Width="2*" />
+                <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Name" Binding="{Binding Designation}" Width="2*" />
             </DataGrid.Columns>
         </DataGrid>
     </Grid>
