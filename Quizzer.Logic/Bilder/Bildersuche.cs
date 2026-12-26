@@ -66,6 +66,9 @@ namespace Quizzer.Logic.Bilder
 
         private readonly HttpClient http;
 
+        /// <summary>Wikimedia bremst ohne Konto nach einigen Hundert Anfragen je Stunde und nennt, wie lange. Länger wartet hier niemand.</summary>
+        private static readonly TimeSpan MaxWartezeit = TimeSpan.FromSeconds(60);
+
         public Bildersuche()
             : this(new SocketsHttpHandler { AllowAutoRedirect = false, AutomaticDecompression = System.Net.DecompressionMethods.All })
         {
@@ -206,7 +209,7 @@ namespace Quizzer.Logic.Bilder
 
             try
             {
-                using var antwort = await http.GetAsync(adresse, HttpCompletionOption.ResponseHeadersRead, ct);
+                using var antwort = await HoleMitGeduldAsync(adresse, ct);
 
                 if (antwort.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
                     throw new KiFehler("Wikimedia nimmt gerade keine weiteren Anfragen an. Bitte in einer Minute noch einmal suchen.");
@@ -237,6 +240,19 @@ namespace Quizzer.Logic.Bilder
             {
                 throw new KiFehler($"{adresse.Host} hat nicht rechtzeitig geantwortet.");
             }
+        }
+
+        /// <summary>Wartet einmal, wenn Wikimedia bremst - sonst blieben bei vielen Stellen die letzten ohne Bild.</summary>
+        private async Task<HttpResponseMessage> HoleMitGeduldAsync(Uri adresse, CancellationToken ct)
+        {
+            var antwort = await http.GetAsync(adresse, HttpCompletionOption.ResponseHeadersRead, ct);
+
+            if (antwort.StatusCode != System.Net.HttpStatusCode.TooManyRequests || antwort.Headers.RetryAfter?.Delta is not { } pause || pause > MaxWartezeit)
+                return antwort;
+
+            antwort.Dispose();
+            await Task.Delay(pause, ct);
+            return await http.GetAsync(adresse, HttpCompletionOption.ResponseHeadersRead, ct);
         }
 
         internal static bool IstWikimedia(Uri adresse)

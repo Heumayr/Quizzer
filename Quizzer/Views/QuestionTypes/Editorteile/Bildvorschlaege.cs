@@ -177,7 +177,7 @@ namespace Quizzer.Views.QuestionTypes.Editorteile
         internal async Task SucheAsync(Stelle stelle, bool setzeEin)
         {
             var ct = abbruch.Token;
-            stelle.Status = "Sucht …";
+            stelle.Status = "Sucht … Wenn Wikimedia gerade bremst, dauert es bis zu einer Minute.";
             stelle.Kacheln.Clear();
 
             try

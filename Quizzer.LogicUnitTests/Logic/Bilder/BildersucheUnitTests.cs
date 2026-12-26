@@ -125,6 +125,26 @@ namespace Quizzer.LogicUnitTests.Logic.Bilder
         }
 
         [TestMethod]
+        public async Task AShortBrakeIsWaitedOutOnceALongOneIsReported()
+        {
+            HttpResponseMessage Bremse(int sekunden)
+            {
+                var antwort = new HttpResponseMessage(HttpStatusCode.TooManyRequests);
+                antwort.Headers.RetryAfter = new RetryConditionHeaderValue(TimeSpan.FromSeconds(sekunden));
+                return antwort;
+            }
+
+            var gebremst = false;
+            using var kurz = new Bildersuche(new Netz(a => gebremst ? Wikimedia(a) : (gebremst = true) ? Bremse(0) : throw new InvalidOperationException()));
+            Assert.AreEqual(3, (await kurz.SucheAsync("Eiffelturm", CancellationToken.None)).Count);
+
+            var netz = new Netz(_ => Bremse(3600));
+            using var lang = new Bildersuche(netz);
+            await Assert.ThrowsExactlyAsync<KiFehler>(() => lang.SucheAsync("Eiffelturm", CancellationToken.None));
+            Assert.AreEqual(3, netz.Fragen.Count, "Jede Quelle wird nur einmal gefragt.");
+        }
+
+        [TestMethod]
         public async Task TheLargeVersionIsAskedForOnlyWhenAPictureIsTaken()
         {
             var netz = new Netz(Wikimedia);
