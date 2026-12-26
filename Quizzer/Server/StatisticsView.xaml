@@ -23,15 +23,15 @@
         <DataGrid Grid.Row="1" ItemsSource="{Binding Games}" AutoGenerateColumns="False"
                   CanUserAddRows="False" IsReadOnly="True">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Spiel" Binding="{Binding Spiel}" Width="2*" />
-                <DataGridTextColumn Header="Gamemaster" Binding="{Binding Gamemaster}" Width="*" />
-                <DataGridTextColumn Header="Stand" Binding="{Binding Stand}" Width="*" />
-                <DataGridTextColumn Header="Platz" Binding="{Binding Platz}" Width="*" />
-                <DataGridTextColumn Header="Team" Binding="{Binding Team}" Width="*" />
-                <DataGridTextColumn Header="Punkte" Binding="{Binding Punkte}" Width="Auto" />
-                <DataGridTextColumn Header="Richtig" Binding="{Binding Richtig}" Width="Auto" />
-                <DataGridTextColumn Header="Falsch" Binding="{Binding Falsch}" Width="Auto" />
-                <DataGridTextColumn Header="Gespielt" Binding="{Binding Gespielt}" Width="Auto" />
+                <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Spiel" Binding="{Binding Spiel}" Width="2*" />
+                <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Gamemaster" Binding="{Binding Gamemaster}" Width="*" />
+                <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Stand" Binding="{Binding Stand}" Width="*" />
+                <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Platz" Binding="{Binding Platz}" Width="*" />
+                <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Team" Binding="{Binding Team}" Width="*" />
+                <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Punkte" Binding="{Binding Punkte}" Width="Auto" />
+                <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Richtig" Binding="{Binding Richtig}" Width="Auto" />
+                <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Falsch" Binding="{Binding Falsch}" Width="Auto" />
+                <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Gespielt" Binding="{Binding Gespielt}" Width="Auto" />
             </DataGrid.Columns>
         </DataGrid>
 

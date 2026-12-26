@@ -19,14 +19,14 @@
 
     <DockPanel Background="{StaticResource AppBgBrush}">
 
-        <Border DockPanel.Dock="Top" Background="{StaticResource PanelBgBrush}" BorderThickness="0,0,0,1" Padding="12,10">
+        <Border DockPanel.Dock="Top" Style="{StaticResource Kopfleiste}">
             <StackPanel>
                 <TextBlock Text="Fragen von der KI entwerfen lassen" FontSize="18" FontWeight="Bold" />
                 <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Opacity="0.8" Margin="0,4,0,0" />
             </StackPanel>
         </Border>
 
-        <Border DockPanel.Dock="Bottom" Background="{StaticResource PanelBgBrush}" BorderThickness="0,1,0,0" Padding="12,10">
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource Fussleiste}">
             <DockPanel LastChildFill="False">
                 <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" FontSize="12" Opacity="0.7" TextWrapping="Wrap" MaxWidth="520"
                            Text="Bei einem externen Anbieter gehen Thema, Text, der Inhalt der Links und die Bilder an ihn. Gespeichert wird erst im Editor." />

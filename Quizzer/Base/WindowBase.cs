@@ -60,11 +60,22 @@ namespace Quizzer.Base
             // mehr Schwarz.
             Foreground = HelleSchrift;
 
-            ChromeBackground = Colors.Black;
+            ChromeBackground = Titelgrund;
             ChromeForeground = Colors.WhiteSmoke;
-            ChromeBorderColor = Colors.Black;
+            ChromeBorderColor = RahmenAktiv;
             UseDarkChrome = true;
+
+            // Der Rahmen zeigt, welches Fenster vorne ist - dunkle Fenster liegen sonst ohne Kante uebereinander (M74).
+            Activated += (_, __) => ChromeBorderColor = RahmenAktiv;
+            Deactivated += (_, __) => ChromeBorderColor = RahmenRuhend;
         }
+
+        /// <summary>Die Titelleiste, eine Stufe heller als der Grund des Fensters.</summary>
+        internal static readonly Color Titelgrund = Color.FromRgb(0x26, 0x26, 0x26);
+
+        /// <summary>Der Fensterrahmen. Windows zeichnet ihn einen Punkt breit und erst ab Windows 11.</summary>
+        internal static readonly Color RahmenAktiv = Color.FromRgb(0x9A, 0x9A, 0x9A);
+        internal static readonly Color RahmenRuhend = Color.FromRgb(0x55, 0x55, 0x55);
 
         /// <summary>
         /// Der Grund, mit dem jedes Fenster startet. Derselbe Ton wie <c>AppBgBrush</c> in

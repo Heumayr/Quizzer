@@ -16,7 +16,7 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" Background="#161616" Padding="10,6">
+        <Border Grid.Row="0" Style="{StaticResource Kopfleiste}">
             <StackPanel>
                 <TextBlock Text="So sehen es die Mitspieler auf dem Beamer." FontWeight="Bold" />
                 <TextBlock Text="Dieselbe Anzeige wie im Spiel - was hier steht, steht am Abend genauso da."
@@ -29,7 +29,7 @@
             <game:QuestionScreenView DataContext="{Binding Beamer}" />
         </Border>
 
-        <Border Grid.Row="2" Background="#161616" Padding="10,8">
+        <Border Grid.Row="2" Style="{StaticResource Fussleiste}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />

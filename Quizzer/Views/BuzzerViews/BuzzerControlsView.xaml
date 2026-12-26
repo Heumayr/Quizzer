@@ -17,7 +17,7 @@
         <!-- Kopfzeile: welche Frage laeuft. -->
         <DockPanel Grid.Row="0" Margin="0,0,0,4">
             <TextBlock Text="Telefone" Foreground="WhiteSmoke" FontWeight="Bold" FontSize="14" />
-            <TextBlock Text="{Binding RoundHeadline}" ToolTip="{Binding RoundHeadline}" Foreground="#B4BAC2" FontSize="12"
+            <TextBlock Text="{Binding RoundHeadline}" ToolTip="{Binding RoundHeadline}" Foreground="#BABABA" FontSize="12"
                        Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
         </DockPanel>
 
@@ -31,7 +31,7 @@
         <ItemsControl Grid.Row="2" ItemsSource="{Binding LivePlayers}">
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                    <Border Margin="0,2,0,0" Padding="8,3" CornerRadius="5" Background="#22272E">
+                    <Border Margin="0,2,0,0" Padding="8,3" CornerRadius="5" Background="#262626">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />

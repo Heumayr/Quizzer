@@ -8,168 +8,199 @@
         <local:SettingsViewModel />
     </base:WindowBase.DataContext>
 
-    <Grid Margin="16">
+    <Grid Background="{StaticResource AppBgBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
-            <StackPanel>
+        <Grid Margin="16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
 
-                <TextBlock Style="{StaticResource SectionHeader}" Text="Datenordner" />
+            <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="0,0,8,0">
+                    <Border Style="{StaticResource Karte}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionHeader}" Text="Datenordner" />
 
-                <Grid Margin="0,0,0,4">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
+                            <Grid Margin="0,0,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
 
-                    <TextBox Grid.Column="0" VerticalContentAlignment="Center"
-                             Text="{Binding Datenordner, UpdateSourceTrigger=PropertyChanged}" />
-                    <Button Grid.Column="1" Content="Durchsuchen …" Margin="8,0,0,0" Padding="12,4"
-                            Command="{Binding ChooseFolderCommand}"
-                            ToolTip="Ordner auswählen, statt den Pfad abzutippen." />
-                </Grid>
+                                <TextBox Grid.Column="0" VerticalContentAlignment="Center"
+                                         Text="{Binding Datenordner, UpdateSourceTrigger=PropertyChanged}" />
+                                <Button Grid.Column="1" Content="Durchsuchen …" Margin="8,0,0,0" Padding="12,4"
+                                        Command="{Binding ChooseFolderCommand}"
+                                        ToolTip="Ordner auswählen, statt den Pfad abzutippen." />
+                            </Grid>
 
-                <TextBlock Text="{Binding DatenordnerHinweis}" FontSize="12" Opacity="0.8" Margin="2,0,0,0" />
-                <TextBlock FontSize="12" Opacity="0.8" Margin="2,2,0,16" TextWrapping="Wrap"
-                           Text="Hier liegen Bilder, Medien und Designs. Ein Hintergrundbild, das hier unter seinem festen Namen liegt, ersetzt das mitgelieferte; fehlt es, gilt das mitgelieferte Design." />
+                            <TextBlock Text="{Binding DatenordnerHinweis}" FontSize="12" Opacity="0.8" Margin="2,0,0,0" />
+                            <TextBlock FontSize="12" Opacity="0.8" Margin="2,2,0,16" TextWrapping="Wrap"
+                                       Text="Hier liegen Bilder, Medien und Designs. Ein Hintergrundbild, das hier unter seinem festen Namen liegt, ersetzt das mitgelieferte; fehlt es, gilt das mitgelieferte Design." />
+                        </StackPanel>
+                    </Border>
 
-                <TextBlock Style="{StaticResource SectionHeader}" Text="Datenbank" />
+                    <Border Style="{StaticResource Karte}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionHeader}" Text="Datenbank" />
 
-                <TextBlock Visibility="{Binding UnlesbarVisibility}" Foreground="#FF8A80"
-                           FontSize="12" TextWrapping="Wrap" Margin="2,0,0,6"
-                           Text="Die vorgefundene Verbindung war nicht lesbar. In den Feldern stehen die Vorgaben - beim Speichern wird die alte Verbindung ersetzt." />
+                            <TextBlock Visibility="{Binding UnlesbarVisibility}" Foreground="#FF8A80"
+                                       FontSize="12" TextWrapping="Wrap" Margin="2,0,0,6"
+                                       Text="Die vorgefundene Verbindung war nicht lesbar. In den Feldern stehen die Vorgaben - beim Speichern wird die alte Verbindung ersetzt." />
 
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="16" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="16" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
 
-                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Server" FontSize="12" Opacity="0.8" />
-                    <TextBlock Grid.Row="0" Grid.Column="2" Text="Datenbank" FontSize="12" Opacity="0.8" />
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Server" FontSize="12" Opacity="0.8" />
+                                <TextBlock Grid.Row="0" Grid.Column="2" Text="Datenbank" FontSize="12" Opacity="0.8" />
 
-                    <TextBox Grid.Row="1" Grid.Column="0"
-                             Text="{Binding Server, UpdateSourceTrigger=PropertyChanged}" />
-                    <TextBox Grid.Row="1" Grid.Column="2"
-                             Text="{Binding Datenbank, UpdateSourceTrigger=PropertyChanged}" />
-                </Grid>
+                                <TextBox Grid.Row="1" Grid.Column="0"
+                                         Text="{Binding Server, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBox Grid.Row="1" Grid.Column="2"
+                                         Text="{Binding Datenbank, UpdateSourceTrigger=PropertyChanged}" />
+                            </Grid>
 
-                <CheckBox Margin="0,12,0,0" IsChecked="{Binding Windowsanmeldung}"
-                          Content="Mit dem Windows-Konto anmelden"
-                          ToolTip="Der Regelfall bei einer örtlichen LocalDB." />
+                            <CheckBox Margin="0,12,0,0" IsChecked="{Binding Windowsanmeldung}"
+                                      Content="Mit dem Windows-Konto anmelden"
+                                      ToolTip="Der Regelfall bei einer örtlichen LocalDB." />
 
-                <Grid Visibility="{Binding AnmeldedatenVisibility}" Margin="0,8,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="16" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+                            <Grid Visibility="{Binding AnmeldedatenVisibility}" Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="16" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
 
-                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Benutzer" FontSize="12" Opacity="0.8" />
-                    <TextBlock Grid.Row="0" Grid.Column="2" Text="Kennwort" FontSize="12" Opacity="0.8" />
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Benutzer" FontSize="12" Opacity="0.8" />
+                                <TextBlock Grid.Row="0" Grid.Column="2" Text="Kennwort" FontSize="12" Opacity="0.8" />
 
-                    <TextBox Grid.Row="1" Grid.Column="0"
-                             Text="{Binding Benutzer, UpdateSourceTrigger=PropertyChanged}" />
-                    <PasswordBox x:Name="Kennwortfeld" Grid.Row="1" Grid.Column="2"
-                                 PasswordChanged="Kennwortfeld_PasswordChanged" />
+                                <TextBox Grid.Row="1" Grid.Column="0"
+                                         Text="{Binding Benutzer, UpdateSourceTrigger=PropertyChanged}" />
+                                <PasswordBox x:Name="Kennwortfeld" Grid.Row="1" Grid.Column="2"
+                                             PasswordChanged="Kennwortfeld_PasswordChanged" />
 
-                    <TextBlock Grid.Row="2" Grid.ColumnSpan="3" FontSize="12" Opacity="0.8"
-                               Margin="0,4,0,0" TextWrapping="Wrap"
-                               Text="Das Kennwort wird im Klartext in der Einstellungsdatei abgelegt. Für eine örtliche Datenbank ist die Windows-Anmeldung die bessere Wahl." />
-                </Grid>
+                                <TextBlock Grid.Row="2" Grid.ColumnSpan="3" FontSize="12" Opacity="0.8"
+                                           Margin="0,4,0,0" TextWrapping="Wrap"
+                                           Text="Das Kennwort wird im Klartext in der Einstellungsdatei abgelegt. Für eine örtliche Datenbank ist die Windows-Anmeldung die bessere Wahl." />
+                            </Grid>
 
-                <CheckBox Margin="0,10,0,0" IsChecked="{Binding ZertifikatVertrauen}"
-                          Content="Dem Serverzertifikat vertrauen"
-                          ToolTip="Nötig bei einem Server im Haus, der kein eigenes Zertifikat hat." />
+                            <CheckBox Margin="0,10,0,0" IsChecked="{Binding ZertifikatVertrauen}"
+                                      Content="Dem Serverzertifikat vertrauen"
+                                      ToolTip="Nötig bei einem Server im Haus, der kein eigenes Zertifikat hat." />
 
-                <TextBlock Text="Das ergibt diese Verbindung" Style="{StaticResource SectionHeader}"
-                           Margin="0,16,0,4" />
-                <TextBox Text="{Binding Verbindungsvorschau, Mode=OneWay}" IsReadOnly="True"
-                         TextWrapping="Wrap" Opacity="0.9" />
+                            <TextBlock Text="Das ergibt diese Verbindung" Style="{StaticResource SectionHeader}"
+                                       Margin="0,16,0,4" />
+                            <TextBox Text="{Binding Verbindungsvorschau, Mode=OneWay}" IsReadOnly="True"
+                                     TextWrapping="Wrap" Opacity="0.9" />
 
-                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                    <Button Content="Verbindung prüfen" Command="{Binding TestConnectionCommand}"
-                            Padding="12,4"
-                            ToolTip="Fragt den Server, ohne etwas anzulegen oder zu speichern." />
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <Button Content="Verbindung prüfen" Command="{Binding TestConnectionCommand}"
+                                        Padding="12,4"
+                                        ToolTip="Fragt den Server, ohne etwas anzulegen oder zu speichern." />
+                            </StackPanel>
+
+                            <TextBlock Text="{Binding Verbindungsbefund}" Visibility="{Binding BefundVisibility}"
+                                       FontSize="12" TextWrapping="Wrap" Margin="2,6,0,0" />
+
+                            <TextBlock FontSize="12" Opacity="0.8" Margin="2,8,0,0" TextWrapping="Wrap"
+                                       Text="Fehlt die Datenbank, fragt das Programm beim nächsten Start, ob es sie anlegen soll." />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Karte}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionHeader}" Text="Server" />
+
+                            <CheckBox IsChecked="{Binding UseServer}"
+                                      Content="Mit Konto am Quizzer-Server arbeiten"
+                                      ToolTip="Beim Start meldest du dich mit Benutzername und Kennwort an. Alle Daten, die du sehen darfst, werden geladen; gespeicherte Änderungen gehen nebenher an den Server." />
+
+                            <StackPanel Visibility="{Binding ServerDetailsVisibility}" Margin="0,8,0,0">
+                                <TextBlock Text="Adresse" FontSize="12" Opacity="0.8" />
+                                <TextBox Text="{Binding ServerUrl, UpdateSourceTrigger=PropertyChanged}"
+                                         ToolTip="Zum Beispiel https://quizzer-pc.tailnet-name.ts.net:8443 - nur https." />
+
+                                <TextBlock Text="Fingerabdruck des Zertifikats (nur bei einem selbst erzeugten)" FontSize="12" Opacity="0.8" Margin="0,8,0,0" />
+                                <TextBox Text="{Binding ServerFingerprint, UpdateSourceTrigger=PropertyChanged}"
+                                         ToolTip="SHA-256 des Serverzertifikats, 64 Hex-Zeichen. Leer lassen bei einem Zertifikat von Let's Encrypt oder Tailscale." />
+
+                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                    <Button Content="Server prüfen" Command="{Binding TestServerCommand}" Padding="12,4"
+                                            ToolTip="Fragt den Server nach seiner Version, ohne anzumelden." />
+                                </StackPanel>
+                                <TextBlock Text="{Binding ServerBefund}" FontSize="12" TextWrapping="Wrap" Margin="2,6,0,0" />
+
+                                <TextBlock FontSize="12" Opacity="0.8" Margin="2,8,0,0" TextWrapping="Wrap"
+                                           Text="Im Servermodus arbeitet das Programm auf einer eigenen lokalen Datenbank je Konto. Die oben eingetragene Datenbank bleibt unverändert und gilt wieder, wenn der Haken fehlt." />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Karte}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionHeader}" Text="Darstellung" />
+                            <local:UcZoomwahl />
+                            <TextBlock FontSize="12" Opacity="0.8" Margin="2,2,0,10" TextWrapping="Wrap"
+                                       Text="Vergrößert alle Fenster vor dem Spiel. Geht in jedem dieser Fenster auch mit Strg und Mausrad, Strg und Plus oder Minus; Strg und 0 setzt zurück. Spielfeld, Fragefenster und Beamer bleiben, wie sie sind." />
+                            <CheckBox IsChecked="{Binding Animationen}"
+                                      Content="Abläufe dezent animieren"
+                                      ToolTip="Kurze Ein- und Überblendungen beim Öffnen einer Frage, bei neuen Hinweisen und Antworten, beim Abschließen einer Zelle und bei den Punkten. Gilt sofort. Sind Animationen in Windows abgeschaltet, bleibt es hier ebenfalls ruhig." />
+                            <CheckBox IsChecked="{Binding Toene}" Margin="0,6,0,0"
+                                      Content="Töne spielen (Buzzer, Countdown)"
+                                      ToolTip="Ein Ton, wenn jemand als Erster buzzert, ein Tick in den letzten Sekunden des Countdowns und ein Gong an seinem Ende. Kommt aus dem Lautsprecher dieses Rechners - also dort, wo der Beamer hängt. Beim Einschalten zur Probe einmal der Buzzer-Ton." />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Karte}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionHeader}" Text="Abgelegt unter" />
+                            <TextBlock Text="{Binding Ablageort}" FontSize="12" Opacity="0.8" TextWrapping="Wrap" />
+                            <TextBlock FontSize="12" Opacity="0.8" Margin="0,4,0,0" TextWrapping="Wrap"
+                                       Text="Diese Werte überschreiben die ausgelieferten Vorgaben. Sie liegen im Benutzerordner, nicht im Programmordner." />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Karte}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <!-- M28: alles von diesem Rechner auf einmal entfernen. -->
+                            <TextBlock Style="{StaticResource SectionHeader}" Text="Daten auf diesem Rechner" />
+                            <TextBlock Text="{Binding ProgramDataOrt}" FontSize="12" Opacity="0.8" TextWrapping="Wrap" />
+                            <Button Content="Daten von diesem Rechner entfernen" Command="{Binding RemoveDataCommand}"
+                                    HorizontalAlignment="Left" Margin="0,6,0,0" Padding="10,4"
+                                    ToolTip="Löscht alles unter dem genannten Ordner (Bilder, Töne, Designs) sowie Zwischendatenbanken und gemerkte Anmeldungen des Servermodus, dann Neustart. Vorher kommt eine Rückfrage, die sagt, was verloren geht." />
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
+            </ScrollViewer>
+        </Grid>
 
-                <TextBlock Text="{Binding Verbindungsbefund}" Visibility="{Binding BefundVisibility}"
-                           FontSize="12" TextWrapping="Wrap" Margin="2,6,0,0" />
-
-                <TextBlock FontSize="12" Opacity="0.8" Margin="2,8,0,0" TextWrapping="Wrap"
-                           Text="Fehlt die Datenbank, fragt das Programm beim nächsten Start, ob es sie anlegen soll." />
-
-                <TextBlock Style="{StaticResource SectionHeader}" Margin="0,24,0,4" Text="Server" />
-
-                <CheckBox IsChecked="{Binding UseServer}"
-                          Content="Mit Konto am Quizzer-Server arbeiten"
-                          ToolTip="Beim Start meldest du dich mit Benutzername und Kennwort an. Alle Daten, die du sehen darfst, werden geladen; gespeicherte Änderungen gehen nebenher an den Server." />
-
-                <StackPanel Visibility="{Binding ServerDetailsVisibility}" Margin="0,8,0,0">
-                    <TextBlock Text="Adresse" FontSize="12" Opacity="0.8" />
-                    <TextBox Text="{Binding ServerUrl, UpdateSourceTrigger=PropertyChanged}"
-                             ToolTip="Zum Beispiel https://quizzer-pc.tailnet-name.ts.net:8443 - nur https." />
-
-                    <TextBlock Text="Fingerabdruck des Zertifikats (nur bei einem selbst erzeugten)" FontSize="12" Opacity="0.8" Margin="0,8,0,0" />
-                    <TextBox Text="{Binding ServerFingerprint, UpdateSourceTrigger=PropertyChanged}"
-                             ToolTip="SHA-256 des Serverzertifikats, 64 Hex-Zeichen. Leer lassen bei einem Zertifikat von Let's Encrypt oder Tailscale." />
-
-                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                        <Button Content="Server prüfen" Command="{Binding TestServerCommand}" Padding="12,4"
-                                ToolTip="Fragt den Server nach seiner Version, ohne anzumelden." />
-                    </StackPanel>
-                    <TextBlock Text="{Binding ServerBefund}" FontSize="12" TextWrapping="Wrap" Margin="2,6,0,0" />
-
-                    <TextBlock FontSize="12" Opacity="0.8" Margin="2,8,0,0" TextWrapping="Wrap"
-                               Text="Im Servermodus arbeitet das Programm auf einer eigenen lokalen Datenbank je Konto. Die oben eingetragene Datenbank bleibt unverändert und gilt wieder, wenn der Haken fehlt." />
-                </StackPanel>
-
-                <TextBlock Style="{StaticResource SectionHeader}" Margin="0,20,0,4" Text="Darstellung" />
-                <local:UcZoomwahl />
-                <TextBlock FontSize="12" Opacity="0.8" Margin="2,2,0,10" TextWrapping="Wrap"
-                           Text="Vergrößert alle Fenster vor dem Spiel. Geht in jedem dieser Fenster auch mit Strg und Mausrad, Strg und Plus oder Minus; Strg und 0 setzt zurück. Spielfeld, Fragefenster und Beamer bleiben, wie sie sind." />
-                <CheckBox IsChecked="{Binding Animationen}"
-                          Content="Abläufe dezent animieren"
-                          ToolTip="Kurze Ein- und Überblendungen beim Öffnen einer Frage, bei neuen Hinweisen und Antworten, beim Abschließen einer Zelle und bei den Punkten. Gilt sofort. Sind Animationen in Windows abgeschaltet, bleibt es hier ebenfalls ruhig." />
-                <CheckBox IsChecked="{Binding Toene}" Margin="0,6,0,0"
-                          Content="Töne spielen (Buzzer, Countdown)"
-                          ToolTip="Ein Ton, wenn jemand als Erster buzzert, ein Tick in den letzten Sekunden des Countdowns und ein Gong an seinem Ende. Kommt aus dem Lautsprecher dieses Rechners - also dort, wo der Beamer hängt. Beim Einschalten zur Probe einmal der Buzzer-Ton." />
-
-                <TextBlock Style="{StaticResource SectionHeader}" Margin="0,20,0,4" Text="Abgelegt unter" />
-                <TextBlock Text="{Binding Ablageort}" FontSize="12" Opacity="0.8" TextWrapping="Wrap" />
-                <TextBlock FontSize="12" Opacity="0.8" Margin="0,4,0,0" TextWrapping="Wrap"
-                           Text="Diese Werte überschreiben die ausgelieferten Vorgaben. Sie liegen im Benutzerordner, nicht im Programmordner." />
-
-                <!-- M28: alles von diesem Rechner auf einmal entfernen. -->
-                <TextBlock Style="{StaticResource SectionHeader}" Margin="0,20,0,4" Text="Daten auf diesem Rechner" />
-                <TextBlock Text="{Binding ProgramDataOrt}" FontSize="12" Opacity="0.8" TextWrapping="Wrap" />
-                <Button Content="Daten von diesem Rechner entfernen" Command="{Binding RemoveDataCommand}"
-                        HorizontalAlignment="Left" Margin="0,6,0,0" Padding="10,4"
-                        ToolTip="Löscht alles unter dem genannten Ordner (Bilder, Töne, Designs) sowie Zwischendatenbanken und gemerkte Anmeldungen des Servermodus, dann Neustart. Vorher kommt eine Rückfrage, die sagt, was verloren geht." />
+        <Border Grid.Row="1" Style="{StaticResource Fussleiste}" Padding="16,12">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Auf Vorgaben zurücksetzen" Command="{Binding ResetCommand}"
+                        Margin="0,0,8,0" Padding="10,4"
+                        ToolTip="Löscht die eigenen Werte. Danach gelten wieder die ausgelieferten." />
+                <Button Content="Abbrechen"
+                        ToolTip="Verwirft die Änderungen an den Einstellungen." Command="{Binding CancelCommand}" Margin="0,0,8,0" Padding="10,4" />
+                <Button Content="Speichern"
+                        ToolTip="Schreibt die Einstellungen. Pfad und Datenbank wirken erst beim nächsten Start vollständig." Command="{Binding SaveCommand}" Padding="14,4" FontWeight="Bold" />
             </StackPanel>
-        </ScrollViewer>
-
-        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
-            <Button Content="Auf Vorgaben zurücksetzen" Command="{Binding ResetCommand}"
-                    Margin="0,0,8,0" Padding="10,4"
-                    ToolTip="Löscht die eigenen Werte. Danach gelten wieder die ausgelieferten." />
-            <Button Content="Abbrechen"
-                    ToolTip="Verwirft die Änderungen an den Einstellungen." Command="{Binding CancelCommand}" Margin="0,0,8,0" Padding="10,4" />
-            <Button Content="Speichern"
-                    ToolTip="Schreibt die Einstellungen. Pfad und Datenbank wirken erst beim nächsten Start vollständig." Command="{Binding SaveCommand}" Padding="14,4" FontWeight="Bold" />
-        </StackPanel>
+        </Border>
     </Grid>
 </base:WindowBase>

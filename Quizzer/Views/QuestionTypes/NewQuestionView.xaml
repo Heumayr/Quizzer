@@ -14,8 +14,7 @@
 
     <DockPanel Background="{StaticResource AppBgBrush}">
 
-        <Border DockPanel.Dock="Top" Background="{StaticResource PanelBgBrush}"
-                BorderThickness="0,0,0,1" Padding="12,10">
+        <Border DockPanel.Dock="Top" Style="{StaticResource Kopfleiste}">
             <StackPanel>
                 <TextBlock Text="Welche Art von Frage?" FontSize="18" FontWeight="Bold" />
                 <TextBlock Opacity="0.75" TextWrapping="Wrap" Margin="0,4,0,0"
@@ -23,8 +22,7 @@
             </StackPanel>
         </Border>
 
-        <Border DockPanel.Dock="Bottom" Background="{StaticResource PanelBgBrush}"
-                BorderThickness="0,1,0,0" Padding="12,10">
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource Fussleiste}">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Content="Abbrechen"
                         ToolTip="Legt keine Frage an." Command="{Binding CancelCommand}"

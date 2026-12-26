@@ -2,10 +2,10 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!-- Theme tokens (colors) -->
-    <Color x:Key="BtnBg">#151515</Color>
-    <Color x:Key="BtnBgHover">#232323</Color>
-    <Color x:Key="BtnBgPressed">#0C0C0C</Color>
-    <Color x:Key="BtnBgDisabled">#434343</Color>
+    <Color x:Key="BtnBg">#262626</Color>
+    <Color x:Key="BtnBgHover">#333333</Color>
+    <Color x:Key="BtnBgPressed">#161616</Color>
+    <Color x:Key="BtnBgDisabled">#2B2B2B</Color>
 
     <!-- Theme tokens (brushes) -->
     <SolidColorBrush x:Key="BtnBgBrush"         Color="{StaticResource BtnBg}" />

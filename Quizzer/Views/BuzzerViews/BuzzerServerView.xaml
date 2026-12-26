@@ -132,7 +132,7 @@
                       IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
                       base:DataGridRowDoubleClickBehavior.DoubleClickCommand="{Binding OpenPlayerQRCommand}">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Spieler" Width="*"
+                    <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Spieler" Width="*"
                                         Binding="{Binding CalculatedDisplayName}" />
 
                     <!-- Der Zustand steht als Wort da, nicht nur als Farbe. -->

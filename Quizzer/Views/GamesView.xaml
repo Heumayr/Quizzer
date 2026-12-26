@@ -10,38 +10,40 @@
     <base:WindowBase.DataContext>
         <local:GamesViewModel />
     </base:WindowBase.DataContext>
-    <Grid Background="Black">
+    <Grid Background="{StaticResource AppBgBrush}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="auto" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <StackPanel Margin="5">
-            <Button Content="Spiel starten" Command="{Binding StartGameCommand}"
-                    ToolTip="Öffnet das Spielfeld für den Abend. Ein Doppelklick auf die Zeile tut dasselbe." />
-            <Button Content="Neues Spiel" Command="{Binding AddGameCommand}"
-                    ToolTip="Legt ein leeres Spiel an und öffnet den Spielaufbau." />
-            <Button Content="Spiel zusammenstellen …" Command="{Binding WizardCommand}"
-                    ToolTip="Ein neues Spiel mit Assistent: Kategorien ankreuzen, das Spielfeld füllt sich mit noch nie gespielten Fragen." />
-            <Button Content="Spiel duplizieren …" Command="{Binding DuplicateGameCommand}"
-                    ToolTip="Nimmt das gewählte Spiel als Vorlage für ein neues. Die Fragen werden dabei nicht verdoppelt." />
-            <Button Content="Spiel entfernen" Command="{Binding RemoveGameCommand}" Style="{StaticResource DangerButton}"
-                    ToolTip="Löscht das Spiel samt Spielfeld und dem gesamten Punktestand seines Abends. Nicht rückgängig zu machen." />
+        <Border Style="{StaticResource Seitenleiste}">
+            <StackPanel MinWidth="170">
+                <Button Content="Spiel starten" Command="{Binding StartGameCommand}"
+                        ToolTip="Öffnet das Spielfeld für den Abend. Ein Doppelklick auf die Zeile tut dasselbe." />
+                <Button Content="Neues Spiel" Command="{Binding AddGameCommand}"
+                        ToolTip="Legt ein leeres Spiel an und öffnet den Spielaufbau." />
+                <Button Content="Spiel zusammenstellen …" Command="{Binding WizardCommand}"
+                        ToolTip="Ein neues Spiel mit Assistent: Kategorien ankreuzen, das Spielfeld füllt sich mit noch nie gespielten Fragen." />
+                <Button Content="Spiel duplizieren …" Command="{Binding DuplicateGameCommand}"
+                        ToolTip="Nimmt das gewählte Spiel als Vorlage für ein neues. Die Fragen werden dabei nicht verdoppelt." />
+                <Button Content="Spiel entfernen" Command="{Binding RemoveGameCommand}" Style="{StaticResource DangerButton}" Margin="0,0,0,6"
+                        ToolTip="Löscht das Spiel samt Spielfeld und dem gesamten Punktestand seines Abends. Nicht rückgängig zu machen." />
 
-            <TextBlock Text="Weitergeben" Style="{StaticResource SectionHeader}" Margin="0,20,0,4" />
+                <TextBlock Text="Weitergeben" Style="{StaticResource SectionHeader}" Margin="0,20,0,4" />
 
-            <Button Content="Exportieren …" Command="{Binding ExportGameCommand}"
-                    ToolTip="Schreibt das gewählte Spiel samt Fragen, Medien und Design in eine Datei." />
-            <Button Content="Importieren …" Command="{Binding ImportGameCommand}" Margin="0,4,0,0"
-                    ToolTip="Liest ein Spiel aus einer Datei. Der Spielleiter bist du; die Mitspieler wählst du dabei." />
+                <Button Content="Exportieren …" Command="{Binding ExportGameCommand}"
+                        ToolTip="Schreibt das gewählte Spiel samt Fragen, Medien und Design in eine Datei." />
+                <Button Content="Importieren …" Command="{Binding ImportGameCommand}"
+                        ToolTip="Liest ein Spiel aus einer Datei. Der Spielleiter bist du; die Mitspieler wählst du dabei." />
 
-            <TextBlock Text="Ausprobieren" Style="{StaticResource SectionHeader}" Margin="0,20,0,4" />
+                <TextBlock Text="Ausprobieren" Style="{StaticResource SectionHeader}" Margin="0,20,0,4" />
 
-            <Button Content="Demospiele anlegen …" Command="{Binding Demospiele.AnlegenCommand}"
-                    ToolTip="Legt zwei frische, fertige Spiele an: eines mit jedem Fragetyp, jedem Minispiel, Bild, Ton und Video, eines für Teams." />
-        </StackPanel>
+                <Button Content="Demospiele anlegen …" Command="{Binding Demospiele.AnlegenCommand}"
+                        ToolTip="Legt zwei frische, fertige Spiele an: eines mit jedem Fragetyp, jedem Minispiel, Bild, Ton und Video, eines für Teams." />
+            </StackPanel>
+        </Border>
 
-        <DataGrid Grid.Column="1" ItemsSource="{Binding GamesView}" AutoGenerateColumns="False" Margin="5" CanUserAddRows="False" IsReadOnly="True"
+        <DataGrid Grid.Column="1" ItemsSource="{Binding GamesView}" AutoGenerateColumns="False" Margin="12" CanUserAddRows="False" IsReadOnly="True"
                base:DataGridSelectedItemsBehavior.SelectedItems="{Binding SelectedGames}"
                base:DataGridRowDoubleClickBehavior.DoubleClickCommand="{Binding OpenGameCommand}">
             <DataGrid.Columns>
@@ -63,7 +65,7 @@
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
 
-                <DataGridTextColumn Header="Bezeichnung" Binding="{Binding Designation}" Width="2*" />
+                <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Bezeichnung" Binding="{Binding Designation}" Width="2*" />
             </DataGrid.Columns>
         </DataGrid>
     </Grid>
