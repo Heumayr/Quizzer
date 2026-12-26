@@ -1,5 +1,4 @@
 using Quizzer.Base;
-using Quizzer.Client;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Questions;
@@ -14,8 +13,8 @@ namespace Quizzer.Views.QuestionTypes
 {
     /// <summary>
     /// „Entwurf mit KI" (M31, 2026-10-23): Thema, Links, Text oder Bilder hinein, Entwürfe
-    /// heraus. Gefragt wird die KI, die der Admin am Server eingerichtet hat - dieses Programm
-    /// kennt weder Anbieter noch Schlüssel.
+    /// heraus. Wer gefragt wird - Claude Code auf diesem Rechner oder die KI des Servers -,
+    /// entscheidet <see cref="KiZugang"/>.
     /// </summary>
     public sealed class KiEntwurfViewModel : ViewModelBase
     {
@@ -81,7 +80,7 @@ namespace Quizzer.Views.QuestionTypes
         /// <summary>Die mitgeschickten Bilder - ein Entwurf verweist mit seinem Index darauf.</summary>
         public IReadOnlyList<KiBild> Bilder { get; private set; } = [];
 
-        private string status = "Frage den Server …";
+        private string status = "Frage die KI …";
         private bool verfuegbar;
         private bool arbeitet;
         private CancellationTokenSource? abbruch;
@@ -127,21 +126,15 @@ namespace Quizzer.Views.QuestionTypes
 
         protected override async Task OnloadAsync()
         {
-            if (ServerSession.Api is not { } api)
-            {
-                Status = "Nur im Servermodus: die KI richtet der Admin am Server ein.";
-                return;
-            }
-
             try
             {
-                var s = await api.GetKiStatusAsync();
+                var s = await KiZugang.StatusAsync();
                 Verfuegbar = s.Verfuegbar;
                 Status = s.Verfuegbar
-                    ? $"{s.Beschreibung} · heute noch {s.VerbleibendHeute} Aufrufe" + (s.LinksAbrufen ? string.Empty : " · Links holt dieser Server nicht ab")
+                    ? s.Beschreibung + KiZugang.Rest(s.VerbleibendHeute) + (s.LinksAbrufen ? string.Empty : " · Links holt dieser Server nicht ab")
                     : s.Grund;
             }
-            catch (Exception e) when (e is ApiException or ServerUnreachableException)
+            catch (Exception e) when (KiZugang.IstMeldung(e))
             {
                 Status = e.Message;
             }
@@ -211,9 +204,6 @@ namespace Quizzer.Views.QuestionTypes
 
         public ICommand ErzeugeCommand => erzeugeCommand ??= new AsyncRelayCommand(async _ =>
         {
-            if (ServerSession.Api is not { } api)
-                return;
-
             var anfrage = new KiEntwurfAnfrage
             {
                 Thema = Thema.Trim(),
@@ -232,7 +222,7 @@ namespace Quizzer.Views.QuestionTypes
 
             try
             {
-                var antwort = await api.PostKiEntwurfAsync(anfrage, abbruch.Token);
+                var antwort = await KiZugang.EntwurfAsync(anfrage, abbruch.Token);
 
                 Vorschlaege.Clear();
                 foreach (var e in antwort.Entwuerfe)
@@ -245,13 +235,13 @@ namespace Quizzer.Views.QuestionTypes
                 Bilder = anfrage.Bilder;
                 Status = antwort.Entwuerfe.Count == 0
                     ? "Die KI hat keinen Entwurf geliefert. Etwas mehr Stoff hilft meistens."
-                    : $"{antwort.Entwuerfe.Count} Entwurf/Entwürfe · heute noch {antwort.VerbleibendHeute} Aufrufe. Fakten bitte prüfen.";
+                    : $"{antwort.Entwuerfe.Count} Entwurf/Entwürfe{KiZugang.Rest(antwort.VerbleibendHeute)}. Fakten bitte prüfen.";
             }
             catch (OperationCanceledException)
             {
                 Status = "Abgebrochen.";
             }
-            catch (Exception e) when (e is ApiException or ServerUnreachableException)
+            catch (Exception e) when (KiZugang.IstMeldung(e))
             {
                 Status = e.Message;
             }

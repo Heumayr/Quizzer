@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:base="clr-namespace:Quizzer.Base"
         xmlns:local="clr-namespace:Quizzer.Server"
-        Title="KI einrichten" Height="680" Width="900"
+        Title="KI einrichten" Height="820" Width="900"
         WindowStartupLocation="CenterOwner">
     <base:WindowBase.DataContext>
         <local:KiEinstellungenViewModel />
@@ -23,13 +23,51 @@
             <ColumnDefinition Width="300" />
         </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" Margin="0,0,16,0">
+        <!-- M71: gilt sofort und nur für diesen Windows-Nutzer. -->
+        <StackPanel Grid.ColumnSpan="2" DataContext="{Binding ClaudeCode}">
+            <TextBlock Text="Claude Code auf diesem Rechner" Style="{StaticResource SectionHeader}" />
+            <CheckBox Content="Fragen mit Claude Code entwerfen (ohne API-Schlüssel, mit deinem Claude-Konto)" IsChecked="{Binding Aktiv}"
+                      ToolTip="Die erste Anfrage startet Claude Code unsichtbar im Hintergrund. Es kann nur antworten, keine Befehle ausführen und keine Dateien lesen. Geht der KI des Servers vor." />
+            <StackPanel Visibility="{Binding AktivVisibility}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="210" />
+                        <ColumnDefinition Width="230" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Modell" Style="{StaticResource Feld}" />
+                    <ComboBox Grid.Row="1" ItemsSource="{Binding Modelle}" SelectedValuePath="Wert" DisplayMemberPath="Name" SelectedValue="{Binding Modell}" Height="30"
+                              ToolTip="Jeweils das neueste Modell dieser Reihe, das Claude Code kennt. Gilt ab der nächsten Anfrage." />
+                    <TextBlock Grid.Column="1" Text="oder genauer Modellname" Style="{StaticResource Feld}" Margin="12,10,0,2" />
+                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Modell, UpdateSourceTrigger=LostFocus}" Height="30" VerticalContentAlignment="Center" Margin="12,0,0,0"
+                             ToolTip="Für eine bestimmte Fassung, etwa claude-opus-5-6." />
+                    <TextBlock Grid.Column="2" Text="Pfad zur claude.exe (leer: suchen)" Style="{StaticResource Feld}" Margin="12,10,0,2" />
+                    <TextBox Grid.Row="1" Grid.Column="2" Text="{Binding Programm, UpdateSourceTrigger=LostFocus}" Height="30" VerticalContentAlignment="Center" Margin="12,0,0,0" />
+                </Grid>
+                <TextBlock Text="{Binding Stand}" TextWrapping="Wrap" Opacity="0.75" Margin="0,6,0,0" />
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button Content="Anmelden" Command="{Binding AnmeldenCommand}" MinWidth="120" Margin="0,0,8,0"
+                            ToolTip="Öffnet ein Terminal mit der Anmeldung von Claude Code. Nur nötig, wenn du auf diesem Rechner noch nicht angemeldet bist." />
+                    <Button Content="Claude Code testen" Command="{Binding ProbeCommand}" MinWidth="160" Margin="0"
+                            ToolTip="Lässt Claude Code einen kleinen Entwurf schreiben. Das zählt auf das Kontingent deines Claude-Kontos." />
+                </StackPanel>
+                <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                <TextBlock Text="Thema, Text, der Inhalt der Links und die Bilder gehen an Anthropic." TextWrapping="Wrap" Opacity="0.75" Margin="0,6,0,0" />
+            </StackPanel>
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" Grid.Column="0" Visibility="{Binding ServerVisibility}" VerticalScrollBarVisibility="Auto" Margin="0,16,16,0">
             <StackPanel>
-                <TextBlock Text="Anbieter" Style="{StaticResource SectionHeader}" />
+                <TextBlock Text="KI am Server" Style="{StaticResource SectionHeader}" />
                 <ComboBox ItemsSource="{Binding AnbieterListe}" SelectedItem="{Binding Anbieter}" DisplayMemberPath="Name" Height="30" />
                 <TextBlock Text="{Binding Hilfe}" TextWrapping="Wrap" Opacity="0.75" Margin="0,6,0,0" />
 
@@ -64,7 +102,7 @@
             </StackPanel>
         </ScrollViewer>
 
-        <DockPanel Grid.Column="1" Grid.Row="0">
+        <DockPanel Grid.Column="1" Grid.Row="1" Visibility="{Binding ServerVisibility}" Margin="0,16,0,0">
             <TextBlock DockPanel.Dock="Top" Text="Wer darf KI-Entwürfe?" Style="{StaticResource SectionHeader}" />
             <TextBlock DockPanel.Dock="Top" Text="Admins dürfen immer." Opacity="0.75" Margin="0,0,0,6" />
             <ListBox ItemsSource="{Binding Konten}" BorderThickness="0">
@@ -76,7 +114,7 @@
             </ListBox>
         </DockPanel>
 
-        <DockPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,12,0,0" LastChildFill="True">
+        <DockPanel Grid.Row="2" Grid.ColumnSpan="2" Visibility="{Binding ServerVisibility}" Margin="0,12,0,0" LastChildFill="True">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                 <Button Content="Speichern und testen" Command="{Binding ProbeCommand}" MinWidth="170" Margin="0,0,8,0"
                         ToolTip="Speichert und lässt die KI einen kleinen Entwurf schreiben. Zählt nicht aufs Tageslimit." />

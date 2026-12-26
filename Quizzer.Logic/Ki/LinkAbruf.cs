@@ -3,7 +3,7 @@ using System.Net.Sockets;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace Quizzer.Server.Ki
+namespace Quizzer.Logic.Ki
 {
     /// <summary>
     /// Holt öffentliche Seiten für einen KI-Entwurf (M31) - und <b>nur</b> öffentliche.

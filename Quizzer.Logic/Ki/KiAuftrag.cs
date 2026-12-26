@@ -6,7 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 
-namespace Quizzer.Server.Ki
+namespace Quizzer.Logic.Ki
 {
     /// <summary>Was an das Modell geht: fester Systemtext, die Bitte, die Bilder, das Antwortschema.</summary>
     public sealed record KiAuftrag(string System, string Nutzer, IReadOnlyList<KiBild> Bilder, JsonElement Schema);

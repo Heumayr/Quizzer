@@ -70,6 +70,12 @@
                         Height="32" Margin="0,4,0,0"
                         ToolTip="Die besten Werte aus den Minispielen über alle Abende. Ohne Server gerechnet aus den Spielen auf diesem Rechner, im Servermodus online vom Server." />
 
+                <!-- M71: Claude Code braucht keinen Server; den Teil für den Server sieht im Fenster nur der Admin. -->
+                <Button Content="KI einrichten"
+                        Command="{Binding KiCommand}"
+                        Height="32" Margin="0,4,0,0"
+                        ToolTip="Welche KI Fragen entwirft: Claude Code auf diesem Rechner, ohne API-Schlüssel. Admins richten hier auch die KI des Servers ein." />
+
                 <!--
                     B38: die Anmeldung entscheidet, welche Fragen sichtbar sind und wem eine neue
                     Frage gehoert - und bis 2026-09-06 stand sie in keinem einzigen Fenster.
@@ -131,9 +137,6 @@
                     <Button Content="Konten verwalten" Command="{Binding AccountsCommand}" Visibility="{Binding AdminVisibility}"
                             Height="32"
                             ToolTip="Nur für den Admin: Konten anlegen, Kennwörter zurücksetzen, sperren." />
-                    <Button Content="KI einrichten" Command="{Binding KiCommand}" Visibility="{Binding AdminVisibility}"
-                            Height="32" Margin="0,4,0,0"
-                            ToolTip="Nur für den Admin: welche KI Fragen entwirft (Claude, OpenAI oder lokal) und wer sie benutzen darf." />
                     <Button Content="Alle Daten löschen" Command="{Binding ResetDataCommand}" Visibility="{Binding AdminVisibility}"
                             Height="32" Margin="0,4,0,0"
                             ToolTip="Nur für den Admin: setzt den Server auf den Auslieferungsstand zurück, ohne Spiele, Fragen und Demospiele. Fragt nach Kennwort und Code." />

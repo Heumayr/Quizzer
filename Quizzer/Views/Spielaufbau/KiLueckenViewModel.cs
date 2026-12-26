@@ -1,5 +1,4 @@
 using Quizzer.Base;
-using Quizzer.Client;
 using Quizzer.DataModels.Models;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Questions;
@@ -58,12 +57,10 @@ namespace Quizzer.Views.Spielaufbau
         private CancellationTokenSource? abbruch;
         private int? verbleibend;
 
-        /// <summary>Der Weg zur KI des Servers. Tests setzen eine eigene Quelle ein.</summary>
-        internal Func<KiEntwurfAnfrage, CancellationToken, Task<KiEntwurfAntwort>>? FrageKi { get; set; }
-            = ServerSession.Api is { } api ? api.PostKiEntwurfAsync : null;
+        /// <summary>Der Weg zur KI. Tests setzen eine eigene Quelle ein.</summary>
+        internal Func<KiEntwurfAnfrage, CancellationToken, Task<KiEntwurfAntwort>> FrageKi { get; set; } = KiZugang.EntwurfAsync;
 
-        internal Func<CancellationToken, Task<KiStatusDto>>? FrageStatus { get; set; }
-            = ServerSession.Api is { } api ? api.GetKiStatusAsync : null;
+        internal Func<CancellationToken, Task<KiStatusDto>> FrageStatus { get; set; } = KiZugang.StatusAsync;
 
         public ObservableCollection<Spaltenwahl> Spalten { get; } = new();
 
@@ -71,7 +68,7 @@ namespace Quizzer.Views.Spielaufbau
 
         public ObservableCollection<string> Hinweise { get; } = new();
 
-        public string Status { get => field; private set { field = value; OnPropertyChanged(); } } = "Frage den Server …";
+        public string Status { get => field; private set { field = value; OnPropertyChanged(); } } = "Frage die KI …";
 
         public bool Verfuegbar { get => field; private set { field = value; OnPropertyChanged(); CommandManager.InvalidateRequerySuggested(); } }
 
@@ -113,12 +110,6 @@ namespace Quizzer.Views.Spielaufbau
             bestand = await Spielanlage.LoadStockAsync(fenster.Spiel?.Id);
             PlaneSpalten();
 
-            if (FrageStatus == null || FrageKi == null)
-            {
-                Status = "Nur im Servermodus: die KI richtet der Admin am Server ein.";
-                return;
-            }
-
             try
             {
                 var s = await FrageStatus(CancellationToken.None);
@@ -126,7 +117,7 @@ namespace Quizzer.Views.Spielaufbau
                 verbleibend = s.VerbleibendHeute;
                 Status = s.Verfuegbar ? s.Beschreibung : s.Grund;
             }
-            catch (Exception e) when (e is ApiException or ServerUnreachableException)
+            catch (Exception e) when (KiZugang.IstMeldung(e))
             {
                 Status = e.Message;
             }
@@ -174,7 +165,7 @@ namespace Quizzer.Views.Spielaufbau
         /// <summary>Holt die Entwürfe Portion für Portion. Was schon da ist, bleibt auch nach Abbruch oder Fehler stehen.</summary>
         internal async Task DraftAsync()
         {
-            if (FrageKi == null || bestand == null || fenster.Spiel is not { } spiel)
+            if (bestand == null || fenster.Spiel is not { } spiel)
                 return;
 
             var portionen = Offen().SelectMany(s => KiLuecken.Portionen(s).Select(p => (Spalte: s, Zellen: p))).ToList();
@@ -210,7 +201,7 @@ namespace Quizzer.Views.Spielaufbau
             {
                 Status = Entwuerfe.Count == 0 ? "Abgebrochen." : "Abgebrochen. Was schon da ist, lässt sich übernehmen.";
             }
-            catch (Exception e) when (e is ApiException or ServerUnreachableException)
+            catch (Exception e) when (KiZugang.IstMeldung(e))
             {
                 Status = e.Message + (Entwuerfe.Count == 0 ? string.Empty : " Was schon da ist, lässt sich übernehmen.");
             }

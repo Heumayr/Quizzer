@@ -2,6 +2,7 @@ using Anthropic;
 using Anthropic.Exceptions;
 using Anthropic.Models.Messages;
 using Quizzer.DataModels.Transfer.Ki;
+using Quizzer.Logic.Ki;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -9,12 +10,6 @@ using System.Text.Json.Nodes;
 
 namespace Quizzer.Server.Ki
 {
-    /// <summary>Ein Modell, das zu einem Auftrag JSON im Schema liefert.</summary>
-    public interface IKiModell
-    {
-        Task<string> ErzeugeAsync(KiAuftrag auftrag, CancellationToken ct);
-    }
-
     /// <summary>Baut das Modell aus den Einstellungen. Tests ersetzen sie durch eine Attrappe.</summary>
     public interface IKiModellFabrik
     {

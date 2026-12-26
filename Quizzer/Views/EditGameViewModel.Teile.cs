@@ -31,8 +31,8 @@ namespace Quizzer.Views
 
         public PrueflisteViewModel Pruefliste => field ??= new PrueflisteViewModel(this);
 
-        /// <summary>Nur mit Server: die KI ist dort eingerichtet.</summary>
-        public Visibility KiLueckenVisibility => ServerSession.IsActive && !ServerSession.IsOffline ? Visibility.Visible : Visibility.Collapsed;
+        /// <summary>Mit Claude Code auf diesem Rechner oder mit der KI des Servers (M71).</summary>
+        public Visibility KiLueckenVisibility => KiZugang.Moeglich ? Visibility.Visible : Visibility.Collapsed;
 
         public ICommand KiLueckenCommand => field ??= new RelayCommand(_ => KiLueckenView.ShowFor(this), _ => IsBuilding);
 

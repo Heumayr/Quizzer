@@ -9,7 +9,8 @@ using System.Windows.Input;
 namespace Quizzer.Server
 {
     /// <summary>
-    /// „KI einrichten" für den Admin (M31, 2026-10-23): welcher Anbieter, welches Modell, der
+    /// „KI einrichten": oben Claude Code auf diesem Rechner (<see cref="ClaudeCodeEinstellungen"/>, M71), darunter - nur
+    /// für den Admin - die KI des Servers (M31, 2026-10-23): welcher Anbieter, welches Modell, der
     /// Schlüssel, das Tageslimit - und wer sie benutzen darf.
     /// <para>
     /// <b>Der Schlüssel kommt nie zurück.</b> Das Feld bleibt leer; „gesetzt" sagt nur, dass
@@ -44,6 +45,10 @@ namespace Quizzer.Server
         ];
 
         public ObservableCollection<Freigabe> Konten { get; } = new();
+
+        public ClaudeCodeEinstellungen ClaudeCode { get; } = new();
+
+        public Visibility ServerVisibility => ServerSession.IsAdmin ? Visibility.Visible : Visibility.Collapsed;
 
         private AnbieterWahl? anbieter;
         private string message = string.Empty;
@@ -88,7 +93,7 @@ namespace Quizzer.Server
 
         protected override async Task OnloadAsync()
         {
-            if (ServerSession.Api is not { } api)
+            if (!ServerSession.IsAdmin || ServerSession.Api is not { } api)
                 return;
 
             try
