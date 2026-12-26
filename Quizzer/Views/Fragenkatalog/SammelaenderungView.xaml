@@ -58,13 +58,14 @@
             </Grid>
 
             <TextBlock Text="{Binding Hinweis}" Opacity="0.8" TextWrapping="Wrap" MinHeight="20" Margin="0,8,0,0" />
-
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+        </StackPanel>
+        <Border Style="{StaticResource Fussleiste}" Padding="16,12">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Content="Abbrechen" Command="{Binding AbbrechenCommand}" MinWidth="110" Height="32" Margin="0,0,8,0"
                         ToolTip="Schließt das Fenster, ohne etwas zu ändern." />
-                <Button Content="Übernehmen" Command="{Binding UebernehmenCommand}" MinWidth="130" Height="32" FontWeight="Bold"
+                <Button Content="Übernehmen" Style="{StaticResource Hauptknopf}" Command="{Binding UebernehmenCommand}" MinWidth="130" Height="32"
                         ToolTip="Schreibt die angehakten Werte in alle ausgewählten Fragen." />
             </StackPanel>
-        </StackPanel>
+        </Border>
     </StackPanel>
 </base:WindowBase>

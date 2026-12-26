@@ -7,63 +7,67 @@
         xmlns:base="clr-namespace:Quizzer.Base"
         xmlns:katalog="clr-namespace:Quizzer.Views.Fragenkatalog"
         mc:Ignorable="d"
-        Title="Fragen" Height="600" Width="1100">
+        Title="Fragen" Height="640" Width="1240">
     <base:WindowBase.DataContext>
         <local:QuestionsViewModel />
     </base:WindowBase.DataContext>
-    <Grid Background="Black">
+    <Grid Background="{StaticResource AppBgBrush}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="auto" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <StackPanel Margin="5">
-            <!-- Seit M31 wird der Typ im Editor gewaehlt; vorbelegt ist der der letzten Frage. -->
-            <Button Content="Neue Frage"
-                    ToolTip="Öffnet den Editor mit Typ, Kategorie und Punkten der zuletzt gespeicherten Frage. Der Typ lässt sich oben im Editor ändern." Command="{Binding AddQuestionCommand}" MinWidth="150" />
-            <Button Content="Frage duplizieren" Command="{Binding DuplicateQuestionCommand}"
-                    MinWidth="150" Margin="8,0,0,0"
-                    ToolTip="Legt eine Kopie samt Schritten an und öffnet sie zum Bearbeiten." />
-            <Button Content="Frage entfernen"
-                    ToolTip="Löscht die gewählten Fragen samt ihrer Spielstatistik. Liegt eine noch auf einem Spielfeld, bleibt sie stehen und du erfährst, auf welchem." Command="{Binding RemoveQuestionCommand}"
-                    Style="{StaticResource DangerButton}" MinWidth="150" Margin="0,4,0,0" />
-            <Button Content="Auswahl ändern …" Command="{Binding Sammelaenderung.OeffnenCommand}" MinWidth="150" Margin="0,4,0,0"
-                    ToolTip="Ändert Kategorie, Punkte, Schwierigkeit oder Teilen an allen ausgewählten Fragen auf einmal. Mehrere wählen Sie mit gedrückter Strg- oder Umschalttaste." />
-            <!-- M35 C8 (V4): die inhaltsfreien Minispiele als geteilte Fragen fuer alle Konten. -->
-            <Button Content="Minispiel-Vorrat anlegen" Command="{Binding VorratAnlegenCommand}" MinWidth="150" Margin="0,12,0,0"
-                    ToolTip="Legt je Minispiel, das ohne eigenen Inhalt auskommt, eine fertige Frage an – geteilt mit allen Konten. Was schon da ist, bleibt unverändert." />
-            <!-- M32: KI-Entwuerfe, deren Fakten noch niemand bestaetigt hat. -->
-            <CheckBox Content="{Binding Filter.UngeprueftText}" IsChecked="{Binding Filter.NurUngepruefte}" Margin="0,12,0,0"
-                      ToolTip="Zeigt nur KI-Entwürfe, bei denen im Editor noch nicht „Fakten geprüft“ angehakt ist." />
-        </StackPanel>
+        <Border Style="{StaticResource Seitenleiste}">
+            <StackPanel MinWidth="170">
+                <!-- Seit M31 wird der Typ im Editor gewaehlt; vorbelegt ist der der letzten Frage. -->
+                <Button Content="Neue Frage"
+                        ToolTip="Öffnet den Editor mit Typ, Kategorie und Punkten der zuletzt gespeicherten Frage. Der Typ lässt sich oben im Editor ändern." Command="{Binding AddQuestionCommand}" />
+                <Button Content="Frage duplizieren" Command="{Binding DuplicateQuestionCommand}"
+                   
+                        ToolTip="Legt eine Kopie samt Schritten an und öffnet sie zum Bearbeiten." />
+                <Button Content="Frage entfernen"
+                        ToolTip="Löscht die gewählten Fragen samt ihrer Spielstatistik. Liegt eine noch auf einem Spielfeld, bleibt sie stehen und du erfährst, auf welchem." Command="{Binding RemoveQuestionCommand}"
+                        Style="{StaticResource DangerButton}" Margin="0,0,0,6" />
+                <Button Content="Auswahl ändern …" Command="{Binding Sammelaenderung.OeffnenCommand}"
+                        ToolTip="Ändert Kategorie, Punkte, Schwierigkeit oder Teilen an allen ausgewählten Fragen auf einmal. Mehrere wählen Sie mit gedrückter Strg- oder Umschalttaste." />
+                <!-- M35 C8 (V4): die inhaltsfreien Minispiele als geteilte Fragen fuer alle Konten. -->
+                <Button Content="Minispiel-Vorrat anlegen" Command="{Binding VorratAnlegenCommand}" Margin="0,12,0,6"
+                        ToolTip="Legt je Minispiel, das ohne eigenen Inhalt auskommt, eine fertige Frage an – geteilt mit allen Konten. Was schon da ist, bleibt unverändert." />
+                <!-- M32: KI-Entwuerfe, deren Fakten noch niemand bestaetigt hat. -->
+                <CheckBox Content="{Binding Filter.UngeprueftText}" IsChecked="{Binding Filter.NurUngepruefte}" Margin="0,12,0,0"
+                          ToolTip="Zeigt nur KI-Entwürfe, bei denen im Editor noch nicht „Fakten geprüft“ angehakt ist." />
+            </StackPanel>
+        </Border>
 
         <DockPanel Grid.Column="1">
-        <katalog:UcFragenfilterView DockPanel.Dock="Top" DataContext="{Binding Filter}" />
+        <Border DockPanel.Dock="Top" Style="{StaticResource Kopfleiste}">
+            <katalog:UcFragenfilterView DataContext="{Binding Filter}" />
+        </Border>
 
-        <DataGrid ItemsSource="{Binding QuestionsView}" AutoGenerateColumns="False" Margin="5" CanUserAddRows="False" IsReadOnly="True"
+        <DataGrid ItemsSource="{Binding QuestionsView}" AutoGenerateColumns="False" Margin="12" CanUserAddRows="False" IsReadOnly="True"
                   base:DataGridSelectedItemsBehavior.SelectedItems="{Binding SelectedQuestions}"
                   base:DataGridRowDoubleClickBehavior.DoubleClickCommand="{Binding OpenQuestionCommand}">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Bezeichnung" Binding="{Binding Designation}" Width="2*" />
-                <DataGridTextColumn Header="Kurz" Binding="{Binding DesignationShort}" Width="0.6*" />
-                <DataGridTextColumn Header="KI" Binding="{Binding KiStatusText}" Width="0.6*" />
+                <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Bezeichnung" Binding="{Binding Designation}" Width="2*" />
+                <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Kurz" Binding="{Binding DesignationShort}" Width="0.6*" />
+                <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="KI" Binding="{Binding KiStatusText}" Width="0.5*" />
                 <!-- Ohne diese Spalte war einer fertigen Frage nirgends anzusehen, welcher Typ sie ist. -->
-                <DataGridTextColumn Header="Typ" Binding="{Binding TypDisplayName}" Width="*" />
-                <DataGridTextColumn Header="Kategorie" Binding="{Binding Category.Designation}" Width="*" />
-                <DataGridTextColumn Header="Schwierigkeit" Binding="{Binding Difficulty}" Width="*" />
-                <DataGridTextColumn Header="Punkte" Binding="{Binding Points}" Width="0.7*" />
-                <DataGridTextColumn Header="Minuspunkte" Binding="{Binding MinusPoints}" Width="0.7*" />
+                <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Typ" Binding="{Binding TypDisplayName}" Width="*" />
+                <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Kategorie" Binding="{Binding Category.Designation}" Width="*" />
+                <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Schwierigkeit" Binding="{Binding Difficulty}" Width="0.7*" MinWidth="108" />
+                <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Punkte" Binding="{Binding Points}" Width="0.6*" MinWidth="70" />
+                <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Minuspunkte" Binding="{Binding MinusPoints}" Width="0.8*" MinWidth="102" />
                 <!-- V5: wie die Frage in abgeschlossenen Zellen gelaufen ist. -->
-                <DataGridTextColumn Header="Gespielt" Binding="{Binding Statistik.GespieltText}" Width="0.6*"
+                <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Gespielt" Binding="{Binding Statistik.GespieltText}" Width="0.6*" MinWidth="80"
                                     SortMemberPath="Statistik.Gespielt" />
-                <DataGridTextColumn Binding="{Binding Statistik.QuoteText}" Width="0.9*"
+                <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Binding="{Binding Statistik.QuoteText}" Width="0.7*"
                                     SortMemberPath="Statistik.Sortierwert">
                     <DataGridTextColumn.Header>
                         <TextBlock Text="Richtig"
                                    ToolTip="Anteil der Mitspieler, die richtig lagen - über alle abgeschlossenen Zellen mit dieser Frage." />
                     </DataGridTextColumn.Header>
                 </DataGridTextColumn>
-                <DataGridTextColumn Header="" Binding="{Binding Statistik.Einschaetzung}" Width="0.5*" />
+                <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="" Binding="{Binding Statistik.Einschaetzung}" Width="0.5*" />
             </DataGrid.Columns>
         </DataGrid>
         </DockPanel>

@@ -6,21 +6,21 @@
         WindowStartupLocation="CenterOwner">
     <DockPanel Background="{StaticResource AppBgBrush}">
 
-        <Border DockPanel.Dock="Top" Background="{StaticResource PanelBgBrush}" Padding="12,10">
+        <Border DockPanel.Dock="Top" Style="{StaticResource Kopfleiste}">
             <StackPanel>
                 <TextBlock Text="Leere Zellen mit Fragen der KI füllen" FontSize="18" FontWeight="Bold" />
                 <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Opacity="0.8" Margin="0,4,0,0" />
             </StackPanel>
         </Border>
 
-        <Border DockPanel.Dock="Bottom" Background="{StaticResource PanelBgBrush}" Padding="12,10">
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource Fussleiste}">
             <DockPanel LastChildFill="False">
                 <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" FontSize="12" Opacity="0.7" TextWrapping="Wrap" MaxWidth="400"
                            Text="Bei einem externen Anbieter gehen die Überschriften und die Namen vorhandener Fragen an ihn. Die Fakten prüfst du: jeder Entwurf bleibt gekennzeichnet, bis der Haken „Fakten geprüft“ sitzt." />
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                     <Button Content="Abbrechen" Command="{Binding CancelCommand}" MinWidth="110"
                             ToolTip="Bricht eine laufende Anfrage ab - oder schließt, ohne etwas zu übernehmen." />
-                    <Button Content="Entwürfe holen" Command="{Binding DraftCommand}" MinWidth="140" FontWeight="Bold"
+                    <Button Content="Entwürfe holen" Style="{StaticResource Hauptknopf}" Command="{Binding DraftCommand}" MinWidth="140"
                             ToolTip="Fragt die KI des Servers für jede angekreuzte Spalte. Abgewählte Entwürfe werden dabei durch neue ersetzt." />
                     <Button Content="Übernehmen" Command="{Binding AcceptCommand}" MinWidth="120"
                             ToolTip="Speichert die angehakten Entwürfe als Fragen und legt sie auf ihre Zellen." />

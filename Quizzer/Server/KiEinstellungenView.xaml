@@ -118,7 +118,7 @@
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                 <Button Content="Speichern und testen" Command="{Binding ProbeCommand}" MinWidth="170" Margin="0,0,8,0"
                         ToolTip="Speichert und lässt die KI einen kleinen Entwurf schreiben. Zählt nicht aufs Tageslimit." />
-                <Button Content="Speichern" Command="{Binding SaveCommand}" MinWidth="120" FontWeight="Bold"
+                <Button Content="Speichern" Style="{StaticResource Hauptknopf}" Command="{Binding SaveCommand}" MinWidth="120"
                         ToolTip="Speichert die Einstellungen am Server, ohne die KI aufzurufen." />
             </StackPanel>
             <TextBlock Text="{Binding Message}" TextWrapping="Wrap" VerticalAlignment="Center" />

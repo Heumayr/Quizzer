@@ -12,7 +12,7 @@
     </base:WindowBase.DataContext>
 
     <DockPanel Background="{StaticResource AppBgBrush}">
-        <Border DockPanel.Dock="Top" Background="{StaticResource PanelBgBrush}" Padding="12,10">
+        <Border DockPanel.Dock="Top" Style="{StaticResource Kopfleiste}">
             <StackPanel>
                 <TextBlock Text="Neues Spiel zusammenstellen" FontSize="18" FontWeight="Bold" />
                 <TextBlock Opacity="0.8" TextWrapping="Wrap" Margin="0,4,0,0"
@@ -20,7 +20,7 @@
             </StackPanel>
         </Border>
 
-        <Border DockPanel.Dock="Bottom" Background="{StaticResource PanelBgBrush}" Padding="12,10">
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource Fussleiste}">
             <StackPanel>
                 <TextBlock Text="{Binding Vorschau}" FontWeight="SemiBold" TextWrapping="Wrap" />
                 <ScrollViewer MaxHeight="90" VerticalScrollBarVisibility="Auto">
@@ -34,7 +34,7 @@
                 </ScrollViewer>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
                     <Button Content="Abbrechen" Command="{Binding CancelCommand}" MinWidth="110" ToolTip="Schließt, ohne ein Spiel anzulegen." />
-                    <Button Content="Spiel anlegen" Command="{Binding CreateCommand}" MinWidth="140" FontWeight="Bold"
+                    <Button Content="Spiel anlegen" Style="{StaticResource Hauptknopf}" Command="{Binding CreateCommand}" MinWidth="140"
                             ToolTip="Legt das Spiel mit den Fragen an und öffnet den Spielaufbau." />
                 </StackPanel>
             </StackPanel>

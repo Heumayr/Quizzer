@@ -10,73 +10,79 @@
         d:DataContext="{d:DesignInstance Type=local:QuestionSelectorViewModel}"
         Title="Frage auswählen" Height="640" Width="1100">
     <!-- P11-2: kein eigenes ViewModel als DataContext - der Spieleditor reicht seines herein; ein zweites las beim Laden alle Fragen aus der Datenbank. -->
-    <Grid Background="Black">
+    <Grid Background="{StaticResource AppBgBrush}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="auto" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <StackPanel Margin="5">
-            <Button Content="Schließen"
-                    ToolTip="Schließt die Auswahl, ohne die Zuweisung zu ändern." Command="{Binding CloseCommand}" />
-        </StackPanel>
+        <Border Style="{StaticResource Seitenleiste}">
+            <StackPanel MinWidth="170">
+                <Button Content="Schließen"
+                        ToolTip="Schließt die Auswahl, ohne die Zuweisung zu ändern." Command="{Binding CloseCommand}" />
+            </StackPanel>
+        </Border>
 
         <!-- DockPanel, damit die Liste den Rest des Fensters bekommt und selbst rollt. -->
         <DockPanel Grid.Column="1">
-            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="5">
-                <Button Content="Neue Frage"
-                        ToolTip="Legt eine neue Frage an und weist sie dieser Zelle gleich zu. Die Kategorie der Spalte ist vorgewählt." Command="{Binding AddQuestionCommand}" />
-                <Button Content="Ausgewählte bearbeiten"
-                        ToolTip="Öffnet die gewählte Frage im Frageneditor." Command="{Binding EditSelectedQuestionCommand}" />
-                <Label MinWidth="120" Margin="10,0,0,0" Content="Ausgewählte Frage:" />
-                <Label Content="{Binding Path=CurrentSelectedQuestionDisplay}" MinWidth="200" Margin="5,0,0,0" />
-                <Button Content="Auswahl entfernen"
-                        ToolTip="Nimmt die Frage von dieser Zelle. Die Zelle bleibt leer, die Frage bleibt bestehen." Command="{Binding DeselectCommand}" Style="{StaticResource DangerButton}" />
-            </StackPanel>
-            <!-- M37 P1, V23: eine Teamart auf der Zelle eines Spiels ohne Teams bleibt liegen und wird benannt. -->
-            <TextBlock DockPanel.Dock="Top" Text="{Binding TeamartHinweis}" Visibility="{Binding TeamartHinweisVisibility}" Margin="10,0,5,5"
-                       Opacity="0.8" TextWrapping="Wrap" />
-            <!-- M35 C3: Sonderregel dieser Zelle - nur fuer gewoehnliche Fragen. -->
-            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="5">
-                <Label MinWidth="120" Content="Sonderregel:" VerticalAlignment="Center" />
-                <ComboBox ItemsSource="{Binding SonderregelOptionen}" SelectedItem="{Binding GewaehlteSonderregel}"
-                          DisplayMemberPath="Name" MinWidth="140" IsEnabled="{Binding SonderregelMoeglich}"
-                          ToolTip="Umhüllt die Frage dieser Zelle: meist erst eine Vorphase am Telefon (setzen, bieten, wählen), dann die Frage." />
-                <CheckBox Content="angekündigt" VerticalAlignment="Center" Margin="10,0,0,0"
-                          IsChecked="{Binding SonderregelAngekuendigt}" IsEnabled="{Binding SonderregelMoeglich}"
-                          ToolTip="Angekündigt sehen die Gäste die Regel schon im Raster. Sonst bleibt sie verdeckt, bis die Zelle aufgedeckt wird." />
-                <TextBlock Text="{Binding SonderregelHinweis}" VerticalAlignment="Center" Margin="10,0,0,0" Opacity="0.8" />
-            </StackPanel>
-            <!-- M35 C3b: Anteil und Spielweise - nur, wenn die gewaehlte Regel sie kennt. -->
-            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="5,0,5,5">
-                <StackPanel Orientation="Horizontal" Visibility="{Binding SonderregelAnteilVisibility}">
-                    <Label MinWidth="120" Content="Anteil %:" VerticalAlignment="Center"
-                           ToolTip="Welcher Anteil der Feldpunkte bei dieser Regel bewegt wird." />
-                    <TextBox MinWidth="60" VerticalContentAlignment="Center" IsEnabled="{Binding SonderregelMoeglich}"
-                             Text="{Binding SonderregelAnteil, UpdateSourceTrigger=LostFocus}"
-                             ToolTip="1 bis 100 Prozent der Feldpunkte. Leer oder 0: die Vorgabe der Regel." />
+            <Border DockPanel.Dock="Top" Style="{StaticResource Kopfleiste}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="5">
+                        <Button Content="Neue Frage"
+                                ToolTip="Legt eine neue Frage an und weist sie dieser Zelle gleich zu. Die Kategorie der Spalte ist vorgewählt." Command="{Binding AddQuestionCommand}" />
+                        <Button Content="Ausgewählte bearbeiten"
+                                ToolTip="Öffnet die gewählte Frage im Frageneditor." Command="{Binding EditSelectedQuestionCommand}" />
+                        <Label MinWidth="120" Margin="10,0,0,0" Content="Ausgewählte Frage:" />
+                        <Label Content="{Binding Path=CurrentSelectedQuestionDisplay}" MinWidth="200" Margin="5,0,0,0" />
+                        <Button Content="Auswahl entfernen"
+                                ToolTip="Nimmt die Frage von dieser Zelle. Die Zelle bleibt leer, die Frage bleibt bestehen." Command="{Binding DeselectCommand}" Style="{StaticResource DangerButton}" />
+                    </StackPanel>
+                    <!-- M37 P1, V23: eine Teamart auf der Zelle eines Spiels ohne Teams bleibt liegen und wird benannt. -->
+                    <TextBlock Text="{Binding TeamartHinweis}" Visibility="{Binding TeamartHinweisVisibility}" Margin="10,0,5,5"
+                               Opacity="0.8" TextWrapping="Wrap" />
+                    <!-- M35 C3: Sonderregel dieser Zelle - nur fuer gewoehnliche Fragen. -->
+                    <StackPanel Orientation="Horizontal" Margin="5">
+                        <Label MinWidth="120" Content="Sonderregel:" VerticalAlignment="Center" />
+                        <ComboBox ItemsSource="{Binding SonderregelOptionen}" SelectedItem="{Binding GewaehlteSonderregel}"
+                                  DisplayMemberPath="Name" MinWidth="140" IsEnabled="{Binding SonderregelMoeglich}"
+                                  ToolTip="Umhüllt die Frage dieser Zelle: meist erst eine Vorphase am Telefon (setzen, bieten, wählen), dann die Frage." />
+                        <CheckBox Content="angekündigt" VerticalAlignment="Center" Margin="10,0,0,0"
+                                  IsChecked="{Binding SonderregelAngekuendigt}" IsEnabled="{Binding SonderregelMoeglich}"
+                                  ToolTip="Angekündigt sehen die Gäste die Regel schon im Raster. Sonst bleibt sie verdeckt, bis die Zelle aufgedeckt wird." />
+                        <TextBlock Text="{Binding SonderregelHinweis}" VerticalAlignment="Center" Margin="10,0,0,0" Opacity="0.8" />
+                    </StackPanel>
+                    <!-- M35 C3b: Anteil und Spielweise - nur, wenn die gewaehlte Regel sie kennt. -->
+                    <StackPanel Orientation="Horizontal" Margin="5,0,5,5">
+                        <StackPanel Orientation="Horizontal" Visibility="{Binding SonderregelAnteilVisibility}">
+                            <Label MinWidth="120" Content="Anteil %:" VerticalAlignment="Center"
+                                   ToolTip="Welcher Anteil der Feldpunkte bei dieser Regel bewegt wird." />
+                            <TextBox MinWidth="60" VerticalContentAlignment="Center" IsEnabled="{Binding SonderregelMoeglich}"
+                                     Text="{Binding SonderregelAnteil, UpdateSourceTrigger=LostFocus}"
+                                     ToolTip="1 bis 100 Prozent der Feldpunkte. Leer oder 0: die Vorgabe der Regel." />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Visibility="{Binding SonderregelSpielweiseVisibility}" Margin="10,0,0,0">
+                            <Label Content="Spielweise:" VerticalAlignment="Center"
+                                   ToolTip="Wie die Regel gespielt wird; der Regeltext am Beamer passt sich an." />
+                            <ComboBox ItemsSource="{Binding SonderregelSpielweisen}" SelectedIndex="{Binding SonderregelSpielweise}"
+                                      DisplayMemberPath="Name" MinWidth="140" IsEnabled="{Binding SonderregelMoeglich}"
+                                      ToolTip="Wie die Regel gespielt wird; der Regeltext am Beamer passt sich an." />
+                        </StackPanel>
+                        <TextBlock Text="{Binding SonderregelRegeltext}" VerticalAlignment="Center" Margin="10,0,0,0" Opacity="0.8"
+                                   TextWrapping="Wrap" MaxWidth="520" />
+                    </StackPanel>
+                    <katalog:UcFragenfilterView DataContext="{Binding Filter}" />
                 </StackPanel>
-                <StackPanel Orientation="Horizontal" Visibility="{Binding SonderregelSpielweiseVisibility}" Margin="10,0,0,0">
-                    <Label Content="Spielweise:" VerticalAlignment="Center"
-                           ToolTip="Wie die Regel gespielt wird; der Regeltext am Beamer passt sich an." />
-                    <ComboBox ItemsSource="{Binding SonderregelSpielweisen}" SelectedIndex="{Binding SonderregelSpielweise}"
-                              DisplayMemberPath="Name" MinWidth="140" IsEnabled="{Binding SonderregelMoeglich}"
-                              ToolTip="Wie die Regel gespielt wird; der Regeltext am Beamer passt sich an." />
-                </StackPanel>
-                <TextBlock Text="{Binding SonderregelRegeltext}" VerticalAlignment="Center" Margin="10,0,0,0" Opacity="0.8"
-                           TextWrapping="Wrap" MaxWidth="520" />
-            </StackPanel>
-            <katalog:UcFragenfilterView DockPanel.Dock="Top" DataContext="{Binding Filter}" />
-            <DataGrid ItemsSource="{Binding AvailableQuestions}" AutoGenerateColumns="False" Margin="5" CanUserAddRows="False" SelectionMode="Single" IsReadOnly="True" SelectedItem="{Binding Markierung}"
+            </Border>
+            <DataGrid ItemsSource="{Binding AvailableQuestions}" AutoGenerateColumns="False" Margin="12" CanUserAddRows="False" SelectionMode="Single" IsReadOnly="True" SelectedItem="{Binding Markierung}"
                         base:DataGridRowDoubleClickBehavior.DoubleClickCommand="{Binding SelectAndCloseCommand}">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Bezeichnung" Binding="{Binding Designation}" Width="2*" />
-                    <DataGridTextColumn Header="Typ" Binding="{Binding TypDisplayName}" Width="*" />
-                    <DataGridTextColumn Header="Kategorie" Binding="{Binding Category.Designation}" Width="*" />
-                    <DataGridTextColumn Header="Schwierigkeit" Binding="{Binding Difficulty}" Width="*" />
-                    <DataGridTextColumn Header="Punkte" Binding="{Binding Points}" Width="*" />
-                    <DataGridTextColumn Header="Minuspunkte" Binding="{Binding MinusPoints}" Width="*" />
-                    <DataGridTextColumn Header="Gespielt" Binding="{Binding Statistik.GespieltText}" Width="0.7*"
+                    <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Bezeichnung" Binding="{Binding Designation}" Width="2*" />
+                    <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Typ" Binding="{Binding TypDisplayName}" Width="*" />
+                    <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Kategorie" Binding="{Binding Category.Designation}" Width="*" />
+                    <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Schwierigkeit" Binding="{Binding Difficulty}" Width="*" />
+                    <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Punkte" Binding="{Binding Points}" Width="*" />
+                    <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Minuspunkte" Binding="{Binding MinusPoints}" Width="*" />
+                    <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Gespielt" Binding="{Binding Statistik.GespieltText}" Width="0.7*"
                                         SortMemberPath="Statistik.Gespielt" />
                 </DataGrid.Columns>
             </DataGrid>

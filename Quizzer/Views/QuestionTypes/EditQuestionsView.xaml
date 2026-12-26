@@ -42,8 +42,7 @@
     <DockPanel Background="{StaticResource AppBgBrush}">
 
         <!-- Kopfzeile: welcher Fragetyp hier bearbeitet wird - bei einer neuen Frage hier gewaehlt (E1) -->
-        <Border DockPanel.Dock="Top" Background="{StaticResource PanelBgBrush}"
-                BorderThickness="0,0,0,1" Padding="10,8">
+        <Border DockPanel.Dock="Top" Style="{StaticResource Kopfleiste}">
             <StackPanel>
                 <DockPanel LastChildFill="True">
                     <Button DockPanel.Dock="Right" Content="Falsche Antworten vorschlagen" Command="{Binding Ki.AblenkerCommand}"
@@ -66,8 +65,7 @@
         </Border>
 
         <!-- Schaltflaechen -->
-        <Border DockPanel.Dock="Bottom" Background="{StaticResource PanelBgBrush}"
-                BorderThickness="0,1,0,0" Padding="10,8">
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource Fussleiste}">
             <!-- M41: umbrechen statt abschneiden - bei 1200 Punkten Breite passten die Knöpfe nicht
                  neben die Zusammenfassung, und der erste wurde abgeschnitten. -->
             <Grid>
@@ -159,100 +157,111 @@
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="5">
 
-                <TextBlock Text="Frage" Style="{StaticResource SectionHeader}" />
+                <Border Style="{StaticResource Karte}" Margin="5,5,5,8" Padding="6">
+                    <StackPanel>
+                        <TextBlock Text="Frage" Style="{StaticResource SectionHeader}" Margin="5,2,5,4" />
 
-                <!-- M32: ein KI-Entwurf bleibt "ungeprueft", bis jemand die Fakten bestaetigt. -->
-                <Border Visibility="{Binding Ki.KiPruefungVisibility}" Margin="5,0,5,6" Padding="8,6" CornerRadius="4"
-                        BorderBrush="Orange" BorderThickness="1">
-                    <CheckBox Content="Fakten geprüft - Frage und Lösung stimmen" IsChecked="{Binding Ki.FaktenGeprueft}"
-                              ToolTip="Nimmt die Marke „ungeprüft“ weg. Solange sie steht, zeigt die Fragenliste die Frage unter „Nur ungeprüfte KI-Entwürfe“." />
+                        <!-- M32: ein KI-Entwurf bleibt "ungeprueft", bis jemand die Fakten bestaetigt. -->
+                        <Border Visibility="{Binding Ki.KiPruefungVisibility}" Margin="5,0,5,6" Padding="8,6" CornerRadius="4"
+                                BorderBrush="Orange" BorderThickness="1">
+                            <CheckBox Content="Fakten geprüft - Frage und Lösung stimmen" IsChecked="{Binding Ki.FaktenGeprueft}"
+                                      ToolTip="Nimmt die Marke „ungeprüft“ weg. Solange sie steht, zeigt die Fragenliste die Frage unter „Nur ungeprüfte KI-Entwürfe“." />
+                        </Border>
+
+                        <TextBox x:Name="FragetextFeld" Margin="5,0,5,4"
+                                 Text="{Binding Fragetext, UpdateSourceTrigger=PropertyChanged}"
+                                 AcceptsReturn="True" TextWrapping="Wrap" FontSize="15"
+                                 VerticalScrollBarVisibility="Auto" MinHeight="54" MaxHeight="160"
+                                 ToolTip="Wird den Spielern angezeigt. Bezeichnung und Kurzbezeichnung entstehen daraus, bis Sie sie unter „Weitere Einstellungen“ ändern." />
+
+                        <!-- Nur Schaetzfrage -->
+                        <StackPanel Visibility="{Binding ExpectedValueVisibility}">
+                            <StackPanel Style="{StaticResource FieldRow}">
+                                <Label Style="{StaticResource FieldLabel}" Content="Geschätzt wird"
+                                       ToolTip="Bestimmt die Einheiten und die Eingabeart am Telefon." />
+                                <ComboBox ItemsSource="{Binding Schaetzwert.AppreciateValueKinds}" MinWidth="200"
+                                          SelectedItem="{Binding Schaetzwert.AppreciateValueKind, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+
+                            <StackPanel Style="{StaticResource FieldRow}">
+                                <Label Style="{StaticResource FieldLabel}" Content="Einheit"
+                                       ToolTip="Alle Tipps werden vor dem Vergleich in dieselbe Basiseinheit umgerechnet." />
+                                <ComboBox ItemsSource="{Binding Schaetzwert.AppreciateUnitsForKind}" MinWidth="200"
+                                          DisplayMemberPath="Symbol"
+                                          SelectedItem="{Binding Schaetzwert.AppreciateUnit, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+
+                            <StackPanel Style="{StaticResource FieldRow}" Visibility="{Binding Schaetzwert.ExpectedNumberVisibility}">
+                                <Label Style="{StaticResource FieldLabel}" Content="Richtiger Wert *"
+                                       ToolTip="Der Sollwert in der gewählten Einheit. Wer am nächsten dran liegt, gewinnt." />
+                                <TextBox VerticalContentAlignment="Center" MinWidth="200"
+                                         Text="{Binding Schaetzwert.ExpectedValue, UpdateSourceTrigger=LostFocus}" />
+                            </StackPanel>
+
+                            <StackPanel Style="{StaticResource FieldRow}" Visibility="{Binding Schaetzwert.ExpectedDateVisibility}">
+                                <Label Style="{StaticResource FieldLabel}" Content="Richtiges Datum *"
+                                       ToolTip="Der Abstand zum Tipp wird in Tagen gerechnet." />
+                                <DatePicker MinWidth="200"
+                                            SelectedDate="{Binding Schaetzwert.ExpectedDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+
+                            <TextBlock Text="{Binding Schaetzwert.AppreciateHintText}" TextWrapping="Wrap"
+                                       Opacity="0.75" Margin="5,3,5,3" />
+                        </StackPanel>
+                    </StackPanel>
                 </Border>
 
-                <TextBox x:Name="FragetextFeld" Margin="5,0,5,4"
-                         Text="{Binding Fragetext, UpdateSourceTrigger=PropertyChanged}"
-                         AcceptsReturn="True" TextWrapping="Wrap" FontSize="15"
-                         VerticalScrollBarVisibility="Auto" MinHeight="54" MaxHeight="160"
-                         ToolTip="Wird den Spielern angezeigt. Bezeichnung und Kurzbezeichnung entstehen daraus, bis Sie sie unter „Weitere Einstellungen“ ändern." />
-
-                <!-- Nur Schaetzfrage -->
-                <StackPanel Visibility="{Binding ExpectedValueVisibility}">
-                    <StackPanel Style="{StaticResource FieldRow}">
-                        <Label Style="{StaticResource FieldLabel}" Content="Geschätzt wird"
-                               ToolTip="Bestimmt die Einheiten und die Eingabeart am Telefon." />
-                        <ComboBox ItemsSource="{Binding Schaetzwert.AppreciateValueKinds}" MinWidth="200"
-                                  SelectedItem="{Binding Schaetzwert.AppreciateValueKind, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <Border Style="{StaticResource Karte}" Margin="5,5,5,8" Padding="6">
+                    <StackPanel>
+                        <!-- Die Maske des Fragetyps. Was hier steht, entscheidet der Typ -
+                             Antwortliste, Hinweisleiter, Sollwert oder Aufdeckschritte. -->
+                        <ContentControl Content="{Binding Zeileneditor}" Margin="0,4,0,0">
+                            <ContentControl.ContentTemplate>
+                                <DataTemplate>
+                                    <typed:ZeileneditorView />
+                                </DataTemplate>
+                            </ContentControl.ContentTemplate>
+                        </ContentControl>
                     </StackPanel>
+                </Border>
 
-                    <StackPanel Style="{StaticResource FieldRow}">
-                        <Label Style="{StaticResource FieldLabel}" Content="Einheit"
-                               ToolTip="Alle Tipps werden vor dem Vergleich in dieselbe Basiseinheit umgerechnet." />
-                        <ComboBox ItemsSource="{Binding Schaetzwert.AppreciateUnitsForKind}" MinWidth="200"
-                                  DisplayMemberPath="Symbol"
-                                  SelectedItem="{Binding Schaetzwert.AppreciateUnit, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <Border Style="{StaticResource Karte}" Margin="5,5,5,8" Padding="6">
+                    <StackPanel>
+                        <TextBlock Text="Einordnung" Style="{StaticResource SectionHeader}" Margin="5,2,5,4" />
+
+                        <StackPanel Style="{StaticResource FieldRow}">
+                            <Label Style="{StaticResource FieldLabel}" Content="Kategorie *"
+                                   ToolTip="Thematische Zuordnung. Ohne Kategorie lässt sich die Frage nicht speichern." />
+                            <ComboBox ItemsSource="{Binding Categories}"
+                                      SelectedItem="{Binding Path=SelectedCategory, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                      DisplayMemberPath="Designation" MinWidth="320" />
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource FieldRow}">
+                            <Label Style="{StaticResource FieldLabel}" Content="Punkte *"
+                                   ToolTip="Grundwert. Schwierigkeit und Spielphase rechnen ihn hoch." />
+                            <TextBox VerticalContentAlignment="Center" MinWidth="120">
+                                <TextBox.Text>
+                                    <Binding Path="Question.Points"
+                                             UpdateSourceTrigger="PropertyChanged"
+                                             ValidatesOnDataErrors="True"
+                                             ValidatesOnExceptions="True"
+                                             NotifyOnValidationError="True">
+                                        <Binding.ValidationRules>
+                                            <val:PositiveIntValidationRule />
+                                        </Binding.ValidationRules>
+                                    </Binding>
+                                </TextBox.Text>
+                            </TextBox>
+
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource FieldRow}">
+                            <Label Style="{StaticResource FieldLabel}" Content="Schwierigkeit"
+                                   ToolTip="Stufe 0 bis 15. Fließt in die Punkteberechnung ein." />
+                            <ComboBox ItemsSource="{Binding Difficulties}" MinWidth="200"
+                                      SelectedItem="{Binding Question.Difficulty, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
                     </StackPanel>
-
-                    <StackPanel Style="{StaticResource FieldRow}" Visibility="{Binding Schaetzwert.ExpectedNumberVisibility}">
-                        <Label Style="{StaticResource FieldLabel}" Content="Richtiger Wert *"
-                               ToolTip="Der Sollwert in der gewählten Einheit. Wer am nächsten dran liegt, gewinnt." />
-                        <TextBox VerticalContentAlignment="Center" MinWidth="200"
-                                 Text="{Binding Schaetzwert.ExpectedValue, UpdateSourceTrigger=LostFocus}" />
-                    </StackPanel>
-
-                    <StackPanel Style="{StaticResource FieldRow}" Visibility="{Binding Schaetzwert.ExpectedDateVisibility}">
-                        <Label Style="{StaticResource FieldLabel}" Content="Richtiges Datum *"
-                               ToolTip="Der Abstand zum Tipp wird in Tagen gerechnet." />
-                        <DatePicker MinWidth="200"
-                                    SelectedDate="{Binding Schaetzwert.ExpectedDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                    </StackPanel>
-
-                    <TextBlock Text="{Binding Schaetzwert.AppreciateHintText}" TextWrapping="Wrap"
-                               Opacity="0.75" Margin="5,3,5,3" />
-                </StackPanel>
-
-                <!-- Die Maske des Fragetyps. Was hier steht, entscheidet der Typ -
-                     Antwortliste, Hinweisleiter, Sollwert oder Aufdeckschritte. -->
-                <ContentControl Content="{Binding Zeileneditor}" Margin="0,4,0,0">
-                    <ContentControl.ContentTemplate>
-                        <DataTemplate>
-                            <typed:ZeileneditorView />
-                        </DataTemplate>
-                    </ContentControl.ContentTemplate>
-                </ContentControl>
-
-
-                <TextBlock Text="Einordnung" Style="{StaticResource SectionHeader}" />
-
-                <StackPanel Style="{StaticResource FieldRow}">
-                    <Label Style="{StaticResource FieldLabel}" Content="Kategorie *"
-                           ToolTip="Thematische Zuordnung. Ohne Kategorie lässt sich die Frage nicht speichern." />
-                    <ComboBox ItemsSource="{Binding Categories}"
-                              SelectedItem="{Binding Path=SelectedCategory, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                              DisplayMemberPath="Designation" MinWidth="320" />
-                </StackPanel>
-                <StackPanel Style="{StaticResource FieldRow}">
-                    <Label Style="{StaticResource FieldLabel}" Content="Punkte *"
-                           ToolTip="Grundwert. Schwierigkeit und Spielphase rechnen ihn hoch." />
-                    <TextBox VerticalContentAlignment="Center" MinWidth="120">
-                        <TextBox.Text>
-                            <Binding Path="Question.Points"
-                                     UpdateSourceTrigger="PropertyChanged"
-                                     ValidatesOnDataErrors="True"
-                                     ValidatesOnExceptions="True"
-                                     NotifyOnValidationError="True">
-                                <Binding.ValidationRules>
-                                    <val:PositiveIntValidationRule />
-                                </Binding.ValidationRules>
-                            </Binding>
-                        </TextBox.Text>
-                    </TextBox>
-
-                </StackPanel>
-                <StackPanel Style="{StaticResource FieldRow}">
-                    <Label Style="{StaticResource FieldLabel}" Content="Schwierigkeit"
-                           ToolTip="Stufe 0 bis 15. Fließt in die Punkteberechnung ein." />
-                    <ComboBox ItemsSource="{Binding Difficulties}" MinWidth="200"
-                              SelectedItem="{Binding Question.Difficulty, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                </StackPanel>
+                </Border>
 
                 <!-- E1 (M31): selten Gebrauchtes zugeklappt - der Inhalt steht oben. -->
                 <Expander Header="Weitere Einstellungen - Bezeichnung, Minuspunkte, Antwortzeit, Warnungen, Teilen, Notizen" Margin="5,12,5,5" Padding="4">

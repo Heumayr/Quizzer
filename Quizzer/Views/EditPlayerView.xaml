@@ -13,84 +13,91 @@
     <base:WindowBase.Resources>
         <base:SpielerbildConverter x:Key="Spielerbild" />
     </base:WindowBase.Resources>
-    <Grid Background="Black">
+    <Grid Background="{StaticResource AppBgBrush}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="auto" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <StackPanel Margin="5">
-            <Button Content="Speichern"
-                    ToolTip="Schreibt den Mitspieler, ohne das Fenster zu schließen." Command="{Binding SaveCommand}" />
-            <Button Content="Speichern und schließen"
-                    ToolTip="Schreibt den Mitspieler und kehrt zur Liste zurück." Command="{Binding SaveAndCloseCommand}" />
-        </StackPanel>
-
-        <StackPanel Grid.Column="1">
-            <StackPanel Orientation="Horizontal" Margin="5">
-                <Label MinWidth="120" Content="Bezeichnung:" VerticalAlignment="Center" />
-                <TextBox VerticalContentAlignment="Center" Text="{Binding Path=Player.Designation}" MinWidth="200" Margin="5,0,0,0" />
+        <Border Style="{StaticResource Seitenleiste}">
+            <StackPanel MinWidth="170">
+                <Button Content="Speichern"
+                        ToolTip="Schreibt den Mitspieler, ohne das Fenster zu schließen." Command="{Binding SaveCommand}" />
+                <Button Content="Speichern und schließen"
+                        ToolTip="Schreibt den Mitspieler und kehrt zur Liste zurück." Command="{Binding SaveAndCloseCommand}" />
             </StackPanel>
-            <StackPanel Orientation="Horizontal" Margin="5">
-                <Label MinWidth="120" Content="Anzeigename:" VerticalAlignment="Center" />
-                <TextBox VerticalContentAlignment="Center" Text="{Binding Path=Player.DisplayName}" MinWidth="200" Margin="5,0,0,0" />
-            </StackPanel>
+        </Border>
 
-            <StackPanel Orientation="Horizontal" Margin="5">
-                <Label MinWidth="120" Content="Bilddatei:" VerticalAlignment="Center" />
-                <TextBox IsEnabled="False" Height="25" VerticalContentAlignment="Center" Text="{Binding Path=Player.UserPictureFileName, UpdateSourceTrigger=PropertyChanged}" MinWidth="200" Margin="5,0,0,0" Width="350" />
-                <Button Content="Auswählen"
-                        ToolTip="Wählt ein Bild vom Rechner als Foto dieses Mitspielers." Command="{Binding SelectResourceCommnad}" />
-            </StackPanel>
+        <!-- Die Liste bekommt den Rest des Fensters und rollt selbst; im StackPanel lief sie unten hinaus. -->
+        <DockPanel Grid.Column="1">
+            <Border DockPanel.Dock="Top" Style="{StaticResource Karte}" Margin="12,12,12,0">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="5">
+                        <Label MinWidth="120" Content="Bezeichnung:" VerticalAlignment="Center" />
+                        <TextBox VerticalContentAlignment="Center" Text="{Binding Path=Player.Designation}" MinWidth="200" Margin="5,0,0,0" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="5">
+                        <Label MinWidth="120" Content="Anzeigename:" VerticalAlignment="Center" />
+                        <TextBox VerticalContentAlignment="Center" Text="{Binding Path=Player.DisplayName}" MinWidth="200" Margin="5,0,0,0" />
+                    </StackPanel>
 
-            <!-- M43: das Bild selbst, wenn eins hinterlegt ist - ohne Bild hat es keine Größe. -->
-            <Image Source="{Binding Path=Player.UserPictureFileName, Converter={StaticResource Spielerbild}}"
-                   MaxWidth="160" MaxHeight="160" Stretch="Uniform" HorizontalAlignment="Left"
-                   Margin="135,0,5,5" RenderOptions.BitmapScalingMode="HighQuality" />
+                    <StackPanel Orientation="Horizontal" Margin="5">
+                        <Label MinWidth="120" Content="Bilddatei:" VerticalAlignment="Center" />
+                        <TextBox IsEnabled="False" Height="25" VerticalContentAlignment="Center" Text="{Binding Path=Player.UserPictureFileName, UpdateSourceTrigger=PropertyChanged}" MinWidth="200" Margin="5,0,0,0" Width="350" />
+                        <Button Content="Auswählen"
+                                ToolTip="Wählt ein Bild vom Rechner als Foto dieses Mitspielers." Command="{Binding SelectResourceCommnad}" />
+                    </StackPanel>
 
-            <!-- Wer leiten darf, steht bei der Anmeldung zur Wahl. Ohne diesen Haken taucht
-                 niemand dort auf, und die Fragen bleiben ungeteilt. -->
-            <StackPanel Orientation="Horizontal" Margin="5">
-                <Label MinWidth="120" Content="Darf leiten:" VerticalAlignment="Center" />
-                <CheckBox IsChecked="{Binding Path=Player.IsModerator}"
-                          VerticalAlignment="Center" Margin="5,0,0,0"
-                          Content="Kann das Quiz leiten"
-                          ToolTip="Nur Personen mit diesem Haken stehen bei der Anmeldung zur Wahl." />
-            </StackPanel>
+                    <!-- M43: das Bild selbst, wenn eins hinterlegt ist - ohne Bild hat es keine Größe. -->
+                    <Image Source="{Binding Path=Player.UserPictureFileName, Converter={StaticResource Spielerbild}}"
+                           MaxWidth="160" MaxHeight="160" Stretch="Uniform" HorizontalAlignment="Left"
+                           Margin="135,0,5,5" RenderOptions.BitmapScalingMode="HighQuality" />
 
-            <StackPanel Orientation="Horizontal" Margin="5">
-                <Label MinWidth="120" Content="Kennwort:" VerticalAlignment="Center" />
-                <PasswordBox x:Name="Kennwortfeld" Width="200" Height="25"
-                             VerticalContentAlignment="Center" Margin="5,0,0,0" />
-                <Button Content="Kennwort setzen"
-                        ToolTip="Vergibt ein Kennwort. Erst danach fragt die Anmeldung danach." Command="{Binding SetPasswordCommand}"
-                        CommandParameter="{Binding ElementName=Kennwortfeld}"
-                        Margin="8,0,0,0" />
-                <Button Content="Kennwort entfernen"
-                        ToolTip="Nimmt das Kennwort zurück - die Anmeldung fragt dann nicht mehr danach." Command="{Binding ClearPasswordCommand}"
-                        Margin="8,0,0,0" />
-                <TextBlock Text="{Binding PasswordState}" VerticalAlignment="Center"
-                           Opacity="0.65" Margin="12,0,0,0" />
-            </StackPanel>
+                    <!-- Wer leiten darf, steht bei der Anmeldung zur Wahl. Ohne diesen Haken taucht
+                         niemand dort auf, und die Fragen bleiben ungeteilt. -->
+                    <StackPanel Orientation="Horizontal" Margin="5">
+                        <Label MinWidth="120" Content="Darf leiten:" VerticalAlignment="Center" />
+                        <CheckBox IsChecked="{Binding Path=Player.IsModerator}"
+                                  VerticalAlignment="Center" Margin="5,0,0,0"
+                                  Content="Kann das Quiz leiten"
+                                  ToolTip="Nur Personen mit diesem Haken stehen bei der Anmeldung zur Wahl." />
+                    </StackPanel>
 
-            <StackPanel Orientation="Horizontal" Margin="5">
-                <Label MinWidth="120" Content="Punkte gesamt:" VerticalAlignment="Center" />
-                <TextBox VerticalContentAlignment="Center" IsReadOnly="True" Text="{Binding Path=Player.FinalScore, Mode=OneWay}" MinWidth="200" Margin="5,0,0,0" />
-            </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="5">
+                        <Label MinWidth="120" Content="Kennwort:" VerticalAlignment="Center" />
+                        <PasswordBox x:Name="Kennwortfeld" Width="200" Height="25"
+                                     VerticalContentAlignment="Center" Margin="5,0,0,0" />
+                        <Button Content="Kennwort setzen"
+                                ToolTip="Vergibt ein Kennwort. Erst danach fragt die Anmeldung danach." Command="{Binding SetPasswordCommand}"
+                                CommandParameter="{Binding ElementName=Kennwortfeld}"
+                                Margin="8,0,0,0" />
+                        <Button Content="Kennwort entfernen"
+                                ToolTip="Nimmt das Kennwort zurück - die Anmeldung fragt dann nicht mehr danach." Command="{Binding ClearPasswordCommand}"
+                                Margin="8,0,0,0" />
+                        <TextBlock Text="{Binding PasswordState}" VerticalAlignment="Center"
+                                   Opacity="0.65" Margin="12,0,0,0" />
+                    </StackPanel>
 
-            <DataGrid ItemsSource="{Binding Player.CurrentQuestionResults}" AutoGenerateColumns="False" Margin="5" CanUserAddRows="False" IsReadOnly="True">
+                    <StackPanel Orientation="Horizontal" Margin="5">
+                        <Label MinWidth="120" Content="Punkte gesamt:" VerticalAlignment="Center" />
+                        <TextBox VerticalContentAlignment="Center" IsReadOnly="True" Text="{Binding Path=Player.FinalScore, Mode=OneWay}" MinWidth="200" Margin="5,0,0,0" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <DataGrid ItemsSource="{Binding Player.CurrentQuestionResults}" AutoGenerateColumns="False" Margin="12" CanUserAddRows="False" IsReadOnly="True">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Spiel" Binding="{Binding Game.Designation}" Width="*" />
+                    <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Spiel" Binding="{Binding Game.Designation}" Width="*" />
                     <!--
                         Bis 2026-09-07 hiessen drei dieser Spalten Question, Points und
                         MinusPoints - Eigenschaften, die es an QuestionResult nicht gibt. Sie
                         blieben leer, ohne dass etwas warf.
                     -->
-                    <DataGridTextColumn Header="Frage" Binding="{Binding QuestionBase.Designation}" Width="2*" />
-                    <DataGridTextColumn Header="Endpunkte" Binding="{Binding FinalScore}" Width="*" />
-                    <DataGridCheckBoxColumn Header="Richtig beantwortet" Binding="{Binding CorrectAnswered}" Width="auto" />
-                    <DataGridTextColumn Header="Punkte" Binding="{Binding Score}" Width="auto" />
-                    <DataGridTextColumn Header="Minuspunkte" Binding="{Binding MinusScore}" Width="auto" />
+                    <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Frage" Binding="{Binding QuestionBase.Designation}" Width="2*" />
+                    <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Endpunkte" Binding="{Binding FinalScore}" Width="*" />
+                    <DataGridCheckBoxColumn ElementStyle="{StaticResource Zellhaken}" Header="Richtig beantwortet" Binding="{Binding CorrectAnswered}" Width="auto" />
+                    <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Punkte" Binding="{Binding Score}" Width="auto" />
+                    <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Minuspunkte" Binding="{Binding MinusScore}" Width="auto" />
                 </DataGrid.Columns>
                 <!--base:DataGridSelectedItemsBehavior.SelectedItems="{Binding SelectedSteps}"-->
                 <!--base:DataGridRowDoubleClickBehavior.DoubleClickCommand="{Binding OpenStepCommand}">-->
@@ -98,6 +105,6 @@
                 <DataGridTextColumn Header="Schritttext" Binding="{Binding StepText}" Width="2*" />
             </DataGrid.Columns>-->
             </DataGrid>
-        </StackPanel>
+        </DockPanel>
     </Grid>
 </base:WindowBase>

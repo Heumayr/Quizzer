@@ -39,38 +39,40 @@
             <DataGrid ItemsSource="{Binding Accounts}" SelectedItem="{Binding Selected, Mode=TwoWay}"
                       AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Benutzer" Binding="{Binding UserName}" Width="*" />
-                    <DataGridTextColumn Header="Mitspieler" Binding="{Binding PlayerName}" Width="*" />
-                    <DataGridTextColumn Header="Rolle" Binding="{Binding Role}" Width="Auto" />
-                    <DataGridCheckBoxColumn Header="Gesperrt" Binding="{Binding IsDisabled}" Width="Auto" />
-                    <DataGridCheckBoxColumn Header="Zwei-Faktor" Binding="{Binding TotpEnabled}" Width="Auto" />
-                    <DataGridTextColumn Header="Zuletzt angemeldet" Binding="{Binding LastLoginAt, StringFormat=g}" Width="Auto" />
+                    <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Benutzer" Binding="{Binding UserName}" Width="*" />
+                    <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Mitspieler" Binding="{Binding PlayerName}" Width="*" />
+                    <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Rolle" Binding="{Binding Role}" Width="Auto" />
+                    <DataGridCheckBoxColumn ElementStyle="{StaticResource Zellhaken}" Header="Gesperrt" Binding="{Binding IsDisabled}" Width="Auto" />
+                    <DataGridCheckBoxColumn ElementStyle="{StaticResource Zellhaken}" Header="Zwei-Faktor" Binding="{Binding TotpEnabled}" Width="Auto" />
+                    <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Zuletzt angemeldet" Binding="{Binding LastLoginAt, StringFormat=g}" Width="Auto" />
                 </DataGrid.Columns>
             </DataGrid>
         </DockPanel>
 
-        <StackPanel Grid.Column="1" Grid.Row="0">
-            <TextBlock Text="Neues Konto" Style="{StaticResource SectionHeader}" />
+        <Border Grid.Column="1" Grid.Row="0" Style="{StaticResource Karte}" VerticalAlignment="Top">
+            <StackPanel>
+                <TextBlock Text="Neues Konto" Style="{StaticResource SectionHeader}" />
 
-            <TextBlock Text="Benutzername" FontSize="12" Opacity="0.8" />
-            <TextBox Text="{Binding NewUserName, UpdateSourceTrigger=PropertyChanged}" Height="30" />
+                <TextBlock Text="Benutzername" FontSize="12" Opacity="0.8" />
+                <TextBox Text="{Binding NewUserName, UpdateSourceTrigger=PropertyChanged}" Height="30" />
 
-            <TextBlock Text="Kennwort (mindestens 12 Zeichen)" FontSize="12" Opacity="0.8" Margin="0,8,0,0" />
-            <PasswordBox x:Name="NeuesKennwort" PasswordChanged="NewChanged" Height="30" />
+                <TextBlock Text="Kennwort (mindestens 12 Zeichen)" FontSize="12" Opacity="0.8" Margin="0,8,0,0" />
+                <PasswordBox x:Name="NeuesKennwort" PasswordChanged="NewChanged" Height="30" />
 
-            <TextBlock Text="Für einen bestehenden Mitspieler ohne Konto" FontSize="12" Opacity="0.8" Margin="0,8,0,0" />
-            <ComboBox ItemsSource="{Binding PlayersWithoutAccount}" SelectedItem="{Binding PlayerForNewAccount, Mode=TwoWay}"
-                      DisplayMemberPath="CalculatedDisplayName" Height="30"
-                      ToolTip="Leer lassen, dann entsteht ein neuer Mitspieler." />
+                <TextBlock Text="Für einen bestehenden Mitspieler ohne Konto" FontSize="12" Opacity="0.8" Margin="0,8,0,0" />
+                <ComboBox ItemsSource="{Binding PlayersWithoutAccount}" SelectedItem="{Binding PlayerForNewAccount, Mode=TwoWay}"
+                          DisplayMemberPath="CalculatedDisplayName" Height="30"
+                          ToolTip="Leer lassen, dann entsteht ein neuer Mitspieler." />
 
-            <TextBlock Text="… oder Name des neuen Mitspielers" FontSize="12" Opacity="0.8" Margin="0,8,0,0" />
-            <TextBox Text="{Binding NewPlayerName, UpdateSourceTrigger=PropertyChanged}" Height="30" />
+                <TextBlock Text="… oder Name des neuen Mitspielers" FontSize="12" Opacity="0.8" Margin="0,8,0,0" />
+                <TextBox Text="{Binding NewPlayerName, UpdateSourceTrigger=PropertyChanged}" Height="30" />
 
-            <CheckBox Content="Admin" IsChecked="{Binding NewIsAdmin}" Margin="0,10,0,0" />
+                <CheckBox Content="Admin" IsChecked="{Binding NewIsAdmin}" Margin="0,10,0,0" />
 
-            <Button Content="Konto anlegen" Command="{Binding CreateCommand}" Height="34" FontWeight="Bold" Margin="0,14,0,0"
-                    ToolTip="Legt das Konto am Server an." />
-        </StackPanel>
+                <Button Content="Konto anlegen" Style="{StaticResource Hauptknopf}" Command="{Binding CreateCommand}" Height="34" Margin="0,14,0,0"
+                        ToolTip="Legt das Konto am Server an." />
+            </StackPanel>
+        </Border>
 
         <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Message}" TextWrapping="Wrap" Margin="0,12,0,0" />
     </Grid>
