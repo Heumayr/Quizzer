@@ -15,6 +15,7 @@
         <KeyBinding Modifiers="Control" Key="R" Command="{Binding QuickRightCommand}" />
         <KeyBinding Modifiers="Control" Key="F" Command="{Binding QuickWrongCommand}" />
         <KeyBinding Modifiers="Control" Key="D0" Command="{Binding QuickNoneCommand}" />
+        <KeyBinding Modifiers="Control" Key="E" Command="{Binding QuickCorrectionCommand}" />
         <KeyBinding Modifiers="Control" Key="S" Command="{Binding SaveCommand}" />
         <KeyBinding Modifiers="Control" Key="Return" Command="{Binding SaveIsDoneFinishStateCommand}" />
         <KeyBinding Modifiers="Control" Key="D1" Command="{Binding SelectCardCommand}" CommandParameter="1" />

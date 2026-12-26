@@ -18,8 +18,9 @@
             <MouseBinding MouseAction="LeftClick" Command="{Binding SelectThisCommand}" />
         </Border.InputBindings>
         <Grid MinHeight="50" MinWidth="50" Background="{Binding BackgroundBrush}" HorizontalAlignment="Stretch">
+            <!-- Stern statt auto (M75, FP2): sonst gibt der breiteste Inhalt die Breite vor, und die Karte schneidet ihn ab. -->
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="auto"></ColumnDefinition>
+                <ColumnDefinition Width="*"></ColumnDefinition>
             </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
                 <RowDefinition Height="auto"></RowDefinition>
@@ -68,13 +69,24 @@
 
                 <Label Grid.Column="0" Grid.Row="2" Content="Änderung"></Label>
                 <TextBox Grid.Column="1" Grid.Row="2" IsReadOnly="{Binding CanNotEditManipulation}" HorizontalAlignment="Left"
-                  Text="{Binding CurrentScoreManipulation, UpdateSourceTrigger=PropertyChanged}" Width="50"></TextBox>
+                  Text="{Binding CurrentScoreManipulation, UpdateSourceTrigger=PropertyChanged}" Width="70">
+                    <!-- Freigegeben heisst: gleich tippen koennen. -->
+                    <TextBox.Style>
+                        <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CanNotEditManipulation}" Value="False">
+                                    <Setter Property="FocusManager.FocusedElement" Value="{Binding RelativeSource={RelativeSource Self}}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBox.Style>
+                </TextBox>
 
                 <Label Grid.Column="0" Grid.Row="3" Content="Punkte danach"></Label>
                 <Label Grid.Column="1" Grid.Row="3" Content="{Binding NewScore, Mode=OneWay}"  HorizontalAlignment="Left"></Label>
 
                 <Grid Grid.Column="0" Grid.Row="4" Grid.ColumnSpan="2">
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <WrapPanel HorizontalAlignment="Center">
                         <Button Content="Richtig" Background="DarkGreen" Command="{Binding RightSuggestionCommand}"
                                 ToolTip="Gibt die vollen Punkte der Zelle. Bei Hinweisfragen die, die nach den bisher gezeigten Hinweisen noch übrig sind." />
                         <Button Content="Falsch" Command="{Binding WrongSuggestionCommand}"
@@ -82,8 +94,8 @@
                         <Button Content="Ohne Wertung" Command="{Binding NoneSuggestionCommand}"
                                 ToolTip="Weder Punkte noch Abzug - für alle, die gar nicht dran waren." />
                         <Button Content="Eigener Wert" Command="{Binding CorrectionSuggestionCommand}"
-                                ToolTip="Gibt das Punktefeld frei, um eine eigene Zahl einzutragen - auch eine negative." />
-                    </StackPanel>
+                                ToolTip="Gibt das Punktefeld frei, um eine eigene Zahl einzutragen - auch eine negative (Strg+E)." />
+                    </WrapPanel>
                 </Grid>
 
                 <!-- Die Bewertung als Wort: an den vier gleich aussehenden Knoepfen ist nicht
