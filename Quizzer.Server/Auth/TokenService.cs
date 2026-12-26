@@ -85,7 +85,7 @@ namespace Quizzer.Server.Auth
         public (string Token, DateTimeOffset ExpiresAt) CreateWebToken(ClaimsPrincipal step)
             => step.FindFirstValue(WebSessionClaim) is { Length: > 0 }
                 ? WriteFor([.. SessionClaimNames.Select(name => new Claim(name, step.FindFirstValue(name) ?? string.Empty))], WebAudience, WebSessionLifetime)
-                : throw new InvalidOperationException("Dieser Zwischenausweis traegt keine Sitzung.");
+                : throw new InvalidOperationException("Dieser Zwischenausweis trägt keine Sitzung.");
 
         /// <summary>Zwischenausweis ohne TOTP (M73): die ausgestellte Sitzung, noch nicht ausgehaendigt.</summary>
         public (string Token, DateTimeOffset ExpiresAt) CreateStepToken(TokenResponse issued)
