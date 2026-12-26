@@ -94,7 +94,7 @@
                 </Button>
                 <Button Content="Aufdecken einrichten …" Command="{Binding Aufdecken.RevealCommand}"
                         Visibility="{Binding Aufdecken.RevealVisibility}" Margin="0,3,8,3"
-                        ToolTip="Bild wählen und Flächen darüberziehen - oder die Unschärfe einstellen." />
+                        ToolTip="Bild wählen und festlegen, wie es sichtbar wird: Flächen, Unschärfe, Raster, Ausschnitt oder Lichtkegel." />
                 <Button Content="Vorschau …" Command="{Binding PreviewCommand}" Margin="0,3,8,3"
                         ToolTip="Zeigt die Frage so, wie die Mitspieler sie am Beamer sehen - durchschaltbar." />
                 <Button Content="Abbrechen" Command="{Binding CancelCommand}" Margin="0,3,8,3"

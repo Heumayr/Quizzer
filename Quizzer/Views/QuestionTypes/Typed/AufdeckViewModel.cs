@@ -1,6 +1,7 @@
 using Quizzer.DataModels.Models;
 using Quizzer.DataModels.Models.QuestionTypes;
 using Quizzer.DataModels.Questions.Schrittbau;
+using Quizzer.Views.QuestionTypes.Editorteile;
 
 namespace Quizzer.Views.QuestionTypes.Typed
 {
@@ -26,27 +27,7 @@ namespace Quizzer.Views.QuestionTypes.Typed
         public override bool DarfZeilenAendern => false;
 
         /// <summary>Was eingerichtet ist - eine Zeile für die Maske.</summary>
-        public string Zusammenfassung
-        {
-            get
-            {
-                if (frage is not RevealQuestion aufdeck)
-                    return string.Empty;
-
-                if (string.IsNullOrWhiteSpace(aufdeck.ImageFileName))
-                    return "Noch kein Bild hinterlegt.";
-
-                return aufdeck.Mode switch
-                {
-                    DataModels.Enumerations.RevealMode.Blur
-                        => $"Unschärfe von {aufdeck.BlurStart:0} an, je Schritt schärfer.",
-                    DataModels.Enumerations.RevealMode.Pixelate
-                        => $"Raster von {aufdeck.BlurStart:0} an, je Schritt feiner.",
-                    _ => $"{DataModels.Questions.RevealAreas.Parse(aufdeck.AreasJson).Count} "
-                         + "Fläche(n) über dem Bild.",
-                };
-            }
-        }
+        public string Zusammenfassung => frage is RevealQuestion aufdeck ? Aufdeckmaske.Zusammenfassung(aufdeck) : string.Empty;
 
         /// <summary>Was daraus im Spiel wird - schreibgeschützt, damit man es vorher sieht.</summary>
         public string Schrittzeile

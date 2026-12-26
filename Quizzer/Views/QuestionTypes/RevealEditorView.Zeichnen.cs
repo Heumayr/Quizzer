@@ -1,10 +1,8 @@
-using Quizzer.Base;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Questions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Media.Effects;
 
 namespace Quizzer.Views.QuestionTypes
 {
@@ -21,31 +19,27 @@ namespace Quizzer.Views.QuestionTypes
         {
             Ueberdeckungen.Children.Clear();
 
-            var weich = art != RevealMode.Areas;
-
-            StaerkeBlock.Visibility = weich ? Visibility.Visible : Visibility.Collapsed;
-            ZeichenBlock.Visibility = weich ? Visibility.Collapsed : Visibility.Visible;
-
-            SchrittDreiTitel.Text = weich
-                ? "Schritt 3 — Stärke und Anzahl"
-                : "Schritt 3 — Flächen zeichnen";
-
-            StaerkeTitel.Text = art == RevealMode.Pixelate
-                ? "Wie grob am Anfang?"
-                : "Wie unscharf am Anfang?";
-
-            StaerkeWert.Text = $"Stärke {staerke:0}";
-            SchritteWert.Text = $"{weicheSchritte} Schritt(e) bis zum klaren Bild";
+            SchrittDreiTitel.Text = art switch
+            {
+                RevealMode.Areas => "Schritt 3 — Flächen zeichnen",
+                RevealMode.Zoom or RevealMode.Spotlight => "Schritt 3 — Stelle, Größe und Verlauf",
+                _ => "Schritt 3 — Stärke und Verlauf",
+            };
 
             Buehnenhinweis.Text = Buehnentext();
-
-            Zeigebild();
+            ZeigeVorschau();
 
             Schrittliste.ItemsSource = Schrittvorschau();
             Warnung.Text = Warnungstext();
 
-            if (weich)
+            if (Vorschau)
                 return;
+
+            if (art != RevealMode.Areas)
+            {
+                ZeichneStelle();
+                return;
+            }
 
             ZeichneFlaechen();
 
@@ -53,46 +47,12 @@ namespace Quizzer.Views.QuestionTypes
             ZeichneVieleckEntwurf();
         }
 
-        /// <summary>
-        /// Legt das Bild so hin, wie der erste Schritt es zeigt - weichgezeichnet, gerastert oder
-        /// klar.
-        /// <para>
-        /// <b>Die Rasterung läuft über dieselbe Stelle wie im Spiel</b> (<see cref="Bildraster"/>).
-        /// Eine Vorschau, die anders aussieht als der Beamer, ist keine - vorher stand hier eine
-        /// starke Weichzeichnung als Andeutung.
-        /// </para>
-        /// </summary>
-        private void Zeigebild()
-        {
-            Bild.Effect = null;
-
-            RenderOptions.SetBitmapScalingMode(Bild, BitmapScalingMode.Unspecified);
-            Bild.Source = original;
-
-            if (original == null || staerke <= 0)
-                return;
-
-            // Anteil der Bildbreite statt Punkte der Anzeige (F13) - dieselbe Umrechnung wie im
-            // Fragefenster, damit die Vorschau zeigt, was der Beamer zeigt.
-            var breite = Bildlage()?.Breite ?? 0;
-
-            if (art == RevealMode.Pixelate)
-            {
-                Bildraster.Zeige(
-                    Bild, original, RevealAreas.Anzeigestaerke(staerke, breite), breite);
-                return;
-            }
-
-            if (art == RevealMode.Blur)
-                Bild.Effect = new BlurEffect { Radius = RevealAreas.Anzeigestaerke(staerke, breite) };
-        }
-
         private string Buehnentext()
         {
             if (string.IsNullOrWhiteSpace(bilddatei))
                 return "Wähle rechts unter Schritt 2 ein Bild.";
 
-            if (art == RevealMode.Areas)
+            if (art == RevealMode.Areas && !Vorschau)
             {
                 var imSchritt = flaechen.Count(f => (f.Step ?? 0) == aktuellerSchritt);
 
@@ -114,7 +74,12 @@ namespace Quizzer.Views.QuestionTypes
                         : kopf + " Ein Klick ohne Ziehen wählt eine Fläche aus.";
             }
 
-            return "So sieht das Bild im ersten Schritt aus.";
+            if (Vorschau)
+                return "So sehen es die Mitspieler. Der Regler darunter schaltet durch die Schritte.";
+
+            return art == RevealMode.Zoom
+                ? "Klick auf die Stelle, die am Anfang groß zu sehen ist. Die Rahmen zeigen, was jeder Schritt freigibt."
+                : "Klick auf die Stelle, die am Anfang beleuchtet ist. Die Kreise zeigen, was jeder Schritt freigibt.";
         }
 
         /// <summary>Was aus den Einstellungen an Schritten wird - in Worten.</summary>
@@ -144,10 +109,8 @@ namespace Quizzer.Views.QuestionTypes
             }
             else
             {
-                var wort = art == RevealMode.Pixelate ? "feiner" : "schärfer";
-
-                for (var i = 0; i < weicheSchritte; i++)
-                    liste.Add($"{i + 3}. Bild wird {wort}");
+                for (var i = 1; i <= einstellungen.Schritte; i++)
+                    liste.Add($"{i + 2}. {Schrittname(i)}");
             }
 
             liste.Add($"{liste.Count + 1}. Abschluss — die Auflösung");
@@ -176,8 +139,7 @@ namespace Quizzer.Views.QuestionTypes
             if (lage == null)
                 return;
 
-            var (links, oben, breite, hoehe) = lage.Value;
-            var bild = new Bildlage(links, oben, breite, hoehe);
+            var bild = lage.Value;
 
             for (var i = 0; i < flaechen.Count; i++)
             {

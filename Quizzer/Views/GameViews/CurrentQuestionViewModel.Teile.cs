@@ -13,7 +13,7 @@ namespace Quizzer.Views.GameViews
     /// Der Anschluss der Themen an das Fragefenster (AP11): jedes ist eine eigene Klasse mit eigenen Bindungen; hier steht nur,
     /// wie es am Fenster hängt und was es von ihm braucht.
     /// </summary>
-    public partial class CurrentQuestionViewModel : IJokerFenster, IMinispielFenster, IRegelFenster, IAblaufFenster, IAntwortzeitFenster, ITop10Fenster
+    public partial class CurrentQuestionViewModel : IJokerFenster, IMinispielFenster, IRegelFenster, IAblaufFenster, IAntwortzeitFenster, ITop10Fenster, IAufdeckFenster
     {
         private JokerSteuerung? joker;
         private PublikumSteuerung? publikum;
@@ -27,6 +27,7 @@ namespace Quizzer.Views.GameViews
         private AntwortzeitSteuerung? antwortzeit;
         private Antwortaufdeckung? aufdeckung;
         private Top10Steuerung? top10;
+        private Aufdecksteuerung? aufdecken;
 
         /// <summary>Die Joker an dieser Frage: Runde davor, Wirkung, Sperre aufheben.</summary>
         public JokerSteuerung Joker => joker ??= new JokerSteuerung(this);
@@ -63,6 +64,9 @@ namespace Quizzer.Views.GameViews
 
         /// <summary>„Top 10" (M54): wer nennt, was aufgedeckt ist, wer gewinnt.</summary>
         public Top10Steuerung Top10 => top10 ??= new Top10Steuerung(this);
+
+        /// <summary>Die Aufdeckfrage (M78): Stärke von Hand, einzelne Flächen, Automatik.</summary>
+        public Aufdecksteuerung Aufdecken => aufdecken ??= new Aufdecksteuerung(this);
 
         // --- Was Beamer, Karten und die übrigen Teile lesen ---
 
@@ -135,6 +139,12 @@ namespace Quizzer.Views.GameViews
         bool ITop10Fenster.IstGebucht => IsDone || PlayersResultViewModel is { HatGebucht: true };
 
         Task ITop10Fenster.OpenResultsAsync() => OpenResultsAsync();
+
+        // --- IAufdeckFenster ---
+
+        bool IAufdeckFenster.VorphaseLaeuft => VorphaseLaeuft;
+
+        void IAufdeckFenster.Weiter() => SetStepsView(CurrentStep);
 
         // --- IAntwortzeitFenster ---
 

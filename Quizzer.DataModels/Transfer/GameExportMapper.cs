@@ -176,6 +176,7 @@ namespace Quizzer.DataModels.Transfer
                     Mode = aufdeck.Mode,
                     AreasJson = aufdeck.AreasJson,
                     BlurStart = aufdeck.BlurStart,
+                    OptionsJson = aufdeck.OptionsJson,
 
                     // Das Bild geht ueber dieselbe Medienliste wie ein Schritt-Medium.
                     BildSchluessel = string.IsNullOrWhiteSpace(aufdeck.ImageFileName)
@@ -378,6 +379,7 @@ namespace Quizzer.DataModels.Transfer
                 aufdeck.Mode = daten.Typeigen.Mode ?? aufdeck.Mode;
                 aufdeck.AreasJson = daten.Typeigen.AreasJson ?? aufdeck.AreasJson;
                 aufdeck.BlurStart = daten.Typeigen.BlurStart ?? aufdeck.BlurStart;
+                aufdeck.OptionsJson = daten.Typeigen.OptionsJson ?? aufdeck.OptionsJson;
 
                 aufdeck.ImageFileName = daten.Typeigen.BildSchluessel == null
                     ? string.Empty

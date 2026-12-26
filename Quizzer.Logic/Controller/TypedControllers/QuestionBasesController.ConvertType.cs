@@ -197,8 +197,9 @@ namespace Quizzer.Logic.Controller.TypedControllers
             [nameof(AppreciateQestion)] =
                 "([Id], [ValueKind], [Unit], [ExpectedValue], [ExpectedDate]) VALUES (@id, 0, 0, 0, NULL)",
 
+            // Doppelte Klammern: ExecuteSqlRaw liest einfache als Platzhalter.
             [nameof(RevealQuestion)] =
-                "([Id], [Mode], [ImageFileName], [AreasJson], [BlurStart]) VALUES (@id, 0, N'', N'[]', 40)",
+                "([Id], [Mode], [ImageFileName], [AreasJson], [BlurStart], [OptionsJson]) VALUES (@id, 0, N'', N'[]', 40, N'{{}}')",
 
             // Aus dem Konstruktor gelesen, nicht abgeschrieben - die Vorgaben stehen im Minispiel-Profil.
             [nameof(MinigameQuestion)] = MinigameStartwerte(new MinigameQuestion()),

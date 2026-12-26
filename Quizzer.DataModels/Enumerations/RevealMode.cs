@@ -26,5 +26,11 @@ namespace Quizzer.DataModels.Enumerations
         /// </para>
         /// </summary>
         Pixelate = 2,
+
+        /// <summary>Nur ein stark vergroesserter Ausschnitt ist zu sehen; je Schritt weitet sich der Blick bis zum ganzen Bild (M78).</summary>
+        Zoom = 3,
+
+        /// <summary>Das Bild liegt im Dunkeln, nur ein Lichtkegel zeigt eine Stelle; je Schritt waechst er (M78).</summary>
+        Spotlight = 4,
     }
 }

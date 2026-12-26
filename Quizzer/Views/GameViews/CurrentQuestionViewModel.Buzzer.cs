@@ -161,6 +161,7 @@ namespace Quizzer.Views.GameViews
         {
             Regeln.Beratungszeit.Abgegeben(); // R5-5
             Antwortzeit.Beantwortet();
+            Aufdecken.Gebuzzert();
             Schaetzung.Werte(inputs);
 
             // M37 E4: erst jetzt darf das Finale aufgelöst werden - vorher läse jemand am Beamer ab. Ebenso der Vergleich (M37 T6).

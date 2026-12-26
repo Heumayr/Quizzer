@@ -185,47 +185,6 @@ namespace Quizzer.DataModels.Questions
         }
 
         /// <summary>
-        /// Wie unscharf das Bild auf diesem Schritt ist.
-        /// <para>
-        /// Läuft von <paramref name="start"/> auf null - der letzte Inhaltsschritt zeigt das Bild
-        /// scharf. Ohne Inhaltsschritte gibt es nichts zu schärfen, dann ist es sofort scharf:
-        /// ein dauerhaft unscharfes Bild wäre eine Frage, die niemand beantworten kann.
-        /// </para>
-        /// </summary>
-        /// <param name="start">Die Unschärfe im ersten Schritt.</param>
-        /// <param name="schritte">Wie viele Inhaltsschritte es gibt.</param>
-        /// <param name="aufgedeckt">Wie viele davon schon gezeigt wurden.</param>
-        public static double Unschaerfe(double start, int schritte, int aufgedeckt)
-        {
-            if (schritte <= 0 || start <= 0)
-                return 0;
-
-            var offen = Math.Clamp(schritte - aufgedeckt, 0, schritte);
-
-            return start * offen / schritte;
-        }
-
-        /// <summary>
-        /// Wie grob das Raster auf diesem Schritt ist - als Kantenlänge eines Blocks, gemessen in
-        /// Punkten der Anzeige.
-        /// <para>
-        /// Läuft von grob auf fein und ist im letzten Schritt <c>0</c>, also unverpixelt. Ohne
-        /// Inhaltsschritte gibt es nichts zu verfeinern, dann ist das Bild sofort scharf -
-        /// dieselbe Regel wie bei der Unschärfe, und aus demselben Grund.
-        /// </para>
-        /// <para>
-        /// <b>Dieselbe Einheit wie der Unschärferadius</b>, und deshalb dieselbe Rechnung: der
-        /// Schieber im Editor stellt beide Betriebsarten, ein Wert von 40 muss in beiden ungefähr
-        /// gleich stark wirken.
-        /// </para>
-        /// </summary>
-        /// <param name="start">Die Blockkante im ersten Schritt.</param>
-        /// <param name="schritte">Wie viele Inhaltsschritte es gibt.</param>
-        /// <param name="aufgedeckt">Wie viele davon schon gezeigt wurden.</param>
-        public static double Rasterung(double start, int schritte, int aufgedeckt)
-            => Unschaerfe(start, schritte, aufgedeckt);
-
-        /// <summary>
         /// Die Breite, auf die sich der eingestellte Stärkewert bezieht.
         /// <para>
         /// <b>Gemessen, nicht gewählt:</b> das Fenster „Aufdeckfrage einrichten" ist 1150 Punkte
