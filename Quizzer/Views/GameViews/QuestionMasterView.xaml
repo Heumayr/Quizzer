@@ -246,7 +246,7 @@
                         <!-- M37 T11: Staffel - die Spielleitung hat das letzte Wort (E1): Tippfehler gelten lassen, fuer ein fehlendes Telefon weitergeben. -->
                         <Button Style="{StaticResource LeitungKnopf}" Content="Antwort gelten lassen" Command="{Binding Minispielsteuerung.Staffel.RelayAcceptCommand}"
                                 Visibility="{Binding Minispielsteuerung.Staffel.StaffelGeltenVisibility}"
-                                ToolTip="Die zuletzt abgelehnte Antwort zählt doch: Ihr Team bekommt den Teil und läuft weiter. Geht, solange danach niemand geantwortet hat – auch nach dem Ende der Staffel." />
+                                ToolTip="Die zuletzt abgelehnte Antwort zählt doch: Das Team bekommt den Teil und läuft weiter. Geht, solange danach niemand geantwortet hat – auch nach dem Ende der Staffel." />
                         <Button Style="{StaticResource LeitungKnopf}" Content="Für das Team weitergeben" Command="{Binding Minispielsteuerung.Staffel.RelayPassCommand}"
                                 Visibility="{Binding Minispielsteuerung.Staffel.StaffelWeitergebenVisibility}"
                                 ToolTip="Das Team am Zug gibt den Teil ab wie nach einem Fehler – etwa wenn das Telefon des Läufers fehlt. Danach ist das nächste Team dran." />

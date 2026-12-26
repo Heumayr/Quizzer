@@ -149,7 +149,7 @@ namespace Quizzer.UnitTests.Views.QuestionTypes
                 inhalt.Arrange(new Rect(0, 0, breite, 800));
                 inhalt.UpdateLayout();
 
-                var leiste = (Panel)Nachfahren<Button>(inhalt).Single(b => b.Command == vm.SaveCommand).Parent;
+                var leiste = (Panel)Nachfahren<Button>(inhalt).Single(b => b.Command == vm.SaveAndCloseCommand).Parent;
                 var teile = leiste.Children.OfType<FrameworkElement>()
                     .Concat(Nachfahren<TextBlock>(inhalt).Where(t => t.Text == vm.Aufdecken.RevealSummary))
                     .Where(e => e.Visibility == Visibility.Visible)

@@ -8,7 +8,7 @@
         xmlns:val="clr-namespace:Quizzer.Validators"
         xmlns:typed="clr-namespace:Quizzer.Views.QuestionTypes.Typed"
         mc:Ignorable="d"
-        Title="Frage bearbeiten" Height="720" Width="900" MinWidth="820" MinHeight="520">
+        Title="Frage bearbeiten" Height="720" Width="980" MinWidth="820" MinHeight="520">
     <base:WindowBase.DataContext>
         <local:EditQuestionViewModel />
     </base:WindowBase.DataContext>
@@ -80,28 +80,31 @@
                        TextTrimming="CharacterEllipsis" MaxWidth="320" />
 
             <WrapPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Content="In anderen Typ umwandeln" Command="{Binding ConvertTypeCommand}"
-                        MinWidth="190" Margin="0,3,8,3"
-                        ToolTip="Behält Schritte, Medien und bisherige Ergebnisse. Nur für bereits gespeicherte Fragen." />
+                <!-- Ein Hauptknopf, eine Zeile (M75, FP11): was man selten braucht, steht im Menü. -->
+                <Button Content="Weitere ▾" Click="WeitereOeffnen" Margin="0,3,8,3"
+                        ToolTip="Speichern, ohne zu schließen, und die Frage in einen anderen Typ umwandeln.">
+                    <Button.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="Speichern, ohne zu schließen" Command="{Binding SaveCommand}"
+                                      ToolTip="Schreibt die Frage samt ihren Schritten. Der Editor bleibt offen." />
+                            <MenuItem Header="In anderen Typ umwandeln" Command="{Binding ConvertTypeCommand}"
+                                      ToolTip="Behält Schritte, Medien und bisherige Ergebnisse. Nur für bereits gespeicherte Fragen." />
+                        </ContextMenu>
+                    </Button.ContextMenu>
+                </Button>
                 <Button Content="Aufdecken einrichten …" Command="{Binding Aufdecken.RevealCommand}"
-                        Visibility="{Binding Aufdecken.RevealVisibility}"
-                        MinWidth="180" Margin="0,3,8,3"
+                        Visibility="{Binding Aufdecken.RevealVisibility}" Margin="0,3,8,3"
                         ToolTip="Bild wählen und Flächen darüberziehen - oder die Unschärfe einstellen." />
-                <Button Content="Vorschau …" Command="{Binding PreviewCommand}"
-                        MinWidth="120" Margin="0,3,8,3"
+                <Button Content="Vorschau …" Command="{Binding PreviewCommand}" Margin="0,3,8,3"
                         ToolTip="Zeigt die Frage so, wie die Mitspieler sie am Beamer sehen - durchschaltbar." />
-                <Button Content="Abbrechen"
-                        ToolTip="Schließt den Editor, ohne die Änderungen zu schreiben." Command="{Binding CancelCommand}"
-                        MinWidth="110" Margin="0,3,8,3" />
-                <Button Content="Speichern"
-                        ToolTip="Schreibt die Frage samt ihren Schritten, ohne das Fenster zu schließen." Command="{Binding SaveCommand}"
-                        MinWidth="110" Margin="0,3,8,3" />
+                <Button Content="Abbrechen" Command="{Binding CancelCommand}" Margin="0,3,8,3"
+                        ToolTip="Schließt den Editor, ohne die Änderungen zu schreiben." />
                 <Button Content="{Binding NaechsteText}" Visibility="{Binding NaechsteVisibility}"
-                        ToolTip="Speichert und öffnet gleich die nächste neue Frage - mit Typ, Kategorie und Punkten dieser. Strg+Enter." Command="{Binding SaveAndNextCommand}"
-                        MinWidth="170" Margin="0,3,8,3" FontWeight="Bold" />
-                <Button Content="Speichern und schließen"
-                        ToolTip="Schreibt die Frage samt ihren Schritten und kehrt zur Liste zurück." Command="{Binding SaveAndCloseCommand}"
-                        MinWidth="180" Margin="0,3,0,3" />
+                        Command="{Binding SaveAndNextCommand}" Margin="0,3,8,3"
+                        ToolTip="Speichert und öffnet gleich die nächste neue Frage - mit Typ, Kategorie und Punkten dieser. Strg+Enter." />
+                <Button Content="Speichern und schließen" Command="{Binding SaveAndCloseCommand}"
+                        FontWeight="Bold" BorderBrush="{StaticResource FokusBrush}" Margin="0,3,0,3"
+                        ToolTip="Schreibt die Frage samt ihren Schritten und kehrt zur Liste zurück." />
             </WrapPanel>
 
             </Grid>
@@ -172,7 +175,7 @@
                                  Text="{Binding Fragetext, UpdateSourceTrigger=PropertyChanged}"
                                  AcceptsReturn="True" TextWrapping="Wrap" FontSize="15"
                                  VerticalScrollBarVisibility="Auto" MinHeight="54" MaxHeight="160"
-                                 ToolTip="Wird den Spielern angezeigt. Bezeichnung und Kurzbezeichnung entstehen daraus, bis Sie sie unter „Weitere Einstellungen“ ändern." />
+                                 ToolTip="Wird den Spielern angezeigt. Bezeichnung und Kurzbezeichnung entstehen daraus, bis du sie unter „Weitere Einstellungen“ änderst." />
 
                         <!-- Nur Schaetzfrage -->
                         <StackPanel Visibility="{Binding ExpectedValueVisibility}">
@@ -268,13 +271,13 @@
                     <StackPanel>
                 <StackPanel Style="{StaticResource FieldRow}">
                     <Label Style="{StaticResource FieldLabel}" Content="Bezeichnung *"
-                           ToolTip="Vollständiger Name der Frage. Nur intern sichtbar. Entsteht aus dem Fragetext, bis Sie ihn ändern." />
+                           ToolTip="Vollständiger Name der Frage. Nur intern sichtbar. Entsteht aus dem Fragetext, bis du ihn änderst." />
                     <TextBox VerticalContentAlignment="Center" MinWidth="320"
                              Text="{Binding Bezeichnung, UpdateSourceTrigger=PropertyChanged}" />
                 </StackPanel>
                 <StackPanel Style="{StaticResource FieldRow}">
                     <Label Style="{StaticResource FieldLabel}" Content="Kurzbezeichnung"
-                           ToolTip="Steht in der Zelle des Spielfelds. Bleibt sie leer, bleibt die Zelle leer. Entsteht aus dem Fragetext, bis Sie sie ändern." />
+                           ToolTip="Steht in der Zelle des Spielfelds. Bleibt sie leer, bleibt die Zelle leer. Entsteht aus dem Fragetext, bis du sie änderst." />
                     <TextBox VerticalContentAlignment="Center" MinWidth="320"
                              Text="{Binding Kurzbezeichnung, UpdateSourceTrigger=PropertyChanged}" />
                 </StackPanel>

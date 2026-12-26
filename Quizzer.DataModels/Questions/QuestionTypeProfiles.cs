@@ -199,9 +199,9 @@ namespace Quizzer.DataModels.Questions
             HasOwnFlow = true,
             Typ = QuestionType.Minigame,
             DisplayName = "Minispiel",
-            HelpText = "Statt einer Frage ein kleines Spiel für alle am Telefon. Die Art wählen Sie "
+            HelpText = "Statt einer Frage ein kleines Spiel für alle am Telefon. Die Art wählst du "
                      + "in der Maske; was gewählt werden kann, steht in den Zeilen. Die Punkte "
-                     + "sind Vorschläge - gebucht wird erst, wenn Sie bestätigen.",
+                     + "sind Vorschläge - gebucht wird erst, wenn du bestätigst.",
             TableName = nameof(MinigameQuestion),
 
             // Rueckfall fuer eine unbekannte Art; sonst traegt die Art das Layout (LayoutFor, M35 B3).
@@ -295,7 +295,7 @@ namespace Quizzer.DataModels.Questions
             Typ = QuestionType.FreeText,
             DisplayName = "Freitext für alle",
             HelpText = "Alle tippen ihre Antwort am Telefon. Das Spiel vergleicht mit den hinterlegten Antworten, verzeiht "
-                     + "kleine Tippfehler und schlägt vor, wer richtig liegt - Sie bestätigen.",
+                     + "kleine Tippfehler und schlägt vor, wer richtig liegt - du bestätigst.",
             TableName = nameof(FreeTextQuestion),
             BuzzerControlsLayout = BuzzerControlsLayout.Input,
             StepDisplayLayoutMode = StepDisplayLayoutMode.Vertical,

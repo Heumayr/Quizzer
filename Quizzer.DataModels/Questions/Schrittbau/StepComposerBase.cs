@@ -26,7 +26,7 @@ namespace Quizzer.DataModels.Questions.Schrittbau
         /// Sinn ergäbe - und bei der Schätzfrage war er bis hierher überhaupt nicht anlegbar,
         /// weil sie keine Zeilenliste hat.
         /// </summary>
-        public virtual string StartTitel => "Startbildschirm (nur für Sie sichtbar)";
+        public virtual string StartTitel => "Startbildschirm (nur für dich sichtbar)";
 
         /// <summary>Ob dieser Typ ein Startfeld zeigt.</summary>
         protected virtual bool HatStart => !string.IsNullOrEmpty(StartTitel);

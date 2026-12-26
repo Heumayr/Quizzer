@@ -65,7 +65,7 @@ namespace Quizzer.Views.Fragenkatalog
             => AendertKategorie && Kategorie == null ? "Bitte eine Kategorie wählen."
              : AendertPunkte && Zahl(Punkte) == null ? "Bei den Punkten gehört eine ganze Zahl ab 0 hinein."
              : AendertMinuspunkte && Zahl(Minuspunkte) == null ? "Bei den Minuspunkten gehört eine ganze Zahl ab 0 hinein."
-             : Aenderung.IstLeer ? "Haken Sie an, was sich ändern soll."
+             : Aenderung.IstLeer ? "Hake an, was sich ändern soll."
              : string.Empty;
 
         public bool KannUebernehmen => Hinweis.Length == 0;
@@ -92,7 +92,7 @@ namespace Quizzer.Views.Fragenkatalog
 
             if (fragen.Count == 0)
             {
-                UserPrompt.Inform("Bitte zuerst Fragen auswählen. Mehrere wählen Sie mit gedrückter Strg- oder Umschalttaste.", Titel);
+                UserPrompt.Inform("Bitte zuerst Fragen auswählen. Mehrere wählst du mit gedrückter Strg- oder Umschalttaste.", Titel);
                 return;
             }
 
