@@ -156,9 +156,9 @@ namespace Quizzer.DataModels.Models
         [NotMapped]
         public virtual string TypDisplayName => Questions.QuestionTypeProfiles.For(Typ).DisplayName;
 
-        /// <summary>Für die Fragenliste (M32): „ungeprüft" bei einem KI-Entwurf ohne Bestätigung.</summary>
+        /// <summary>Für die Fragenliste: was an der Frage auffällt - ein KI-Entwurf ohne Bestätigung (M32), zu leicht, zu schwer (V5).</summary>
         [NotMapped]
-        public string KiStatusText => KiUngeprueft ? "ungeprüft" : string.Empty;
+        public string HinweisText => string.Join(", ", new[] { KiUngeprueft ? "KI ungeprüft" : string.Empty, Statistik.Einschaetzung }.Where(t => t.Length > 0));
 
         /// <summary>V5: wie die Frage gelaufen ist - von der Fragenliste gesetzt, nicht gespeichert.</summary>
         [NotMapped]

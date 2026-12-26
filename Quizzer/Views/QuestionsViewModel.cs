@@ -22,22 +22,11 @@ namespace Quizzer.Views
 {
     internal partial class QuestionsViewModel : ViewModelBase
     {
-        private ObservableCollection<QuestionBase> _questions = new();
+        private readonly Verwaltungsliste<QuestionBase> liste = new(nameof(QuestionBase.Designation));
 
-        public ObservableCollection<QuestionBase> Questions
-        {
-            get => _questions;
-            private set
-            {
-                _questions = value;
-                OnPropertyChanged();
-                QuestionsView = CollectionViewSource.GetDefaultView(_questions);
-                Filter.SetzeFragen(_questions);
-                OnPropertyChanged(nameof(QuestionsView));
-            }
-        }
+        public ObservableCollection<QuestionBase> Questions => liste.Eintraege;
 
-        public ICollectionView? QuestionsView { get; private set; }
+        public ICollectionView QuestionsView => liste.Ansicht;
 
         /// <summary>Suche und Filter über der Liste.</summary>
         public FragenfilterViewModel Filter { get; } = new();
@@ -50,7 +39,7 @@ namespace Quizzer.Views
 
         public QuestionsViewModel() => Filter.Geaendert += WendeFilter;
 
-        private void WendeFilter() => QuestionsView?.Filter = o => o is QuestionBase frage && Filter.Filter.Passt(frage);
+        private void WendeFilter() => QuestionsView.Filter = o => o is QuestionBase frage && Filter.Filter.Passt(frage);
 
         public override async Task VMSaveAsync()
         {
@@ -90,9 +79,13 @@ namespace Quizzer.Views
         }
 
         /// <summary>Zeigt diese Fragen in der Liste.</summary>
-        internal void Uebernimm(IEnumerable<QuestionBase> fragen) => Questions = new ObservableCollection<QuestionBase>(fragen);
+        internal void Uebernimm(IEnumerable<QuestionBase> fragen)
+        {
+            liste.Zeige(fragen);
+            Filter.SetzeFragen(Questions);
+        }
 
-        public ObservableCollection<QuestionBase> SelectedQuestions { get; set; } = new();
+        public ObservableCollection<QuestionBase> SelectedQuestions => liste.Auswahl;
 
         private AsyncRelayCommand? openQuestionCommand;
         public ICommand OpenQuestionCommand => openQuestionCommand ??= new AsyncRelayCommand(OpenQuestionAsync);

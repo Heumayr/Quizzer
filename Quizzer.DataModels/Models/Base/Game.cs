@@ -172,6 +172,16 @@ namespace Quizzer.DataModels.Models.Base
         [NotMapped]
         public IEnumerable<Header> Rows => Headers.Where(h => h.HeaderType == HeaderType.Row);
 
+        /// <summary>Für die Spieleliste - von ihr gesetzt, nicht gespeichert (M75, FP10).</summary>
+        [NotMapped]
+        public Anzeige.SpielUebersicht Uebersicht { get; set; } = Anzeige.SpielUebersicht.Leer;
+
+        [NotMapped]
+        public string StandText => Uebersicht.StandText(State);
+
+        [NotMapped]
+        public string FragenText => Uebersicht.FragenText(Width * Height);
+
         [NotMapped]
         public IEnumerable<Player> Players => PlayerXGames.Select(x => x.Player);
 

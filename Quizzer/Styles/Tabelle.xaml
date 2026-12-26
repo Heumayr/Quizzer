@@ -63,6 +63,11 @@
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     </Style>
 
+    <!-- Zahlen stehen rechts, ihr Kopf auch (M75). -->
+    <Style x:Key="Zellzahl" TargetType="TextBlock" BasedOn="{StaticResource Zelltext}">
+        <Setter Property="TextAlignment" Value="Right" />
+    </Style>
+
     <!-- Der Haken einer Spalte wird nur gezeigt; geschaltet wird er nicht in der Zelle. -->
     <Style x:Key="Zellhaken" TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
         <Setter Property="HorizontalAlignment" Value="Center" />
@@ -128,5 +133,9 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+
+    <Style x:Key="Zahlenkopf" TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+        <Setter Property="HorizontalContentAlignment" Value="Right" />
     </Style>
 </ResourceDictionary>

@@ -2,6 +2,7 @@ using Quizzer.Base;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models;
 using Quizzer.DataModels.Questions;
+using Quizzer.Extentions;
 using System.Windows.Input;
 
 namespace Quizzer.Views.Fragenkatalog
@@ -110,7 +111,7 @@ namespace Quizzer.Views.Fragenkatalog
 
             Schwierigkeiten = [AlleSchwierigkeiten, .. fragen
                 .Select(q => q.Difficulty).Distinct().Order()
-                .Select(d => new Filterwahl<Difficulty?>(d.ToString(), d))];
+                .Select(d => new Filterwahl<Difficulty?>(d.DescriptionOrString(), d))];
 
             var gewaehlt = Kategorien.FirstOrDefault(k => string.Equals(k.Name, kategorie, StringComparison.CurrentCultureIgnoreCase)) ?? AlleKategorien;
 

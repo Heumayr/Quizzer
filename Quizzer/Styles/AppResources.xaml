@@ -9,6 +9,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:base="clr-namespace:Quizzer.Base"
+                    xmlns:enums="clr-namespace:Quizzer.DataModels.Enumerations;assembly=Quizzer.DataModels"
                     xmlns:sys="clr-namespace:System;assembly=System.Runtime"
                     xmlns:zoom="clr-namespace:Quizzer.Base.Zoom">
             <ResourceDictionary.MergedDictionaries>
@@ -25,6 +26,11 @@
 
             <!-- M67: Erklaerungen und Kontextmenues wachsen mit ihrem Fenster. -->
             <zoom:ErklaerungsskalaConverter x:Key="Erklaerungsskala" />
+
+            <!-- „Stufe 3" statt „Level3" in jeder Auswahlliste (M75). -->
+            <DataTemplate DataType="{x:Type enums:Difficulty}">
+                <TextBlock Text="{Binding Converter={x:Static base:AnzeigenameConverter.Instance}}" />
+            </DataTemplate>
 
             <!-- Windows -->
             <Style TargetType="{x:Type base:WindowBase}">

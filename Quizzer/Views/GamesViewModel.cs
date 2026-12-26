@@ -18,20 +18,16 @@ namespace Quizzer.Views
 {
     public partial class GamesViewModel : ViewModelBase
     {
-        public ICollectionView? GamesView { get; set; }
+        private readonly Verwaltungsliste<Game> liste = new(nameof(Game.Designation));
+
+        public ICollectionView GamesView => liste.Ansicht;
 
         public DemospieleAnlage Demospiele => field ??= new DemospieleAnlage(OnloadAsync);
 
         public ObservableCollection<Game> Games
         {
-            get => games;
-            set
-            {
-                games = value;
-                OnPropertyChanged();
-                GamesView = CollectionViewSource.GetDefaultView(games);
-                OnPropertyChanged(nameof(GamesView));
-            }
+            get => liste.Eintraege;
+            set => liste.Zeige(value);
         }
 
         public override Task VMSaveAsync()
@@ -50,10 +46,16 @@ namespace Quizzer.Views
         protected override async Task OnloadAsync()
         {
             using var ctrl = new GamesController();
-            Games = new ObservableCollection<Game>(await ctrl.GetAllAsync());
+            var spiele = await ctrl.GetAllAsync();
+            var uebersicht = await ctrl.UebersichtJeSpielAsync();
+
+            foreach (var spiel in spiele)
+                spiel.Uebersicht = uebersicht.GetValueOrDefault(spiel.Id, DataModels.Anzeige.SpielUebersicht.Leer);
+
+            liste.Zeige(spiele);
         }
 
-        public ObservableCollection<Game> SelectedGames { get; set; } = new();
+        public ObservableCollection<Game> SelectedGames => liste.Auswahl;
 
         private AsyncRelayCommand? openGameCommand;
         /// <summary>
@@ -164,7 +166,6 @@ namespace Quizzer.Views
         }
 
         private AsyncRelayCommand? removeGameCommand;
-        private ObservableCollection<Game> games = new();
 
         public ICommand RemoveGameCommand => removeGameCommand ??= new AsyncRelayCommand(RemoveGameAsync);
 

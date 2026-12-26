@@ -15,21 +15,11 @@ namespace Quizzer.Views
 {
     public class PlayersViewModel : ViewModelBase
     {
-        private ObservableCollection<Player> players = new();
+        private readonly Verwaltungsliste<Player> liste = new(nameof(Player.Designation));
 
-        private ObservableCollection<Player> Players
-        {
-            get => players;
-            set
-            {
-                players = value;
-                OnPropertyChanged();
-                PlayersView = CollectionViewSource.GetDefaultView(players);
-                OnPropertyChanged(nameof(PlayersView));
-            }
-        }
+        private ObservableCollection<Player> Players => liste.Eintraege;
 
-        public ICollectionView? PlayersView { get; private set; }
+        public ICollectionView PlayersView => liste.Ansicht;
 
         public override async Task VMSaveAsync()
         {
@@ -55,11 +45,10 @@ namespace Quizzer.Views
         protected override async Task OnloadAsync()
         {
             using var ctrl = new PlayersController();
-            var players = await ctrl.GetAllAsync();
-            Players = new ObservableCollection<Player>(players);
+            liste.Zeige(await ctrl.GetAllAsync());
         }
 
-        public ObservableCollection<Player> SelectedPlayers { get; set; } = new();
+        public ObservableCollection<Player> SelectedPlayers => liste.Auswahl;
 
         private AsyncRelayCommand? openPlayerCommand;
         public ICommand OpenPlayerCommand => openPlayerCommand ??= new AsyncRelayCommand(OpenPlayerAsync);
@@ -68,8 +57,19 @@ namespace Quizzer.Views
         {
             if (model is Player player)
             {
-                await EditPlayerAsync(player);
+                await EditPlayerAsync(await MitPunktehistorieAsync(player));
             }
+        }
+
+        /// <summary>
+        /// Der Mitspieler samt seinen Ergebnissen. Die Liste lädt sie nicht mit; ohne dieses Nachladen zeigt das Fenster
+        /// „Punkte gesamt: 0" und eine leere Tabelle (M75, FP1).
+        /// </summary>
+        internal static async Task<Player> MitPunktehistorieAsync(Player player)
+        {
+            using var ctrl = new PlayersController();
+
+            return await ctrl.GetAsync(player.Id) ?? player;
         }
 
         private AsyncRelayCommand? addPlayerCommand;

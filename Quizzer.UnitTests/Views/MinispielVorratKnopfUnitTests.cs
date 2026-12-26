@@ -55,7 +55,11 @@ namespace Quizzer.UnitTests.Views
             => vm.Questions.Where(q => q.CategoryId == MinispielVorrat.KategorieId).ToList();
 
         [TestMethod]
-        public async Task ThePressCreatesTheStockShowsItAndASecondPressChangesNothing()
+        public Task ThePressCreatesTheStockShowsItAndASecondPressChangesNothing()
+            // Auf dem Oberflächen-Thread: die gefilterte Liste gehört ihm, wie im echten Fenster (FP3).
+            => UiTestHost.Dispatcher.InvokeAsync(PressTwiceAsync).Task.Unwrap();
+
+        private async Task PressTwiceAsync()
         {
             Assert.IsFalse(Quizzer.Server.ServerSession.IsActive, "Die Probe gilt dem Betrieb ohne Server.");
 

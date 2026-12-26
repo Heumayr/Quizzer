@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:Quizzer.Views"
         xmlns:base="clr-namespace:Quizzer.Base"
         mc:Ignorable="d"
-        Title="Spiele" Height="450" Width="800">
+        Title="Spiele" Height="560" Width="1060">
     <base:WindowBase.DataContext>
         <local:GamesViewModel />
     </base:WindowBase.DataContext>
@@ -65,7 +65,11 @@
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
 
-                <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Bezeichnung" Binding="{Binding Designation}" Width="2*" />
+                <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Bezeichnung" Binding="{Binding Designation}" Width="2*" MinWidth="180" />
+                <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Stand" Binding="{Binding StandText}" Width="*" MinWidth="130" />
+                <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Fragen" Binding="{Binding FragenText}" Width="Auto" MinWidth="80"
+                                    SortMemberPath="Uebersicht.Fragen" />
+                <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Mitspieler" Binding="{Binding Uebersicht.MitspielerText}" Width="1.5*" MinWidth="130" />
             </DataGrid.Columns>
         </DataGrid>
     </Grid>
