@@ -152,6 +152,35 @@ namespace Quizzer.UnitTests.Views.GameViews
             });
         }
 
+        /// <summary>Bei vier Karten war „Eigener Wert“ abgeschnitten: Karte 273, Knöpfe 343 (M75, FP2).</summary>
+        [TestMethod]
+        public async Task EveryRatingButtonFitsIntoItsCard()
+        {
+            var vm = await BuildViewModelAsync();
+
+            OnUiThread(() =>
+            {
+                var inhalt = (FrameworkElement)new PlayersResultView { DataContext = vm }.Content;
+                inhalt.Measure(new Size(FensterBreite, FensterHoehe));
+                inhalt.Arrange(new Rect(0, 0, FensterBreite, FensterHoehe));
+                inhalt.UpdateLayout();
+
+                var geprueft = 0;
+
+                foreach (var karte in Descendants<UcPlayerResultView>(inhalt))
+                {
+                    foreach (var knopf in Descendants<Button>(karte).Where(b => b.IsVisible || b.ActualWidth > 0))
+                    {
+                        geprueft++;
+                        var rechts = knopf.TranslatePoint(new Point(knopf.ActualWidth, 0), karte).X;
+                        Assert.IsTrue(rechts <= karte.ActualWidth, $"„{knopf.Content}“ endet bei {rechts:0}, die Karte bei {karte.ActualWidth:0}.");
+                    }
+                }
+
+                Assert.IsTrue(geprueft >= 24, $"Nur {geprueft} Knöpfe gefunden.");
+            });
+        }
+
         /// <summary>Die Karte sagt im Klartext, welche Bewertung gesetzt ist.</summary>
         [TestMethod]
         public async Task TheCardSpellsOutTheRating()
