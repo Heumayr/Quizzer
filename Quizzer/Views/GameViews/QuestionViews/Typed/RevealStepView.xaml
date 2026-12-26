@@ -3,15 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:beamer="clr-namespace:Quizzer.Base.Beamer"
              xmlns:local="clr-namespace:Quizzer.Views.GameViews.QuestionViews.Typed">
-    <!--
-        Die Aufdeckfrage auf dem Bildschirm.
-
-        Zwei Betriebsarten in einem Steuerelement: entweder liegen Flaechen ueber dem Bild, die
-        je Schritt eine nach der anderen wegfallen, oder das Bild ist unscharf und wird je
-        Schritt schaerfer. Gerechnet wird beides in RevealAreas, nicht hier - der Beamer, das
-        Spielleiterfenster und die Vorschau zeigen dasselbe Bild, und drei Stellen mit derselben
-        Rechnung laufen auseinander.
-    -->
+    <!-- Die Aufdeckfrage auf dem Bildschirm. Das Bild zeichnet Aufdeckbild - dasselbe Element wie im Editor (M78). -->
     <beamer:Buehne Aktiv="{Binding IsMasterView}">
     <Grid Margin="36,24">
         <Grid.RowDefinitions>
@@ -20,13 +12,7 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <Grid Grid.Row="0" x:Name="Buehne" ClipToBounds="True">
-            <Image x:Name="Bild" Stretch="Uniform" />
-
-            <!-- Die Flaechen liegen ueber dem Bild und werden im Code-Behind gesetzt, weil sie
-                 sich nach der tatsaechlich ausgelegten Bildgroesse richten. -->
-            <Canvas x:Name="Flaechen" IsHitTestVisible="False" />
-        </Grid>
+        <Grid Grid.Row="0" x:Name="Bildplatz" MouseLeftButtonDown="Bildplatz_MouseLeftButtonDown" MouseMove="Bildplatz_MouseMove" />
 
         <!-- Die Aufloesung unter dem ganzen Bild - vorher stand sie nur beim Spielleiter in den Schritten. -->
         <Border Grid.Row="1" Style="{StaticResource BeamerLoesung}" Padding="48,14" Margin="0,20,0,0"

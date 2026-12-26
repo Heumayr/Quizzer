@@ -31,8 +31,14 @@ namespace Quizzer.Views.QuestionTypes
 
         private void Buehne_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
-            if (art != RevealMode.Areas || Bildlage() == null)
+            if (Bildlage() == null || Vorschau)
                 return;
+
+            if (art != RevealMode.Areas)
+            {
+                SetzeStelle(e.GetPosition(Bild));
+                return;
+            }
 
             if (VieleckAktiv)
             {
@@ -55,6 +61,14 @@ namespace Quizzer.Views.QuestionTypes
 
         private void Buehne_MouseMove(object sender, MouseEventArgs e)
         {
+            if (art != RevealMode.Areas)
+            {
+                if (e.LeftButton == MouseButtonState.Pressed && !Vorschau)
+                    SetzeStelle(e.GetPosition(Bild));
+
+                return;
+            }
+
             if (VieleckAktiv)
             {
                 VieleckMausBewegt(e.GetPosition(Buehne));
@@ -196,10 +210,8 @@ namespace Quizzer.Views.QuestionTypes
                 ? wert
                 : 15;
 
-            var (links, oben, breite, hoehe) = lage.Value;
-
             flaechen[gewaehlt] = RevealFormen.Gedreht(
-                flaechen[gewaehlt], grad, new Bildlage(links, oben, breite, hoehe));
+                flaechen[gewaehlt], grad, lage.Value);
 
             Zeichne();
         }
@@ -238,6 +250,22 @@ namespace Quizzer.Views.QuestionTypes
             Zeichne();
         }
 
+        /// <summary>Legt das Kachelraster über das Bild - statt dessen, was da liegt.</summary>
+        private void KachelnLegen_Click(object sender, RoutedEventArgs e)
+        {
+            if (flaechen.Count > 0 && !UserPrompt.Confirm(
+                    $"Die {flaechen.Count} vorhandenen Flächen durch Kacheln ersetzen?", "Aufdeckfrage"))
+                return;
+
+            flaechen.Clear();
+            flaechen.AddRange(einstellungen.Kacheln());
+            vieleck.Clear();
+            gewaehlt = -1;
+            aktuellerSchritt = 0;
+
+            Zeichne();
+        }
+
         private void AlleEntfernen_Click(object sender, RoutedEventArgs e)
         {
             if (flaechen.Count == 0)
@@ -248,6 +276,8 @@ namespace Quizzer.Views.QuestionTypes
                 return;
 
             flaechen.Clear();
+            gewaehlt = -1;
+            aktuellerSchritt = 0;
 
             Zeichne();
         }

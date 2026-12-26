@@ -12,7 +12,7 @@ using Quizzer.Logic.Context;
 namespace Quizzer.Logic.Migrations
 {
     [DbContext(typeof(DataContext))]
-    [Migration("20261226233249_M79_WrongAnswerMode")]
+    [Migration("20261226234548_M79_WrongAnswerMode")]
     partial class M79_WrongAnswerMode
     {
         /// <inheritdoc />
@@ -966,6 +966,10 @@ namespace Quizzer.Logic.Migrations
 
                     b.Property<int>("Mode")
                         .HasColumnType("int");
+
+                    b.Property<string>("OptionsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.ToTable("RevealQuestion", "question");
                 });

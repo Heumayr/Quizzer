@@ -16,7 +16,7 @@ namespace Quizzer.Views.GameViews
     /// Der Anschluss der Themen an das Fragefenster (AP11): jedes ist eine eigene Klasse mit eigenen Bindungen; hier steht nur,
     /// wie es am Fenster hängt und was es von ihm braucht.
     /// </summary>
-    public partial class CurrentQuestionViewModel : IJokerFenster, IMinispielFenster, IRegelFenster, IAblaufFenster, IAntwortzeitFenster, ITop10Fenster, ISperrFenster
+    public partial class CurrentQuestionViewModel : IJokerFenster, IMinispielFenster, IRegelFenster, IAblaufFenster, IAntwortzeitFenster, ITop10Fenster, IAufdeckFenster, ISperrFenster
     {
         private JokerSteuerung? joker;
         private PublikumSteuerung? publikum;
@@ -30,6 +30,7 @@ namespace Quizzer.Views.GameViews
         private AntwortzeitSteuerung? antwortzeit;
         private Antwortaufdeckung? aufdeckung;
         private Top10Steuerung? top10;
+        private Aufdecksteuerung? aufdecken;
         private Antwortsperre? sperre;
 
         /// <summary>Die Joker an dieser Frage: Runde davor, Wirkung, Sperre aufheben.</summary>
@@ -67,6 +68,9 @@ namespace Quizzer.Views.GameViews
 
         /// <summary>„Top 10" (M54): wer nennt, was aufgedeckt ist, wer gewinnt.</summary>
         public Top10Steuerung Top10 => top10 ??= new Top10Steuerung(this);
+
+        /// <summary>Die Aufdeckfrage (M78): Stärke von Hand, einzelne Flächen, Automatik.</summary>
+        public Aufdecksteuerung Aufdecken => aufdecken ??= new Aufdecksteuerung(this);
 
         /// <summary>„Sperre statt Minuspunkte": wer nach einer falschen Antwort aussetzt, und die Freigabe von Hand.</summary>
         public Antwortsperre Sperre => sperre ??= new Antwortsperre(this);
@@ -142,6 +146,12 @@ namespace Quizzer.Views.GameViews
         bool ITop10Fenster.IstGebucht => IsDone || PlayersResultViewModel is { HatGebucht: true };
 
         Task ITop10Fenster.OpenResultsAsync() => OpenResultsAsync();
+
+        // --- IAufdeckFenster ---
+
+        bool IAufdeckFenster.VorphaseLaeuft => VorphaseLaeuft;
+
+        void IAufdeckFenster.Weiter() => SetStepsView(CurrentStep);
 
         // --- ISperrFenster ---
 

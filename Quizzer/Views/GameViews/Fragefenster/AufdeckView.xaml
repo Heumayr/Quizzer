@@ -1,0 +1,45 @@
+<UserControl x:Class="Quizzer.Views.GameViews.Fragefenster.AufdeckView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Die Aufdeckfrage bei der Spielleitung (M78): Automatik, Stärke von Hand, Bild wegnehmen. Der Beamer folgt sofort. -->
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Quizzer;component/Styles/Spielleitung.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Border Style="{StaticResource LeitungKarteStil}" BorderBrush="{StaticResource LeitungAkzent}" Margin="0,0,0,8"
+            Visibility="{Binding Sichtbarkeit}">
+        <StackPanel>
+            <TextBlock Style="{StaticResource LeitungTitel}" Text="Aufdecken" Margin="0,0,0,2" />
+
+            <Button Style="{StaticResource LeitungHauptknopf}" Content="{Binding AutomatikText}" Command="{Binding AutomatikCommand}"
+                    ToolTipService.ShowOnDisabled="True"
+                    ToolTip="Deckt von selbst Schritt für Schritt auf. Wer buzzert, hält sie an; „Runde zurücksetzen“ lässt sie weiterlaufen. Die Auflösung zeigt sie nie von selbst." />
+            <TextBlock Style="{StaticResource LeitungHinweis}" Text="{Binding SekundenText}" Margin="0,2,0,0" />
+            <Slider Minimum="1" Maximum="30" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Sekunden}"
+                    ToolTip="Wie lange die Automatik auf jedem Schritt bleibt. Gilt nur für diesen Abend, die Frage bleibt unverändert." />
+
+            <StackPanel Visibility="{Binding StaerkeVisibility}" Margin="0,6,0,0">
+                <TextBlock Style="{StaticResource LeitungHinweis}" Text="{Binding StaerkeText}" />
+                <Slider Minimum="0" Maximum="100" SmallChange="2" LargeChange="10" Value="{Binding Verschleierung}" IsEnabled="{Binding Bedienbar}"
+                        ToolTip="Links klar, rechts ganz verschleiert. Der Beamer folgt beim Ziehen; der nächste Schritt gilt wieder wie eingerichtet." />
+            </StackPanel>
+
+            <TextBlock Style="{StaticResource LeitungHinweis}" Visibility="{Binding FlaechenVisibility}" Margin="0,6,0,2"
+                       Text="Klick links ins Bild: deckt eine einzelne Fläche auf, ein zweiter Klick deckt sie wieder zu." />
+            <TextBlock Style="{StaticResource LeitungHinweis}" Visibility="{Binding StelleVisibility}" Margin="0,2,0,2"
+                       Text="Klick links ins Bild: zeigt den Mitspielern diese Stelle." />
+
+            <UniformGrid Columns="2">
+                <Button Style="{StaticResource LeitungKnopf}" Content="{Binding AusblendenText}" Command="{Binding AusblendenCommand}"
+                        Margin="0,3,3,0" Padding="4,5" ToolTipService.ShowOnDisabled="True"
+                        ToolTip="Nimmt das Bild vom Beamer, etwa während jemand antwortet, und holt es wieder zurück." />
+                <Button Style="{StaticResource LeitungKnopf}" Content="Wie eingerichtet" Command="{Binding WieImSchrittCommand}"
+                        Margin="3,3,0,0" Padding="4,5" ToolTipService.ShowOnDisabled="True"
+                        ToolTip="Nimmt zurück, was du von Hand verändert hast: Stärke, einzeln aufgedeckte Flächen und die gezeigte Stelle." />
+            </UniformGrid>
+        </StackPanel>
+    </Border>
+</UserControl>

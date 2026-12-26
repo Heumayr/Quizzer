@@ -52,7 +52,7 @@ namespace Quizzer.UnitTests.Views
         /// <b>Die tragende Zusicherung:</b> je Schritt wird das Bild feiner, und der letzte
         /// Schritt zeigt es in voller Auflösung.
         /// <para>
-        /// Sie fällt, wenn die Rampe in <see cref="RevealAreas.Rasterung"/> die Richtung wechselt
+        /// Sie fällt, wenn die Rampe in <see cref="RevealProgress.Share"/> die Richtung wechselt
         /// oder das Ende nicht erreicht - genau die beiden Fehler, die man am Bild erst am
         /// Quizabend sieht.
         /// </para>
@@ -65,7 +65,7 @@ namespace Quizzer.UnitTests.Views
             const int schritte = 4;
 
             var verlauf = Enumerable.Range(0, schritte + 1)
-                .Select(i => Bloecke(quelle, RevealAreas.Rasterung(40, schritte, i), 800))
+                .Select(i => Bloecke(quelle, 40 * RevealProgress.Share(new(), schritte, i, false), 800))
                 .ToArray();
 
             CollectionAssert.AreEqual(new[] { 20, 27, 40, 80, 400 }, verlauf,
