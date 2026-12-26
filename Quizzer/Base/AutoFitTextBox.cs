@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -41,16 +42,12 @@ namespace Quizzer.Base
 
         public static double GetMaxFontSize(DependencyObject d) => (double)d.GetValue(MaxFontSizeProperty);
 
-        private static readonly DependencyProperty IsUpdatingProperty =
+        private static readonly DependencyProperty IsQueuedProperty =
             DependencyProperty.RegisterAttached(
-                "IsUpdating",
+                "IsQueued",
                 typeof(bool),
                 typeof(AutoFitTextBox),
                 new PropertyMetadata(false));
-
-        private static void SetIsUpdating(DependencyObject d, bool value) => d.SetValue(IsUpdatingProperty, value);
-
-        private static bool GetIsUpdating(DependencyObject d) => (bool)d.GetValue(IsUpdatingProperty);
 
         private static void OnIsEnabledChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
@@ -61,9 +58,6 @@ namespace Quizzer.Base
                 tb.Loaded += Tb_OnChanged;
                 tb.SizeChanged += Tb_OnChanged;
                 tb.TextChanged += Tb_OnChanged;
-
-                // wichtig: Template laden, damit ScrollViewer existiert
-                tb.Dispatcher.BeginInvoke(new Func<bool>(tb.ApplyTemplate), DispatcherPriority.Loaded);
 
                 ScheduleUpdate(tb);
             }
@@ -80,59 +74,49 @@ namespace Quizzer.Base
             if (sender is TextBox tb) ScheduleUpdate(tb);
         }
 
+        /// <summary>Laden, Größe und Text melden sich beim Aufbau kurz nacheinander - gerechnet wird einmal.</summary>
         private static void ScheduleUpdate(TextBox tb)
         {
-            if (GetIsUpdating(tb)) return;
+            if ((bool)tb.GetValue(IsQueuedProperty)) return;
 
+            tb.SetValue(IsQueuedProperty, true);
             tb.Dispatcher.BeginInvoke(new Action(() =>
             {
-                if (GetIsUpdating(tb)) return;
-
-                try
-                {
-                    SetIsUpdating(tb, true);
-                    UpdateFontSize(tb);
-                }
-                finally
-                {
-                    SetIsUpdating(tb, false);
-                }
+                tb.SetValue(IsQueuedProperty, false);
+                UpdateFontSize(tb);
             }), DispatcherPriority.Background);
         }
 
+        /// <summary>
+        /// Sucht die größte Schrift, mit der der Text ins Feld passt. Gemessen wird der Text selbst, nicht das Feld: jede
+        /// Probe über <c>UpdateLayout</c> legte das ganze Fenster neu aus (M75, FP4).
+        /// </summary>
         private static void UpdateFontSize(TextBox tb)
         {
-            if (!tb.IsLoaded) return;
-
-            var sv = GetScrollViewer(tb);
-            if (sv == null) return;
-
-            double min = Math.Max(1, GetMinFontSize(tb));
-            double max = Math.Max(min, GetMaxFontSize(tb));
-
-            // leeren Text messbar machen
-            if (string.IsNullOrEmpty(tb.Text))
-            {
-                tb.FontSize = max;
-                return;
-            }
+            if (!tb.IsLoaded || tb.ActualWidth <= 0 || tb.ActualHeight <= 0) return;
 
             // Nur am Wort umbrechen: ein zu langes Wort macht die Schrift kleiner, statt mitten im Wort zu brechen
             if (tb.TextWrapping == TextWrapping.Wrap)
                 tb.TextWrapping = TextWrapping.WrapWithOverflow;
 
-            // Binary search
+            double min = Math.Max(1, GetMinFontSize(tb));
+            double max = Math.Max(min, GetMaxFontSize(tb));
+
+            tb.FontSize = LargestFitting(tb, min, max);
+        }
+
+        private static double LargestFitting(TextBox tb, double min, double max)
+        {
+            if (string.IsNullOrEmpty(tb.Text) || Fits(tb, max)) return max;
+
             double best = min;
             double lo = min;
             double hi = max;
 
-            // erst mal sicherstellen, dass Layout aktuell ist
-            tb.UpdateLayout();
-
             while (hi - lo > 0.25)
             {
                 double mid = (lo + hi) / 2.0;
-                if (Fits(tb, sv, mid))
+                if (Fits(tb, mid))
                 {
                     best = mid;
                     lo = mid;
@@ -143,51 +127,37 @@ namespace Quizzer.Base
                 }
             }
 
-            tb.FontSize = best;
+            return best;
         }
 
-        private static bool Fits(TextBox tb, ScrollViewer sv, double fontSize)
+        private static bool Fits(TextBox tb, double fontSize)
         {
-            tb.FontSize = fontSize;
+            double width = tb.ActualWidth - tb.Padding.Left - tb.Padding.Right - tb.BorderThickness.Left - tb.BorderThickness.Right - TextInset;
+            double height = tb.ActualHeight - tb.Padding.Top - tb.Padding.Bottom - tb.BorderThickness.Top - tb.BorderThickness.Bottom;
 
-            // UpdateLayout damit Extent/Viewport korrekt sind
-            tb.UpdateLayout();
-            sv.UpdateLayout();
+            if (width <= 0 || height <= 0) return false;
 
-            // kleine Toleranz gegen Rundungsfehler
-            const double eps = 0.5;
+            var text = new FormattedText(
+                // Eine leere letzte Zeile zählt im Feld mit, in der Messung nicht.
+                tb.Text.EndsWith('\n') ? tb.Text + " " : tb.Text,
+                CultureInfo.CurrentUICulture,
+                tb.FlowDirection,
+                new Typeface(tb.FontFamily, tb.FontStyle, tb.FontWeight, tb.FontStretch),
+                fontSize,
+                Brushes.Black,
+                null,
+                TextOptions.GetTextFormattingMode(tb),
+                VisualTreeHelper.GetDpi(tb).PixelsPerDip);
 
-            // Falls Viewport 0 ist (selten), abbrechen
-            if (sv.ViewportWidth <= 0 || sv.ViewportHeight <= 0) return true;
+            // MinWidth ist das längste Wort.
+            if (text.MinWidth > width) return false;
 
-            return sv.ExtentWidth <= sv.ViewportWidth + eps
-                && sv.ExtentHeight <= sv.ViewportHeight + eps;
+            text.MaxTextWidth = width;
+
+            return text.Height <= height;
         }
 
-        private static ScrollViewer? GetScrollViewer(TextBox tb)
-        {
-            tb.ApplyTemplate();
-
-            // Standard-Template: PART_ContentHost ist ein ScrollViewer
-            if (tb.Template?.FindName("PART_ContentHost", tb) is ScrollViewer sv)
-                return sv;
-
-            // Fallback: VisualTree durchsuchen
-            return FindVisualChild<ScrollViewer>(tb);
-        }
-
-        private static T? FindVisualChild<T>(DependencyObject parent) where T : DependencyObject
-        {
-            int count = VisualTreeHelper.GetChildrenCount(parent);
-            for (int i = 0; i < count; i++)
-            {
-                var child = VisualTreeHelper.GetChild(parent, i);
-                if (child is T typed) return typed;
-
-                var result = FindVisualChild<T>(child);
-                if (result != null) return result;
-            }
-            return null;
-        }
+        /// <summary>Was <c>TextBox</c> links und rechts vom Text freihält (je 2), dazu 1 gegen Rundung.</summary>
+        private const double TextInset = 5;
     }
 }
