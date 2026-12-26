@@ -22,7 +22,21 @@ namespace Quizzer.Server.Auth
         /// <summary>Kennung der Browsersitzung: der Hash ihres Erneuerungsschluessels.</summary>
         public const string WebSessionClaim = "sid";
 
+        /// <summary>Empfaenger des Zwischenausweises zwischen Kennwort und zweitem Schritt (M73) - er oeffnet fuer sich nichts.</summary>
+        public const string StepAudience = "quizzer-web-schritt";
+
+        /// <summary>Bindet den Zwischenausweis eines Kontos mit TOTP an das Kennwort, mit dem er entstand.</summary>
+        public const string PasswordStateClaim = "pwd";
+
         private static readonly TimeSpan WebSessionLifetime = TimeSpan.FromHours(12);
+
+        private static readonly TimeSpan StepLifetime = TimeSpan.FromMinutes(10);
+
+        private static readonly string[] SessionClaimNames =
+        [
+            JwtRegisteredClaimNames.Sub, JwtRegisteredClaimNames.Name, WebSessionClaim,
+            CurrentAccount.PlayerIdClaim, CurrentAccount.RoleClaim, CurrentAccount.TotpClaim,
+        ];
 
         private readonly JwtOptions options;
 
@@ -62,22 +76,61 @@ namespace Quizzer.Server.Auth
 
         /// <summary>
         /// Der Ausweis der Browsersitzung (M52). Er gilt nur, solange die Zeile zu <see cref="WebSessionClaim"/> in
-        /// <c>RefreshTokens</c> nicht widerrufen ist (<see cref="AccountService.IsWebSessionActiveAsync"/>).
+        /// <c>RefreshTokens</c> nicht widerrufen ist (<see cref="WebLoginService.IsWebSessionActiveAsync"/>).
         /// </summary>
         public (string Token, DateTimeOffset ExpiresAt) CreateWebToken(TokenResponse issued)
+            => WriteFor(SessionClaims(issued), WebAudience, WebSessionLifetime);
+
+        /// <summary>Macht aus dem Zwischenausweis eines Kontos ohne TOTP die Sitzung, die er schon traegt (M73).</summary>
+        public (string Token, DateTimeOffset ExpiresAt) CreateWebToken(ClaimsPrincipal step)
+            => step.FindFirstValue(WebSessionClaim) is { Length: > 0 }
+                ? WriteFor([.. SessionClaimNames.Select(name => new Claim(name, step.FindFirstValue(name) ?? string.Empty))], WebAudience, WebSessionLifetime)
+                : throw new InvalidOperationException("Dieser Zwischenausweis traegt keine Sitzung.");
+
+        /// <summary>Zwischenausweis ohne TOTP (M73): die ausgestellte Sitzung, noch nicht ausgehaendigt.</summary>
+        public (string Token, DateTimeOffset ExpiresAt) CreateStepToken(TokenResponse issued)
+            => WriteFor(SessionClaims(issued), StepAudience, StepLifetime);
+
+        /// <summary>Zwischenausweis mit TOTP (M73): nur Konto und Kennwortstand - die Sitzung entsteht erst mit dem Code.</summary>
+        public (string Token, DateTimeOffset ExpiresAt) CreateStepToken(Guid accountId, string passwordState)
+            => WriteFor(
+            [
+                new(JwtRegisteredClaimNames.Sub, accountId.ToString()),
+                new(CurrentAccount.TotpClaim, "true"),
+                new(PasswordStateClaim, passwordState),
+            ], StepAudience, StepLifetime);
+
+        /// <summary>Der gepruefte Zwischenausweis; <c>null</c>, wenn er fehlt, abgelaufen ist oder fuer etwas anderes ausgestellt wurde.</summary>
+        public ClaimsPrincipal? ReadStepToken(string? token)
+        {
+            if (string.IsNullOrEmpty(token))
+                return null;
+
+            try
+            {
+                return new JwtSecurityTokenHandler { MapInboundClaims = false }.ValidateToken(token, ValidationParameters(StepAudience), out _);
+            }
+            catch (Exception e) when (e is SecurityTokenException or ArgumentException)
+            {
+                return null;
+            }
+        }
+
+        private static List<Claim> SessionClaims(TokenResponse issued) =>
+        [
+            new(JwtRegisteredClaimNames.Sub, issued.Account.AccountId.ToString()),
+            new(JwtRegisteredClaimNames.Name, issued.Account.UserName),
+            new(WebSessionClaim, HashRefreshToken(issued.RefreshToken)),
+            new(CurrentAccount.PlayerIdClaim, issued.Account.PlayerId.ToString()),
+            new(CurrentAccount.RoleClaim, issued.Account.Role.ToString()),
+            new(CurrentAccount.TotpClaim, issued.Account.TotpEnabled ? "true" : "false"),
+        ];
+
+        private (string Token, DateTimeOffset ExpiresAt) WriteFor(List<Claim> claims, string audience, TimeSpan lifetime)
         {
             var now = time.GetUtcNow();
-            var expires = now + WebSessionLifetime;
-
-            return (Write(
-            [
-                new(JwtRegisteredClaimNames.Sub, issued.Account.AccountId.ToString()),
-                new(JwtRegisteredClaimNames.Name, issued.Account.UserName),
-                new(WebSessionClaim, HashRefreshToken(issued.RefreshToken)),
-                new(CurrentAccount.PlayerIdClaim, issued.Account.PlayerId.ToString()),
-                new(CurrentAccount.RoleClaim, issued.Account.Role.ToString()),
-                new(CurrentAccount.TotpClaim, issued.Account.TotpEnabled ? "true" : "false"),
-            ], WebAudience, now, expires), expires);
+            var expires = now + lifetime;
+            return (Write(claims, audience, now, expires), expires);
         }
 
         private string Write(List<Claim> claims, string audience, DateTimeOffset now, DateTimeOffset expires)

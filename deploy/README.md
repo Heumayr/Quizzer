@@ -259,7 +259,8 @@ docker compose up -d --build
 .\wpf-paket.ps1 -Bereitstellen -ServerUrl https://quizzer.<domain>   # das Paket lag im gelöschten Volume
 ```
 
-Danach im WPF anmelden, die Zwei-Faktor-Anmeldung einrichten und das Kennwort ändern. Die KI-Einstellungen lagen auch
+Danach anmelden, die Zwei-Faktor-Anmeldung einrichten und das Kennwort ändern. Einrichten geht im WPF oder im Browser
+unter `/download` (M73: der zweite Schritt der Anmeldung, für Admins Pflicht). Die KI-Einstellungen lagen auch
 im Volume und müssen neu eingetragen werden.
 
 **Das WPF der Freunde (M36 A7)** holt sich neue Versionen selbst über den Server: das Anmeldefenster

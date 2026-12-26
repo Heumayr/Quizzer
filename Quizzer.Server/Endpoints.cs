@@ -27,6 +27,10 @@ namespace Quizzer.Server
             "GET /",
             "GET /anmelden",
             "POST /anmelden",
+            "GET /anmelden/code",
+            "POST /anmelden/code",
+            "GET /anmelden/einrichten",
+            "POST /anmelden/einrichten",
             "GET /web/quizzer.css",
             "GET /einreichen/{code}",
             "GET /einreichen/{code}/danke",
@@ -34,8 +38,8 @@ namespace Quizzer.Server
         };
 
         /// <summary>
-        /// Was ein Admin ohne eingerichtetes TOTP darf (M36 A5) - sonst nichts. Das Programm laden gehoert dazu
-        /// (M52): TOTP richtet er erst darin ein. Ein Deckungstest
+        /// Was ein Admin ohne eingerichtetes TOTP darf (M36 A5) - sonst nichts. Die Browserseiten gehoeren seit M73
+        /// nicht mehr dazu: dort richtet er im zweiten Schritt der Anmeldung ein. Ein Deckungstest
         /// haelt die Liste gegen die Regeln der tatsaechlichen Routen.
         /// </summary>
         public static readonly IReadOnlySet<string> TotpSetupRoutes = new HashSet<string>
@@ -44,9 +48,6 @@ namespace Quizzer.Server
             "POST /api/v1/me/totp/setup",
             "POST /api/v1/me/totp/confirm",
             "POST /api/v1/auth/logout",
-            "POST /abmelden",
-            "GET /download",
-            "GET /download/paket",
         };
 
         private const string LoginFailed = "Benutzername oder Kennwort falsch.";

@@ -10,6 +10,7 @@ namespace Quizzer.Server.Web
     /// Anmeldung im Browser mit dem Quizzer-Konto (M52), gemeinsam fuer alle Seiten des Servers. Ein eigenes Schema
     /// neben dem des WPF: das Cookie gilt nie unter <c>/api/v1</c>, der Ausweis des WPF nie fuer eine Seite. Die
     /// Sitzung haengt an der Zeile in <c>RefreshTokens</c> - Abmelden, Sperren und Kennwortwechsel beenden sie sofort.
+    /// Hier steht der erste Schritt (Name und Kennwort); der zweite ist <see cref="WebZweiFaktor"/> (M73).
     /// </summary>
     public static partial class WebAnmeldung
     {
@@ -23,9 +24,7 @@ namespace Quizzer.Server.Web
         /// <summary>Das Praefix verlangt vom Browser Secure, Path=/ und keine Domain.</summary>
         public const string CookieName = "__Host-quizzer";
 
-        internal const string Fehlgeschlagen = "Benutzername, Kennwort oder Code falsch.";
-
-        internal const string CodeNoetig = "Dieses Konto ist mit Zwei-Faktor geschützt. Bitte Kennwort und Code eingeben.";
+        internal const string Fehlgeschlagen = "Benutzername oder Kennwort falsch.";
 
         /// <summary>Nur schlichte Pfade auf diesem Server; <c>//fremd</c> oder <c>/\fremd</c> waeren fremde Adressen.</summary>
         [GeneratedRegex(@"^/[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*\z")]
@@ -33,10 +32,11 @@ namespace Quizzer.Server.Web
 
         public static void ConfigureServices(IServiceCollection services)
         {
+            services.AddSingleton<WebLoginService>();
             services.AddAuthentication().AddJwtBearer(Richtlinie, _ => { });
 
             services.AddOptions<JwtBearerOptions>(Richtlinie)
-                .Configure<TokenService, AccountService>((jwt, tokens, accounts) =>
+                .Configure<TokenService, WebLoginService>((jwt, tokens, login) =>
                 {
                     jwt.MapInboundClaims = false;
                     jwt.TokenValidationParameters = tokens.ValidationParameters(TokenService.WebAudience);
@@ -53,7 +53,7 @@ namespace Quizzer.Server.Web
                         },
                         OnTokenValidated = async context =>
                         {
-                            if (!await accounts.IsWebSessionActiveAsync(context.Principal!, context.HttpContext.RequestAborted))
+                            if (!await login.IsWebSessionActiveAsync(context.Principal!, context.HttpContext.RequestAborted))
                                 context.Fail("Sitzung beendet, Konto gesperrt oder geändert.");
                         },
                         OnChallenge = context =>
@@ -62,12 +62,18 @@ namespace Quizzer.Server.Web
                             context.Response.Redirect($"{AnmeldenPfad}?zu={Uri.EscapeDataString(context.Request.Path)}");
                             return Task.CompletedTask;
                         },
+                        // Ein Admin ohne TOTP (Sitzung von vor M73): neu anmelden, der zweite Schritt fuehrt zum Einrichten.
+                        OnForbidden = context =>
+                        {
+                            context.Response.Redirect($"{AnmeldenPfad}?zu={Uri.EscapeDataString(context.Request.Path)}");
+                            return Task.CompletedTask;
+                        },
                     };
                 });
 
-            // Ohne TOTP-Pflicht: ein neuer Admin richtet TOTP erst im WPF ein und muss es dafuer laden koennen.
+            // Mit TOTP-Pflicht fuer Admins wie an der API (F-M36-02): eingerichtet wird im zweiten Schritt der Anmeldung.
             services.AddAuthorizationBuilder()
-                .AddPolicy(Richtlinie, p => p.AddAuthenticationSchemes(Richtlinie).RequireAuthenticatedUser());
+                .AddPolicy(Richtlinie, p => p.AddAuthenticationSchemes(Richtlinie).RequireAuthenticatedUser().AddRequirements(new TotpForAdminRequirement()));
         }
 
         public static void Map(WebApplication app)
@@ -80,14 +86,16 @@ namespace Quizzer.Server.Web
                 .WithMetadata(new RequestSizeLimitAttribute(16 * 1024))
                 .AddEndpointFilter(NurEigeneHerkunft);
 
-            app.MapPost(AbmeldenPfad, async (HttpContext http, AccountService accounts, CancellationToken ct) =>
+            app.MapPost(AbmeldenPfad, async (HttpContext http, WebLoginService login, CancellationToken ct) =>
             {
-                await accounts.EndWebSessionAsync(http.User, ct);
+                await login.EndWebSessionAsync(http.User, ct);
                 http.Response.Cookies.Delete(CookieName, CookieAngaben());
-                return Weiter(AnmeldenPfad);
+                return new SeeOther(AnmeldenPfad);
             })
                 .RequireAuthorization(Richtlinie)
                 .AddEndpointFilter(NurEigeneHerkunft);
+
+            WebZweiFaktor.Map(app);
         }
 
         /// <summary>
@@ -111,7 +119,11 @@ namespace Quizzer.Server.Web
                     status: StatusCodes.Status403Forbidden);
         }
 
-        private static async Task<IResult> AnmeldenAsync(HttpContext http, AccountService accounts, TokenService tokens, CancellationToken ct)
+        /// <summary>
+        /// Erster Schritt: nur Name und Kennwort. Wer besteht, bekommt keinen Zugang, sondern den Zwischenausweis fuer
+        /// den zweiten Schritt - auch ein Konto ohne TOTP, dem dort das Einrichten angeboten wird.
+        /// </summary>
+        private static async Task<IResult> AnmeldenAsync(HttpContext http, WebLoginService login, TokenService tokens, CancellationToken ct)
         {
             if (!http.Request.HasFormContentType)
                 return Results.BadRequest();
@@ -119,23 +131,40 @@ namespace Quizzer.Server.Web
             var form = await http.Request.ReadFormAsync(ct);
             var (name, ziel) = (form["name"].ToString(), form["zu"].ToString());
 
-            var ergebnis = await accounts.LoginAsync(name, form["kennwort"].ToString(), form["code"].ToString().Trim(), ct);
-            if (ergebnis.Tokens is not { } ausgestellt)
-                return Formular(ziel, name, ergebnis.TotpRequired ? CodeNoetig : Fehlgeschlagen, StatusCodes.Status401Unauthorized);
+            if (await login.CheckPasswordAsync(name, form["kennwort"].ToString(), ct) is not { } bestanden)
+                return Formular(ziel, name, Fehlgeschlagen, StatusCodes.Status401Unauthorized);
 
-            // Der Erneuerungsschluessel selbst bleibt am Server: im Cookie steht nur sein Hash als Sitzungskennung.
-            var (ausweis, ablauf) = tokens.CreateWebToken(ausgestellt);
+            var (ausweis, ablauf) = bestanden.Issued is { } ausgestellt
+                ? tokens.CreateStepToken(ausgestellt)
+                : tokens.CreateStepToken(bestanden.AccountId, bestanden.PasswordState);
+
             var angaben = CookieAngaben();
             angaben.Expires = ablauf;
-            http.Response.Cookies.Append(CookieName, ausweis, angaben);
+            http.Response.Cookies.Append(WebZweiFaktor.SchrittCookie, ausweis, angaben);
 
-            return Weiter(Ziel(ziel));
+            return Weiter(bestanden.Issued == null ? WebZweiFaktor.CodePfad : WebZweiFaktor.EinrichtenPfad, ziel);
         }
 
         internal static string Ziel(string? zu) => zu != null && ZielMuster().IsMatch(zu) ? zu : DownloadSeite.Pfad;
 
-        /// <summary>303: nach dem Formular folgt immer ein GET, auch beim Neuladen.</summary>
-        private static IResult Weiter(string pfad) => new SeeOther(pfad);
+        /// <summary>Zu einem Schritt der Anmeldung; das Ziel danach reist geprueft mit.</summary>
+        internal static IResult Weiter(string schritt, string? zu) => new SeeOther($"{schritt}?zu={Uri.EscapeDataString(Ziel(zu))}");
+
+        /// <summary>Haendigt die Sitzung aus; der Zwischenausweis hat ausgedient.</summary>
+        internal static void SitzungSetzen(HttpContext http, (string Token, DateTimeOffset ExpiresAt) sitzung)
+        {
+            // Der Erneuerungsschluessel selbst bleibt am Server: im Cookie steht nur sein Hash als Sitzungskennung.
+            var angaben = CookieAngaben();
+            angaben.Expires = sitzung.ExpiresAt;
+            http.Response.Cookies.Append(CookieName, sitzung.Token, angaben);
+            http.Response.Cookies.Delete(WebZweiFaktor.SchrittCookie, CookieAngaben());
+        }
+
+        internal static IResult Angemeldet(HttpContext http, (string Token, DateTimeOffset ExpiresAt) sitzung, string? zu)
+        {
+            SitzungSetzen(http, sitzung);
+            return new SeeOther(Ziel(zu));
+        }
 
         private static CookieOptions CookieAngaben() => new()
         {
@@ -150,7 +179,7 @@ namespace Quizzer.Server.Web
             var meldung = fehler == null ? string.Empty : $"""<p class="fehler" role="alert">{WebSeite.Text(fehler)}</p>""";
 
             return WebSeite.Ergebnis("Anmelden", $"""
-                <p>Melde dich mit deinem Quizzer-Konto an. Du bekommst es vom Spielleiter.</p>
+                <p>Schritt 1 von 2. Melde dich mit deinem Quizzer-Konto an. Du bekommst es vom Spielleiter.</p>
                 {meldung}
                 <form class="feld-form" method="post" action="{AnmeldenPfad}">
                   <input type="hidden" name="zu" value="{WebSeite.Text(Ziel(zu))}">
@@ -158,13 +187,12 @@ namespace Quizzer.Server.Web
                   <input id="name" name="name" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required value="{WebSeite.Text(name)}">
                   <label for="kennwort">Kennwort</label>
                   <input id="kennwort" name="kennwort" type="password" autocomplete="current-password" maxlength="256" required>
-                  <label for="code">Code <span class="zusatz">nur mit Zwei-Faktor-Anmeldung</span></label>
-                  <input id="code" name="code" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" maxlength="64">
-                  <button type="submit">Anmelden</button>
+                  <button type="submit">Weiter</button>
                 </form>
                 """, status: status);
         }
 
+        /// <summary>303: nach dem Formular folgt immer ein GET, auch beim Neuladen.</summary>
         private sealed class SeeOther(string pfad) : IResult
         {
             public Task ExecuteAsync(HttpContext http)

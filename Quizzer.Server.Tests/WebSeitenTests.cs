@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Mvc.Testing;
-using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Transfer.Server;
 using Quizzer.Server.Updates;
 using Quizzer.Server.Web;
@@ -15,7 +14,7 @@ namespace Quizzer.Server.Tests
     public sealed class WebSeitenTests
     {
         private const string Version = "20261116-1530-bbbbbbb";
-        private const string Kennwort = "Mitglieds-Kennwort-123";
+        internal const string Kennwort = "Mitglieds-Kennwort-123";
 
         private string mediaRoot = string.Empty;
 
@@ -40,7 +39,7 @@ namespace Quizzer.Server.Tests
         }
 
         /// <summary>Ein Browser: https, Cookies, kein Formatkopf, Umleitungen einzeln sichtbar.</summary>
-        private static HttpClient Browser(WebApplicationFactory<Program> factory, bool cookies = true)
+        internal static HttpClient Browser(WebApplicationFactory<Program> factory, bool cookies = true)
         {
             var client = factory.CreateClient(new WebApplicationFactoryClientOptions
             {
@@ -52,7 +51,7 @@ namespace Quizzer.Server.Tests
             return client;
         }
 
-        private static Task<HttpResponseMessage> Sende(HttpClient browser, string pfad, Dictionary<string, string> felder, string? herkunft = "same-origin")
+        internal static Task<HttpResponseMessage> Sende(HttpClient browser, string pfad, Dictionary<string, string> felder, string? herkunft = "same-origin")
         {
             var anfrage = new HttpRequestMessage(HttpMethod.Post, pfad) { Content = new FormUrlEncodedContent(felder) };
             if (herkunft != null)
@@ -60,21 +59,36 @@ namespace Quizzer.Server.Tests
             return browser.SendAsync(anfrage);
         }
 
-        private static Task<HttpResponseMessage> Anmelden(HttpClient browser, string name, string kennwort = Kennwort,
-            string code = "", string zu = "/download", string? herkunft = "same-origin")
-            => Sende(browser, WebAnmeldung.AnmeldenPfad, new() { ["name"] = name, ["kennwort"] = kennwort, ["code"] = code, ["zu"] = zu }, herkunft);
+        /// <summary>Nur der erste Schritt: Name und Kennwort.</summary>
+        internal static Task<HttpResponseMessage> Anmelden(HttpClient browser, string name, string kennwort = Kennwort,
+            string zu = "/download", string? herkunft = "same-origin")
+            => Sende(browser, WebAnmeldung.AnmeldenPfad, new() { ["name"] = name, ["kennwort"] = kennwort, ["zu"] = zu }, herkunft);
+
+        /// <summary>Beide Schritte eines Mitglieds ohne Zwei-Faktor (M73); zurueck kommt die Antwort des zweiten.</summary>
+        internal static async Task<HttpResponseMessage> AnmeldenOhneZweiFaktor(HttpClient browser, string name, string zu = "/download")
+        {
+            var erster = await Anmelden(browser, name, zu: zu);
+            Assert.AreEqual(HttpStatusCode.SeeOther, erster.StatusCode, await erster.Content.ReadAsStringAsync());
+            return await Sende(browser, WebZweiFaktor.EinrichtenPfad, new() { ["ohne"] = "1", ["zu"] = zu });
+        }
+
+        /// <summary>Das gesetzte Cookie dieses Namens samt Merkmalen; <c>null</c>, wenn die Antwort keines setzt (ein geloeschtes zaehlt nicht).</summary>
+        internal static string? Gesetzt(HttpResponseMessage antwort, string name = WebAnmeldung.CookieName)
+            => antwort.Headers.TryGetValues("Set-Cookie", out var alle)
+                ? alle.FirstOrDefault(c => c.StartsWith(name + "=", StringComparison.Ordinal) && !c.StartsWith(name + "=;", StringComparison.Ordinal))
+                : null;
 
         private static async Task<(HttpClient Browser, HttpClient Api, TokenResponse Tokens)> AngemeldetAsync(WebApplicationFactory<Program> factory)
         {
             var (api, tokens) = await ServerTestHost.NewMemberAsync(factory, "web");
             var browser = Browser(factory);
-            var antwort = await Anmelden(browser, tokens.Account.UserName);
+            var antwort = await AnmeldenOhneZweiFaktor(browser, tokens.Account.UserName);
             Assert.AreEqual(HttpStatusCode.SeeOther, antwort.StatusCode, await antwort.Content.ReadAsStringAsync());
             Assert.AreEqual(HttpStatusCode.OK, (await browser.GetAsync(DownloadSeite.Pfad)).StatusCode);
             return (browser, api, tokens);
         }
 
-        private static void ZurAnmeldung(HttpResponseMessage antwort, string zu = "%2Fdownload")
+        internal static void ZurAnmeldung(HttpResponseMessage antwort, string zu = "%2Fdownload")
         {
             Assert.AreEqual(HttpStatusCode.Redirect, antwort.StatusCode);
             StringAssert.EndsWith(antwort.Headers.Location!.ToString(), "/anmelden?zu=" + zu);
@@ -129,18 +143,24 @@ namespace Quizzer.Server.Tests
             Assert.IsFalse(seite.Contains(DownloadSeite.PaketPfad, StringComparison.Ordinal));
         }
 
+        /// <summary>Beide Cookies: der Zwischenausweis nach dem ersten Schritt, die Sitzung nach dem zweiten.</summary>
         [TestMethod]
-        public async Task TheCookieIsLockedDown()
+        public async Task TheCookiesAreLockedDown()
         {
             await using var factory = Factory();
             var (_, tokens) = await ServerTestHost.NewMemberAsync(factory, "web");
+            var browser = Browser(factory);
 
-            var cookie = (await Anmelden(Browser(factory), tokens.Account.UserName)).Headers.GetValues("Set-Cookie").Single().ToLowerInvariant();
+            var schritt = Gesetzt(await Anmelden(browser, tokens.Account.UserName), WebZweiFaktor.SchrittCookie);
+            var sitzung = Gesetzt(await Sende(browser, WebZweiFaktor.EinrichtenPfad, new() { ["ohne"] = "1" }));
 
-            StringAssert.StartsWith(cookie, "__host-quizzer=");
-            foreach (var merkmal in new[] { "; path=/", "; secure", "; httponly", "; samesite=lax", "; expires=" })
-                StringAssert.Contains(cookie, merkmal);
-            Assert.IsFalse(cookie.Contains("domain=", StringComparison.Ordinal));
+            foreach (var cookie in new[] { schritt, sitzung })
+            {
+                Assert.IsNotNull(cookie);
+                foreach (var merkmal in new[] { "; path=/", "; secure", "; httponly", "; samesite=lax", "; expires=" })
+                    StringAssert.Contains(cookie.ToLowerInvariant(), merkmal);
+                Assert.IsFalse(cookie.Contains("domain=", StringComparison.OrdinalIgnoreCase));
+            }
         }
 
         [TestMethod]
@@ -158,44 +178,13 @@ namespace Quizzer.Server.Tests
             }
         }
 
-        [TestMethod]
-        public async Task AnAccountWithTwoFactorNeedsItsCode()
-        {
-            await using var factory = Factory();
-            var browser = Browser(factory);
-
-            var ohne = await Anmelden(browser, ServerTestHost.AdminUser, ServerTestHost.AdminPassword);
-            Assert.AreEqual(HttpStatusCode.Unauthorized, ohne.StatusCode);
-            StringAssert.Contains(WebUtility.HtmlDecode(await ohne.Content.ReadAsStringAsync()), WebAnmeldung.CodeNoetig);
-
-            var mit = await Anmelden(browser, ServerTestHost.AdminUser, ServerTestHost.AdminPassword, ServerTestHost.NextAdminCode());
-            Assert.AreEqual(HttpStatusCode.SeeOther, mit.StatusCode);
-            Assert.AreEqual(HttpStatusCode.OK, (await browser.GetAsync(DownloadSeite.Pfad)).StatusCode);
-        }
-
-        /// <summary>TOTP richtet ein neuer Admin erst im Programm ein - also muss er es vorher laden koennen.</summary>
-        [TestMethod]
-        public async Task ANewAdminWithoutTwoFactorCanDownload()
-        {
-            Paket();
-            await using var factory = Factory();
-            var admin = ServerTestHost.Authorized(factory, await ServerTestHost.LoginAsync(factory.CreateClient(), ServerTestHost.AdminUser, ServerTestHost.AdminPassword));
-            var name = "neu-" + Guid.NewGuid().ToString("N")[..6];
-            (await admin.PostAsJsonAsync("/api/v1/accounts", new CreateAccountRequest(name, Kennwort, AccountRole.Admin, null, name))).EnsureSuccessStatusCode();
-
-            var browser = Browser(factory);
-            await Anmelden(browser, name);
-
-            Assert.AreEqual(HttpStatusCode.OK, (await browser.GetAsync(DownloadSeite.PaketPfad)).StatusCode);
-        }
-
         /// <summary>Beide Richtungen: das Cookie oeffnet keine API, der Ausweis des WPF keine Seite.</summary>
         [TestMethod]
         public async Task WebSessionAndApiTokenDoNotOpenEachOthersDoor()
         {
             await using var factory = Factory();
             var (_, tokens) = await ServerTestHost.NewMemberAsync(factory, "web");
-            var cookie = (await Anmelden(Browser(factory), tokens.Account.UserName)).Headers.GetValues("Set-Cookie").Single().Split(';')[0];
+            var cookie = Gesetzt(await AnmeldenOhneZweiFaktor(Browser(factory), tokens.Account.UserName))!.Split(';')[0];
             var webAusweis = cookie[(cookie.IndexOf('=') + 1)..];
 
             var api = factory.CreateClient();
@@ -217,8 +206,8 @@ namespace Quizzer.Server.Tests
         {
             await using var factory = Factory();
             var (_, tokens) = await ServerTestHost.NewMemberAsync(factory, "web");
+            var cookie = Gesetzt(await AnmeldenOhneZweiFaktor(Browser(factory), tokens.Account.UserName))!.Split(';')[0];
             var browser = Browser(factory, cookies: false);
-            var cookie = (await Anmelden(browser, tokens.Account.UserName)).Headers.GetValues("Set-Cookie").Single().Split(';')[0];
             browser.DefaultRequestHeaders.Add("Cookie", cookie);
             Assert.AreEqual(HttpStatusCode.OK, (await browser.GetAsync(DownloadSeite.Pfad)).StatusCode);
 

@@ -72,6 +72,19 @@ namespace Quizzer.Server.Auth
             return (null, new TotpSetupResponse(base32, Totp.KeyUri(Issuer, account.UserName, base32)));
         }
 
+        /// <summary>Das begonnene, noch nicht bestaetigte Geheimnis eines Kontos ohne TOTP - fuer die Seite nach einem falschen Code (M73).</summary>
+        public async Task<TotpSetupResponse?> BegunSetupAsync(Guid accountId, CancellationToken ct)
+        {
+            await using var context = new DataContext();
+            var account = await context.Accounts.AsNoTracking().FirstOrDefaultAsync(a => a.Id == accountId, ct);
+
+            if (account == null || account.TotpEnabled || protector.Unprotect(account.Id, account.TotpSecretProtected) is not { } secret)
+                return null;
+
+            var base32 = Totp.ToBase32(secret);
+            return new TotpSetupResponse(base32, Totp.KeyUri(Issuer, account.UserName, base32));
+        }
+
         /// <summary>
         /// Prueft den Code gegen das begonnene Geheimnis und schaltet ein. Liefert die
         /// Wiederherstellungscodes im Klartext; gespeichert wird erst mit dem SaveChanges des Aufrufers.

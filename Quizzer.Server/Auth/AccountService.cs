@@ -7,7 +7,6 @@ using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Transfer.Server;
 using Quizzer.Logic.Context;
 using Quizzer.Server.Infrastructure;
-using System.Security.Claims;
 
 namespace Quizzer.Server.Auth
 {
@@ -56,6 +55,12 @@ namespace Quizzer.Server.Auth
             if (!VerifyPassword(account.PasswordHash, password))
                 return await CountFailureAsync(context, account, now, ct);
 
+            return await CompleteAsync(context, account, totpCode, now, ct);
+        }
+
+        /// <summary>Nach dem Kennwort: der Code, wo TOTP eingeschaltet ist, dann die Ausweise - auch der zweite Schritt im Browser (M73).</summary>
+        internal async Task<LoginResult> CompleteAsync(DataContext context, Account account, string? totpCode, DateTimeOffset now, CancellationToken ct)
+        {
             if (account.TotpEnabled)
             {
                 // Ohne Code: nachfragen, aber die Fehlerzaehlung NICHT zuruecksetzen - sonst liesse
@@ -208,26 +213,7 @@ namespace Quizzer.Server.Auth
             await RevokeSessionAsync(accountId, TokenService.HashRefreshToken(refreshToken), ct);
         }
 
-        /// <summary>
-        /// Ob die Browsersitzung noch gilt (M52). Sie haengt an ihrer Zeile in <c>RefreshTokens</c>: alles, was
-        /// Sitzungen widerruft (Abmelden, neues Kennwort, Sperre, Zwei-Faktor), beendet auch sie.
-        /// </summary>
-        public async Task<bool> IsWebSessionActiveAsync(ClaimsPrincipal user, CancellationToken ct)
-        {
-            var current = CurrentAccount.From(user);
-            var totp = CurrentAccount.HasTotp(user);
-            var session = user.FindFirstValue(TokenService.WebSessionClaim);
-
-            await using var context = new DataContext();
-            return await context.RefreshTokens.AsNoTracking()
-                .AnyAsync(t => t.TokenHash == session && t.AccountId == current.AccountId && t.RevokedAt == null
-                    && !t.Account.IsDisabled && t.Account.Role == current.Role && t.Account.TotpEnabled == totp, ct);
-        }
-
-        public Task EndWebSessionAsync(ClaimsPrincipal user, CancellationToken ct)
-            => RevokeSessionAsync(CurrentAccount.From(user).AccountId, user.FindFirstValue(TokenService.WebSessionClaim), ct);
-
-        private async Task RevokeSessionAsync(Guid accountId, string? hash, CancellationToken ct)
+        internal async Task RevokeSessionAsync(Guid accountId, string? hash, CancellationToken ct)
         {
             await using var context = new DataContext();
             var stored = await context.RefreshTokens.FirstOrDefaultAsync(t => t.TokenHash == hash && t.AccountId == accountId, ct);

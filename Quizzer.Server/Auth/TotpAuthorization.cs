@@ -33,7 +33,8 @@ namespace Quizzer.Server.Auth
 
         public async Task HandleAsync(RequestDelegate next, HttpContext context, AuthorizationPolicy policy, PolicyAuthorizationResult authorizeResult)
         {
-            if (authorizeResult.Forbidden
+            // Nur an der API: eine Browserseite leitet ihr Schema zur Anmeldung um (M73).
+            if (authorizeResult.Forbidden && context.Request.Path.StartsWithSegments("/api")
                 && authorizeResult.AuthorizationFailure?.FailedRequirements.OfType<TotpForAdminRequirement>().Any() == true)
             {
                 context.Response.StatusCode = StatusCodes.Status403Forbidden;

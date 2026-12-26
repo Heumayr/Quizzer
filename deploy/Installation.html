@@ -826,7 +826,9 @@ Kontosperre je Konto wirkt unabhängig davon.</p>
     Installationsprogramm von SQL Server Express („Medien herunterladen" → LocalDB). <em>Was das WPF ohne LocalDB meldet, ist
     UNVERIFIZIERT - auf diesem Rechner ist LocalDB installiert.</em></li>
   <li><strong>Erste Installation:</strong> Der Freund öffnet <code>https://quizzer.&lt;deine-domain&gt;/download</code>, meldet
-    sich mit seinem Quizzer-Konto an und lädt die ZIP (M52); die Seite zeigt auch die Schritte. Oder die ZIP aus
+    sich mit seinem Quizzer-Konto an und lädt die ZIP (M52); die Seite zeigt auch die Schritte. Die Anmeldung dort hat
+    zwei Schritte (M73): erst Name und Kennwort, dann der Code aus der Authenticator-App. Wer noch keine
+    Zwei-Faktor-Anmeldung hat, bekommt im zweiten Schritt das Einrichten angeboten und darf es überspringen. Oder die ZIP aus
     <code>deploy\pakete\</code> weitergeben (USB-Stick, Cloud-Ordner). Dann entpacken und <code>Quizzer.exe</code> starten. Windows zeigt beim ersten Start eine
     SmartScreen-Warnung („Weitere Informationen" → „Trotzdem ausführen"): das Programm ist nicht signiert.</li>
   <li>Mit dem Konto anmelden, das du in der Kontenverwaltung angelegt hast, und das Kennwort ändern — <strong>eines, das
@@ -842,10 +844,11 @@ Kontosperre je Konto wirkt unabhängig davon.</p>
 <h3>Zwei-Faktor-Anmeldung</h3>
 <p><strong>Für Admin-Konten Pflicht, für Freunde freiwillig</strong> (F-M36-02). Ein Admin ohne Zwei-Faktor kann
 sich anmelden, darf aber nichts anderes, als es einzurichten — das WPF öffnet den Dialog dazu nach der Anmeldung
-von selbst.</p>
+von selbst. Im Browser geht es genauso (M73): der zweite Schritt der Anmeldung unter <code>/download</code> zeigt
+QR-Code und Schlüssel, danach die Wiederherstellungscodes; überspringen kann ein Admin ihn nicht.</p>
 <ol>
   <li>Eine Authenticator-App aufs Handy (Microsoft Authenticator, Google Authenticator, Aegis …).</li>
-  <li>Den QR-Code im Dialog scannen, den angezeigten 6-stelligen Code eintippen.</li>
+  <li>Den QR-Code im Dialog oder auf der Seite scannen, den angezeigten 6-stelligen Code eintippen.</li>
   <li><strong>Die 10 Wiederherstellungscodes aufschreiben</strong> und getrennt vom Handy aufheben — jeder gilt einmal,
     an Stelle eines Codes aus der App.</li>
 </ol>
