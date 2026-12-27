@@ -44,15 +44,15 @@ namespace Quizzer.Logic.Bilder
 
             foreach (var g in gesucht)
             {
+                var ausDeutsch = deutsch.GetValueOrDefault(g.Deutsch);
                 var ausEnglisch = g.Englisch == null ? null : englisch.GetValueOrDefault(g.Englisch);
-
-                // Wie bei der einzelnen Suche: das geschützte Titelbild ist das Plakat oder Cover selbst.
-                var fund = ausEnglisch is { NichtFrei: true } ? ausEnglisch : deutsch.GetValueOrDefault(g.Deutsch) ?? ausEnglisch;
+                var notfalls = ausDeutsch ?? ausEnglisch;
+                var fund = Bildwahl.Titelbild(g.Worte, ausDeutsch, ausEnglisch);
 
                 try
                 {
                     if (fund == null && einzeln)
-                        fund = await EinzelnAsync(g, ct);
+                        fund = notfalls == null ? await EinzelnAsync(g, ct) : await FotoAsync(g, ct);
                 }
                 catch (KiFehler)
                 {
@@ -60,8 +60,9 @@ namespace Quizzer.Logic.Bilder
                     einzeln = false;
                 }
 
-                if (fund != null)
-                    funde[g.Worte] = fund;
+                // Lieber die Lagekarte als gar kein Bild.
+                if ((fund ?? notfalls) is { } bestes)
+                    funde[g.Worte] = bestes;
             }
 
             return funde;
@@ -79,7 +80,11 @@ namespace Quizzer.Logic.Bilder
         private async Task<Bildtreffer?> EinzelnAsync(Gesuchtes g, CancellationToken ct)
             => (await ArtikelbilderAsync(Deutsch, g.Deutsch, ct, Sammelbreite)).FirstOrDefault()
                 ?? (await ArtikelbilderAsync(Englisch, g.Englisch ?? g.Deutsch, ct, Sammelbreite)).FirstOrDefault()
-                ?? (await CommonsAsync(g.Englisch ?? g.Deutsch, ct, Sammelbreite)).FirstOrDefault();
+                ?? await FotoAsync(g, ct);
+
+        /// <summary>Ein Foto von Commons, wenn die Artikel keines führen.</summary>
+        private async Task<Bildtreffer?> FotoAsync(Gesuchtes g, CancellationToken ct)
+            => (await CommonsAsync(g.Englisch ?? g.Deutsch, ct, Sammelbreite)).FirstOrDefault(b => Bildwahl.ZeigtSache(g.Worte, b));
 
         /// <summary>Zu jedem Artikeltitel sein Titelbild, Weiterleitungen eingeschlossen.</summary>
         private async Task<Dictionary<string, Bildtreffer>> TitelbilderAsync(string wiki, IEnumerable<string> titel, CancellationToken ct)

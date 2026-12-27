@@ -58,9 +58,9 @@ namespace Quizzer.Logic.Bilder
 
         /// <summary>Plakate und Cover sind in der englischen Wikipedia absichtlich klein, meist 220 bis 300 Punkte breit.</summary>
         private const int MinArtikelbreite = 180;
-        private const string Commons = "commons.wikimedia.org";
-        private const string Deutsch = "de.wikipedia.org";
-        private const string Englisch = "en.wikipedia.org";
+        internal const string Commons = "commons.wikimedia.org";
+        internal const string Deutsch = "de.wikipedia.org";
+        internal const string Englisch = "en.wikipedia.org";
 
         private static readonly string[] Bildtypen = ["image/jpeg", "image/png", "image/gif", "image/webp", "image/svg+xml"];
 
@@ -111,13 +111,8 @@ namespace Quizzer.Logic.Bilder
             if (treffer.Count == 0 && fehler != null)
                 throw fehler;
 
-            // Ein geschütztes Titelbild ist das Plakat oder Cover selbst - das freie Bild daneben zeigt nur etwas Verwandtes.
             // Mit nur einer Schreibweise ist ungewiss, ob der englische Artikel dieselbe Sache meint.
-            if (schreibweisen.Length > 1 && treffer.FirstOrDefault(t => t.Wiki == Englisch) is { NichtFrei: true } plakat)
-            {
-                treffer.Remove(plakat);
-                treffer.Insert(0, plakat);
-            }
+            Bildwahl.Ordne(string.Join(' ', schreibweisen), treffer, gleicheSache: schreibweisen.Length > 1);
 
             return treffer.DistinctBy(t => Schluessel(t.Datei)).Take(MaxTreffer).ToList();
         }
