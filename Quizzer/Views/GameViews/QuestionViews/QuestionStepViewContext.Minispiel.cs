@@ -15,9 +15,7 @@ namespace Quizzer.Views.GameViews.QuestionViews
         /// der Beamer Runden und Tafel statt der Optionen.
         /// </summary>
         public bool ZeigtMinispielTafel
-            => Question is MinigameQuestion minispiel
-               && MinigameProfiles.TryFor(minispiel.Kind, out var art)
-               && art.Layout == DataModels.Enumerations.BuzzerControlsLayout.Minigame;
+            => Question is MinigameQuestion { HasOwnBoard: true };
 
         /// <summary>„Runde n von m" und die Tafel - fuer beide Bildschirme dasselbe Objekt am Owner.</summary>
         public Sub.ReaktionAnzeige? Reaktion => Owner?.Reaktion;

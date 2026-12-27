@@ -28,5 +28,12 @@ namespace Quizzer.Views
             if (DataContext is LoginViewModel vm && sender is PasswordBox feld)
                 vm.Password = feld.Password;
         }
+
+        /// <summary>Beim ersten Start gleich lostippen koennen.</summary>
+        private void Namensfeld_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            if (e.NewValue is true && sender is TextBox feld)
+                feld.Focus();
+        }
     }
 }

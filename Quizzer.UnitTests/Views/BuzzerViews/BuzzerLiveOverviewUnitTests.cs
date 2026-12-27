@@ -147,6 +147,31 @@ namespace Quizzer.UnitTests.Views.BuzzerViews
             Assert.IsFalse(bertLine.HasAnswered, "Auf Bert wird noch gewartet.");
         }
 
+        /// <summary>Eine geheime Wahl heißt selbst „abgegeben“ - das stand zweimal untereinander (M82).</summary>
+        [TestMethod]
+        public void ASecretChoiceIsMentionedOnlyOnce()
+        {
+            anna.ConnectionState = PlayerConnection.Connected;
+            var zeile = new PlayerLiveContext(anna);
+            var gemeldet = new List<string?>();
+            zeile.PropertyChanged += (_, e) => gemeldet.Add(e.PropertyName);
+
+            zeile.SetAnswer("abgegeben");
+            Assert.AreEqual("abgegeben", zeile.StatusText);
+            Assert.AreEqual(System.Windows.Visibility.Collapsed, zeile.AnswerVisibility);
+
+            // Reißt die Verbindung, sagt der Stand etwas anderes - dann gehört die Abgabe wieder dazu.
+            gemeldet.Clear();
+            anna.ConnectionState = PlayerConnection.Disconnected;
+            zeile.RaiseConnectionChanged();
+            Assert.AreEqual(System.Windows.Visibility.Visible, zeile.AnswerVisibility);
+            CollectionAssert.Contains(gemeldet, nameof(PlayerLiveContext.AnswerVisibility));
+
+            anna.ConnectionState = PlayerConnection.Connected;
+            zeile.SetAnswer("3750");
+            Assert.AreEqual(System.Windows.Visibility.Visible, zeile.AnswerVisibility);
+        }
+
         [TestMethod]
         public void SelectedKeysShowUp()
         {
@@ -249,6 +274,25 @@ namespace Quizzer.UnitTests.Views.BuzzerViews
 
             vm.OnReset(2);
             Assert.AreEqual("wartet", bertLine.StatusText);
+        }
+
+        /// <summary>M82: Experte, Auktion, Allianz - auf wen niemand wartet, bei dem steht das auch, bis alle wieder dürfen.</summary>
+        [TestMethod]
+        public async Task WhoMayNotAnswerIsNotWaitedFor()
+        {
+            var vm = Open(new DefaultQuestion { Id = Guid.NewGuid(), Designation = "Frage" });
+            anna.ConnectionState = bert.ConnectionState = PlayerConnection.Connected;
+            string Stand(Player spieler) => vm.LivePlayers.First(p => p.PlayerId == spieler.Id).StatusText;
+
+            await vm.SetAnswerersAsync([anna.Id]);
+            Assert.AreEqual("wartet", Stand(anna));
+            Assert.AreEqual("nicht dran", Stand(bert));
+
+            vm.OnReset(2);
+            Assert.AreEqual("nicht dran", Stand(bert), "„Runde zurücksetzen“ hebt die Regel nicht auf.");
+
+            vm.ClearAnswerers();
+            Assert.AreEqual("wartet", Stand(bert));
         }
 
         [TestMethod]

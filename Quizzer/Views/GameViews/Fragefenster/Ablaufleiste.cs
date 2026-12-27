@@ -1,5 +1,7 @@
 using Quizzer.Base;
 using Quizzer.DataModels.Models.Base;
+using Quizzer.DataModels.Models.QuestionTypes;
+using System.Windows;
 using System.Windows.Media;
 
 namespace Quizzer.Views.GameViews.Fragefenster
@@ -54,6 +56,17 @@ namespace Quizzer.Views.GameViews.Fragefenster
 
         public Brush NextHintBrush => NextStep is { IsFinish: true } or { IsResult: true } ? Brushes.Wheat : Brushes.LightGray;
 
+        /// <summary>
+        /// „Als Nächstes“ und „Abschluss“. Ein Minispiel mit eigener Tafel zeigte dort dieselbe Tafel noch zweimal, und die große
+        /// darüber war auf dem Laptop unten abgeschnitten (M82).
+        /// </summary>
+        public Visibility VorschauVisibility => HatEigeneTafel ? Visibility.Collapsed : Visibility.Visible;
+
+        /// <summary>Über wie viele Zeilen die große Karte reicht.</summary>
+        public int Hauptkartenzeilen => HatEigeneTafel ? 2 : 1;
+
+        private bool HatEigeneTafel => fenster.Question is MinigameQuestion { HasOwnBoard: true };
+
         internal void RaiseNextHint()
         {
             OnPropertyChanged(nameof(NextHintText));
@@ -64,6 +77,8 @@ namespace Quizzer.Views.GameViews.Fragefenster
         {
             OnPropertyChanged(nameof(StepChips));
             OnPropertyChanged(nameof(StepCounterText));
+            OnPropertyChanged(nameof(VorschauVisibility));
+            OnPropertyChanged(nameof(Hauptkartenzeilen));
             RaiseNextHint();
         }
     }

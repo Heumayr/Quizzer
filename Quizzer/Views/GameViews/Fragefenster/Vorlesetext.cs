@@ -64,11 +64,11 @@ namespace Quizzer.Views.GameViews.Fragefenster
         public string Kartentitel => IstGross ? "Jetzt vorlesen" : "Jetzt sichtbar";
 
         /// <summary>
-        /// Groß, solange am Beamer nur Fragenart oder Frage stehen - die Vorschau wäre dort leer. Ein Minispiel zeigt an der
-        /// Stelle schon seine Tafel; die darf nichts verdecken.
+        /// Groß, solange am Beamer nur Fragenart oder Frage stehen - die Vorschau wäre dort leer. Ein Minispiel mit eigener
+        /// Tafel zeigt sie an der Stelle schon; die darf nichts verdecken.
         /// </summary>
         private bool IstGross =>
-            Schritt is { IsStart: true } or { IsQuestionOnly: true } && Frage?.Typ != QuestionType.Minigame && Text.Length > 0;
+            Schritt is { IsStart: true } or { IsQuestionOnly: true } && Frage is not MinigameQuestion { HasOwnBoard: true } && Text.Length > 0;
 
         public Visibility GrossVisibility => IstGross ? Visibility.Visible : Visibility.Collapsed;
 
@@ -176,7 +176,7 @@ namespace Quizzer.Views.GameViews.Fragefenster
         /// <summary>Flächennamen der Aufdeckfrage und Zeilen einer Minispieltafel stehen nie am Beamer - sie verrieten etwas.</summary>
         private static bool WirdVorgelesen(QuestionBase frage) => frage switch
         {
-            MinigameQuestion spiel => MinigameProfiles.TryFor(spiel.Kind, out var art) && art.Layout != BuzzerControlsLayout.Minigame,
+            MinigameQuestion spiel => !spiel.HasOwnBoard,
             _ => frage.Typ != QuestionType.Reveal,
         };
 

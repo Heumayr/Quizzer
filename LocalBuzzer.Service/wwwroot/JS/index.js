@@ -5,7 +5,7 @@ import { LayoutManager, EXCLUDED_TEXT } from "./layoutManager.js";
 import { BuzzerLayout } from "./layouts/buzzerLayout.js";
 import { KeySelectLayout } from "./layouts/keySelectLayout.js";
 import { InputLayout } from "./layouts/inputLayout.js";
-import { MinigameLayout } from "./minispiele/rahmen.js";
+import { MinigameLayout, vorDerFrage } from "./minispiele/rahmen.js";
 import { PublikumsKarte } from "./publikum.js";
 import { zeigeTeam } from "./team.js";
 import { setzeStil, setzeStimmung, stimmungFuer } from "./bewegung.js";
@@ -77,7 +77,7 @@ function buildStatusText() {
         case Layouts.Input:
             return `Runde ${state.round}: Eingabe erwartet`;
         case Layouts.Minigame:
-            return `Runde ${state.round}: Minispiel`;
+            return `Runde ${state.round}: ${vorDerFrage(state.layoutInfo ?? {}) ? "Vor der Frage" : "Minispiel"}`;
         default:
             return state.round > 0
                 ? `Runde ${state.round}: warte auf den Spielleiter`

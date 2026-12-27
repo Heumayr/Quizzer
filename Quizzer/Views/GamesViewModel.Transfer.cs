@@ -23,7 +23,7 @@ namespace Quizzer.Views
 
         private AsyncRelayCommand? exportGameCommand;
 
-        public ICommand ExportGameCommand => exportGameCommand ??= new AsyncRelayCommand(ExportAsync);
+        public ICommand ExportGameCommand => exportGameCommand ??= new AsyncRelayCommand(ExportAsync, p => WelchesSpiel(p) != null);
 
         private async Task ExportAsync(object? commandParameter)
         {

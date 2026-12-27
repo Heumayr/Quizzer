@@ -41,16 +41,15 @@ namespace Quizzer.Views.BuzzerViews
                 field = value;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(HasAnswered));
-                OnPropertyChanged(nameof(StatusText));
-                OnPropertyChanged(nameof(StatusBrush));
-                OnPropertyChanged(nameof(AnswerVisibility));
+                MeldeStatus();
             }
         } = string.Empty;
 
         public bool HasAnswered => !string.IsNullOrWhiteSpace(AnswerText);
 
+        /// <summary>Eine geheime Abgabe heißt selbst nur „abgegeben“ - das steht dann schon daneben als Stand.</summary>
         public Visibility AnswerVisibility =>
-            HasAnswered ? Visibility.Visible : Visibility.Collapsed;
+            HasAnswered && AnswerText != StatusText ? Visibility.Visible : Visibility.Collapsed;
 
         /// <summary>Der Spieler hat als Erster gebuzzert.</summary>
         public bool IsWinner
@@ -63,8 +62,7 @@ namespace Quizzer.Views.BuzzerViews
 
                 field = value;
                 OnPropertyChanged();
-                OnPropertyChanged(nameof(StatusText));
-                OnPropertyChanged(nameof(StatusBrush));
+                MeldeStatus();
             }
         }
 
@@ -79,8 +77,7 @@ namespace Quizzer.Views.BuzzerViews
 
                 field = value;
                 OnPropertyChanged();
-                OnPropertyChanged(nameof(StatusText));
-                OnPropertyChanged(nameof(StatusBrush));
+                MeldeStatus();
             }
         }
 
@@ -95,8 +92,22 @@ namespace Quizzer.Views.BuzzerViews
 
                 field = value;
                 OnPropertyChanged();
-                OnPropertyChanged(nameof(StatusText));
-                OnPropertyChanged(nameof(StatusBrush));
+                MeldeStatus();
+            }
+        }
+
+        /// <summary>Eine Regel lässt nur andere antworten (Experte, Auktion, Allianz, „Top 10", Joker).</summary>
+        public bool NichtDran
+        {
+            get => field;
+            private set
+            {
+                if (field == value)
+                    return;
+
+                field = value;
+                OnPropertyChanged();
+                MeldeStatus();
             }
         }
 
@@ -120,7 +131,10 @@ namespace Quizzer.Views.BuzzerViews
                 if (Behind is { } abstand)
                     return $"{abstand.TotalSeconds:0.00} s dahinter";
 
-                return HasAnswered ? "abgegeben" : "wartet";
+                if (HasAnswered)
+                    return "abgegeben";
+
+                return NichtDran ? "nicht dran" : "wartet";
             }
         }
 
@@ -140,7 +154,10 @@ namespace Quizzer.Views.BuzzerViews
                 if (Behind != null)
                     return Brushes.LightSkyBlue;
 
-                return HasAnswered ? Brushes.LightGreen : Brushes.Wheat;
+                if (HasAnswered)
+                    return Brushes.LightGreen;
+
+                return NichtDran ? Brushes.DarkGray : Brushes.Wheat;
             }
         }
 
@@ -151,6 +168,8 @@ namespace Quizzer.Views.BuzzerViews
         public void SetBehind(TimeSpan behind) => Behind = behind;
 
         public void SetLocked(bool isLocked) => IsLocked = isLocked;
+
+        public void SetNichtDran(bool nichtDran) => NichtDran = nichtDran;
 
         /// <summary>Neue Runde: Abgabe und Buzzer-Ausgang fallen weg, die Verbindung bleibt.</summary>
         public void ClearRound()
@@ -163,8 +182,14 @@ namespace Quizzer.Views.BuzzerViews
         public void RaiseConnectionChanged()
         {
             OnPropertyChanged(nameof(IsConnected));
+            MeldeStatus();
+        }
+
+        private void MeldeStatus()
+        {
             OnPropertyChanged(nameof(StatusText));
             OnPropertyChanged(nameof(StatusBrush));
+            OnPropertyChanged(nameof(AnswerVisibility));
         }
     }
 }

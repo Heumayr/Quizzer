@@ -147,7 +147,7 @@
                 <!-- Failed -->
                 <Viewbox Visibility="{Binding ShowFailed, Converter={StaticResource BoolToVisibilityConverter}}"
                          Stretch="Uniform">
-                    <TextBlock Text="Nicht gelöst"
+                    <TextBlock Text="{Binding OhneGewinnerText}"
                                Foreground="{Binding IsDoneTextBrush}"
                                FontWeight="Bold"
                                HorizontalAlignment="Center"

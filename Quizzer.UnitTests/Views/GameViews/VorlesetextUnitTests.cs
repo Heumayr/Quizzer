@@ -134,7 +134,7 @@ namespace Quizzer.UnitTests.Views.GameViews
 
             Assert.AreEqual("Regeln", vm.Vorlesen.Kopf);
             StringAssert.Contains(vm.Vorlesen.Text, "Antwort A: Pizza");
-            Assert.AreEqual(Visibility.Collapsed, vm.Vorlesen.GrossVisibility, "Die Tafel des Minispiels darf nicht verdeckt sein.");
+            Assert.AreEqual(Visibility.Visible, vm.Vorlesen.GrossVisibility, "Am Beamer steht noch nichts, die große Karte wäre leer.");
 
             await Weiter(vm);
             Assert.AreEqual("Pasta", vm.Vorlesen.Text);
@@ -153,10 +153,31 @@ namespace Quizzer.UnitTests.Views.GameViews
 
             await Weiter(vm);
             Assert.AreEqual("Regeln", vm.Vorlesen.Kopf);
+            Assert.AreEqual(Visibility.Collapsed, vm.Vorlesen.GrossVisibility, "Die Tafel des Minispiels darf nicht verdeckt sein.");
 
             await Weiter(vm);
             Assert.AreEqual("Die Mitspieler sehen das Minispiel.", vm.Vorlesen.MitspielerSehen);
             Assert.AreEqual(0, vm.Question!.Steps.Count, "Die ergänzten Bildschirme gehören nicht in die gespeicherten Schritte.");
+        }
+
+        /// <summary>M82: „Weiter“ zeigte den geheimen Begriff des Hochstaplers groß am Beamer.</summary>
+        [TestMethod]
+        public async Task TheSecretWordOfAMinigameIsNeitherShownNorReadOut()
+        {
+            var vm = Baue(new MinigameQuestion { Kind = MinigameKind.Impostor }, Text("Leuchtturm"), Text("Eisbär"));
+
+            await vm.StartStepCommnad!.ExecuteAsync(null);
+
+            for (var i = 0; i < 6; i++)
+            {
+                Assert.AreNotEqual("Leuchtturm", vm.CurrentStepContext.Step?.StepText, "Der Begriff steht am Beamer.");
+                Assert.AreNotEqual("Leuchtturm", vm.NextStepContext.Step?.StepText);
+                Assert.IsFalse(vm.Vorlesen.Leistentext.Contains("Leuchtturm") || vm.Vorlesen.Text.Contains("Leuchtturm"), "Der Begriff wird vorgelesen.");
+
+                await Weiter(vm);
+            }
+
+            Assert.IsTrue(vm.CurrentStep?.IsFinish, "Nach Name, Regeln und Tafel ist Schluss.");
         }
 
         [TestMethod]

@@ -21,7 +21,7 @@ namespace Quizzer.Views.GameViews
     /// Der Anschluss der Themen an das Fragefenster (AP11): jedes ist eine eigene Klasse mit eigenen Bindungen; hier steht nur,
     /// wie es am Fenster hängt und was es von ihm braucht.
     /// </summary>
-    public partial class CurrentQuestionViewModel : IJokerFenster, IMinispielFenster, IRegelFenster, IAblaufFenster, IAntwortzeitFenster, ITop10Fenster, IAufdeckFenster, ISperrFenster, IBeisitzerFenster
+    public partial class CurrentQuestionViewModel : IJokerFenster, IMinispielFenster, IRegelFenster, IAblaufFenster, IAntwortzeitFenster, ITop10Fenster, IAufdeckFenster, ISperrFenster, IBeisitzerFenster, IAbschlussFenster
     {
         private JokerSteuerung? joker;
         private PublikumSteuerung? publikum;
@@ -83,6 +83,9 @@ namespace Quizzer.Views.GameViews
         /// <summary>Die KI neben der Frage (M81): Antworten beurteilen, ein Hinweis mehr, Wissenswertes. Nur für den Spielleiter.</summary>
         internal KiBeisitzerViewModel Beisitzer => field ??= new KiBeisitzerViewModel(this);
 
+        /// <summary>Die Rückfrage beim Schließen, wenn gewertet, aber nicht abgeschlossen ist (M82).</summary>
+        internal Abschlussfrage Abschluss => field ??= new Abschlussfrage(this);
+
         private Nebenfenster Beisitzerfenster => field ??= new Nebenfenster(() => new KiBeisitzerView { DataContext = Beisitzer });
 
         public Visibility BeisitzerVisibility => KiZugang.Moeglich && Question is { } frage && KiFragenleser.Kennt(frage.Typ) ? Visibility.Visible : Visibility.Collapsed;
@@ -110,6 +113,15 @@ namespace Quizzer.Views.GameViews
             OnPropertyChanged(nameof(CurrentBuzzerLayout));
             Minispielsteuerung.MeldeTelefonlayout();
         }
+
+        // --- IAbschlussFenster ---
+
+        bool IAbschlussFenster.IstGewertet => ((IJokerFenster)this).IstGewertet;
+
+        bool IAbschlussFenster.BewertungOffen => PlayersResultViewModel is { HatOffeneBewertungen: true };
+
+        bool IAbschlussFenster.SchliesstGeradeAb
+            => PlayersResultViewModel is { IsDoneAndShowFinishState: true } or { LaufendesAbschliessen.IsCompleted: false };
 
         // --- IJokerFenster ---
 

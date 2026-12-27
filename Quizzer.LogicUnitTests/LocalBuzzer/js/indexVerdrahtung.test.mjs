@@ -119,6 +119,13 @@ pruefe(gewaehlt() === "B" && kopf.textContent === "Runde 1: Auswahl treffen", "N
 ereignis.reconnecting();
 pruefe(kopf.textContent.startsWith("Verbindung verloren"), "Ein echter Abriss danach gilt noch als Beenden.");
 
+// --- Vorphase einer Sonderregel (M82): sie laeuft im Minispiel-Rahmen, ist aber keins ---
+const vorphase = (resetCount, layoutInfo) => ({ playerName: "Anna", round: 2, resetCount, layout: Layouts.Minigame, layoutInfo });
+ereignis.StateChanged(vorphase(5, { title: "Experte", specialRule: 5 }));
+pruefe(kopf.textContent === "Runde 2: Vor der Frage", "In der Vorphase steht oben: " + kopf.textContent);
+ereignis.StateChanged(vorphase(6, { title: "Memory", kind: 11 }));
+pruefe(kopf.textContent === "Runde 2: Minispiel", "Im Minispiel steht oben: " + kopf.textContent);
+
 if (fehler > 0) {
     console.error(`${fehler} Zusicherung(en) rot.`);
     process.exit(1);

@@ -13,10 +13,7 @@
         <local:LoginViewModel />
     </base:WindowBase.DataContext>
 
-    <base:WindowBase.InputBindings>
-        <KeyBinding Key="Enter" Command="{Binding SignInCommand}" />
-    </base:WindowBase.InputBindings>
-
+    <!-- Enter gehört den beiden IsDefault-Knöpfen: eine Tastenbindung schluckte es auch dann, wenn ihr Befehl gesperrt ist. -->
     <Grid Background="{StaticResource AppBgBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
@@ -38,7 +35,7 @@
                            Opacity="0.65" FontSize="14" Margin="0,4,0,0" />
             </StackPanel>
 
-            <StackPanel Grid.Row="1" Margin="0,24,0,0">
+            <StackPanel Grid.Row="1" Margin="0,24,0,0" Visibility="{Binding AuswahlVisibility}">
                 <TextBlock Text="Spielleiter" Style="{StaticResource SectionHeader}" />
 
                 <ComboBox ItemsSource="{Binding Moderators}"
@@ -69,9 +66,14 @@
                     CornerRadius="6" Padding="14" Margin="0,20,0,0"
                     VerticalAlignment="Top">
                 <StackPanel>
-                    <TextBlock Text="Noch kein Spielleiter angelegt" FontWeight="Bold" />
-                    <TextBlock TextWrapping="Wrap" Opacity="0.75" Margin="0,6,0,0"
-                               Text="Öffne die Mitspielerverwaltung und setze bei mindestens einer Person den Haken „Darf das Quiz leiten“. Bis dahin kannst du ohne Anmeldung weiterarbeiten." />
+                    <TextBlock Text="Schön, dass du da bist! Wie heißt du?" FontWeight="Bold" />
+                    <TextBox x:Name="Namensfeld" Text="{Binding Erster.Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="60"
+                             Height="34" VerticalContentAlignment="Center" Margin="0,8,0,0"
+                             AutomationProperties.Name="Dein Name"
+                             IsVisibleChanged="Namensfeld_IsVisibleChanged"
+                             ToolTip="Unter diesem Namen leitest du das Quiz. Er lässt sich später ändern." />
+                    <TextBlock TextWrapping="Wrap" Opacity="0.75" Margin="0,8,0,0"
+                               Text="Unter diesem Namen leitest du das Quiz. Weitere Spielleiter legst du später unter „Mitspieler“ an." />
                 </StackPanel>
             </Border>
         </Grid>
@@ -79,9 +81,12 @@
         <Border Grid.Row="1" Style="{StaticResource Fussleiste}" Padding="28,12">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Content="{Binding AbbruchText}"
-                        ToolTip="Beendet die Anmeldung. Ohne angemeldeten Spielleiter schließt sich das Programm." Command="{Binding CancelCommand}"
+                        ToolTip="{Binding AbbruchHinweis}" Command="{Binding CancelCommand}"
                         MinWidth="120" Height="36" Margin="0,0,8,0" />
-                <Button Content="Anmelden"
+                <Button Content="Anlegen und anmelden" Visibility="{Binding EmptyHintVisibility}"
+                        ToolTip="Legt dich als Spielleiter an und öffnet das Programm." Command="{Binding Erster.AnlegenCommand}"
+                        MinWidth="180" Height="36" FontWeight="Bold" IsDefault="True" />
+                <Button Content="Anmelden" Visibility="{Binding AuswahlVisibility}"
                         ToolTip="Meldet den gewählten Spielleiter an. Seine Fragen stehen danach zur Verfügung." Command="{Binding SignInCommand}"
                         MinWidth="160" Height="36" FontWeight="Bold"
                         IsDefault="True" />

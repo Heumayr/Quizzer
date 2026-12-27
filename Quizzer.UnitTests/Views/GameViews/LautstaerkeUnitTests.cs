@@ -49,7 +49,10 @@ namespace Quizzer.UnitTests.Views.GameViews
         private ResourceViewerControl Ansicht(bool spielleiter)
         {
             Directory.CreateDirectory(ablage);
-            File.WriteAllText(Path.Combine(ablage, "lied.mp3"), "x");
+
+            // Nur beim ersten Mal: danach hat die vorige Ansicht die Datei womöglich schon offen.
+            if (Path.Combine(ablage, "lied.mp3") is var lied && !File.Exists(lied))
+                File.WriteAllText(lied, "x");
 
             var ansicht = new ResourceViewerControl
             {

@@ -152,7 +152,7 @@ namespace Quizzer.Views
         }
 
         private AsyncRelayCommand? removeQuestionCommand;
-        public ICommand RemoveQuestionCommand => removeQuestionCommand ??= new AsyncRelayCommand(RemoveQuestionAsync);
+        public ICommand RemoveQuestionCommand => removeQuestionCommand ??= new AsyncRelayCommand(RemoveQuestionAsync, _ => SelectedQuestions.Count > 0);
 
         /// <summary>
         /// Entfernt die ausgewählten Fragen - nach Rückfrage, und nicht, wenn sie in einem

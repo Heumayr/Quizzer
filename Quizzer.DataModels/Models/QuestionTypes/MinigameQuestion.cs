@@ -52,6 +52,13 @@ namespace Quizzer.DataModels.Models.QuestionTypes
                 ? $"{base.TypDisplayName}: {art.DisplayName}"
                 : base.TypDisplayName;
 
+        /// <summary>Ob die Art am Beamer ihre eigene Tafel zeigt. Sonst stehen dort die Zeilen als Antworten (Mehrheit).</summary>
+        [NotMapped]
+        public bool HasOwnBoard
+            => MinigameProfiles.TryFor(Kind, out var art) && art.Layout == BuzzerControlsLayout.Minigame;
+
+        protected override bool ContentStepsAreScreens => !HasOwnBoard;
+
         /// <summary>Was hier fehlt, wird nie gespeichert - der Schreibweg schreibt einen Klon.</summary>
         protected override QuestionBase CreateCloneInstance()
         {
