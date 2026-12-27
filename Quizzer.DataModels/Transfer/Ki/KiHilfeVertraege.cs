@@ -14,6 +14,61 @@ namespace Quizzer.DataModels.Transfer.Ki
 
         /// <summary>Themen für einen Abend: <see cref="KiHilfeAntwort.Themen"/>.</summary>
         Themen = 2,
+
+        /// <summary>Das ganze Spielfeld auf einmal: Doppeltes, Verräterisches, Balance. <see cref="KiHilfeAntwort.Befunde"/> und <see cref="KiHilfeAntwort.Text"/>.</summary>
+        SpielPruefen = 3,
+
+        /// <summary>Eine Anweisung zum Spielfeld in Schritte zerlegen: <see cref="KiHilfeAntwort.Schritte"/> und <see cref="KiHilfeAntwort.Text"/>.</summary>
+        SpielAnweisung = 4,
+    }
+
+    /// <summary>Was der Assistent am Spielfeld tun kann - ein geschlossener Wortschatz, ausgeführt wird jeder Schritt vom Programm.</summary>
+    public enum KiSpielaktion
+    {
+        /// <summary>Das Spiel umbenennen.</summary>
+        Spielname = 0,
+
+        /// <summary>Eine Spalte überschreiben.</summary>
+        Ueberschrift = 1,
+
+        /// <summary>Eine Frage auf eine andere Zelle legen. Was dort lag, rückt nach.</summary>
+        Verlegen = 2,
+
+        /// <summary>Eine Frage vom Spielfeld nehmen.</summary>
+        Leeren = 3,
+
+        /// <summary>Die Grundpunkte einer Frage setzen.</summary>
+        Punkte = 4,
+
+        /// <summary>Die Schwierigkeit einer Frage setzen.</summary>
+        Schwierigkeit = 5,
+
+        /// <summary>Eine Frage inhaltlich ändern - wie, arbeitet ein eigener Aufruf aus.</summary>
+        FrageAendern = 6,
+
+        /// <summary>Eine neue Frage auf eine Zelle legen - ebenso.</summary>
+        NeueFrage = 7,
+    }
+
+    /// <summary>Ein Schritt des Assistenten. Alle Zellen meinen den Stand vor allen Schritten.</summary>
+    public sealed class KiSpielschritt
+    {
+        public KiSpielaktion Aktion { get; set; }
+
+        /// <summary>Um welche Zelle es geht, etwa <c>S2Z3</c>.</summary>
+        public string? Zelle { get; set; }
+
+        /// <summary>Verlegen: wohin.</summary>
+        public string? Ziel { get; set; }
+
+        /// <summary>Überschrift: welche Spalte, ab 1.</summary>
+        public int? Spalte { get; set; }
+
+        /// <summary>Punkte oder Stufe.</summary>
+        public int? Zahl { get; set; }
+
+        /// <summary>Name, Überschrift oder was an der Frage anders werden soll.</summary>
+        public string? Text { get; set; }
     }
 
     /// <summary>Eine Frage, wie sie die KI zu lesen bekommt.</summary>
@@ -113,6 +168,8 @@ namespace Quizzer.DataModels.Transfer.Ki
         public List<KiEinschaetzung> Einschaetzungen { get; set; } = new();
 
         public List<KiThema> Themen { get; set; } = new();
+
+        public List<KiSpielschritt> Schritte { get; set; } = new();
 
         /// <summary>Aufrufe, die heute noch frei sind; <c>null</c> ohne Tageslimit.</summary>
         public int? VerbleibendHeute { get; set; }

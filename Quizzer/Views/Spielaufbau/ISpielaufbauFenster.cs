@@ -27,5 +27,11 @@ namespace Quizzer.Views.Spielaufbau
 
         /// <summary>Öffnet die Auswahl der Zelle, wie ein Klick darauf.</summary>
         Task OpenCellAsync(GameGridCoordinate cell);
+
+        /// <summary>Gibt dem Spiel einen Namen. Geschrieben wird er mit dem Speichern des Fensters.</summary>
+        void Benenne(string name);
+
+        /// <summary>Überschreibt eine Spalte, ab 0. Auch das gilt erst mit dem Speichern des Fensters.</summary>
+        void Ueberschreibe(int spalte, string text);
     }
 }

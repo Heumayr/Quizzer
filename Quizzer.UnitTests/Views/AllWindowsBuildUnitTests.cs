@@ -63,6 +63,7 @@ namespace Quizzer.UnitTests.Views
             typeof(Quizzer.Server.Einreichungen.EinreichungenView),
             typeof(Quizzer.Views.QuestionTypes.KiEntwurfView),
             typeof(Quizzer.Views.Spielaufbau.KiLueckenView),
+            typeof(Quizzer.Views.Spielaufbau.KiAssistentView),
             typeof(Quizzer.Views.Spielaufbau.KiSpielView),
             typeof(Quizzer.Views.Spielaufbau.NewGameWizardView),
             typeof(Quizzer.Views.Spielaufbau.DuplicateGameView),

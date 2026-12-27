@@ -1,0 +1,169 @@
+<base:WindowBase x:Class="Quizzer.Views.Spielaufbau.KiAssistentView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:base="clr-namespace:Quizzer.Base"
+        xmlns:teile="clr-namespace:Quizzer.Views.QuestionTypes.Editorteile"
+        Title="KI-Assistent" Height="760" Width="1180" MinWidth="960" MinHeight="560"
+        WindowStartupLocation="CenterOwner">
+    <DockPanel Background="{StaticResource AppBgBrush}">
+
+        <Border DockPanel.Dock="Top" Style="{StaticResource Kopfleiste}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Abbrechen" Command="{Binding Lauf.AbbrechenCommand}" Visibility="{Binding Lauf.AbbrechenVisibility}"
+                        MinWidth="110" Margin="12,0,0,0" ToolTip="Bricht die laufende Anfrage ab. Was schon dasteht, bleibt." />
+                <StackPanel>
+                    <TextBlock Text="KI-Assistent für dieses Spiel" FontSize="18" FontWeight="Bold" />
+                    <TextBlock Text="{Binding Lauf.Status}" TextWrapping="Wrap" Opacity="0.85" Margin="0,4,0,0" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource Fussleiste}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Schließen" Command="{Binding CloseCommand}" MinWidth="110" Margin="12,0,0,0"
+                        ToolTip="Zurück zum Spielaufbau. Vorschläge, die du nicht übernommen hast, sind dann weg." />
+                <TextBlock VerticalAlignment="Center" FontSize="12" Opacity="0.7" TextWrapping="Wrap"
+                           Text="Bei einem externen Anbieter gehen die Fragen und Lösungen des Spiels an ihn, die Namen der Mitspieler nicht. Geänderte Fragen ändern sich auch in der Fragenliste und in anderen Spielen." />
+            </DockPanel>
+        </Border>
+
+        <Grid Margin="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="5*" />
+                <ColumnDefinition Width="7*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Links: prüfen -->
+            <DockPanel DataContext="{Binding Pruefung}" Margin="0,0,16,0">
+                <TextBlock DockPanel.Dock="Top" Text="Spiel prüfen" Style="{StaticResource SectionHeader}" Margin="0,0,0,4" />
+                <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,6"
+                           Text="Findet Fragen, die sich doppeln oder gegenseitig verraten, falsch einsortierte Fragen und Sprünge bei Punkten und Schwierigkeit." />
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <Button DockPanel.Dock="Right" Content="Spiel prüfen" Command="{Binding PruefenCommand}" MinWidth="130" Margin="8,0,0,0" VerticalAlignment="Top"
+                            ToolTip="Die KI sieht sich das ganze Spielfeld an und schreibt auf, was ihr auffällt. Geändert wird nichts." />
+                    <StackPanel>
+                        <CheckBox IsChecked="{Binding AuchEinzeln}" ToolTip="Prüft zusätzlich bei jeder ungespielten Frage, ob Fakten, Lösung und Schwierigkeit stimmen.">
+                            <TextBlock Text="auch die Fakten jeder Frage prüfen" TextWrapping="Wrap" />
+                        </CheckBox>
+                        <TextBlock Text="{Binding Aufwand}" FontSize="12" Opacity="0.7" TextWrapping="Wrap" Margin="0,3,0,0" />
+                    </StackPanel>
+                </DockPanel>
+                <Button DockPanel.Dock="Bottom" Content="Angehakte beheben lassen" Command="{Binding BehebenCommand}" Visibility="{Binding BehebenVisibility}"
+                        HorizontalAlignment="Left" Margin="0,8,0,0"
+                        ToolTip="Gibt die angehakten Punkte rechts als Anweisung weiter. Du siehst die Vorschläge, bevor sich etwas ändert." />
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Gesamteindruck}" Visibility="{Binding GesamteindruckVisibility}" TextWrapping="Wrap" FontWeight="DemiBold" Margin="0,0,8,8" />
+                        <ItemsControl ItemsSource="{Binding Befunde}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource PanelBgBrush}" BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1"
+                                            CornerRadius="4" Padding="8,6" Margin="0,0,8,6">
+                                        <DockPanel>
+                                            <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Gewaehlt}" VerticalAlignment="Top" Margin="0,2,8,0"
+                                                      AutomationProperties.Name="{Binding Befund.Text}" ToolTip="Diesen Punkt beheben lassen" />
+                                            <Button DockPanel.Dock="Right" Content="Öffnen" Visibility="{Binding OeffnenVisibility}" VerticalAlignment="Top" MinWidth="0" Padding="8,2" Margin="8,0,0,0"
+                                                    Command="{Binding DataContext.OeffnenCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"
+                                                    ToolTip="Öffnet die Auswahl dieser Zelle, um selbst nachzusehen. Geht, solange rechts kein Vorschlag offen ist." />
+                                            <StackPanel>
+                                                <TextBlock FontSize="12" TextWrapping="Wrap">
+                                                    <Run Text="{Binding Befund.Stufe, Mode=OneWay}" FontWeight="Bold">
+                                                        <Run.Style>
+                                                            <Style TargetType="Run">
+                                                                <Setter Property="Foreground" Value="Orange" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Befund.IstFehler}" Value="True">
+                                                                        <Setter Property="Foreground" Value="#FF6B6B" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Run.Style>
+                                                    </Run>
+                                                    <Run Text=" · " /><Run Text="{Binding Ort, Mode=OneWay}" />
+                                                </TextBlock>
+                                                <TextBlock Text="{Binding Befund.Text}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                                <TextBlock Text="{Binding Befund.Vorschlag}" Visibility="{Binding Befund.VorschlagVisibility}" TextWrapping="Wrap" Opacity="0.8" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+
+            <!-- Rechts: anweisen -->
+            <DockPanel Grid.Column="1" DataContext="{Binding Umbau}">
+                <TextBlock DockPanel.Dock="Top" Text="Was soll sich am Spiel ändern?" Style="{StaticResource SectionHeader}" Margin="0,0,0,4" />
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                    <Button DockPanel.Dock="Right" Content="Vorschlagen" Command="{Binding AnweisenCommand}" Style="{StaticResource Hauptknopf}" MinWidth="130" Margin="8,0,0,0" VerticalAlignment="Top"
+                            ToolTip="Die KI zerlegt deine Anweisung in Schritte. Du siehst sie und hakst an, was geschehen soll. Fragen umschreiben oder neu entwerfen braucht je einen weiteren Aufruf." />
+                    <TextBox Text="{Binding Anweisung, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" AcceptsReturn="True" MinHeight="64" MaxHeight="120" VerticalScrollBarVisibility="Auto" MaxLength="3500"
+                             AutomationProperties.Name="Was soll sich am Spiel ändern?"
+                             ToolTip="In eigenen Worten: „Spalte 2 leichter, dort sitzen Kinder“, „tausche die Frage zu Wien gegen etwas über Graz“, „unterste Zeile überall 600 Punkte“. Strg+Enter schickt es ab.">
+                        <TextBox.InputBindings>
+                            <KeyBinding Key="Return" Modifiers="Control" Command="{Binding AnweisenCommand}" />
+                        </TextBox.InputBindings>
+                    </TextBox>
+                </DockPanel>
+                <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Wuensche}" Focusable="False" Margin="0,0,0,6">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Content="{Binding Name}" ToolTip="{Binding Anweisung}" Margin="0,0,6,4" MinWidth="0" Padding="10,3"
+                                    Command="{Binding DataContext.WunschCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <WrapPanel DockPanel.Dock="Bottom" Visibility="{Binding ZeilenVisibility}" Margin="0,8,0,0">
+                    <Button Content="Übernehmen" Style="{StaticResource Hauptknopf}" Command="{Binding UebernehmenCommand}" MinWidth="120" Margin="0,0,8,0"
+                            ToolTip="Führt die angehakten Schritte aus. Fragen und Zellen sind damit gespeichert, Spielname und Überschriften mit dem Speichern im Spielaufbau." />
+                    <Button Content="{Binding AusarbeitenText}" Command="{Binding AusarbeitenCommand}" Visibility="{Binding AusarbeitenVisibility}" Margin="0,0,8,0"
+                            ToolTip="Lässt die KI die angehakten Fragen umschreiben oder entwerfen. Jede Frage ist ein Aufruf." />
+                    <Button Content="Verwerfen" Command="{Binding VerwerfenCommand}" ToolTip="Die Vorschläge verschwinden, am Spiel ändert sich nichts." />
+                </WrapPanel>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Antwort}" Visibility="{Binding AntwortVisibility}" TextWrapping="Wrap" FontWeight="DemiBold" Margin="0,0,8,8" />
+                        <ItemsControl ItemsSource="{Binding Zeilen}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource PanelBgBrush}" BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1"
+                                            CornerRadius="4" Padding="8,6" Margin="0,0,8,6">
+                                        <DockPanel>
+                                            <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Gewaehlt}" IsEnabled="{Binding Geht}" VerticalAlignment="Top" Margin="0,2,8,0"
+                                                      AutomationProperties.Name="{Binding Text}" ToolTip="Diesen Schritt ausführen" />
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontWeight="DemiBold" />
+                                                <TextBlock Text="{Binding Zusatz}" Visibility="{Binding ZusatzVisibility}" TextWrapping="Wrap" FontSize="12">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                                            <Setter Property="Opacity" Value="0.75" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Geht}" Value="False">
+                                                                    <Setter Property="Foreground" Value="Orange" />
+                                                                    <Setter Property="Opacity" Value="1" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                                <teile:UcKiAenderungenView DataContext="{Binding Aenderungen}" />
+                                                <TextBlock Text="{Binding Inhalt}" Visibility="{Binding InhaltVisibility}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</base:WindowBase>
