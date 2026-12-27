@@ -466,7 +466,7 @@ namespace Quizzer.Base
             WindowState = _restoreWindowState;
         }
 
-        public void ToggleFullscreen() => SetFullscreen(!_isFullscreen);
+        public bool IstVollbild => _isFullscreen;
 
         private void EnsureOnScreen()
         {
