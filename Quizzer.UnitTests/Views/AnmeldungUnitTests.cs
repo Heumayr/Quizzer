@@ -141,6 +141,52 @@ namespace Quizzer.UnitTests.Views
             Assert.AreEqual(person.Id, Session.CurrentModeratorId);
         });
 
+        /// <summary>
+        /// Enter gehört genau einem Knopf: „Anlegen und anmelden“ beim ersten Start, sonst „Anmelden“. Eine Tastenbindung am
+        /// Fenster schluckte die Taste vorher - das zeigte erst das echte Programm.
+        /// </summary>
+        [TestMethod]
+        [DataRow(true)]
+        [DataRow(false)]
+        public async Task EnterBelongsToTheVisibleButton(bool ersterStart)
+        {
+            if (!ersterStart)
+                await AnlegenAsync("Zzz Leiter " + Guid.NewGuid().ToString("N")[..6], moderator: true);
+
+            Task Pruefe() => UiTestHost.Dispatcher.InvokeAsync(async () =>
+            {
+                var fenster = new LoginView { WindowStartupLocation = WindowStartupLocation.Manual, Left = -3000, Top = -3000, ShowInTaskbar = false };
+                var vm = (LoginViewModel)fenster.DataContext;
+
+                fenster.Show();
+                await vm.LoadForTestAsync();
+                fenster.UpdateLayout();
+
+                var knoepfe = Knoepfe(fenster).Where(k => k is { IsDefault: true, IsVisible: true }).Select(k => k.Command).ToList();
+                var bindungen = fenster.InputBindings.OfType<System.Windows.Input.KeyBinding>().Count(b => b.Key == System.Windows.Input.Key.Enter);
+                fenster.Close();
+
+                Assert.AreEqual(0, bindungen, "Eine Tastenbindung nimmt dem Knopf das Enter weg.");
+                CollectionAssert.AreEqual(new[] { ersterStart ? vm.Erster.AnlegenCommand : vm.SignInCommand }, knoepfe);
+            }).Task.Unwrap();
+
+            await (ersterStart ? OhneSpielleiterAsync(Pruefe) : Pruefe());
+        }
+
+        private static IEnumerable<System.Windows.Controls.Button> Knoepfe(DependencyObject wurzel)
+        {
+            for (var i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(wurzel); i++)
+            {
+                var kind = System.Windows.Media.VisualTreeHelper.GetChild(wurzel, i);
+
+                if (kind is System.Windows.Controls.Button knopf)
+                    yield return knopf;
+
+                foreach (var tiefer in Knoepfe(kind))
+                    yield return tiefer;
+            }
+        }
+
         /// <summary>Wer schon mitspielt, steht danach nicht zweimal in der Liste.</summary>
         [TestMethod]
         public Task AKnownPlayerOnlyGetsTheRight() => OhneSpielleiterAsync(async () =>

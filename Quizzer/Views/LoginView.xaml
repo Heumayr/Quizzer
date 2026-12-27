@@ -13,10 +13,7 @@
         <local:LoginViewModel />
     </base:WindowBase.DataContext>
 
-    <base:WindowBase.InputBindings>
-        <KeyBinding Key="Enter" Command="{Binding SignInCommand}" />
-    </base:WindowBase.InputBindings>
-
+    <!-- Enter gehört den beiden IsDefault-Knöpfen: eine Tastenbindung schluckte es auch dann, wenn ihr Befehl gesperrt ist. -->
     <Grid Background="{StaticResource AppBgBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
