@@ -228,6 +228,22 @@ namespace Quizzer.LogicUnitTests.DataModels
             Assert.AreEqual(@"D:\Quiz", UserSettings.Load().FilePathQuizzer);
         }
 
+        /// <summary>M82: eine ältere Datei kennt die Lautstärke nicht - dann ist es so laut wie vor dem Regler.</summary>
+        [TestMethod]
+        public void TheVolumeStaysAsItWasInAnOlderFileAndIsRememberedAlone()
+        {
+            Directory.CreateDirectory(UserSettings.Folder);
+            File.WriteAllText(UserSettings.FilePath, "{\"FilePathQuizzer\":\"D:\\\\Quiz\",\"MsSqlConString\":null}");
+
+            Assert.AreEqual(50, UserSettings.Load().Lautstaerke);
+
+            UserSettings.SaveLautstaerke(20);
+            UserSettings.SaveToene(false);
+
+            Assert.AreEqual(20, UserSettings.Load().Lautstaerke);
+            Assert.AreEqual(@"D:\Quiz", UserSettings.Load().FilePathQuizzer);
+        }
+
         /// <summary>V5: Töne sind in einer älteren Datei an, und das Abschalten lässt den Rest stehen.</summary>
         [TestMethod]
         public void TonesAreOnInAnOlderFileAndSwitchOffAlone()

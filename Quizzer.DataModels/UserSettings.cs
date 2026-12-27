@@ -48,7 +48,8 @@ namespace Quizzer.DataModels
             string? EinreichAdresse = null,
             Dictionary<string, int>? Demostand = null,
             double Zoom = 1,
-            ClaudeCodeWerte? ClaudeCode = null);
+            ClaudeCodeWerte? ClaudeCode = null,
+            int Lautstaerke = 50);
 
         /// <summary>Claude Code auf diesem Rechner als KI (M71).</summary>
         /// <param name="Modell">Kurzname (<c>opus</c>) oder voller Name; leer heißt: was Claude Code selbst vorgibt.</param>
@@ -242,6 +243,12 @@ namespace Quizzer.DataModels
         public static void SaveToene(bool an)
         {
             Aendere(werte => werte with { Toene = an });
+        }
+
+        /// <summary>Merkt sich, wie laut Ton und Video aus den Fragen spielen, 0 bis 100 (M82). 50 ist, was vorher fest galt.</summary>
+        public static void SaveLautstaerke(int prozent)
+        {
+            Aendere(werte => werte with { Lautstaerke = prozent });
         }
 
         /// <summary>

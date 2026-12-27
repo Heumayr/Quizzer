@@ -33,6 +33,7 @@
             <MediaElement x:Name="VideoViewer"
                           LoadedBehavior="Manual"
                           UnloadedBehavior="Manual"
+                          Volume="{Binding Anteil, Source={x:Static base:Lautstaerke.Aktuell}, Mode=OneWay}"
                           MediaFailed="VideoViewer_MediaFailed"
                           Stretch="Uniform"
                           Visibility="Collapsed" />
@@ -62,6 +63,8 @@
                         Margin="6"
                         ToolTip="Schließt alle Vorschaufenster auf einmal."
                         Click="CloseAll_Click" />
+
+                <local:Lautstaerkeregler Margin="12,0,6,0" />
             </StackPanel>
         </Border>
     </Grid>
