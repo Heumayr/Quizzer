@@ -119,7 +119,7 @@ namespace Quizzer.LogicUnitTests.Logic.Bilder
             using var halb = new Bildersuche(new Netz(a => a.Host.EndsWith("wikipedia.org") ? new(HttpStatusCode.ServiceUnavailable) : Wikimedia(a)));
             Assert.AreEqual(2, (await halb.SucheAsync("Eiffelturm", CancellationToken.None)).Count);
 
-            using var gesperrt = new Bildersuche(new Netz(_ => new(HttpStatusCode.TooManyRequests)));
+            using var gesperrt = new Bildersuche(new Netz(_ => new(HttpStatusCode.TooManyRequests))) { Mindestpause = TimeSpan.Zero };
             var fehler = await Assert.ThrowsExactlyAsync<KiFehler>(() => gesperrt.SucheAsync("Eiffelturm", CancellationToken.None));
             StringAssert.Contains(fehler.Message, "Minute");
         }
@@ -135,7 +135,7 @@ namespace Quizzer.LogicUnitTests.Logic.Bilder
             }
 
             var gebremst = false;
-            using var kurz = new Bildersuche(new Netz(a => gebremst ? Wikimedia(a) : (gebremst = true) ? Bremse(0) : throw new InvalidOperationException()));
+            using var kurz = new Bildersuche(new Netz(a => gebremst ? Wikimedia(a) : (gebremst = true) ? Bremse(0) : throw new InvalidOperationException())) { Mindestpause = TimeSpan.Zero };
             Assert.AreEqual(3, (await kurz.SucheAsync("Eiffelturm", CancellationToken.None)).Count);
 
             var netz = new Netz(_ => Bremse(3600));
@@ -181,6 +181,94 @@ namespace Quizzer.LogicUnitTests.Logic.Bilder
 
             await Assert.ThrowsExactlyAsync<KiFehler>(() => suche.VorschauAsync(
                 new Bildtreffer("commons.wikimedia.org", "File:x.jpg", new Uri("https://upload.wikimedia.org/x.jpg"), "", "", ""), CancellationToken.None));
+        }
+
+        // ---- Viele auf einmal (M80) ----
+
+        /// <summary>Drei Titel: einer über Schreibweise und Weiterleitung, einer mit Plakat, einer ohne Artikel.</summary>
+        private static HttpResponseMessage Buendel(Uri adresse)
+        {
+            var frage = Uri.UnescapeDataString(adresse.AbsoluteUri);
+            var englisch = adresse.Host == "en.wikipedia.org";
+
+            if (frage.Contains("generator=search"))
+                return Json(adresse.Host == "commons.wikimedia.org" ? Seiten(Datei("File:Fund.jpg")) : Seiten());
+
+            if (frage.Contains("pageimages"))
+            {
+                return Json(englisch
+                    ? """{"query":{"normalized":[{"from":"eiffel tower","to":"Eiffel tower"}],"redirects":[{"from":"Eiffel tower","to":"Eiffel Tower"}],"pages":[{"title":"Unsinn","missing":true},{"title":"The Godfather","pageimage":"Godfather_ver1.jpg"},{"title":"Eiffel Tower","pageimage":"Logo.svg"}]}}"""
+                    : """{"query":{"pages":[{"title":"Eiffelturm","pageimage":"Tour_Eiffel.jpg"},{"title":"Der Pate (Film)","pageimage":"Marlon.jpg"}]}}""");
+            }
+
+            return Json(englisch
+                ? Seiten(Datei("File:Godfather ver1.jpg", breite: 250, nichtFrei: "\"true\""), Datei("File:Logo.svg", mime: "image/svg+xml"))
+                : Seiten(Datei("Datei:Marlon.jpg"), Datei("Datei:Tour Eiffel.jpg")));
+        }
+
+        private static readonly string[] Drei = ["Eiffelturm | eiffel tower", "Der Pate (Film) | The Godfather", "Unsinn"];
+
+        [TestMethod]
+        public async Task ManyPicturesTakeFewRequests()
+        {
+            var netz = new Netz(Buendel);
+            using var suche = new Bildersuche(netz);
+
+            var funde = await suche.FindeAlleAsync([.. Drei, Drei[0]], CancellationToken.None);
+
+            Assert.AreEqual("Tour Eiffel|Godfather ver1|Fund", string.Join('|', Drei.Select(w => funde[w].Titel)));
+            Assert.AreEqual(4, netz.Fragen.Count(f => !f.Contains("generator=search")), "Je Wiki eine Frage nach den Artikeln und eine nach den Bildern.");
+            Assert.AreEqual(3, netz.Fragen.Count(f => f.Contains("generator=search") && f.Contains("Unsinn")), "Einzeln gesucht wird nur, was fehlt.");
+            Assert.IsTrue(netz.Fragen.Where(f => f.Contains("imageinfo")).All(f => f.Contains("iiurlwidth=1280")), string.Join("\n", netz.Fragen));
+        }
+
+        [TestMethod]
+        public async Task ASpellingIsFollowedThroughItsRedirectsToTheArticle()
+        {
+            using var suche = new Bildersuche(new Netz(Buendel));
+
+            var funde = await suche.FindeAlleAsync(["Eiffelturm in Wien | eiffel tower"], CancellationToken.None);
+
+            Assert.AreEqual("Logo", funde.Single().Value.Titel);
+        }
+
+        [TestMethod]
+        public async Task WhatTheBundlesFoundSurvivesABrakeOnTheRest()
+        {
+            using var suche = new Bildersuche(new Netz(a => a.AbsoluteUri.Contains("generator=search") ? new(HttpStatusCode.TooManyRequests) : Buendel(a))) { Mindestpause = TimeSpan.Zero };
+            CollectionAssert.AreEquivalent(Drei[..2], (await suche.FindeAlleAsync(Drei, CancellationToken.None)).Keys.ToArray());
+
+            using var weg = new Bildersuche(new Netz(_ => new(HttpStatusCode.ServiceUnavailable)));
+            await Assert.ThrowsExactlyAsync<KiFehler>(() => weg.FindeAlleAsync(Drei, CancellationToken.None));
+        }
+
+        [TestMethod]
+        [DataRow(1, false)]
+        [DataRow(3, true)]
+        public async Task PatienceDecidesHowOftenABrakeIsWaitedOut(int geduld, bool kommtDurch)
+        {
+            var bremsen = 3;
+            var netz = new Netz(_ =>
+            {
+                if (bremsen-- <= 0)
+                    return Bild();
+
+                var antwort = new HttpResponseMessage(HttpStatusCode.TooManyRequests);
+                antwort.Headers.RetryAfter = new RetryConditionHeaderValue(TimeSpan.Zero);
+                return antwort;
+            });
+            using var suche = new Bildersuche(netz) { Geduld = geduld, Mindestpause = TimeSpan.FromMilliseconds(20) };
+            var treffer = new Bildtreffer("commons.wikimedia.org", "File:x.jpg", new Uri("https://upload.wikimedia.org/x.jpg"), "", "", "");
+
+            var uhr = System.Diagnostics.Stopwatch.StartNew();
+
+            if (kommtDurch)
+            {
+                Assert.AreEqual(3, (await suche.VorschauAsync(treffer, CancellationToken.None)).Inhalt.Length);
+                Assert.IsTrue(uhr.ElapsedMilliseconds >= 130, $"Nur {uhr.ElapsedMilliseconds} ms gewartet: 20, 40 und 80 müssten es sein.");
+            }
+            else
+                await Assert.ThrowsExactlyAsync<KiFehler>(() => suche.VorschauAsync(treffer, CancellationToken.None));
         }
     }
 }

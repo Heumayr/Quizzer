@@ -2,10 +2,12 @@ using Microsoft.EntityFrameworkCore;
 using Quizzer.DataModels;
 using Quizzer.DataModels.Anzeige;
 using Quizzer.DataModels.Enumerations;
+using Quizzer.DataModels.Models;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Questions;
 using Quizzer.DataModels.Questions.Sonderregeln;
 using Quizzer.DataModels.Questions.Spielaufbau;
+using Quizzer.Logic.Controller;
 using Quizzer.Logic.Controller.TypedControllers;
 
 namespace Quizzer.Logic.Spielaufbau
@@ -41,11 +43,19 @@ namespace Quizzer.Logic.Spielaufbau
         }
 
         /// <summary>Speichert ein im Speicher gebautes Spiel samt Kopfzeilen, Zellen und Teams.</summary>
-        public static async Task InsertAsync(Game game)
+        /// <param name="game">Das Spiel; seine Zellen zeigen schon auf ihre Fragen.</param>
+        /// <param name="neueFragen">
+        /// Fragen, die mit dem Spiel erst entstehen, je mit dem Namen ihrer Kategorie. Fehlt die Kategorie, entsteht sie mit.
+        /// </param>
+        public static async Task InsertAsync(Game game, IReadOnlyCollection<(string Kategorie, QuestionBase Frage)>? neueFragen = null)
         {
             ArgumentNullException.ThrowIfNull(game);
 
             using var games = new GamesController();
+
+            if (neueFragen is { Count: > 0 })
+                await StoreQuestionsAsync(games, neueFragen);
+
             using var headers = new HeadersController(games);
             using var cells = new GameGridCoordinatesController(games);
             using var teams = new GameTeamsController(games);
@@ -154,26 +164,11 @@ namespace Quizzer.Logic.Spielaufbau
             ArgumentNullException.ThrowIfNull(game);
 
             using var cells = new GameGridCoordinatesController();
-            using var categories = new CategoriesController(cells);
-            using var questions = new QuestionBasesController(cells);
-
-            // Frisch nach Namen gesucht: seit dem Entwerfen kann jemand die Kategorie angelegt haben.
-            var idByName = new Dictionary<string, Guid>(
-                SpielfeldFueller.NachName(await categories.GetAllAsync()), StringComparer.CurrentCultureIgnoreCase);
 
             foreach (var (column, (_, question)) in drafts)
-            {
-                if (column.KategorieId is not { } categoryId && !idByName.TryGetValue(column.Thema, out categoryId))
-                {
-                    categoryId = Guid.NewGuid();
-                    await categories.InsertAsync(new Category { Id = categoryId, Designation = column.Thema });
-                    idByName[column.Thema] = categoryId;
-                }
+                question.CategoryId = column.KategorieId ?? Guid.Empty;
 
-                question.CategoryId = categoryId;
-                QuestionOwnership.ClaimIfUnowned(question);
-                await questions.SaveWithStepsAsync(question);
-            }
+            await StoreQuestionsAsync(cells, drafts.Select(d => (d.Spalte.Thema, d.Belegung.Frage)).ToList());
 
             // Erst auf Klone: scheitert das Speichern, zeigt das Spielfeld nicht auf Fragen, die es nicht gibt.
             var filled = drafts.Select(d => (d.Belegung.Zelle, d.Belegung.Frage, Klon: d.Belegung.Zelle.CloneWithoutReferences())).ToList();
@@ -196,6 +191,35 @@ namespace Quizzer.Logic.Spielaufbau
                 cell.CurrentPoints = clone.CurrentPoints;
                 cell.CurrentMinusPoints = clone.CurrentMinusPoints;
                 cell.RowVersion = clone.RowVersion;
+            }
+        }
+
+        /// <summary>Fragen ohne Kategorie bekommen die genannte, Fragen ohne Besitzer den angemeldeten Spielleiter.</summary>
+        private static async Task StoreQuestionsAsync(ControllerBase shared, IReadOnlyCollection<(string Kategorie, QuestionBase Frage)> neueFragen)
+        {
+            using var categories = new CategoriesController(shared);
+            using var questions = new QuestionBasesController(shared);
+
+            // Frisch nach Namen gesucht: seit dem Entwerfen kann jemand die Kategorie angelegt haben.
+            var idByName = new Dictionary<string, Guid>(
+                SpielfeldFueller.NachName(await categories.GetAllAsync()), StringComparer.CurrentCultureIgnoreCase);
+
+            foreach (var (name, question) in neueFragen)
+            {
+                if (question.CategoryId == Guid.Empty)
+                {
+                    if (!idByName.TryGetValue(name, out var categoryId))
+                    {
+                        categoryId = Guid.NewGuid();
+                        await categories.InsertAsync(new Category { Id = categoryId, Designation = name });
+                        idByName[name] = categoryId;
+                    }
+
+                    question.CategoryId = categoryId;
+                }
+
+                QuestionOwnership.ClaimIfUnowned(question);
+                await questions.SaveWithStepsAsync(question);
             }
         }
     }

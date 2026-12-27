@@ -61,7 +61,8 @@ namespace Quizzer.Base
         /// werden (Mitspielerbild, M43). Ohne zeigte WPF gemessen weiter das alte Bild. Über den Speicher,
         /// damit auch das geladene Bild die Datei nicht belegt.
         /// </param>
-        internal static BitmapImage? Lade(string? pfad, bool frisch = false)
+        /// <param name="breite">Nur so breit laden - für Vorschauen, von denen viele zugleich dastehen. 0: in voller Größe.</param>
+        internal static BitmapImage? Lade(string? pfad, bool frisch = false, int breite = 0)
         {
             if (string.IsNullOrWhiteSpace(pfad) || !File.Exists(pfad))
                 return null;
@@ -72,6 +73,7 @@ namespace Quizzer.Base
 
                 bild.BeginInit();
                 bild.CacheOption = BitmapCacheOption.OnLoad;
+                bild.DecodePixelWidth = breite;
                 if (frisch)
                     bild.StreamSource = new MemoryStream(File.ReadAllBytes(pfad));
                 else

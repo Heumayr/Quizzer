@@ -51,22 +51,7 @@ namespace Quizzer.DataModels.Questions.Spielaufbau
             if (Problem(auftrag) is { } problem)
                 throw new ArgumentException(problem, nameof(auftrag));
 
-            var spiel = new Game
-            {
-                Id = Guid.NewGuid(),
-                Designation = auftrag.Name.Trim(),
-                Width = auftrag.Kategorien.Count,
-                Height = auftrag.Zeilen,
-            };
-
-            // Kopfzeilen zählen ab 1, Zellen ab 0 - wie im Rasterabgleich.
-            spiel.Headers.AddRange(auftrag.Kategorien.Select((k, i) => Kopf(spiel, HeaderType.Column, i + 1, k.Designation)));
-            spiel.Headers.AddRange(Enumerable.Range(1, auftrag.Zeilen).Select(i => Kopf(spiel, HeaderType.Row, i, $"Stufe {i}")));
-            spiel.GameGridCoordinates.AddRange(
-                from y in Enumerable.Range(0, spiel.Height)
-                from x in Enumerable.Range(0, spiel.Width)
-                select new GameGridCoordinate { Id = Guid.NewGuid(), GameId = spiel.Id, Game = spiel, X = x, Y = y });
-
+            var spiel = Leer(auftrag.Name, auftrag.Kategorien.Select(k => k.Designation).ToList(), auftrag.Zeilen);
             var vorschlag = SpielfeldFueller.Vorschlag(spiel, bestand.Fragen, bestand.Kategorien, bestand.Verplant);
 
             foreach (var (zelle, frage) in vorschlag.Belegungen)
@@ -77,6 +62,28 @@ namespace Quizzer.DataModels.Questions.Spielaufbau
 
             spiel.CalculateAndSetCurrentPoints();
             return new Ergebnis(spiel, vorschlag.Belegungen.Count, vorschlag.Hinweise);
+        }
+
+        /// <summary>Ein Spiel mit Überschriften und leeren Zellen, noch ohne Fragen.</summary>
+        public static Game Leer(string name, IReadOnlyList<string> spalten, int zeilen)
+        {
+            var spiel = new Game
+            {
+                Id = Guid.NewGuid(),
+                Designation = name.Trim(),
+                Width = spalten.Count,
+                Height = zeilen,
+            };
+
+            // Kopfzeilen zählen ab 1, Zellen ab 0 - wie im Rasterabgleich.
+            spiel.Headers.AddRange(spalten.Select((titel, i) => Kopf(spiel, HeaderType.Column, i + 1, titel)));
+            spiel.Headers.AddRange(Enumerable.Range(1, zeilen).Select(i => Kopf(spiel, HeaderType.Row, i, $"Stufe {i}")));
+            spiel.GameGridCoordinates.AddRange(
+                from y in Enumerable.Range(0, spiel.Height)
+                from x in Enumerable.Range(0, spiel.Width)
+                select new GameGridCoordinate { Id = Guid.NewGuid(), GameId = spiel.Id, Game = spiel, X = x, Y = y });
+
+            return spiel;
         }
 
         private static Header Kopf(Game spiel, HeaderType art, int index, string text)

@@ -342,7 +342,8 @@ namespace Quizzer.Views.QuestionTypes.Editorteile
         internal static bool IstMeldung(Exception e)
             => e is IOException or UnauthorizedAccessException or FormatException or NotSupportedException or ArgumentException or InvalidOperationException;
 
-        internal static string Lege(string name, string mediaType, byte[] inhalt)
+        /// <param name="ziel">Der Ordner für das fertige Bild; ohne Angabe der für die Medien der Fragen.</param>
+        internal static string Lege(string name, string mediaType, byte[] inhalt, string? ziel = null)
         {
             var endung = mediaType switch
             {
@@ -352,23 +353,27 @@ namespace Quizzer.Views.QuestionTypes.Editorteile
                 _ => ".png",
             };
 
-            // Titel aus Commons kommen in jeder Schrift; der Name wandert über den Abgleich auch auf den Server unter Linux.
-            var sauber = string.Concat(name.Select(z => char.IsAsciiLetterOrDigit(z) || z is ' ' or '-' or '_' ? z : '-')).Trim(' ', '-');
-            sauber = sauber.Length <= 60 ? sauber : sauber[..60].Trim();
-
             var ordner = Path.Combine(Path.GetTempPath(), "quizzer-ki-" + Guid.NewGuid().ToString("N"));
-            var temp = Path.Combine(ordner, (sauber.Length == 0 ? "ki-bild" : sauber) + endung);
+            var temp = Path.Combine(ordner, Dateiname(name) + endung);
 
             try
             {
                 Directory.CreateDirectory(ordner);
                 File.WriteAllBytes(temp, inhalt);
-                return FileHelper.HandleSelectedResourceFile(temp, Settings.ResourceRootFolder).Filename;
+                return FileHelper.HandleSelectedResourceFile(temp, ziel ?? Settings.ResourceRootFolder).Filename;
             }
             finally
             {
                 try { Directory.Delete(ordner, recursive: true); } catch (IOException) { }
             }
+        }
+
+        /// <summary>Titel aus Commons kommen in jeder Schrift; der Name wandert über den Abgleich auch auf den Server unter Linux.</summary>
+        internal static string Dateiname(string titel)
+        {
+            var sauber = string.Concat(titel.Select(z => char.IsAsciiLetterOrDigit(z) || z is ' ' or '-' or '_' ? z : '-')).Trim(' ', '-');
+            sauber = sauber.Length <= 60 ? sauber : sauber[..60].Trim();
+            return sauber.Length == 0 ? "ki-bild" : sauber;
         }
     }
 }
