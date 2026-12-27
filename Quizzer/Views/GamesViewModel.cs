@@ -5,6 +5,7 @@ using Quizzer.DataModels.Models.Base;
 using Quizzer.Logic.Controller.TypedControllers;
 using Quizzer.Views.Demospiele;
 using Quizzer.Views.GameViews;
+using Quizzer.Views.StaticRessources;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -279,10 +280,7 @@ namespace Quizzer.Views
                     return;
                 }
 
-                gameView.Closed += async (_, __) =>
-                {
-                    this.Window?.Show();
-                };
+                gameView.Closed += async (_, __) => await ZurueckZurListeAsync();
 
                 gameView.Show();
             }
@@ -293,6 +291,21 @@ namespace Quizzer.Views
             }
             finally
             {
+            }
+        }
+
+        /// <summary>Nach dem Spielfenster: der Stand („läuft, 3 von 12 gespielt") und die Mitspieler waren sonst noch die von vorher (M82).</summary>
+        internal async Task ZurueckZurListeAsync()
+        {
+            Window?.Show();
+
+            try
+            {
+                await OnloadAsync();
+            }
+            catch (Exception ex)
+            {
+                ExceptionManager.HandleException(ex);
             }
         }
     }
