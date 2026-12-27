@@ -20,7 +20,7 @@ namespace LocalBuzzer.Service.Base.States.Joker
 
         public static readonly TimeSpan Fenster = TimeSpan.FromSeconds(10);
 
-        public const string ZuschauerText = "Joker-Runde läuft – du hast keinen Joker. Gleich kommt die Frage.";
+        public const string ZuschauerText = "Joker-Runde läuft – du hast keinen Joker für diese Frage. Gleich kommt sie.";
 
         private readonly MinigameRulesContext kontext;
         private readonly IReadOnlyDictionary<Guid, IReadOnlyList<JokerOffer>> inventar;

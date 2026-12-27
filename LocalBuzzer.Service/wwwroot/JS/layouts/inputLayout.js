@@ -3,9 +3,13 @@ import { Bildtipp, PIN } from "./bildtipp.js";
 
 const COMMIT_LABEL = "Eingabe bestätigen";
 const RESUBMIT_LABEL = "Erneut abgeben";
+const DONE_LABEL = "Abgegeben ✓";
 
 // M37 E4: mehr nimmt der Server nicht an (BuzzerInputState.MaxLength) - das Feld sagt es vorher.
 export const MAX_EINGABE = 80;
+
+// So viele Zeichen passen auch auf einem schmalen Telefon ins leere Feld.
+const PLATZHALTER_LAENGE = 30;
 
 export class InputLayout {
     constructor(actions) {
@@ -86,7 +90,8 @@ export class InputLayout {
         this.lastSignature = this.createSignature(context);
 
         this.label.textContent = placeholder;
-        this.input.setAttribute("placeholder", placeholder);
+        // Ein langer Satz steht schon darueber, im Feld schnitte ihn der Rand ab (M82).
+        this.input.setAttribute("placeholder", placeholder.length > PLATZHALTER_LAENGE ? "Hier eintippen" : placeholder);
 
         // Zahl als Textfeld mit Dezimaltastatur: type=number liefert bei "12,5" auf iOS einen leeren Wert.
         if (inputType === "date") {
@@ -106,7 +111,6 @@ export class InputLayout {
 
         this.input.value = "";
         this.submittedValue = null;
-        this.commitBtn.textContent = COMMIT_LABEL;
         this.refreshSubmittedLine();
     }
 
@@ -134,10 +138,12 @@ export class InputLayout {
         if (this.submittedValue === null) {
             this.submittedLine.hidden = true;
             this.submittedLine.textContent = "";
+            this.commitBtn.textContent = COMMIT_LABEL;
             return;
         }
 
         this.submittedLine.hidden = false;
+        this.commitBtn.textContent = this.locked ? DONE_LABEL : RESUBMIT_LABEL;
         this.submittedLine.textContent = this.locked
             ? `Abgegeben: ${this.submittedValue}`
             : `Abgegeben: ${this.submittedValue} – bis zum Rundenende änderbar`;
@@ -176,7 +182,6 @@ export class InputLayout {
         }
 
         this.submittedValue = this.bild.aktiv ? "Punkt gesetzt" : value;
-        this.commitBtn.textContent = RESUBMIT_LABEL;
         this.commitBtn.disabled = this.locked;
         this.refreshSubmittedLine();
         toast("info", `Abgegeben: ${this.submittedValue}`);
