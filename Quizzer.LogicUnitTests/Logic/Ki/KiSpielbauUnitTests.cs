@@ -76,7 +76,7 @@ namespace Quizzer.LogicUnitTests.Logic.Ki
 
         private KiSpielbilder Bilder() => new(sammlung, (t, _) => Task.FromResult(t.Titel + ".png"), _ => false);
 
-        private KiSpielbau Bau(KiSpielbilder? bilder = null) => new(Ki, bilder, e => e is KiFehler);
+        private KiSpielbau Bau(KiSpielbilder? bilder = null) => new(Ki, e => e is KiFehler) { Bilder = bilder };
 
         [TestMethod]
         [DataRow(1)]
@@ -85,7 +85,7 @@ namespace Quizzer.LogicUnitTests.Logic.Ki
         {
             var auftrag = Auftrag(themen: 4, reihen: 7);
             var zellen = Zellen(auftrag);
-            var bau = new KiSpielbau(Ki, null, _ => false) { Gleichzeitig = gleichzeitig };
+            var bau = new KiSpielbau(Ki, _ => false) { Gleichzeitig = gleichzeitig };
 
             Assert.IsNull(await bau.FuelleAsync(auftrag, zellen, zellen, CancellationToken.None));
 
@@ -320,6 +320,48 @@ namespace Quizzer.LogicUnitTests.Logic.Ki
             anfrage.Anzahl = 3;
             anfrage.Spielfeld!.Vorhanden.Add(new string('x', KiSpielfeld.MaxZeichen + 1));
             Assert.IsNotNull(KiAblauf.Pruefe(anfrage));
+        }
+
+        // ---- Das Brett ----
+
+        [TestMethod]
+        public async Task AChangedOrderKeepsTheQuestionsOfItsThemes()
+        {
+            var brett = new KiSpielbrett();
+            var auftrag = Auftrag(themen: 2, reihen: 2);
+            brett.Passe(auftrag);
+            Assert.AreEqual((0, 2), (brett.Fertig, brett.Aufrufe));
+
+            await Bau().FuelleAsync(auftrag, brett.Zellen, brett.Zellen, CancellationToken.None);
+            var frage = brett.Zellen[2].Frage;
+            Assert.AreEqual((4, 0, 4), (brett.Fertig, brett.Aufrufe, brett.Fragen.Count));
+
+            // T1 fällt weg, T2 rückt nach links, eine Reihe kommt dazu, die Punkte ändern sich.
+            brett.Passe(auftrag with { Themen = [new KiThema("t2")], Reihen = 3, Punkteschritt = 50 });
+            Assert.AreSame(frage, brett.Zellen[0].Frage);
+            Assert.AreEqual((0, 50), (brett.Zellen[0].Plan.X, brett.Zellen[0].Plan.Reihe.Punkte));
+            Assert.AreEqual((2, 1), (brett.Fertig, brett.Aufrufe));
+
+            brett.Passe(auftrag);
+            Assert.AreEqual(4, brett.Fertig, "Ein wieder eingetragenes Thema bekommt seine Fragen zurück.");
+        }
+
+        [TestMethod]
+        public async Task ADiscardedQuestionCanBePutBack()
+        {
+            var auftrag = Auftrag(themen: 1, reihen: 1);
+            var zellen = Zellen(auftrag);
+            var bau = Bau();
+            await bau.FuelleAsync(auftrag, zellen, zellen, CancellationToken.None);
+            var frage = zellen[0].Frage;
+
+            var zurueck = zellen[0].Sichere();
+            bau.Verwirf(zellen[0]);
+            Assert.IsNull(zellen[0].Frage);
+
+            zurueck();
+            Assert.AreSame(frage, zellen[0].Frage);
+            Assert.AreEqual(KiZellenstand.Fertig, zellen[0].Stand);
         }
     }
 }

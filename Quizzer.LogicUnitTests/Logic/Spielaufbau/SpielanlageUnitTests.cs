@@ -174,6 +174,31 @@ namespace Quizzer.LogicUnitTests.Logic.Spielaufbau
         }
 
         [TestMethod]
+        public async Task ANewGameBringsItsQuestionsAndMissingCategoriesAlong()
+        {
+            var auftrag = new KiSpielauftrag($"Themen-{marke}", [new KiThema(kategorie.Designation), new KiThema($"Vulkane-{marke}")], 2);
+            var fragen = KiSpielplan.Plane(auftrag).Where(z => (z.X, z.Y) != (0, 1)).Select(z => (Zelle: z, Frage: (QuestionBase)new DefaultQuestion
+            {
+                Id = Guid.NewGuid(), Designation = $"Neu {z.X}{z.Y}", DesignationShort = "N", QuestionText = "?", KiUngeprueft = true,
+                Steps = [new QuestionStepResource { Id = Guid.NewGuid(), StepText = "Ätna", IsFinish = true, IsResult = true }],
+            })).ToList();
+            var spiel = KiSpielplan.Spiel(auftrag, fragen);
+            spiele.Add(spiel.Id);
+
+            await Spielanlage.InsertAsync(spiel, [.. fragen.Select(f => (f.Zelle.Thema.Titel, f.Frage))]);
+            var geladen = await LadeAsync(spiel.Id);
+
+            CollectionAssert.AreEquivalent(
+                new[] { ($"{kategorie.Designation}", 100), ($"Vulkane-{marke}", 100), ($"Vulkane-{marke}", 200) },
+                geladen.SpielbareZellen.Select(c => (c.QuestionBase!.Category!.Designation, c.CurrentPoints)).ToList());
+            Assert.AreEqual(kategorie.Id, geladen.SpielbareZellen.Single(c => c.X == 0).QuestionBase!.CategoryId, "Eine vorhandene Kategorie wird benutzt, nicht verdoppelt.");
+
+            using var ctrl = new QuestionBasesController();
+            Assert.AreEqual("Ätna", (await ctrl.GetAsync(fragen[0].Frage.Id))!.Steps.Single().StepText);
+            TestDatabase.ThrowIfChangesWereDiscarded();
+        }
+
+        [TestMethod]
         public async Task DraftsAreStoredWithTheirStepsUnderANewCategory()
         {
             var spiel = await LadeAsync(vorlage.Id);

@@ -29,7 +29,15 @@ namespace Quizzer.Logic.Ki
         public event Action? Geaendert;
 
         /// <summary>Bei geändertem Auftrag bekommt eine fertige Zelle neue Punkte und behält ihre Frage.</summary>
-        public KiZellenplan Plan { get; set; } = plan;
+        public KiZellenplan Plan
+        {
+            get => plan;
+            set
+            {
+                plan = value;
+                Geaendert?.Invoke();
+            }
+        }
 
         public KiZellenstand Stand { get; private set; }
 
@@ -61,6 +69,18 @@ namespace Quizzer.Logic.Ki
         {
             (Frage, Entwurf, Bilder) = (null, null, []);
             Setze(grund.Length == 0 ? KiZellenstand.Offen : KiZellenstand.Leer, grund);
+        }
+
+        /// <summary>Merkt sich den Inhalt. Der Rückgabewert stellt ihn wieder her - wenn für eine verworfene Frage keine neue kommt.</summary>
+        public Action Sichere()
+        {
+            var (frage, entwurf, bilder, stand, hinweis) = (Frage, Entwurf, Bilder, Stand, Hinweis);
+
+            return () =>
+            {
+                (Frage, Entwurf, Bilder) = (frage, entwurf, bilder);
+                Setze(stand, hinweis);
+            };
         }
 
         private void Setze(KiZellenstand stand, string hinweis)

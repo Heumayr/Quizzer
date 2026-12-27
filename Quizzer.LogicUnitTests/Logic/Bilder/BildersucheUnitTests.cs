@@ -223,6 +223,16 @@ namespace Quizzer.LogicUnitTests.Logic.Bilder
         }
 
         [TestMethod]
+        public async Task ASpellingIsFollowedThroughItsRedirectsToTheArticle()
+        {
+            using var suche = new Bildersuche(new Netz(Buendel));
+
+            var funde = await suche.FindeAlleAsync(["Eiffelturm in Wien | eiffel tower"], CancellationToken.None);
+
+            Assert.AreEqual("Logo", funde.Single().Value.Titel);
+        }
+
+        [TestMethod]
         public async Task WhatTheBundlesFoundSurvivesABrakeOnTheRest()
         {
             using var suche = new Bildersuche(new Netz(a => a.AbsoluteUri.Contains("generator=search") ? new(HttpStatusCode.TooManyRequests) : Buendel(a)));

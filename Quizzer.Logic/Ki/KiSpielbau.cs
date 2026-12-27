@@ -14,7 +14,7 @@ namespace Quizzer.Logic.Ki
     /// </para>
     /// </summary>
     public sealed class KiSpielbau(
-        Func<KiEntwurfAnfrage, CancellationToken, Task<KiEntwurfAntwort>> frageKi, KiSpielbilder? bilder, Func<Exception, bool> istMeldung)
+        Func<KiEntwurfAnfrage, CancellationToken, Task<KiEntwurfAntwort>> frageKi, Func<Exception, bool> istMeldung)
     {
         /// <summary>Nach so vielen Fehlschlägen hintereinander ist es kein Ausrutscher mehr.</summary>
         private const int MaxFehlerInFolge = 2;
@@ -29,6 +29,9 @@ namespace Quizzer.Logic.Ki
 
         /// <summary>Wie viele Anfragen zugleich laufen dürfen. Claude Code auf dem PC arbeitet ohnehin eine nach der anderen ab.</summary>
         public int Gleichzeitig { get; init; } = 1;
+
+        /// <summary>Woher die Bilder kommen; ohne bleibt es bei Text. Während eines Laufs nicht wechseln.</summary>
+        public KiSpielbilder? Bilder { get; set; }
 
         /// <summary>Was die KI anmerkt, je Meldung ein Satz.</summary>
         public event Action<string>? Meldung;
@@ -113,8 +116,8 @@ namespace Quizzer.Logic.Ki
                     }
 
                     // Außerhalb des Platzes: während Bilder kommen, schreibt die KI schon an der nächsten Spalte.
-                    if (bilder != null && bildauftraege.Count > 0)
-                        await bilder.HoleAsync(bildauftraege, ende.Token);
+                    if (Bilder != null && bildauftraege.Count > 0)
+                        await Bilder.HoleAsync(bildauftraege, ende.Token);
                 }
                 catch
                 {
@@ -146,7 +149,7 @@ namespace Quizzer.Logic.Ki
 
             try
             {
-                var auftrag = bilder is { Aus: false } ? lauf.Auftrag : lauf.Auftrag with { Bilder = false };
+                var auftrag = Bilder is { Aus: false } ? lauf.Auftrag : lauf.Auftrag with { Bilder = false };
                 var anfrage = KiSpielplan.Problem(auftrag) == null
                     ? KiSpielplan.Anfrage(auftrag, [.. zellen.Select(z => z.Plan)], Vorhanden(lauf.Alle, zellen[0].Plan), lauf.Nachbesserung)
                     : throw new KiFehler("Ohne Bildersuche gibt es keine Aufdeckfragen, und andere Fragetypen sind nicht angekreuzt.");
@@ -209,7 +212,7 @@ namespace Quizzer.Logic.Ki
                 // Nachgefordert wird ohne Bildfragen; nennt die KI trotzdem ein Bild, ist es Beiwerk.
                 var bildNoetig = entwurf.Typ == QuestionType.Reveal || !lauf.Nachbesserung && KiSpielbilder.FragtNachBild(entwurf);
 
-                if (bilder is { Aus: false } && ergebnis.Bildplaetze.Count > 0)
+                if (Bilder is { Aus: false } && ergebnis.Bildplaetze.Count > 0)
                 {
                     zelle.Entworfen(frage, entwurf, suchtBilder: true);
                     auftraege.Add(new KiSpielbilder.Auftrag(zelle, ergebnis.Bildplaetze, bildNoetig));
