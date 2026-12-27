@@ -51,6 +51,40 @@ namespace Quizzer.UnitTests.Views
             => new(Guid.NewGuid(), bildDatei, ResourceType.Image, mitLeiste);
 
         /// <summary>
+        /// Jede Vorschau richtet sich nach dem Fenster, über dem sie aufgeht (M82): Vollbild am Beamer, bei der Spielleitung ein
+        /// Fenster. Bis dahin galt ein Schalter für beide.
+        /// </summary>
+        [TestMethod]
+        public void ThePreviewIsFullscreenOnlyWhereItsOwnerIs()
+        {
+            UiTestHost.Run(() =>
+            {
+                var spielleitung = new Quizzer.Base.WindowBase();
+                var beamer = new Quizzer.Base.WindowBase();
+
+                try
+                {
+                    spielleitung.Show();
+                    beamer.Show();
+                    beamer.SetFullscreen(true);
+                    MediaPreviewCoordinator.SetOwnerWindows([spielleitung, beamer]);
+
+                    MediaPreviewCoordinator.ShowOnAll(bildDatei, ResourceType.Image);
+
+                    var vorschauen = Application.Current.Windows.OfType<MediaPreviewWindow>().Select(v => v.IstVollbild).ToList();
+                    CollectionAssert.AreEqual(new[] { false, true }, vorschauen);
+                }
+                finally
+                {
+                    MediaPreviewCoordinator.CloseAll();
+                    MediaPreviewCoordinator.SetOwnerWindows([]);
+                    beamer.Close();
+                    spielleitung.Close();
+                }
+            });
+        }
+
+        /// <summary>
         /// Es baut sich auf, legt sich aus und zeigt das Bild - ohne zu werfen.
         /// </summary>
         [TestMethod]

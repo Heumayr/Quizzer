@@ -68,8 +68,6 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed.Media
         }
 
 
-        public static bool FullScreenPreviewEnabled { get; set; } = false;
-
         private static readonly object SyncRoot = new();
 
         private static readonly List<Window> RegisteredOwners = new();
@@ -220,7 +218,7 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed.Media
                         useWorkArea: isControlWindow);
                 }), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
 
-                preview.SetFullscreen(FullScreenPreviewEnabled);
+                preview.SetFullscreen(owner is Quizzer.Base.WindowBase { IstVollbild: true });
             }
         }
 

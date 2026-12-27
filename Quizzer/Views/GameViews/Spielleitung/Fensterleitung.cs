@@ -8,8 +8,8 @@ using System.Windows.Input;
 namespace Quizzer.Views.GameViews.Spielleitung
 {
     /// <summary>
-    /// Die Fenster des Abends und was sie zeigen: Spieleransicht öffnen, Punktestand dort ein und aus, links oder unten, Raster
-    /// oder Punkte im eigenen Fenster, Vollbild für alle.
+    /// Die Fenster des Abends und was sie zeigen: Punktestand bei den Spielern ein und aus, links oder unten, Raster oder Punkte im
+    /// eigenen Fenster, Vollbild bei der Spielleitung. Die Spieleransicht selbst ist <see cref="Beamer"/>.
     /// </summary>
     public sealed class Fensterleitung : UcViewModelBase
     {
@@ -18,7 +18,6 @@ namespace Quizzer.Views.GameViews.Spielleitung
         /// <summary>Das Spielleiterfenster und die Spieleransicht - hier darf die Medienvorschau aufgehen.</summary>
         private readonly List<Window> medienfenster = [];
 
-        private AsyncRelayCommand? spieleransichtCommand;
         private RelayCommand? punktestandCommand;
         private RelayCommand? punktestandPlatzCommand;
         private RelayCommand? ansichtWechselnCommand;
@@ -29,32 +28,15 @@ namespace Quizzer.Views.GameViews.Spielleitung
         private bool punktestandSichtbar = true;
         private bool punkteGross;
 
-        internal Fensterleitung(ISpielleitung leitung) => this.leitung = leitung;
+        internal Fensterleitung(ISpielleitung leitung)
+        {
+            this.leitung = leitung;
+            Beamer = new Beamerfenster(leitung, NimmFuerMedien);
+        }
+
+        public Beamerfenster Beamer { get; }
 
         private GamePlayerViewModel Spieleransicht => leitung.GamePlayerViewModel;
-
-        /// <summary>Die offenen Fenster der Spieleransicht.</summary>
-        internal List<Window> Spielerfenster { get; } = [];
-
-        public ICommand SpieleransichtCommand => spieleransichtCommand ??= new AsyncRelayCommand(OeffneSpieleransichtAsync);
-
-        private async Task OeffneSpieleransichtAsync(object? _)
-        {
-            // Ein zweites Spieleransichts-Fenster teilt sich das ViewModel mit dem ersten und
-            // ueberschreibt dessen Fensterverweis - danach folgt nur noch eines dem Spiel, und
-            // welches, ist Zufall. Stattdessen das vorhandene nach vorne holen.
-            if (Spielerfenster.FirstOrDefault(w => w.IsLoaded) is { } vorhanden)
-            {
-                vorhanden.Activate();
-                return;
-            }
-
-            var fenster = new GamePlayerView { DataContext = Spieleransicht };
-
-            fenster.ContentRendered += (_, _) => NimmFuerMedien(fenster);
-            Spielerfenster.Add(fenster);
-            fenster.Show();
-        }
 
         /// <summary>Ab jetzt darf die Medienvorschau auch in diesem Fenster aufgehen.</summary>
         internal void NimmFuerMedien(Window fenster)
@@ -68,16 +50,7 @@ namespace Quizzer.Views.GameViews.Spielleitung
         {
             MediaPreviewCoordinator.SetOwnerWindows([]);
 
-            foreach (var fenster in Spielerfenster)
-            {
-                try
-                {
-                    fenster?.Close();
-                }
-                catch
-                {
-                }
-            }
+            Beamer.Fenster?.Close();
         }
 
         /// <summary>Beschriftung des Knopfes für den Punktestand bei den Spielern: was der Druck bewirkt, nicht, was gerade gilt.</summary>
@@ -125,16 +98,13 @@ namespace Quizzer.Views.GameViews.Spielleitung
             OnPropertyChanged(nameof(Punktezeile));
         });
 
+        /// <summary>Vollbild bei der Spielleitung - das Fragefenster öffnet sich ebenso.</summary>
         public bool IstVollbild { get; private set; }
 
         public ICommand VollbildCommand => vollbildCommand ??= new RelayCommand(_ =>
         {
             IstVollbild = !IstVollbild;
-
-            foreach (var fenster in medienfenster.OfType<WindowBase>())
-                fenster.SetFullscreen(IstVollbild);
-
-            MediaPreviewCoordinator.FullScreenPreviewEnabled = IstVollbild;
+            (leitung.Window as WindowBase)?.SetFullscreen(IstVollbild);
         });
     }
 }
