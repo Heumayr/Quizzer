@@ -1,0 +1,26 @@
+<UserControl x:Class="Quizzer.Views.Sicherung.UcSicherung"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- M82. Der DataContext ist die Eigenschaft Sicherung des Einstellungsfensters. -->
+    <StackPanel>
+        <TextBlock Style="{StaticResource SectionHeader}" Text="Sicherung der Datenbank" />
+        <TextBlock Text="{Binding Hinweis}" FontSize="12" Opacity="0.8" TextWrapping="Wrap" />
+
+        <StackPanel Visibility="{Binding BedienungVisibility}" Margin="0,8,0,0">
+            <TextBlock Text="{Binding Stand}" TextWrapping="Wrap" />
+
+            <ComboBox ItemsSource="{Binding Zeilen}" SelectedItem="{Binding Ausgewaehlt}" DisplayMemberPath="Text"
+                      Margin="0,8,0,0" AutomationProperties.Name="Vorhandene Sicherungen"
+                      ToolTip="Alle Sicherungen, die neueste zuerst. Von Hand angelegte bleiben für immer, von den automatischen die letzten zehn." />
+
+            <WrapPanel Margin="0,8,0,0">
+                <Button Content="Jetzt sichern" Command="{Binding SichernCommand}" Padding="12,4" Margin="0,0,8,0"
+                        ToolTip="Legt sofort eine Sicherung an, zum Beispiel vor einem großen Umbau." />
+                <Button Content="Zurückholen …" Command="{Binding ZurueckholenCommand}" Padding="12,4" Margin="0,0,8,0"
+                        ToolTip="Ersetzt die Datenbank durch die gewählte Sicherung. Vorher kommt eine Rückfrage." />
+                <Button Content="Ordner öffnen" Command="{Binding OrdnerCommand}" Padding="12,4" Margin="0"
+                        ToolTip="Zeigt die Sicherungen im Explorer, etwa um eine auf einen anderen Datenträger zu kopieren." />
+            </WrapPanel>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

@@ -11,6 +11,9 @@ namespace Quizzer.Views
         /// <summary>Wo Quizzer auf diesem Rechner ablegt - die Zeile über dem Knopf.</summary>
         public string ProgramDataOrt => Settings.ProgramDataRoot;
 
+        /// <summary>Die Karte „Sicherung der Datenbank" (M82).</summary>
+        public Sicherung.SicherungViewModel Sicherung { get; } = new();
+
         /// <summary>Wo die Fehlerprotokolle liegen (M82).</summary>
         public string ProtokollOrt => Fehlerprotokoll.Ordner;
 

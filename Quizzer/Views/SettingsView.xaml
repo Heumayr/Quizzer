@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:Quizzer.Views"
         xmlns:base="clr-namespace:Quizzer.Base"
+        xmlns:sicherung="clr-namespace:Quizzer.Views.Sicherung"
         Title="Einstellungen" Height="700" Width="820">
     <base:WindowBase.DataContext>
         <local:SettingsViewModel />
@@ -122,6 +123,10 @@
                             <TextBlock FontSize="12" Opacity="0.8" Margin="2,8,0,0" TextWrapping="Wrap"
                                        Text="Fehlt die Datenbank, fragt das Programm beim nächsten Start, ob es sie anlegen soll." />
                         </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Karte}" Margin="0,0,0,12">
+                        <sicherung:UcSicherung DataContext="{Binding Sicherung}" />
                     </Border>
 
                     <Border Style="{StaticResource Karte}" Margin="0,0,0,12">

@@ -89,8 +89,19 @@ namespace Quizzer
             MainWindow = window;
             window.Show();
 
-            // M69: erst jetzt - das Anlegen dauert ein paar Sekunden, und der Start wartet nicht darauf.
-            _ = mainVm.Demospiele.PflegeAsync();
+            _ = NachDemStartAsync(mainVm);
+        }
+
+        /// <summary>
+        /// Was ein paar Sekunden dauert und den Start nicht aufhalten soll: die Sicherung des Tages (M82) und danach die Pflege
+        /// der Demospiele (M69) - in dieser Reihenfolge, denn die Pflege schreibt schon wieder in die Datenbank.
+        /// </summary>
+        private static async Task NachDemStartAsync(MainViewModel mainVm)
+        {
+            if (Views.Sicherung.SicherungViewModel.GehtHier)
+                await Task.Run(Logic.Sicherung.Datenbanksicherung.TaeglichWennNoetig);
+
+            await mainVm.Demospiele.PflegeAsync();
         }
 
         /// <summary>
@@ -132,6 +143,10 @@ namespace Quizzer
             {
                 if (!Logic.Context.DatabaseInitializer.Exists())
                     return NeueDatenbankAnlegen();
+
+                // M82: vor dem Umbau sichern - danach gibt es den alten Stand nicht mehr.
+                if (!Views.Sicherung.Sicherungswerk.SichernVorAktualisierung(Logic.Context.DatabaseInitializer.HasPendingMigrations()))
+                    return false;
 
                 Logic.Context.DatabaseInitializer.EnsureMigrated();
                 return true;
