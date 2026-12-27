@@ -65,7 +65,7 @@ namespace Quizzer.Server
             var lokal = ClaudeCode;
 
             if (lokal.Aktiv)
-                return await KiHilfeAblauf.ErzeugeAsync(anfrage, () => Sitzung(lokal, anfrage.Art.ToString()), ct);
+                return await KiHilfeAblauf.ErzeugeAsync(anfrage, () => Sitzung(lokal, KiHilfeAuftragsbau.Sitzung(anfrage.Art)), ct);
 
             if (ServerSession.Api is not { } api)
                 throw new KiFehler(NichtEingerichtet);

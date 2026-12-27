@@ -994,6 +994,7 @@
       <li>Stehen in den Notizen der Frage Links, erscheinen sie oben als Knöpfe. Ein Klick öffnet die Quelle im Browser auf deinem Rechner. Zieh das Browserfenster nicht auf den Beamer, sonst sehen alle die Lösung.</li>
       <li><strong>10 s / 30 s / 60 s</strong> startet einen Countdown am Beamer. Wer buzzert, hält ihn an. Nach Ablauf nehmen die Handys nichts mehr an; <strong>Eingaben wieder erlauben</strong> gibt sie frei.</li>
       <li>Soll der Countdown <strong>von selbst</strong> starten, trage im Spielaufbau bei <strong>Antwortzeit je Frage</strong> die Sekunden ein. Er läuft, sobald die Frage am Beamer lesbar ist, und beginnt mit jedem neuen Schritt von vorn. Bei Fragen mit Antworttasten startet er erst, wenn die letzte Antwort aufgedeckt ist. Er endet, wenn jemand buzzert, wenn alle geantwortet haben oder die Auflösung kommt. Nach <strong>Runde zurücksetzen</strong> gibt es wieder die volle Zeit. Minispiele und die Teamberatung haben ihre eigene Uhr.</li>
+      <li>Unsicher, ob eine Antwort gilt? <strong>KI fragen …</strong> oben rechts hilft bei <a href="#ki">eingerichteter KI</a>.</li>
       <li><strong>Runde jetzt schließen</strong> wertet mit den bisherigen Antworten aus, etwa wenn ein Handy ausfällt.</li>
       <li><strong>Runde zurücksetzen</strong> schickt die Runde neu auf die Handys.</li>
       <li>Haben mehrere fast gleichzeitig gebuzzert, steht unter <strong>Telefone</strong> bei den anderen zum Beispiel <strong>0,12 s dahinter</strong>. Gemessen wird, wann der Druck am PC ankommt, ein langsames WLAN zählt also mit. Am Beamer steht das nicht.</li>
@@ -1305,6 +1306,16 @@
       <li><strong>Überarbeiten</strong>: Schreib in eigenen Worten, was anders werden soll, oder nimm einen fertigen Wunsch wie „Leichter“, „Kürzer und klarer“ oder „Mehr Hinweise“.</li>
     </ul>
     <p>Du siehst jede Änderung mit vorher und nachher und entscheidest mit <strong>Übernehmen</strong> oder <strong>Verwerfen</strong>. Bilder und Töne bleiben an ihren Zeilen. <strong>Rückgängig</strong> holt die alte Fassung zurück, solange du nicht gespeichert hast.</p>
+    <h3>Während des Spiels</h3>
+    <p>Beides sind eigene Fenster nur bei dir. Auf den Beamer und auf die Handys geht davon nichts, und gewertet wird nichts von selbst.</p>
+    <ul>
+      <li><strong>KI fragen …</strong> steht oben rechts im Fragefenster, bei allen Fragen außer dem Minispiel. Tippe ein, was jemand gesagt hat: Die KI sagt „Gilt“, „Grenzfall“ oder „Gilt nicht“ und warum.</li>
+      <li>Bei einer Freitextfrage nimmt <strong>Abgaben vom Telefon prüfen</strong> alle Antworten auf einmal, die das Programm nicht schon als richtig erkannt hat. <strong>Angehakte als richtig vorschlagen</strong> stellt sie im Bewertungsfenster auf „richtig“, gebucht wird erst dort.</li>
+      <li><strong>Noch ein Hinweis</strong> hilft, wenn niemand weiterkommt, ohne die Lösung zu verraten. <strong>Wissenswertes</strong> gibt dir zwei, drei Sätze für die Zeit nach der Auflösung.</li>
+      <li><strong>KI-Moderation …</strong> steht links im Spielleiterfenster und schreibt Begrüßung, Zwischenstand, Ansage vor der letzten Frage und Siegerrede passend zum Punktestand. Unter <strong>Ton oder Anlass</strong> sagst du, wie es klingen soll, etwa „Firmenfeier, freundlich“.</li>
+      <li><strong>Stechfrage</strong> sucht bei Gleichstand eine Schätzfrage. Die Lösung steht darunter, lies sie nicht mit vor.</li>
+    </ul>
+    <p>Eine Antwort dauert einige Sekunden, mit Claude Code nach einer längeren Pause etwas mehr, weil es dann neu startet.</p>
     <h3>Claude Code auf deinem Rechner</h3>
     <p>Startfenster → <strong>KI einrichten</strong> → Haken bei <strong>Fragen mit Claude Code entwerfen</strong>. Einen API-Schlüssel brauchst du nicht, die Entwürfe laufen über dein Claude-Konto und zählen auf dessen Kontingent.</p>
     <p>Fehlt Claude Code noch, steht dort der Befehl zum Installieren. <strong>Anmelden</strong> öffnet einmal ein Terminal mit der Anmeldung. Danach wählst du das <strong>Modell</strong> und prüfst mit <strong>Claude Code testen</strong>, ob es antwortet.</p>
@@ -1313,7 +1324,7 @@
     <p>Startfenster → <strong>KI einrichten</strong>: Anbieter (Claude oder eine OpenAI-kompatible Schnittstelle, auch lokal mit Ollama), Modell, API-Schlüssel, Tageslimit je Konto und wer die KI benutzen darf. <strong>Speichern und testen</strong> prüft die Verbindung.</p>
     <div class="warning">
       <span class="info-icon">⚠️</span>
-      <div>Bei einem externen Anbieter gehen Thema, Text, der Inhalt der Links, die Bilder und beim Prüfen und Überarbeiten die Frage an ihn. Eine KI im eigenen Netz behält alles im Haus.</div>
+      <div>Bei einem externen Anbieter gehen Thema, Text, der Inhalt der Links, die Bilder und beim Prüfen und Überarbeiten die Frage an ihn. Im Spiel kommen die Antworten der Mitspieler dazu, ohne Namen. Nur die KI-Moderation schickt die angezeigten Namen und den Punktestand mit. Eine KI im eigenen Netz behält alles im Haus.</div>
     </div>
   </section>
 

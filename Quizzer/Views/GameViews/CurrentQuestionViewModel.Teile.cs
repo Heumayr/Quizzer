@@ -1,6 +1,9 @@
+using Quizzer.Base;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.Base;
+using Quizzer.DataModels.Questions;
 using Quizzer.DataModels.Questions.Sperre;
+using Quizzer.Server;
 using Quizzer.Views.GameViews.Fragefenster;
 using Quizzer.Views.GameViews.Minispiele;
 using Quizzer.Views.GameViews.Sonderregeln;
@@ -9,6 +12,8 @@ using Quizzer.Views.GameViews.Spielerkarte;
 using Quizzer.Views.GameViews.Sub;
 using Quizzer.Views.GameViews.Teamregeln;
 using Quizzer.Views.GameViews.Top10;
+using System.Windows;
+using System.Windows.Input;
 
 namespace Quizzer.Views.GameViews
 {
@@ -16,7 +21,7 @@ namespace Quizzer.Views.GameViews
     /// Der Anschluss der Themen an das Fragefenster (AP11): jedes ist eine eigene Klasse mit eigenen Bindungen; hier steht nur,
     /// wie es am Fenster hängt und was es von ihm braucht.
     /// </summary>
-    public partial class CurrentQuestionViewModel : IJokerFenster, IMinispielFenster, IRegelFenster, IAblaufFenster, IAntwortzeitFenster, ITop10Fenster, IAufdeckFenster, ISperrFenster
+    public partial class CurrentQuestionViewModel : IJokerFenster, IMinispielFenster, IRegelFenster, IAblaufFenster, IAntwortzeitFenster, ITop10Fenster, IAufdeckFenster, ISperrFenster, IBeisitzerFenster
     {
         private JokerSteuerung? joker;
         private PublikumSteuerung? publikum;
@@ -74,6 +79,15 @@ namespace Quizzer.Views.GameViews
 
         /// <summary>„Sperre statt Minuspunkte": wer nach einer falschen Antwort aussetzt, und die Freigabe von Hand.</summary>
         public Antwortsperre Sperre => sperre ??= new Antwortsperre(this);
+
+        /// <summary>Die KI neben der Frage (M81): Antworten beurteilen, ein Hinweis mehr, Wissenswertes. Nur für den Spielleiter.</summary>
+        internal KiBeisitzerViewModel Beisitzer => field ??= new KiBeisitzerViewModel(this);
+
+        private Nebenfenster Beisitzerfenster => field ??= new Nebenfenster(() => new KiBeisitzerView { DataContext = Beisitzer });
+
+        public Visibility BeisitzerVisibility => KiZugang.Moeglich && Question is { } frage && KiFragenleser.Kennt(frage.Typ) ? Visibility.Visible : Visibility.Collapsed;
+
+        public ICommand BeisitzerCommand => field ??= new RelayCommand(_ => Beisitzerfenster.Zeige(Window));
 
         // --- Was Beamer, Karten und die übrigen Teile lesen ---
 
@@ -160,6 +174,12 @@ namespace Quizzer.Views.GameViews
         bool ISperrFenster.IstGespielt => IsDone || PlayersResultViewModel is { HatGebucht: true };
 
         Aussetzer? ISperrFenster.Aussetzer => GameMasterViewModel?.Aussetzer;
+
+        // --- IBeisitzerFenster ---
+
+        IEnumerable<PlayerResultContext> IBeisitzerFenster.Karten => Karten;
+
+        bool IBeisitzerFenster.IstGebucht => IsDone || PlayersResultViewModel is { HatGebucht: true };
 
         // --- IAntwortzeitFenster ---
 
