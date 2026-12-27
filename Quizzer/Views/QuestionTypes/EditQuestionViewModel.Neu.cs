@@ -186,6 +186,7 @@ namespace Quizzer.Views.QuestionTypes
             OnPropertyChanged(nameof(GewaehlterTyp));
             OnPropertyChanged(nameof(NaechsteText));
             Ki.MeldeFrage();
+            Durchsicht.MeldeFrage();
             OnPropertyChanged(nameof(NaechsteVisibility));
         }
 

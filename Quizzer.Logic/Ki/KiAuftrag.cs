@@ -217,7 +217,7 @@ namespace Quizzer.Logic.Ki
         /// <summary>Das Antwortschema zu <see cref="Antwort"/>.</summary>
         public static JsonElement Schema() => JsonSerializer.SerializeToElement(KiSchema.Objekt(new JsonObject
         {
-            ["entwuerfe"] = KiSchema.Liste(KiSchema.Entwurf()),
+            ["entwuerfe"] = KiSchema.Liste(KiSchema.NeuerEntwurf()),
             ["hinweise"] = KiSchema.Liste(KiSchema.Text()),
         }));
 

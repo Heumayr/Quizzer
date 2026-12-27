@@ -38,6 +38,8 @@ namespace Quizzer.Views.GameViews
 
         public CountdownViewModel? Countdown => GameMasterViewModel?.Countdown;
 
+        public Spielleitung.Pausenbild Pause { get; } = new();
+
         public bool IsGameFinished => GameMasterViewModel?.IsGameFinished ?? false;
 
         public Visibility ShowPlayerStats
@@ -308,6 +310,7 @@ namespace Quizzer.Views.GameViews
             }
             else
             {
+                Pause.Beende();
                 ShowGameGridView = Visibility.Hidden;
             }
 
@@ -336,7 +339,7 @@ namespace Quizzer.Views.GameViews
         private CancellationTokenSource? currentBuzzerWinnerResetCts;
         private readonly Dictionary<Window, Window> currentBuzzerWinnerWindows = new();
 
-        private List<Window>? OpenPlayerViewVindows => GameMasterViewModel?.Ansicht.Spielerfenster;
+        private List<Window> OpenPlayerViewVindows => GameMasterViewModel?.Ansicht.Beamer.Fenster is { } fenster ? [fenster] : [];
         private Player? currentBuzzerWinner;
 
         public Player? CurrentBuzzerWinner
@@ -375,12 +378,12 @@ namespace Quizzer.Views.GameViews
             {
                 CloseCurrentBuzzerWinnerWindows();
 
-                var owners = OpenPlayerViewVindows?
+                var owners = OpenPlayerViewVindows
                     .Where(IsUsableWindow)
                     .Distinct()
                     .ToList();
 
-                if (owners == null || owners.Count == 0)
+                if (owners.Count == 0)
                     return;
 
                 var statsVm = CreateWinnerStatsViewModel(player);

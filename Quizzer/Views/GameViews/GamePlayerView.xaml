@@ -12,6 +12,9 @@
     <base:WindowBase.DataContext>
         <local:GamePlayerViewModel></local:GamePlayerViewModel>
     </base:WindowBase.DataContext>
+    <base:WindowBase.InputBindings>
+        <KeyBinding Key="F11" Command="{Binding GameMasterViewModel.Ansicht.Beamer.VollbildCommand}" />
+    </base:WindowBase.InputBindings>
     <base:WindowBase.Resources>
         <ItemsPanelTemplate x:Key="MatrixPanel">
             <Grid
@@ -182,6 +185,19 @@
                  Frageneditor dieselbe benutzt und nicht daneben etwas Eigenes zeichnet. -->
             <local:QuestionScreenView Grid.Row="0" Grid.RowSpan="2" Visibility="{Binding ShowQuestionView}"
                                       base:Bewegung.Einblenden="True" base:Bewegung.Stil="Zoomen" />
+
+            <!-- M82: die Pause deckt Raster und Wähler zu, nicht den Punktestand daneben. -->
+            <Border Grid.Row="0" Grid.RowSpan="2" Visibility="{Binding Pause.Sichtbarkeit}"
+                    Background="{Binding PlayGroundBackGroundBrush}" base:Bewegung.Einblenden="True" base:Bewegung.Stil="Blenden">
+                <Border Background="#99000000">
+                    <Viewbox Stretch="Uniform" MaxWidth="1200" Margin="60">
+                        <StackPanel>
+                            <TextBlock Text="Pause" FontSize="96" FontWeight="Bold" Foreground="WhiteSmoke" HorizontalAlignment="Center" />
+                            <TextBlock Text="{Binding Pause.Zeile}" FontSize="36" Foreground="WhiteSmoke" HorizontalAlignment="Center" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Viewbox>
+                </Border>
+            </Border>
         </Grid>
 
         <!-- BOTTOM STATS -->

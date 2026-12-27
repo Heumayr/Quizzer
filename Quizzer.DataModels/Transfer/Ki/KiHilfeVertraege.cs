@@ -18,7 +18,8 @@ namespace Quizzer.DataModels.Transfer.Ki
 
     /// <summary>Eine Frage, wie sie die KI zu lesen bekommt.</summary>
     /// <param name="Kennung">Womit die Antwort sie nennt, etwa <c>S2Z3</c>.</param>
-    public sealed record KiFragenstand(string Kennung, KiFrageEntwurf Frage);
+    /// <param name="Zusatz">Was der Entwurf nicht ausdrücken kann: Medien, Hinweise neben einer Liste. Nur zur Kenntnis.</param>
+    public sealed record KiFragenstand(string Kennung, KiFrageEntwurf Frage, List<string>? Zusatz = null);
 
     /// <summary>Die Bitte um eine Hilfe. Welche Felder zählen, sagt die <see cref="Art"/>.</summary>
     public sealed class KiHilfeAnfrage

@@ -362,7 +362,7 @@
     <li><a href="#joker">Joker</a></li>
     <li><a href="#teams">Teams</a></li>
     <li><a href="#ende">Siegerehrung & Bestenliste</a></li>
-    <li><a href="#ki">Fragen mit KI entwerfen</a></li>
+    <li><a href="#ki">Fragen mit KI entwerfen und prüfen</a></li>
     <li><a href="#einreichen">Fragen von Freunden</a></li>
 
     <li class="nav-section">Spieler</li>
@@ -931,7 +931,7 @@
         <div class="step-num">2</div>
         <div class="step-body">
           <h4>Beamer und Handys verbinden</h4>
-          <p><strong>Spieleransicht öffnen</strong> zeigt das Fenster für den Beamer, <strong>Buzzer-Server öffnen</strong> die QR-Codes.</p>
+          <p><strong>Spieleransicht öffnen</strong> legt das Fenster für den Beamer von selbst auf den zweiten Bildschirm und füllt ihn. Steckst du den Beamer erst später an, klicke noch einmal darauf. <strong>Buzzer-Server öffnen</strong> zeigt die QR-Codes.</p>
         </div>
       </div>
       <div class="step">
@@ -963,6 +963,12 @@
         </div>
       </div>
     </div>
+    <h3>Beamer und Pause</h3>
+    <ul>
+      <li>Windows muss den Beamer als zweiten Bildschirm führen: <kbd>Win</kbd>+<kbd>P</kbd>, dann <strong>Erweitern</strong>. Bei „Duplizieren“ sehen die Mitspieler dein Spielfeld.</li>
+      <li><strong>Beamer als Fenster zeigen</strong> verlässt dort das Vollbild, etwa um das Fenster auf einen dritten Bildschirm zu ziehen. <strong>Vollbild umschalten</strong> unter <strong>Nur bei mir</strong> betrifft nur deine Fenster. In beiden geht auch <kbd>F11</kbd>.</li>
+      <li><strong>Pause</strong> deckt das Raster am Beamer zu, der Punktestand bleibt stehen. Mit <strong>10 min</strong> oder <strong>20 min</strong> steht dabei, um wie viel Uhr es weitergeht. Die nächste Frage beendet die Pause von selbst.</li>
+    </ul>
     <h3>Im Fragefenster</h3>
     <ul>
       <li>Stehen in den Notizen der Frage Links, erscheinen sie oben als Knöpfe. Ein Klick öffnet die Quelle im Browser auf deinem Rechner. Zieh das Browserfenster nicht auf den Beamer, sonst sehen alle die Lösung.</li>
@@ -1217,7 +1223,7 @@
   </section>
 
   <section id="ki">
-    <h2>🤖 Fragen mit KI entwerfen</h2>
+    <h2>🤖 Fragen mit KI entwerfen und prüfen</h2>
     <p>Die KI schreibt Entwürfe, du prüfst und speicherst sie. Dafür nimmt Quizzer entweder <strong>Claude Code auf deinem Rechner</strong>, auch ohne Server, oder die KI, die der Admin am Server eingerichtet hat. Ein ganzes Spiel auf einmal baut sie unter <a href="#ki-spiel">Spiele → Spiel mit KI bauen …</a></p>
 
     <h3>Aus Notizen vorbauen</h3>
@@ -1270,6 +1276,14 @@
       <span class="info-icon">💡</span>
       <div>Bei Multiple Choice ergänzt <strong>Falsche Antworten vorschlagen</strong> nur die falschen Antworten. Frage und richtige Antwort bleiben, wie sie sind.</div>
     </div>
+    <h3>Eine Frage prüfen und überarbeiten lassen</h3>
+    <p>Im Editor steht bei jeder Frage außer dem Minispiel der Block <strong>Mit KI prüfen und überarbeiten</strong>, auch bei schon gespeicherten.</p>
+    <ul>
+      <li><strong>Frage prüfen</strong>: Stimmen Fakten und Lösung, könnte noch eine andere Antwort gelten, verrät ein Hinweis zu viel? Dazu schätzt die KI, wie viele Gäste es wüssten und welche Schwierigkeit passt. Geändert wird dabei nichts.</li>
+      <li><strong>Beanstandungen beheben lassen</strong>: Die KI schlägt eine Fassung vor, die genau diese Punkte behebt.</li>
+      <li><strong>Überarbeiten</strong>: Schreib in eigenen Worten, was anders werden soll, oder nimm einen fertigen Wunsch wie „Leichter“, „Kürzer und klarer“ oder „Mehr Hinweise“.</li>
+    </ul>
+    <p>Du siehst jede Änderung mit vorher und nachher und entscheidest mit <strong>Übernehmen</strong> oder <strong>Verwerfen</strong>. Bilder und Töne bleiben an ihren Zeilen. <strong>Rückgängig</strong> holt die alte Fassung zurück, solange du nicht gespeichert hast.</p>
     <h3>Claude Code auf deinem Rechner</h3>
     <p>Startfenster → <strong>KI einrichten</strong> → Haken bei <strong>Fragen mit Claude Code entwerfen</strong>. Einen API-Schlüssel brauchst du nicht, die Entwürfe laufen über dein Claude-Konto und zählen auf dessen Kontingent.</p>
     <p>Fehlt Claude Code noch, steht dort der Befehl zum Installieren. <strong>Anmelden</strong> öffnet einmal ein Terminal mit der Anmeldung. Danach wählst du das <strong>Modell</strong> und prüfst mit <strong>Claude Code testen</strong>, ob es antwortet.</p>
@@ -1278,7 +1292,7 @@
     <p>Startfenster → <strong>KI einrichten</strong>: Anbieter (Claude oder eine OpenAI-kompatible Schnittstelle, auch lokal mit Ollama), Modell, API-Schlüssel, Tageslimit je Konto und wer die KI benutzen darf. <strong>Speichern und testen</strong> prüft die Verbindung.</p>
     <div class="warning">
       <span class="info-icon">⚠️</span>
-      <div>Bei einem externen Anbieter gehen Thema, Text, der Inhalt der Links und die Bilder an ihn. Eine KI im eigenen Netz behält alles im Haus.</div>
+      <div>Bei einem externen Anbieter gehen Thema, Text, der Inhalt der Links, die Bilder und beim Prüfen und Überarbeiten die Frage an ihn. Eine KI im eigenen Netz behält alles im Haus.</div>
     </div>
   </section>
 
