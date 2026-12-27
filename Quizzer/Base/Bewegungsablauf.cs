@@ -16,6 +16,9 @@ namespace Quizzer.Base
         TimeSpan KroenungDauer, double KroenungVon,
         IEasingFunction Kurve, IEasingFunction SprungKurve, bool Flackert = false)
     {
+        /// <summary>Wie lange eine Kachel an ihren neuen Platz wandert: länger als ein Auftritt, das Auge muss ihr folgen können.</summary>
+        public TimeSpan WanderDauer => SprungDauer + Ms(400);
+
         private static readonly IEasingFunction Auslaufend = Bewegung.Gefroren(new CubicEase { EasingMode = EasingMode.EaseOut });
         private static readonly IEasingFunction Schwer = Bewegung.Gefroren(new QuarticEase { EasingMode = EasingMode.EaseOut });
         private static readonly IEasingFunction Sanft = Bewegung.Gefroren(new SineEase { EasingMode = EasingMode.EaseInOut });
