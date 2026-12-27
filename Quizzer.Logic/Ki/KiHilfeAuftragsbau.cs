@@ -13,7 +13,19 @@ namespace Quizzer.Logic.Ki
     /// </summary>
     public static class KiHilfeAuftragsbau
     {
-        private sealed record Profil(string System, Func<JsonObject> Schema);
+        private sealed record Profil(string System, Func<JsonObject> Schema, bool Zuegig = false);
+
+        /// <summary>Was während der Frage gebraucht wird, teilt sich ein Profil: so wechselt Claude Code dazwischen nicht die Sitzung.</summary>
+        private static readonly Profil Beisitzer = new(KiHilfeTexte.Beisitzer, () => new JsonObject
+        {
+            ["text"] = KiSchema.Text(),
+            ["urteile"] = KiSchema.Liste(KiSchema.Objekt(new JsonObject
+            {
+                ["kennung"] = KiSchema.Text(),
+                ["urteil"] = KiSchema.Auswahl<KiAntworturteil>(),
+                ["grund"] = KiSchema.Text(),
+            })),
+        }, Zuegig: true);
 
         private static readonly Dictionary<KiHilfeArt, Profil> Profile = new()
         {
@@ -60,7 +72,20 @@ namespace Quizzer.Logic.Ki
                     ["text"] = KiSchema.OderNull(KiSchema.Text()),
                 })),
             }),
+            [KiHilfeArt.AntwortWerten] = Beisitzer,
+            [KiHilfeArt.Zusatzhinweis] = Beisitzer,
+            [KiHilfeArt.Wissenswertes] = Beisitzer,
+            [KiHilfeArt.Moderation] = new(KiHilfeTexte.Moderation, () => new JsonObject { ["text"] = KiSchema.Text() }, Zuegig: true),
+            [KiHilfeArt.Stechfrage] = new(KiHilfeTexte.Stechfrage, () => new JsonObject
+            {
+                ["entwurf"] = KiSchema.Entwurf([QuestionType.Appreciate]),
+            }),
         };
+
+        /// <summary>Unter welchem Namen die Art ihre Sitzung hält: Arten mit demselben Profil teilen sich eine.</summary>
+        public static string Sitzung(KiHilfeArt art) => (IstBeisitzer(art) ? KiHilfeArt.AntwortWerten : art).ToString();
+
+        private static bool IstBeisitzer(KiHilfeArt art) => ReferenceEquals(Profile.GetValueOrDefault(art), Beisitzer);
 
         private static JsonObject Befunde(JsonObject kennung) => KiSchema.Liste(KiSchema.Objekt(new JsonObject
         {
@@ -76,13 +101,16 @@ namespace Quizzer.Logic.Ki
         public static KiAuftrag Baue(KiHilfeAnfrage anfrage, DateTime heute)
         {
             var profil = Profile[anfrage.Art];
-            return new KiAuftrag(profil.System, Nutzer(anfrage, heute), [], JsonSerializer.SerializeToElement(KiSchema.Objekt(profil.Schema())));
+            return new KiAuftrag(profil.System, Nutzer(anfrage, heute), [], JsonSerializer.SerializeToElement(KiSchema.Objekt(profil.Schema()))) { Zuegig = profil.Zuegig };
         }
 
         internal static string Nutzer(KiHilfeAnfrage anfrage, DateTime heute)
         {
             var b = new StringBuilder();
             b.AppendLine($"Heute ist der {heute:dd.MM.yyyy}.");
+
+            if (IstBeisitzer(anfrage.Art))
+                b.AppendLine($"Auftrag: {anfrage.Art}");
 
             if (anfrage.Anweisung.Trim() is { Length: > 0 } wunsch)
                 b.AppendLine($"Wunsch: {wunsch}");
@@ -102,6 +130,17 @@ namespace Quizzer.Logic.Ki
                 b.AppendLine("</frage>");
             }
 
+            if (anfrage.Antworten.Count > 0)
+            {
+                b.AppendLine();
+                b.AppendLine("<antworten>");
+
+                foreach (var antwort in anfrage.Antworten)
+                    b.AppendLine(JsonSerializer.Serialize(antwort, Fremdtext));
+
+                b.AppendLine("</antworten>");
+            }
+
             if (anfrage.Stand.Trim() is { Length: > 0 } text)
             {
                 b.AppendLine();
@@ -117,6 +156,12 @@ namespace Quizzer.Logic.Ki
         private static readonly JsonSerializerOptions Kurzform = new(KiAuftragsbau.Json)
         {
             Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        };
+
+        /// <summary>Für Getipptes vom Telefon: auch <c>&lt;</c> wird umschrieben, damit niemand den Rahmen schließen kann.</summary>
+        private static readonly JsonSerializerOptions Fremdtext = new(KiAuftragsbau.Json)
+        {
+            Encoder = System.Text.Encodings.Web.JavaScriptEncoder.Create(System.Text.Unicode.UnicodeRanges.All),
         };
 
         /// <summary>Die Frage ohne ihre leeren Felder - wer nur prüft, soll nicht über zehn <c>null</c> lesen.</summary>

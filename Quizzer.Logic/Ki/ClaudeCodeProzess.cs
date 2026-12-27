@@ -73,6 +73,10 @@ namespace Quizzer.Logic.Ki
                 angaben.ArgumentList.Add(modell.Trim());
             }
 
+            // Als Umgebungsvariable statt --effort: eine ältere Fassung überliest sie, an einem fremden Schalter bricht sie ab.
+            if (auftrag.Zuegig)
+                angaben.Environment["CLAUDE_CODE_EFFORT_LEVEL"] = "low";
+
             // Mit -p gälte ein Schlüssel aus der Umgebung ohne Rückfrage vor der Anmeldung - und kostete extra.
             angaben.Environment.Remove("ANTHROPIC_API_KEY");
             angaben.Environment.Remove("ANTHROPIC_AUTH_TOKEN");

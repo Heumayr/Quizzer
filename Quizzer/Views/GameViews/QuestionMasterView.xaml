@@ -82,6 +82,7 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
             <StackPanel VerticalAlignment="Center">
@@ -105,6 +106,10 @@
                 <TextBlock Style="{StaticResource LeitungHinweis}" Text="{Binding Kopf.QuestionSummary}"
                            TextAlignment="Right" MaxWidth="480" Margin="0,4,0,0" />
             </StackPanel>
+
+            <Button Grid.Column="2" Style="{StaticResource LeitungKnopf}" Content="KI fragen …" Command="{Binding BeisitzerCommand}" Visibility="{Binding BeisitzerVisibility}"
+                    VerticalAlignment="Center" Margin="14,0,0,0"
+                    ToolTip="Gilt diese Antwort? Noch ein Hinweis? Was gibt es zur Lösung zu erzählen? Nur bei dir, nichts davon geht auf den Beamer." />
         </Grid>
 
         <Grid Grid.Row="1" Margin="10,6">

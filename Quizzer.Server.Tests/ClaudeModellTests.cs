@@ -85,6 +85,26 @@ namespace Quizzer.Server.Tests
             Assert.IsTrue(fehler.Erstatten, "Ohne Antwort ist nichts verbraucht.");
         }
 
+        /// <summary>M81: im Spiel zählt die Wartezeit. Ein Modell, das die Vorgabe nicht kennt, soll trotzdem antworten.</summary>
+        [TestMethod]
+        public async Task AQuickRequestAsksForLessThinkingAndGivesThatUpIfRefused()
+        {
+            using var attrappe = new ClaudeAttrappe(400, JsonSerializer.Serialize(new { type = "error", error = new { type = "invalid_request_error", message = "effort" } }));
+
+            await Assert.ThrowsExactlyAsync<KiFehler>(() => Modell(attrappe).ErzeugeAsync(Auftrag() with { Zuegig = true }, CancellationToken.None));
+            CollectionAssert.AreEqual(new[] { "low", null }, attrappe.Anfragen.Select(Aufwand).ToArray());
+
+            attrappe.Anfragen.Clear();
+            await Assert.ThrowsExactlyAsync<KiFehler>(() => Modell(attrappe).ErzeugeAsync(Auftrag(), CancellationToken.None));
+            CollectionAssert.AreEqual(new string?[] { null }, attrappe.Anfragen.Select(Aufwand).ToArray(), "Alles andere denkt so lange, wie das Modell es vorsieht.");
+        }
+
+        private static string? Aufwand(Anfrage anfrage)
+        {
+            using var dokument = JsonDocument.Parse(anfrage.Inhalt);
+            return dokument.RootElement.GetProperty("output_config").TryGetProperty("effort", out var wert) ? wert.GetString() : null;
+        }
+
         private static string Antwort(string grund, params string[] texte) => JsonSerializer.Serialize(new
         {
             id = "msg_1",

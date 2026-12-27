@@ -1,0 +1,89 @@
+<base:WindowBase x:Class="Quizzer.Views.GameViews.Fragefenster.KiBeisitzerView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:base="clr-namespace:Quizzer.Base"
+        Title="KI fragen" Height="560" Width="620" MinWidth="480" MinHeight="380"
+        WindowStartupLocation="CenterOwner">
+    <DockPanel Background="{StaticResource AppBgBrush}">
+
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource Fussleiste}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Abbrechen" Command="{Binding Lauf.AbbrechenCommand}" Visibility="{Binding Lauf.AbbrechenVisibility}"
+                        MinWidth="100" Margin="12,0,0,0" ToolTip="Bricht die laufende Anfrage ab." />
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Lauf.Status}" Visibility="{Binding Lauf.StatusVisibility}" TextWrapping="Wrap" />
+                    <TextBlock Text="Nur für dich, nichts davon geht auf den Beamer. An die KI gehen Frage, Lösung und Antworten, keine Namen." FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="14,12">
+                <TextBlock Text="Gilt diese Antwort?" Style="{StaticResource SectionHeader}" Margin="0,0,0,4" />
+                <DockPanel Margin="0,0,0,6">
+                    <Button DockPanel.Dock="Right" Content="Prüfen" Command="{Binding AntwortCommand}" Style="{StaticResource Hauptknopf}" MinWidth="100" Margin="8,0,0,0"
+                            ToolTip="Die KI sagt, ob diese Antwort dasselbe meint wie die Lösung oder ebenso richtig ist." />
+                    <TextBox Text="{Binding Antwort, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center" MaxLength="300" FontSize="16"
+                             AutomationProperties.Name="Antwort, die jemand gesagt hat"
+                             ToolTip="Was jemand gesagt hat, auch ungefähr. Enter schickt es ab.">
+                        <TextBox.InputBindings>
+                            <KeyBinding Key="Return" Command="{Binding AntwortCommand}" />
+                        </TextBox.InputBindings>
+                    </TextBox>
+                </DockPanel>
+                <Button Content="Abgaben vom Telefon prüfen" Command="{Binding AbgabenCommand}" Visibility="{Binding AbgabenVisibility}" HorizontalAlignment="Left" Margin="0,0,0,6"
+                        ToolTip="Nimmt alle getippten Antworten, die das Programm nicht schon als richtig erkannt hat, in einem Aufruf." />
+
+                <ItemsControl ItemsSource="{Binding Zeilen}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="{StaticResource PanelBgBrush}" BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1" CornerRadius="4" Padding="10,6" Margin="0,0,0,6">
+                                <DockPanel>
+                                    <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Gewaehlt}" Visibility="{Binding WahlVisibility}" VerticalAlignment="Top" Margin="0,2,8,0"
+                                              AutomationProperties.Name="{Binding Text}" ToolTip="Diese Antwort als richtig vorschlagen" />
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Urteilswort}" FontSize="16" FontWeight="Bold" Margin="10,0,0,0">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Urteilswort}" Value="Gilt">
+                                                        <Setter Property="Foreground" Value="#8CFFAA" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Urteilswort}" Value="Grenzfall">
+                                                        <Setter Property="Foreground" Value="Orange" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Urteilswort}" Value="Gilt nicht">
+                                                        <Setter Property="Foreground" Value="#FF6B6B" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="16" FontWeight="DemiBold" />
+                                        <TextBlock Text="{Binding Grund}" TextWrapping="Wrap" Opacity="0.85" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Content="Angehakte als richtig vorschlagen" Command="{Binding WertenCommand}" Visibility="{Binding WertenVisibility}" HorizontalAlignment="Left" Margin="0,0,0,6"
+                        ToolTip="Stellt diese Antworten im Bewertungsfenster auf „richtig“. Dort kannst du sie noch ändern, gebucht wird erst dort." />
+
+                <TextBlock Text="Zum Vorlesen" Style="{StaticResource SectionHeader}" Margin="0,10,0,4" />
+                <WrapPanel Margin="0,0,0,6">
+                    <Button Content="Noch ein Hinweis" Command="{Binding HinweisCommand}" Margin="0,0,8,0"
+                            ToolTip="Ein zusätzlicher Hinweis, wenn niemand weiterkommt. Er verrät die Lösung nicht; jeder weitere hilft etwas mehr." />
+                    <Button Content="Wissenswertes" Command="{Binding WissenswertesCommand}" Margin="0"
+                            ToolTip="Zwei, drei Sätze zur Lösung, zum Vorlesen nach der Auflösung." />
+                </WrapPanel>
+                <Border Visibility="{Binding TextVisibility}" BorderBrush="{StaticResource AkzentBrush}" BorderThickness="1" CornerRadius="4" Padding="12,10">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Titel}" FontSize="12" Opacity="0.75" Margin="0,0,0,4" />
+                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="20" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</base:WindowBase>

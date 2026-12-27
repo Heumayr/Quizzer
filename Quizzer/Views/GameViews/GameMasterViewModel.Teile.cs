@@ -1,7 +1,11 @@
+using Quizzer.Base;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Questions.Sperre;
+using Quizzer.Server;
 using Quizzer.ViewModels;
 using Quizzer.Views.GameViews.Spielleitung;
+using System.Windows;
+using System.Windows.Input;
 
 namespace Quizzer.Views.GameViews
 {
@@ -39,6 +43,15 @@ namespace Quizzer.Views.GameViews
 
         /// <summary>Die Siegerehrung blättern.</summary>
         public Tafelwechsel Tafeln => tafeln ??= new Tafelwechsel(this);
+
+        /// <summary>Texte zum Vorlesen und die Stechfrage von der KI (M81).</summary>
+        internal KiModerationViewModel Moderation => field ??= new KiModerationViewModel(() => Game);
+
+        private Nebenfenster Moderationsfenster => field ??= new Nebenfenster(() => new KiModerationView { DataContext = Moderation });
+
+        public Visibility ModerationVisibility => KiZugang.Moeglich ? Visibility.Visible : Visibility.Collapsed;
+
+        public ICommand ModerationCommand => field ??= new RelayCommand(_ => Moderationsfenster.Zeige(Window));
 
         /// <summary>Wer nach einer falschen Antwort die nächste Frage aussetzt (Spielmodus „Sperre statt Minuspunkte").</summary>
         internal Aussetzer Aussetzer { get; } = new();
