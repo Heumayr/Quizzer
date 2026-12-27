@@ -1,5 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Quizzer.Base.Beamer;
+using Quizzer.Views.GameViews;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
@@ -37,6 +38,31 @@ namespace Quizzer.UnitTests.Views.GameViews
 
                 Assert.AreEqual(innenBreite, inhalt.ActualWidth, 0.5);
                 Assert.AreEqual(innenHoehe, inhalt.ActualHeight, 0.5);
+            });
+
+        /// <summary>Auf jedem Beamer nimmt der Countdown denselben Anteil ein - auf einem kleinen verdeckte er die halbe Frage (M82).</summary>
+        [TestMethod]
+        public void TheCountdownTakesTheSameShareOfEveryBeamer()
+            => UiTestHost.Run(() =>
+            {
+                var flaeche = (FrameworkElement)new GamePlayerView().Content;
+                var tafel = (FrameworkElement)flaeche.FindName("CountdownTafel");
+                tafel.Visibility = Visibility.Visible;
+
+                Rect Anteil(double breite, double hoehe)
+                {
+                    Lege(flaeche, breite, hoehe);
+                    var r = tafel.TransformToAncestor(flaeche).TransformBounds(new Rect(tafel.RenderSize));
+                    return new Rect(r.X / breite, r.Y / hoehe, r.Width / breite, r.Height / hoehe);
+                }
+
+                var gross = Anteil(1920, 1080);
+                var klein = Anteil(1280, 720);
+
+                Assert.IsTrue(gross.Width is > 0.08 and < 0.15, $"Anteil der Breite: {gross.Width:F3}");
+                Assert.AreEqual(gross.Width, klein.Width, 0.005, "Auf dem kleinen Beamer ist der Countdown breiter.");
+                Assert.AreEqual(gross.Height, klein.Height, 0.005);
+                Assert.AreEqual(gross.X, klein.X, 0.005);
             });
 
         [TestMethod]
