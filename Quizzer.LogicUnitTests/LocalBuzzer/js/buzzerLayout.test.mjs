@@ -13,7 +13,7 @@ if (!globalThis.navigator.vibrate) {
     Object.defineProperty(globalThis.navigator, "vibrate", { value: () => {} });
 }
 
-const { BuzzerLayout } = await import(
+const { BuzzerLayout, NACHZUG_MS } = await import(
     "../../../LocalBuzzer.Service/wwwroot/JS/layouts/buzzerLayout.js");
 
 let fehler = 0;
@@ -75,6 +75,48 @@ pruefe(knopf().textContent === "BUZZ",
 await layout.press();
 
 pruefe(gesendet === 2, "In der neuen Runde laesst sich nicht mehr buzzern.");
+
+// --- Der Finger war schon unterwegs (M82): kurz nach dem Gewinner geht noch genau ein Druck hinaus ---
+const neueRunde = () => { layout.update({ playerName: "Anna", winner: null }); layout.setLocked(false); };
+const gewinnt = name => { layout.update({ playerName: "Anna", winner: name }); layout.setLocked(true); };
+const flaeche = wurzel.querySelector(".layout-buzzer");
+const finger = () => flaeche.hoerer.pointerdown.forEach(fn => fn({}));
+const warte = ms => new Promise(r => setTimeout(r, ms));
+
+neueRunde();
+finger();
+pruefe(gesendet === 2, "Neben dem offenen Knopf loest die Flaeche den Buzzer aus.");
+gewinnt("Bert");
+pruefe(knopf().disabled === true && knopf().style.pointerEvents === "none", "Der Knopf sieht offen aus oder verschluckt den Finger.");
+finger();
+finger();
+pruefe(gesendet === 3, "Vom Nachzuegler kamen " + (gesendet - 2) + " statt 1 Druck an.");
+pruefe(!knopf().style.pointerEvents, "Der Knopf nimmt danach keinen Finger mehr an.");
+
+neueRunde();
+gewinnt("Bert");
+await warte(NACHZUG_MS + 50);
+finger();
+pruefe(gesendet === 3, "Lange nach dem Gewinner geht noch ein Druck hinaus.");
+
+// Wer selbst schon gedrueckt hat, drueckt nicht noch einmal; wer gewonnen hat, auch nicht.
+neueRunde();
+await layout.press();
+gewinnt("Bert");
+finger();
+pruefe(gesendet === 4, "Nach dem eigenen Druck geht noch einer hinaus.");
+
+neueRunde();
+gewinnt("Anna");
+finger();
+pruefe(gesendet === 4, "Der Gewinner buzzert ein zweites Mal.");
+
+// Die neue Runde beendet die Frist der alten.
+neueRunde();
+gewinnt("Bert");
+neueRunde();
+finger();
+pruefe(gesendet === 4 && !knopf().style.pointerEvents, "Die Frist der alten Runde laeuft in der neuen weiter.");
 
 if (fehler > 0) {
     console.error(`${fehler} Zusicherung(en) rot.`);
