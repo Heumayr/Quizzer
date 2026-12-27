@@ -31,6 +31,8 @@ namespace Quizzer.Views
 
         public PrueflisteViewModel Pruefliste => field ??= new PrueflisteViewModel(this);
 
+        public Spickzetteldruck Spickzettel => field ??= new Spickzetteldruck(this);
+
         /// <summary>Mit Claude Code auf diesem Rechner oder mit der KI des Servers (M71).</summary>
         public Visibility KiLueckenVisibility => KiZugang.Moeglich ? Visibility.Visible : Visibility.Collapsed;
 

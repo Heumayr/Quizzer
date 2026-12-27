@@ -53,6 +53,8 @@
                         </Style>
                     </Button.Style>
                 </Button>
+                <Button Content="Spickzettel drucken" Command="{Binding Spickzettel.DruckeCommand}" Margin="0,0,0,6"
+                        ToolTip="Öffnet alle Fragen dieses Spiels mit Lösungen im Browser. Von dort druckst du sie oder speicherst sie als PDF." />
                 <CheckBox x:Name="EinstellungenZeigen" Content="Einstellungen zeigen" IsChecked="True" Margin="6,14,6,0"
                           ToolTip="Ausgeschaltet bekommt das Spielfeld den ganzen Platz." />
             </StackPanel>
