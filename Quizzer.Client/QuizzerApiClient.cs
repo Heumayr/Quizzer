@@ -220,6 +220,9 @@ namespace Quizzer.Client
         public Task<KiEntwurfAntwort> PostKiEntwurfAsync(KiEntwurfAnfrage anfrage, CancellationToken ct = default)
             => SendAsync<KiEntwurfAntwort>(HttpMethod.Post, "ki/entwurf", anfrage, authorized: true, ct, KiFrist);
 
+        public Task<KiHilfeAntwort> PostKiHilfeAsync(KiHilfeAnfrage anfrage, CancellationToken ct = default)
+            => SendAsync<KiHilfeAntwort>(HttpMethod.Post, "ki/hilfe", anfrage, authorized: true, ct, KiFrist);
+
         public Task<KiEinstellungenDto> GetKiEinstellungenAsync(CancellationToken ct = default)
             => SendAsync<KiEinstellungenDto>(HttpMethod.Get, "ki/einstellungen", null, authorized: true, ct);
 

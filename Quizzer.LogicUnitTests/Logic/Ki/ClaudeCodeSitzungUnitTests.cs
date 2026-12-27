@@ -54,6 +54,20 @@ namespace Quizzer.LogicUnitTests.Logic.Ki
             Assert.AreEqual(1, prozesse[1].Gelesen.Count);
         }
 
+        /// <summary>M81: Systemtext und Schema nimmt Claude Code nur beim Start - mit den alten antwortete es auf die falsche Bitte.</summary>
+        [TestMethod]
+        public async Task AnotherSystemTextGetsItsOwnProcess()
+        {
+            using var sitzung = Sitzung(_ => [Erfolg]);
+
+            await sitzung.ErzeugeAsync(Auftrag(), CancellationToken.None);
+            await sitzung.ErzeugeAsync(Auftrag() with { System = "Du prüfst." }, CancellationToken.None);
+            Assert.IsTrue(prozesse[0].Beendet && prozesse.Count == 2, "Der zweite Auftrag lief mit dem alten Systemtext.");
+
+            await sitzung.ErzeugeAsync(Auftrag() with { System = "Du prüfst." }, CancellationToken.None);
+            Assert.AreEqual(2, prozesse.Count);
+        }
+
         [TestMethod]
         public async Task CancellingEndsTheProcessAndTheNextRequestGetsANewOne()
         {
