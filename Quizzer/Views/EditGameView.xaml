@@ -173,6 +173,8 @@
                                 ToolTip="Belegt leere Zellen mit freien Fragen der Kategorie, die über der Spalte steht - noch nie gespielte zuerst, leichte oben, schwere unten. Fragt vorher nach; ungeprüfte KI-Entwürfe bleiben draußen." Command="{Binding Fueller.FillEmptyCellsCommand}" />
                         <Button Content="Lücken mit KI füllen …" Visibility="{Binding KiLueckenVisibility}"
                                 ToolTip="Lässt die KI Fragen für die leeren Zellen entwerfen, passend zur Überschrift der Spalte. Du siehst sie durch, bevor etwas gespeichert wird." Command="{Binding KiLueckenCommand}" />
+                        <Button Content="KI-Assistent …" Visibility="{Binding KiLueckenVisibility}"
+                                ToolTip="Lässt die KI das ganze Spiel prüfen und setzt um, was du in eigenen Worten verlangst: umordnen, leichter machen, Fragen ersetzen. Du siehst jeden Schritt vorher." Command="{Binding KiAssistentCommand}" />
                     </WrapPanel>
                     <WrapPanel Margin="5">
                         <Label MinWidth="185" Content="Phase zur Ansicht:" VerticalAlignment="Center" />

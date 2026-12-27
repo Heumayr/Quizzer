@@ -110,6 +110,36 @@ namespace Quizzer.LogicUnitTests.Logic.Ki
             Assert.AreEqual((KiFaktenurteil.Falsch, 100, 0), (schaetzung.Fakten, schaetzung.Wissen, schaetzung.Schwierigkeit));
         }
 
+        /// <summary>Beim ganzen Spiel stehen keine Fragen in der Anfrage - ob es die Zelle gibt, weiß erst das Programm.</summary>
+        [TestMethod]
+        public async Task CellsOfABoardAreLeftForTheProgramToCheck()
+        {
+            var modell = new Modell("""{"text":" Solide. ","befunde":[{"kennung":"S2Z3","stufe":"Tipp","text":"Zu leicht.","vorschlag":null}]}""");
+
+            var antwort = await KiHilfeAblauf.ErzeugeAsync(new KiHilfeAnfrage { Art = KiHilfeArt.SpielPruefen, Stand = "S2Z3 | leer" }, () => modell, CancellationToken.None);
+
+            Assert.AreEqual("S2Z3", antwort.Befunde.Single().Kennung);
+            Assert.AreEqual("Solide.", antwort.Text);
+        }
+
+        [TestMethod]
+        public async Task StepsArriveWithTheirActionAndWithoutEmptyText()
+        {
+            var modell = new Modell("""
+                {"text":"","schritte":[{"aktion":"Verlegen","zelle":"S1Z1","ziel":"S1Z2","spalte":null,"zahl":null,"text":" "},
+                {"aktion":"Punkte","zelle":"S1Z1","ziel":null,"spalte":null,"zahl":300,"text":null}]}
+                """);
+
+            var antwort = await KiHilfeAblauf.ErzeugeAsync(
+                new KiHilfeAnfrage { Art = KiHilfeArt.SpielAnweisung, Anweisung = "Ordne", Stand = "S1Z1 | leer" }, () => modell, CancellationToken.None);
+
+            CollectionAssert.AreEqual(new[] { KiSpielaktion.Verlegen, KiSpielaktion.Punkte }, antwort.Schritte.Select(s => s.Aktion).ToArray());
+            Assert.IsNull(antwort.Schritte[0].Text);
+            Assert.AreEqual(300, antwort.Schritte[1].Zahl);
+            StringAssert.Contains(modell.Auftrag!.Nutzer, "Ordne");
+            StringAssert.Contains(modell.Auftrag.Nutzer, "S1Z1 | leer");
+        }
+
         [TestMethod]
         public async Task ARevisionNeverChangesTheType()
         {
@@ -143,6 +173,8 @@ namespace Quizzer.LogicUnitTests.Logic.Ki
             Assert.IsNotNull(KiHilfeAblauf.Pruefe(new KiHilfeAnfrage { Art = KiHilfeArt.FrageUeberarbeiten, Fragen = [Frage("1")] }), "ohne Wunsch");
             Assert.IsNotNull(KiHilfeAblauf.Pruefe(new KiHilfeAnfrage { Fragen = [.. Enumerable.Range(0, KiHilfeAnfrage.MaxFragen + 1).Select(i => Frage($"{i}"))] }), "zu viele");
             Assert.IsNotNull(KiHilfeAblauf.Pruefe(new KiHilfeAnfrage { Art = KiHilfeArt.Themen, Stand = new string('x', KiHilfeAnfrage.MaxStand + 1) }), "zu lang");
+            Assert.IsNotNull(KiHilfeAblauf.Pruefe(new KiHilfeAnfrage { Art = KiHilfeArt.SpielPruefen }), "ohne Spielfeld");
+            Assert.IsNotNull(KiHilfeAblauf.Pruefe(new KiHilfeAnfrage { Art = KiHilfeArt.SpielAnweisung, Stand = "S1Z1 | leer" }), "ohne Anweisung");
         }
     }
 }
