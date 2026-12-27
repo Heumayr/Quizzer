@@ -41,16 +41,15 @@ namespace Quizzer.Views.BuzzerViews
                 field = value;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(HasAnswered));
-                OnPropertyChanged(nameof(StatusText));
-                OnPropertyChanged(nameof(StatusBrush));
-                OnPropertyChanged(nameof(AnswerVisibility));
+                MeldeStatus();
             }
         } = string.Empty;
 
         public bool HasAnswered => !string.IsNullOrWhiteSpace(AnswerText);
 
+        /// <summary>Eine geheime Abgabe heißt selbst nur „abgegeben“ - das steht dann schon daneben als Stand.</summary>
         public Visibility AnswerVisibility =>
-            HasAnswered ? Visibility.Visible : Visibility.Collapsed;
+            HasAnswered && AnswerText != StatusText ? Visibility.Visible : Visibility.Collapsed;
 
         /// <summary>Der Spieler hat als Erster gebuzzert.</summary>
         public bool IsWinner
@@ -63,8 +62,7 @@ namespace Quizzer.Views.BuzzerViews
 
                 field = value;
                 OnPropertyChanged();
-                OnPropertyChanged(nameof(StatusText));
-                OnPropertyChanged(nameof(StatusBrush));
+                MeldeStatus();
             }
         }
 
@@ -79,8 +77,7 @@ namespace Quizzer.Views.BuzzerViews
 
                 field = value;
                 OnPropertyChanged();
-                OnPropertyChanged(nameof(StatusText));
-                OnPropertyChanged(nameof(StatusBrush));
+                MeldeStatus();
             }
         }
 
@@ -95,8 +92,7 @@ namespace Quizzer.Views.BuzzerViews
 
                 field = value;
                 OnPropertyChanged();
-                OnPropertyChanged(nameof(StatusText));
-                OnPropertyChanged(nameof(StatusBrush));
+                MeldeStatus();
             }
         }
 
@@ -163,8 +159,14 @@ namespace Quizzer.Views.BuzzerViews
         public void RaiseConnectionChanged()
         {
             OnPropertyChanged(nameof(IsConnected));
+            MeldeStatus();
+        }
+
+        private void MeldeStatus()
+        {
             OnPropertyChanged(nameof(StatusText));
             OnPropertyChanged(nameof(StatusBrush));
+            OnPropertyChanged(nameof(AnswerVisibility));
         }
     }
 }
