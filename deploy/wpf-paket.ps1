@@ -36,9 +36,10 @@ $name = "Quizzer-$version"
 $ordner = Join-Path 'pakete' $name
 if (Test-Path $ordner) { Remove-Item -Recurse -Force $ordner }
 
+# ReadyToRun (M82): der Bau uebersetzt die Assemblies schon vor, sonst tut es jeder Start neu. Das Paket wird dafuer groesser.
 # Ohne IncludeSourceRevision haengte das SDK "+<Commit>" an - das WPF liest es mit, der Abgleich nicht.
 dotnet publish ../Quizzer/Quizzer.csproj -c Release -r win-x64 --self-contained true -o $ordner -v q -nologo `
-    "-p:InformationalVersion=$version" -p:IncludeSourceRevisionInInformationalVersion=false
+    -p:PublishReadyToRun=true "-p:InformationalVersion=$version" -p:IncludeSourceRevisionInInformationalVersion=false
 
 $gelesen = [System.Diagnostics.FileVersionInfo]::GetVersionInfo((Resolve-Path (Join-Path $ordner 'Quizzer.dll'))).ProductVersion
 if ($gelesen -ne $version) { throw "Paketversion nicht in Quizzer.dll: erwartet $version, gelesen $gelesen" }
