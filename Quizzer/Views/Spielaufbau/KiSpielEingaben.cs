@@ -61,7 +61,7 @@ namespace Quizzer.Views.Spielaufbau
 
         public bool Bilder { get => field; set => Setze(ref field, value); } = true;
 
-        public KiSpielauftrag Auftrag => new(Name.Trim(), KiSpielplan.LiesThemen(Themen), Reihen)
+        public KiSpielauftrag Auftrag => new(Name.Trim(), KiSpielthemen.Lies(Themen), Reihen)
         {
             Punkteschritt = Punkteschritt,
             Niveau = Niveau,

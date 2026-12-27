@@ -30,6 +30,7 @@ namespace Quizzer.Views.Spielaufbau
         private KiSpielbilder? bilder;
         private CancellationTokenSource? abbruch;
         private int? verbleibend;
+        private bool baut;
 
         public KiSpielViewModel()
         {
@@ -39,6 +40,8 @@ namespace Quizzer.Views.Spielaufbau
 
         /// <summary>Der Weg zur KI. Tests setzen eine eigene Quelle ein.</summary>
         internal Func<KiEntwurfAnfrage, CancellationToken, Task<KiEntwurfAntwort>> FrageKi { get; set; } = KiZugang.EntwurfAsync;
+
+        internal Func<KiHilfeAnfrage, CancellationToken, Task<KiHilfeAntwort>> FrageHilfe { get; set; } = KiZugang.HilfeAsync;
 
         internal Func<CancellationToken, Task<KiStatusDto>> FrageStatus { get; set; } = KiZugang.StatusAsync;
 
@@ -73,7 +76,8 @@ namespace Quizzer.Views.Spielaufbau
 
         public bool Bereit => !Arbeitet;
 
-        public Visibility ArbeitetVisibility => Arbeitet ? Visibility.Visible : Visibility.Collapsed;
+        /// <summary>Fortschritt und „Bilder überspringen" - beim Vorschlagen von Themen gibt es beides nicht.</summary>
+        public Visibility BautVisibility => Arbeitet && baut ? Visibility.Visible : Visibility.Collapsed;
 
         public Visibility LeerVisibility => Spalten.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
@@ -188,11 +192,30 @@ namespace Quizzer.Views.Spielaufbau
         private void MeldeStand()
         {
             foreach (var name in new[]
-                { nameof(Arbeitet), nameof(Bereit), nameof(ArbeitetVisibility), nameof(LeerVisibility), nameof(Fertig), nameof(Gesamt), nameof(Fortschritt), nameof(BauText), nameof(Aufwand) })
+                { nameof(Arbeitet), nameof(Bereit), nameof(BautVisibility), nameof(LeerVisibility), nameof(Fertig), nameof(Gesamt), nameof(Fortschritt), nameof(BauText), nameof(Aufwand) })
                 OnPropertyChanged(name);
 
             CommandManager.InvalidateRequerySuggested();
         }
+
+        // ---- Themen vorschlagen ----
+
+        public ICommand SuggestThemesCommand => field ??= new AsyncRelayCommand(
+            _ => SuggestThemesAsync(), _ => Verfuegbar && !Arbeitet && Eingaben.Auftrag.Themen.Count < KiSpielplan.MaxThemen);
+
+        /// <summary>Ergänzt die Themen; was der Spielleiter hingeschrieben hat, bleibt.</summary>
+        internal Task SuggestThemesAsync() => LaufAsync("Die KI sucht Themen …", async ct =>
+        {
+            var vorher = Eingaben.Auftrag.Themen.Count;
+            var antwort = await FrageHilfe(KiSpielthemen.Anfrage(Eingaben.Auftrag), ct);
+
+            verbleibend = antwort.VerbleibendHeute ?? verbleibend;
+            Eingaben.Themen = KiSpielthemen.Ergaenze(Eingaben.Themen, antwort.Themen);
+
+            return Eingaben.Auftrag.Themen.Count > vorher
+                ? "Vorschläge sind eingetragen. Ändere oder streiche, was nicht passt, dann das Spiel bauen."
+                : "Die KI hat kein neues Thema gefunden.";
+        });
 
         // ---- Bauen ----
 
@@ -228,30 +251,53 @@ namespace Quizzer.Views.Spielaufbau
 
         private async Task FuelleAsync(IReadOnlyCollection<KiSpielzelle> ziele)
         {
-            Hinweise.Clear();
-            using var quelle = abbruch = new CancellationTokenSource();
             using var suche = bilder = Eingaben.Bilder ? new KiSpielbilder(Sammlung, ablage.LegeAsync, Bildablage.IstMeldung) : null;
             bau!.Bilder = bilder;
-            Status = "Die KI schreibt die Fragen. Was fertig ist, kannst du schon durchsehen.";
+            baut = true;
+
+            try
+            {
+                await LaufAsync("Die KI schreibt die Fragen. Was fertig ist, kannst du schon durchsehen.", async ct =>
+                {
+                    var grund = await bau.FuelleAsync(Eingaben.Auftrag, brett.Zellen, ziele, ct);
+
+                    if (suche?.Ausfall is { } ausfall)
+                        Hinweise.Add("Ohne weitere Bilder: " + ausfall);
+
+                    return Ergebnis(grund);
+                });
+            }
+            finally
+            {
+                verbleibend = bau.VerbleibendHeute ?? verbleibend;
+                (bau.Bilder, bilder, baut) = (null, null, false);
+                MeldeStand();
+            }
+        }
+
+        /// <summary>Eine Arbeit der KI samt Abbrechen und verständlicher Meldung. Liefert die Arbeit einen Text, steht er oben.</summary>
+        private async Task LaufAsync(string ansage, Func<CancellationToken, Task<string>> arbeit)
+        {
+            Hinweise.Clear();
+            using var quelle = abbruch = new CancellationTokenSource();
+            Status = ansage;
             Arbeitet = true;
 
             try
             {
-                var grund = await bau.FuelleAsync(Eingaben.Auftrag, brett.Zellen, ziele, quelle.Token);
-
-                if (suche?.Ausfall is { } ausfall)
-                    Hinweise.Add("Ohne weitere Bilder: " + ausfall);
-
-                Status = Ergebnis(grund);
+                Status = await arbeit(quelle.Token);
             }
             catch (OperationCanceledException)
             {
                 Status = Fertig == 0 ? "Abgebrochen." : $"Abgebrochen. {Fortschritt}, und die bleiben.";
             }
+            catch (Exception e) when (KiZugang.IstMeldung(e))
+            {
+                Status = e.Message;
+            }
             finally
             {
-                verbleibend = bau.VerbleibendHeute ?? verbleibend;
-                (bau.Bilder, bilder, abbruch) = (null, null, null);
+                abbruch = null;
                 Arbeitet = false;
             }
         }

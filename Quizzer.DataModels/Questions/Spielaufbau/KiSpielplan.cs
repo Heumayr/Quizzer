@@ -2,7 +2,6 @@ using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Transfer.Ki;
-using System.Text.RegularExpressions;
 
 namespace Quizzer.DataModels.Questions.Spielaufbau
 {
@@ -13,11 +12,6 @@ namespace Quizzer.DataModels.Questions.Spielaufbau
         Gemischt,
         Schwer,
     }
-
-    /// <summary>Ein Thema wird eine Spalte.</summary>
-    /// <param name="Titel">Die Überschrift, zugleich der Name der Kategorie.</param>
-    /// <param name="Hinweis">Was nur die KI erfährt („nur die Neunziger").</param>
-    public sealed record KiSpielthema(string Titel, string Hinweis = "");
 
     /// <summary>Was ein ganzes Spiel ausmacht, bevor die KI es füllt (M80).</summary>
     public sealed record KiSpielauftrag(string Name, IReadOnlyList<KiSpielthema> Themen, int Reihen)
@@ -39,18 +33,15 @@ namespace Quizzer.DataModels.Questions.Spielaufbau
     public sealed record KiZellenplan(int X, int Y, KiSpielthema Thema, KiReihe Reihe);
 
     /// <summary>
-    /// Vom Auftrag zu den Anfragen an die KI (M80): Themen lesen, Punkte, Schwierigkeit und Fragetyp je Zelle festlegen, die
+    /// Vom Auftrag zu den Anfragen an die KI (M80): Punkte, Schwierigkeit und Fragetyp je Zelle festlegen, die
     /// Entwürfe ihren Reihen zuordnen. Ohne Netz und ohne Datenbank.
     /// </summary>
-    public static partial class KiSpielplan
+    public static class KiSpielplan
     {
         public const int MaxThemen = 12;
         public const int MaxReihen = 10;
         public const int MaxWuensche = 500;
         public const int MaxPunkteschritt = 1000;
-
-        private const int MaxTitel = 60;
-        private const int MaxHinweis = 300;
 
         /// <summary>
         /// Der Wechsel der Fragetypen. Buzzerfrage und Multiple Choice stehen doppelt, denn sie tragen den Abend; was länger
@@ -66,37 +57,6 @@ namespace Quizzer.DataModels.Questions.Spielaufbau
         /// <summary>Alles, was die KI entwerfen kann.</summary>
         public static IReadOnlyList<QuestionType> Vorgabetypen { get; } =
             QuestionTypeProfiles.All.Where(p => p.KiCanDraft).Select(p => p.Typ).ToList();
-
-        [GeneratedRegex(@"^[-*•–]\s+")]
-        private static partial Regex Strich();
-
-        [GeneratedRegex(@"^\d{1,2}[.)]\s+")]
-        private static partial Regex Nummer();
-
-        /// <summary>
-        /// Je Zeile ein Thema; was nach einem Doppelpunkt steht, ist der Hinweis an die KI. Eine einzige Zeile mit Kommas ist
-        /// eine Aufzählung. Doppelte fallen weg.
-        /// </summary>
-        public static IReadOnlyList<KiSpielthema> LiesThemen(string? text)
-        {
-            var zeilen = (text ?? string.Empty).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-
-            if (zeilen is [var einzige] && !einzige.Contains(':'))
-                zeilen = einzige.Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-
-            zeilen = [.. zeilen.Select(z => Strich().Replace(z, string.Empty))];
-
-            // Nur eine durchgezählte Liste ist eine - „1. FC Köln" allein ist ein Thema.
-            if (zeilen.Length > 1 && zeilen.All(z => Nummer().IsMatch(z)))
-                zeilen = [.. zeilen.Select(z => Nummer().Replace(z, string.Empty))];
-
-            return zeilen
-                .Select(z => z.IndexOf(':') is var i and > 0 ? (Titel: z[..i], Hinweis: z[(i + 1)..]) : (Titel: z.Trim(':'), Hinweis: string.Empty))
-                .Select(t => new KiSpielthema(Kappe(t.Titel, MaxTitel), Kappe(t.Hinweis, MaxHinweis)))
-                .Where(t => t.Titel.Length > 0)
-                .DistinctBy(t => t.Titel, StringComparer.CurrentCultureIgnoreCase)
-                .ToList();
-        }
 
         /// <summary>Was am Auftrag nicht geht - oder <c>null</c>.</summary>
         public static string? Problem(KiSpielauftrag auftrag)
@@ -283,7 +243,7 @@ namespace Quizzer.DataModels.Questions.Spielaufbau
             return spiel;
         }
 
-        private static string Kappe(string text, int laenge)
+        internal static string Kappe(string text, int laenge)
         {
             var t = text.Trim();
             return t.Length <= laenge ? t : t[..laenge].TrimEnd();

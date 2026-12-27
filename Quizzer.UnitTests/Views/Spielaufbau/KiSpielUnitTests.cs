@@ -213,6 +213,29 @@ namespace Quizzer.UnitTests.Views.Spielaufbau
         }
 
         [TestMethod]
+        public async Task SuggestedThemesJoinTheOnesAlreadyWritten()
+        {
+            KiHilfeAnfrage? gefragt = null;
+            vm.FrageHilfe = (anfrage, _) =>
+            {
+                gefragt = anfrage;
+                return Task.FromResult(new KiHilfeAntwort { VerbleibendHeute = 4, Themen = [new KiThema { Name = "Raumfahrt", Beschreibung = "Von Sputnik bis heute." }] });
+            };
+            vm.Eingaben.Themen = "Filme";
+            vm.Eingaben.Wuensche = "Leute um die 40";
+
+            await vm.SuggestThemesAsync();
+
+            Assert.AreEqual((4, "Leute um die 40", "Filme"), (gefragt!.Anzahl, gefragt.Anweisung, gefragt.Stand));
+            Assert.AreEqual("Filme|Raumfahrt", string.Join('|', vm.Spalten.Select(s => s.Thema)));
+            StringAssert.Contains(vm.Aufwand, "4 frei");
+
+            vm.FrageHilfe = (_, _) => throw new KiFehler("Gerade nicht.");
+            await vm.SuggestThemesAsync();
+            Assert.AreEqual(("Gerade nicht.", 2, false), (vm.Status, vm.Spalten.Count, vm.Arbeitet));
+        }
+
+        [TestMethod]
         public void WhatIsMissingInTheOrderIsSaidAndNothingCanBeStarted()
         {
             Assert.AreEqual(Visibility.Visible, vm.LeerVisibility);

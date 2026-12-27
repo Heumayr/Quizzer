@@ -59,7 +59,7 @@
                 <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" FontSize="12" Opacity="0.7" TextWrapping="Wrap" MaxWidth="560"
                            Text="Themen und Namen vorhandener Fragen gehen an die KI, Suchworte an Wikimedia. Die Fakten prüfst du: jede Frage bleibt gekennzeichnet, bis der Haken „Fakten geprüft“ sitzt." />
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                    <Button Content="Bilder überspringen" Command="{Binding SkipPicturesCommand}" MinWidth="150" Margin="0,0,8,0" Visibility="{Binding ArbeitetVisibility}"
+                    <Button Content="Bilder überspringen" Command="{Binding SkipPicturesCommand}" MinWidth="150" Margin="0,0,8,0" Visibility="{Binding BautVisibility}"
                             ToolTip="Sucht keine weiteren Bilder. Die Fragen kommen weiter, Aufdeckfragen werden durch andere ersetzt." />
                     <Button Content="Abbrechen" Command="{Binding CancelCommand}" MinWidth="110" Margin="0,0,8,0"
                             ToolTip="Hält das Bauen an, fertige Fragen bleiben stehen - oder schließt, ohne ein Spiel anzulegen." />
@@ -84,7 +84,12 @@
 
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel DataContext="{Binding Eingaben}" IsEnabled="{Binding DataContext.Bereit, RelativeSource={RelativeSource AncestorType=Window}}" Margin="0,0,6,0">
-                        <TextBlock Text="Themen, je Zeile eines" Style="{StaticResource Feld}" Margin="0,0,0,2" />
+                        <DockPanel Margin="0,0,0,4">
+                            <Button DockPanel.Dock="Right" Content="Vorschlagen" Padding="10,2" MinHeight="26" FontSize="12"
+                                    Command="{Binding DataContext.SuggestThemesCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    ToolTip="Die KI ergänzt auf fünf Themen, ab fünf kommt je Klick eines dazu. Sie richtet sich nach „Für wen“ weiter unten." />
+                            <TextBlock Text="Themen, je Zeile eines" Style="{StaticResource Feld}" VerticalAlignment="Center" />
+                        </DockPanel>
                         <TextBox x:Name="ThemenFeld" Text="{Binding Themen, UpdateSourceTrigger=PropertyChanged, Delay=300}" AcceptsReturn="True" TextWrapping="Wrap"
                                  MinHeight="124" MaxHeight="240" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Themen"
                                  ToolTip="Jedes Thema wird eine Spalte. Nach einem Doppelpunkt steht, was nur die KI erfährt, etwa „Musik: nur die Neunziger“." />
@@ -153,7 +158,7 @@
             </DockPanel>
 
             <DockPanel Grid.Column="1">
-                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10" Visibility="{Binding ArbeitetVisibility}">
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10" Visibility="{Binding BautVisibility}">
                     <TextBlock DockPanel.Dock="Left" Text="{Binding Fortschritt}" FontWeight="DemiBold" VerticalAlignment="Center" Margin="0,0,12,0" />
                     <ProgressBar Minimum="0" Maximum="{Binding Gesamt}" Value="{Binding Fertig, Mode=OneWay}" Height="8" AutomationProperties.Name="Fortschritt" />
                 </DockPanel>

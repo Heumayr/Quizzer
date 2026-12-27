@@ -23,12 +23,12 @@ namespace Quizzer.LogicUnitTests.DataModels.Spielaufbau
         [DataRow("  \n ", "")]
         [DataRow(null, "")]
         public void EveryLineIsATheme(string? text, string erwartet)
-            => Assert.AreEqual(erwartet, string.Join('|', KiSpielplan.LiesThemen(text).Select(t => t.Titel)));
+            => Assert.AreEqual(erwartet, string.Join('|', KiSpielthemen.Lies(text).Select(t => t.Titel)));
 
         [TestMethod]
         public void WhatFollowsAColonIsForTheAiOnly()
         {
-            var thema = KiSpielplan.LiesThemen("Österreich: eher Geschichte, keine Berge").Single();
+            var thema = KiSpielthemen.Lies("Österreich: eher Geschichte, keine Berge").Single();
             Assert.AreEqual(("Österreich", "eher Geschichte, keine Berge"), (thema.Titel, thema.Hinweis));
 
             var auftrag = Auftrag() with { Themen = [thema, new KiSpielthema("Musik")], Wuensche = " für Kinder " };
@@ -38,6 +38,31 @@ namespace Quizzer.LogicUnitTests.DataModels.Spielaufbau
             Assert.AreEqual("für Kinder", anfrage.Wuensche);
             CollectionAssert.AreEqual(new[] { "Musik" }, anfrage.Spielfeld!.AndereThemen);
             CollectionAssert.AreEqual(new[] { "Ortler" }, anfrage.Spielfeld.Vorhanden);
+        }
+
+        [TestMethod]
+        [DataRow("", 5)]
+        [DataRow("Filme, Musik", 3)]
+        [DataRow("a\nb\nc\nd\ne\nf", 1)]
+        public void SuggestionsFillUpToTheUsualWidth(string text, int anzahl)
+        {
+            var anfrage = KiSpielthemen.Anfrage(new KiSpielauftrag("Abend", KiSpielthemen.Lies(text), 5) { Wuensche = " Geburtstag " });
+
+            Assert.AreEqual((KiHilfeArt.Themen, anzahl, "Geburtstag"), (anfrage.Art, anfrage.Anzahl, anfrage.Anweisung));
+            Assert.AreEqual(text.Contains("Musik"), anfrage.Stand.Contains("Musik"));
+        }
+
+        [TestMethod]
+        public void SuggestionsAreAddedBelowWhatIsAlreadyThere()
+        {
+            var text = KiSpielthemen.Ergaenze("Filme, Musik", [
+                new KiThema { Name = "musik", Beschreibung = "schon da" },
+                new KiThema { Name = "Essen: rund um die Welt", Beschreibung = "Gerichte\nund Zutaten" },
+                new KiThema { Name = " " }]);
+
+            Assert.AreEqual("Filme|Musik|Essen – rund um die Welt: Gerichte und Zutaten", text.ReplaceLineEndings("|"));
+            Assert.AreEqual(3, KiSpielthemen.Lies(text).Count);
+            Assert.AreEqual(KiSpielplan.MaxThemen, KiSpielthemen.Lies(KiSpielthemen.Ergaenze(text, Enumerable.Range(0, 20).Select(n => new KiThema { Name = $"T{n}" }))).Count);
         }
 
         [TestMethod]
