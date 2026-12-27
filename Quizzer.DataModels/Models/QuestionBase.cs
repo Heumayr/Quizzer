@@ -354,7 +354,29 @@ namespace Quizzer.DataModels.Models
                 nextSequenceNumber += 10;
             }
 
-            OrderedSteps = result.ToArray();
+            OrderedSteps = ContentStepsAreScreens ? result.ToArray() : MitEinerTafel(result);
+        }
+
+        /// <summary>
+        /// Ob jeder Inhaltsschritt ein eigener Bildschirm ist. Beim Minispiel mit eigener Tafel ist er der Stoff der Runde,
+        /// und einzeln am Beamer verriete er ihn (M82).
+        /// </summary>
+        protected virtual bool ContentStepsAreScreens => true;
+
+        /// <summary>
+        /// Ein leerer Schritt anstelle aller Inhaltsschritte. Nummer und Taste haben die trotzdem bekommen: danach sortiert und
+        /// wertet das Spiel seinen Stoff aus <see cref="Steps"/>.
+        /// </summary>
+        private static QuestionStepResource[] MitEinerTafel(List<QuestionStepResource> alle)
+        {
+            var stelle = alle.FindIndex(s => !s.IsStart && !s.IsQuestionOnly && !s.IsFinish);
+
+            if (stelle < 0)
+                return alle.ToArray();
+
+            var tafel = new QuestionStepResource { Id = Guid.NewGuid(), SequenceNumber = alle[stelle].SequenceNumber };
+
+            return [.. alle.Take(stelle), tafel, .. alle.Skip(stelle).Where(s => s.IsFinish)];
         }
 
         /// <summary>
