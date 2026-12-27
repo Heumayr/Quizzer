@@ -37,10 +37,17 @@ namespace Quizzer.Logic.Ki
         /// <remarks>Über <c>nameof</c>: als Zeichenfolge hielte die Umlautprüfung manche Schlüssel für Anzeigetext.</remarks>
         public static string Feld(string name) => JsonNamingPolicy.CamelCase.ConvertName(name);
 
-        /// <summary>Ein <see cref="KiFrageEntwurf"/> von einem Typ, den die KI entwerfen kann.</summary>
-        public static JsonObject Entwurf() => Entwurf(QuestionTypeProfiles.All.Where(p => p.KiCanDraft).Select(p => p.Typ));
+        /// <summary>Ein <see cref="KiFrageEntwurf"/> von einem Typ, den die KI entwerfen kann, samt der Reihe des Spielfelds, für die er ist.</summary>
+        public static JsonObject NeuerEntwurf()
+        {
+            var felder = Felder(QuestionTypeProfiles.All.Where(p => p.KiCanDraft).Select(p => p.Typ));
+            felder.Insert(0, "reihe", Zahl());
+            return Objekt(felder);
+        }
 
-        public static JsonObject Entwurf(IEnumerable<QuestionType> typen)
+        public static JsonObject Entwurf(IEnumerable<QuestionType> typen) => Objekt(Felder(typen));
+
+        private static JsonObject Felder(IEnumerable<QuestionType> typen)
         {
             var zeile = Objekt(new JsonObject
             {
@@ -50,7 +57,7 @@ namespace Quizzer.Logic.Ki
                 ["bildsuche"] = OderNull(Text()),
             });
 
-            return Objekt(new JsonObject
+            return new JsonObject
             {
                 ["typ"] = Auswahl(typen.Select(t => t.ToString())),
                 ["fragetext"] = Text(),
@@ -74,7 +81,7 @@ namespace Quizzer.Logic.Ki
                 ["kategorie"] = OderNull(Text()),
                 ["notizen"] = Text(),
                 ["quellen"] = Liste(Text()),
-            });
+            };
         }
     }
 }

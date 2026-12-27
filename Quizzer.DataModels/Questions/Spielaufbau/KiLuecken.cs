@@ -12,14 +12,11 @@ namespace Quizzer.DataModels.Questions.Spielaufbau
     public sealed record Lueckenspalte(int X, string Thema, Guid? KategorieId, IReadOnlyList<GameGridCoordinate> Zellen);
 
     /// <summary>
-    /// Leere Zellen mit KI-Entwürfen füllen: welche Spalten in Frage kommen, was die KI gefragt wird und welcher Entwurf
-    /// auf welche Zelle kommt. Ohne Netz und ohne Datenbank.
+    /// Leere Zellen mit KI-Entwürfen füllen: welche Spalten in Frage kommen und was an welche Stelle gehört. Den Rest teilt es sich
+    /// mit dem ganzen Spiel (<see cref="KiSpielplan"/>). Ohne Netz und ohne Datenbank.
     /// </summary>
     public static class KiLuecken
     {
-        /// <summary>So lang dürfen die Wünsche einer Anfrage sein - der Server weist mehr ab.</summary>
-        public const int MaxWuenscheZeichen = 1000;
-
         private const int LeichtestePunkte = 100;
         private const int SchwerstePunkte = 500;
 
@@ -54,44 +51,37 @@ namespace Quizzer.DataModels.Questions.Spielaufbau
             return new Plan(spalten, hinweise);
         }
 
-        /// <summary>Wie viele Aufrufe der KI die Spalte braucht - jeder zählt aufs Tageslimit.</summary>
-        public static int Aufrufe(Lueckenspalte spalte)
-            => (spalte.Zellen.Count + KiEntwurfAnfrage.MaxAnzahl - 1) / KiEntwurfAnfrage.MaxAnzahl;
-
-        /// <summary>Die Zellen der Spalte in Portionen, wie sie ein Aufruf schafft.</summary>
-        public static IEnumerable<GameGridCoordinate[]> Portionen(Lueckenspalte spalte) => spalte.Zellen.Chunk(KiEntwurfAnfrage.MaxAnzahl);
-
-        /// <summary>Die Anfrage für eine Portion: je Zelle ein Entwurf, leicht oben, schwer unten.</summary>
-        /// <param name="spiel">Das Spiel - seine Höhe sagt, wie schwer eine Zeile ist.</param>
-        /// <param name="thema">Worum es in der Spalte geht.</param>
-        /// <param name="zellen">Die Zellen dieser Portion.</param>
-        /// <param name="vorhanden">Bezeichnungen schon vorhandener Fragen, die nicht noch einmal kommen sollen.</param>
-        public static KiEntwurfAnfrage Anfrage(
-            Game spiel, string thema, IReadOnlyCollection<GameGridCoordinate> zellen, IEnumerable<string> vorhanden)
+        /// <summary>Der Auftrag zu diesem Spiel: alle seine Spalten, denn die KI soll die anderen Themen nicht vorwegnehmen.</summary>
+        public static KiSpielauftrag Auftrag(Game spiel, IEnumerable<Lueckenspalte> luecken, bool bilder, string wuensche)
         {
-            var punkte = string.Join(", ", zellen.Select(z => Zielpunkte(spiel, z)));
-            var wuensche = $"Die Entwürfe füllen eine Spalte im Spielfeld, von leicht nach schwer. Punkte der Reihe nach: {punkte}. "
-                + "Keine Aufdeckfrage, es gibt kein Bild.";
+            var koepfe = Enumerable.Range(0, spiel.Width).Select(x => SpielfeldFueller.Ueberschrift(spiel, x)).OfType<string>();
 
-            const string einleitung = " Diese Fragen gibt es schon, bitte andere: ";
-            var genannt = new List<string>();
-            var platz = MaxWuenscheZeichen - wuensche.Length - einleitung.Length - 1;
-
-            foreach (var name in vorhanden.Select(n => n.Trim()).Where(n => n.Length > 0).Distinct())
+            return new KiSpielauftrag(
+                spiel.Designation,
+                [.. koepfe.Concat(luecken.Select(l => l.Thema)).Distinct(StringComparer.CurrentCultureIgnoreCase).Select(t => new KiSpielthema(t))],
+                spiel.Height)
             {
-                if (name.Length + 2 > platz)
-                    break;
-
-                genannt.Add(name);
-                platz -= name.Length + 2;
-            }
-
-            return new KiEntwurfAnfrage
-            {
-                Thema = thema.Length > 200 ? thema[..200] : thema,
-                Anzahl = zellen.Count,
-                Wuensche = genannt.Count == 0 ? wuensche : wuensche + einleitung + string.Join("; ", genannt) + ".",
+                Bilder = bilder,
+                Wuensche = wuensche.Trim(),
             };
+        }
+
+        /// <summary>Was an diese Stelle gehört: so viel wert und so schwer wie die Nachbarn in der Zeile, sonst nach ihrer Höhe.</summary>
+        public static KiZellenplan Zellenplan(Game spiel, KiSpielauftrag auftrag, string thema, GameGridCoordinate zelle)
+        {
+            var nachbar = spiel.GameGridCoordinates
+                .Where(c => c.Y == zelle.Y && c.QuestionBase is { Points: > 0 })
+                .GroupBy(c => (c.QuestionBase!.Points, Stufe: (int)c.QuestionBase.Difficulty))
+                .OrderByDescending(g => g.Count())
+                .FirstOrDefault()?.Key;
+
+            return new KiZellenplan(zelle.X, zelle.Y, new KiSpielthema(thema), new KiReihe
+            {
+                Nummer = zelle.Y + 1,
+                Punkte = nachbar?.Points ?? Zielpunkte(spiel, zelle),
+                Schwierigkeit = nachbar?.Stufe ?? KiSpielplan.Schwierigkeit(KiNiveau.Gemischt, zelle.Y, spiel.Height),
+                Typ = KiSpielplan.Typ(auftrag, zelle.X, zelle.Y),
+            });
         }
 
         /// <summary>Was eine Frage in dieser Zeile ungefähr wert sein soll, in Hunderterschritten.</summary>
@@ -101,11 +91,5 @@ namespace Quizzer.DataModels.Questions.Spielaufbau
             var roh = LeichtestePunkte + anteil * (SchwerstePunkte - LeichtestePunkte);
             return (int)Math.Round(roh / 100, MidpointRounding.AwayFromZero) * 100;
         }
-
-        /// <summary>Verteilt die Fragen auf die Zellen, leicht oben. Überzählige bleiben übrig, fehlende lassen unten Zellen leer.</summary>
-        public static IReadOnlyList<SpielfeldFueller.Belegung> Ordne(IEnumerable<GameGridCoordinate> zellen, IEnumerable<QuestionBase> fragen)
-            => zellen.OrderBy(z => z.Y)
-                .Zip(fragen.OrderBy(q => q.Points).ThenBy(q => q.Difficulty), (z, q) => new SpielfeldFueller.Belegung(z, q))
-                .ToList();
     }
 }
