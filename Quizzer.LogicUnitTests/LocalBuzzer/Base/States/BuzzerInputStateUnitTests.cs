@@ -13,7 +13,7 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer.Base.States
     [TestClass]
     public partial class BuzzerInputStateUnitTests
     {
-        private static Player NewPlayer(string name) => new() { Id = Guid.NewGuid(), Designation = name };
+        private static Player NewPlayer(string name) => new() { Id = Guid.NewGuid(), Designation = name, ConnectionState = PlayerConnection.Connected };
 
         /// <summary>Baut Zustand und Spieler; der GameAccessor liefert ein Spiel mit diesen Spielern.</summary>
         private static (BuzzerInputState State, List<Player> Players) StateWith(int playerCount)

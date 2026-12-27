@@ -143,8 +143,7 @@ namespace LocalBuzzer.Service.Base.States
 
                 InputsForPlayer.AddOrUpdate(result.Player.Id, _ => result, (_, _) => result);
 
-                // M35 C3b: nur wer antworten darf, haelt die Runde offen.
-                var playersCount = _gameAccessor.GetGame?.Invoke()?.Players?.Count(p => _answerLock.Allows(p.Id)) ?? 0;
+                var playersCount = Rundenteilnehmer.Erwartet(_gameAccessor, _answerLock, InputsForPlayer.ContainsKey);
 
                 if (playersCount <= 0)
                 {
