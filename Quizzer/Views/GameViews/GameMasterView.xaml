@@ -10,6 +10,9 @@
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=local:GameMasterViewModel}"
         Title="{Binding WindowTitle}" Height="700" Width="1200">
+    <base:WindowBase.InputBindings>
+        <KeyBinding Key="F11" Command="{Binding Ansicht.VollbildCommand}" />
+    </base:WindowBase.InputBindings>
     <!-- P11-2: kein eigenes ViewModel als DataContext - die Spielliste reicht ihres herein; ein zweites hing an Closed mit und hielt den Buzzer-Server an. -->
     <base:WindowBase.Resources>
         <ResourceDictionary>
@@ -61,14 +64,25 @@
                     <Border Style="{StaticResource LeitungKarteStil}" Margin="0,8,0,0">
                         <StackPanel>
                             <TextBlock Style="{StaticResource LeitungTitel}" Text="Bei den Spielern" />
-                            <Button Style="{StaticResource LeitungKnopf}" Content="Spieleransicht öffnen" Command="{Binding Ansicht.SpieleransichtCommand}"
-                                    ToolTip="Öffnet das Fenster für den Beamer. Ist es schon offen, kommt es nach vorne." />
+                            <Button Style="{StaticResource LeitungKnopf}" Content="Spieleransicht öffnen" Command="{Binding Ansicht.Beamer.OeffnenCommand}"
+                                    ToolTip="Öffnet das Fenster für den Beamer. Ist ein zweiter Bildschirm da, liegt es dort im Vollbild. Kommt der Beamer erst später dazu, klicke noch einmal." />
+                            <Button Style="{StaticResource LeitungKnopf}" Content="{Binding Ansicht.Beamer.VollbildText}" Command="{Binding Ansicht.Beamer.VollbildCommand}"
+                                    ToolTip="Schaltet nur das Fenster am Beamer um. Als Fenster lässt es sich auf einen anderen Bildschirm ziehen." />
                             <Button Style="{StaticResource LeitungKnopf}" Content="Buzzer-Server öffnen" Command="{Binding BuzzerServerCommand}"
                                     ToolTip="Startet den Server, zu dem sich die Telefone verbinden, und zeigt die QR-Codes." />
                             <Button Style="{StaticResource LeitungKnopf}" Content="{Binding Ansicht.PunktestandText}" Command="{Binding Ansicht.PunktestandCommand}"
                                     ToolTip="Blendet den Punktestand auf dem Spielerbildschirm ein oder aus." />
                             <Button Style="{StaticResource LeitungKnopf}" Content="{Binding Ansicht.PunktestandPlatzText}" Command="{Binding Ansicht.PunktestandPlatzCommand}"
                                     ToolTip="Punktestand links untereinander oder unten nebeneinander. Die Wahl bleibt für das nächste Spiel gespeichert." />
+                            <!-- M82: die Pause deckt das Raster zu, der Punktestand bleibt; die nächste Frage beendet sie. -->
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource LeitungKnopf}" Content="20 min" CommandParameter="20" Command="{Binding GamePlayerViewModel.Pause.PauseCommand}" Padding="6,5" Margin="4,3,0,3"
+                                        ToolTip="Pause am Beamer, weiter in rund 20 Minuten. Die Uhrzeit steht dabei." />
+                                <Button DockPanel.Dock="Right" Style="{StaticResource LeitungKnopf}" Content="10 min" CommandParameter="10" Command="{Binding GamePlayerViewModel.Pause.PauseCommand}" Padding="6,5" Margin="4,3,0,3"
+                                        ToolTip="Pause am Beamer, weiter in rund 10 Minuten. Die Uhrzeit steht dabei." />
+                                <Button Style="{StaticResource LeitungKnopf}" Content="{Binding GamePlayerViewModel.Pause.KnopfText}" Command="{Binding GamePlayerViewModel.Pause.PauseCommand}"
+                                        ToolTip="Zeigt am Beamer „Pause“ statt des Rasters oder nimmt es wieder weg. Die nächste Frage beendet die Pause von selbst." />
+                            </DockPanel>
                             <!-- M37 E3: die Siegerehrung blaettern. Erst nach der letzten Frage moeglich - bis dahin steht der Knopf nicht da. -->
                             <Button Content="{Binding StatsContext.NaechsteTafelText}" Command="{Binding Tafeln.NaechsteTafelCommand}"
                                     ToolTip="Blättert die Siegerehrung auf dem Beamer weiter - vom Sieger zum Rückblick auf den Abend, zum Punkteverlauf und zurück. Im Teamspiel kommt nach dem Siegerteam die Einzelwertung.">
@@ -121,7 +135,7 @@
                         <StackPanel>
                             <TextBlock Style="{StaticResource LeitungTitel}" Text="Nur bei mir" />
                             <Button Style="{StaticResource LeitungKnopf}" Content="Vollbild umschalten" Command="{Binding Ansicht.VollbildCommand}"
-                                    ToolTip="Nur dieses Fenster bei dir. Der Beamer bleibt, wie er ist." />
+                                    ToolTip="Nur deine Fenster: Spielfeld und Frage. Der Beamer bleibt, wie er ist. Taste F11." />
                             <Button Style="{StaticResource LeitungKnopf}" Content="Raster oder Punkte größer" Command="{Binding Ansicht.AnsichtWechselnCommand}"
                                     ToolTip="Zeigt bei dir statt des Spielfelds den Punktestand - und wieder zurück. Der Beamer folgt nicht." />
                         </StackPanel>
