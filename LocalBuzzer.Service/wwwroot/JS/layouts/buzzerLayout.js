@@ -1,14 +1,21 @@
 ﻿import { konfetti, welle } from "../bewegung.js";
 
+// So lange zaehlt nach dem Buzzern eines anderen noch ein Druck: der Finger war schon unterwegs. Der Server meldet ihn dem
+// Spielleiter als "0,12 s dahinter" (M82) - ohne die Frist kaeme fast nie einer an. Der Knopf selbst ist da schon gesperrt
+// und sieht auch so aus; ein gesperrter Knopf verschluckt den Finger, deshalb nimmt ihn die Flaeche dahinter an.
+export const NACHZUG_MS = 500;
+
 export class BuzzerLayout {
     constructor(actions) {
         this.actions = actions;
         this.root = null;
         this.btn = null;
         this.locked = true;
+        this.nachzug = null;
         this.context = null;
         this.onPointerDown = this.onPointerDown.bind(this);
         this.onKeyDown = this.onKeyDown.bind(this);
+        this.onNachzug = this.onNachzug.bind(this);
     }
 
     render(host, context) {
@@ -30,6 +37,7 @@ export class BuzzerLayout {
         // pointerdown statt click: der Buzzer reagiert beim Druecken, nicht erst beim Loslassen.
         btn.addEventListener("pointerdown", this.onPointerDown);
         btn.addEventListener("keydown", this.onKeyDown);
+        root.addEventListener("pointerdown", this.onNachzug);
 
         this.update(context);
     }
@@ -38,6 +46,12 @@ export class BuzzerLayout {
         const vorher = this.context;
         this.context = context ?? this.context;
         this.refreshLabel();
+
+        if (!this.context?.winner) this.schliesseNachzug();
+        else if (vorher && !vorher.winner && this.zustand() === "vorbei" && !this.btn.disabled) {
+            this.nachzug = setTimeout(() => this.schliesseNachzug(), NACHZUG_MS);
+            this.btn.style.pointerEvents = "none";
+        }
 
         // Gefeiert wird nur der Wechsel - wer mit feststehendem Gewinner wieder verbindet, bekommt kein Konfetti.
         if (vorher && !vorher.winner && this.zustand() === "dran") konfetti(this.btn);
@@ -49,6 +63,21 @@ export class BuzzerLayout {
             this.btn.disabled = this.locked;
         }
         this.refreshLabel();
+    }
+
+    schliesseNachzug() {
+        if (this.nachzug === null) return;
+
+        clearTimeout(this.nachzug);
+        this.nachzug = null;
+        this.btn.style.pointerEvents = "";
+    }
+
+    onNachzug() {
+        if (this.nachzug === null) return;
+
+        this.schliesseNachzug();
+        this.actions.buzz().catch(() => { /* gemeldet hat es schon index.js */ });
     }
 
     refreshLabel() {
@@ -103,6 +132,7 @@ export class BuzzerLayout {
     }
 
     dispose() {
+        this.schliesseNachzug();
         if (this.btn) {
             this.btn.removeEventListener("pointerdown", this.onPointerDown);
             this.btn.removeEventListener("keydown", this.onKeyDown);

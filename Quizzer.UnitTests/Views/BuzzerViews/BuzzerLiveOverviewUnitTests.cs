@@ -5,6 +5,10 @@ using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Models.QuestionTypes;
 using Quizzer.Views.BuzzerViews;
 using Quizzer.Views.StaticRessources;
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
 using static LocalBuzzer.Service.Base.States.BuzzerInputState;
 using static LocalBuzzer.Service.Base.States.BuzzerKeySelector;
 
@@ -170,6 +174,63 @@ namespace Quizzer.UnitTests.Views.BuzzerViews
 
             Assert.AreEqual("gebuzzert", vm.LivePlayers.First(p => p.PlayerId == bert.Id).StatusText);
             Assert.IsFalse(vm.LivePlayers.First(p => p.PlayerId == anna.Id).IsWinner);
+        }
+
+        /// <summary>
+        /// Die Anzeige selbst, nicht das ViewModel: die Zeile meldete ihre Aenderung ohne
+        /// <c>INotifyPropertyChanged</c>, und das Fenster blieb die ganze Runde auf „wartet" stehen (M82).
+        /// </summary>
+        [TestMethod]
+        public void TheListOnTheScreenFollowsTheRound()
+        {
+            var vm = Open(Appreciate());
+
+            UiTestHost.Run(() =>
+            {
+                anna.ConnectionState = bert.ConnectionState = PlayerConnection.Connected;
+                var ansicht = new BuzzerControlsView { DataContext = vm };
+                ansicht.Measure(new Size(340, 400));
+                ansicht.Arrange(new Rect(0, 0, 340, 400));
+                ansicht.UpdateLayout();
+                Assert.AreEqual(2, Texte(ansicht).Count(t => t == "wartet"));
+
+                vm.TrackWinner(anna.Id);
+                vm.OnBuzzedLate(bert, TimeSpan.FromMilliseconds(120), 0);
+                vm.TrackInput(bert.Id, "3000");
+                ansicht.UpdateLayout();
+
+                var texte = Texte(ansicht).ToList();
+                CollectionAssert.Contains(texte, "gebuzzert");
+                CollectionAssert.DoesNotContain(texte, "wartet");
+                Assert.IsTrue(texte.Any(t => t.Contains("3000")), "Die Abgabe steht nicht in der Liste.");
+            });
+        }
+
+        /// <summary>Wer <c>PropertyChanged</c> anbietet, traegt auch die Schnittstelle - ohne sie hoert WPF nicht hin.</summary>
+        [TestMethod]
+        public void WhoReportsChangesIsHeardByTheWindows()
+        {
+            var stumm = new[] { typeof(BuzzerControlsView).Assembly, typeof(Player).Assembly }
+                .SelectMany(a => a.GetTypes())
+                .Where(t => t.GetEvent(nameof(INotifyPropertyChanged.PropertyChanged)) != null
+                    && !typeof(INotifyPropertyChanged).IsAssignableFrom(t))
+                .Select(t => t.Name);
+
+            Assert.AreEqual("", string.Join(", ", stumm));
+        }
+
+        private static IEnumerable<string> Texte(DependencyObject wurzel)
+        {
+            for (var i = 0; i < VisualTreeHelper.GetChildrenCount(wurzel); i++)
+            {
+                var kind = VisualTreeHelper.GetChild(wurzel, i);
+
+                if (kind is TextBlock text)
+                    yield return text.Text;
+
+                foreach (var tiefer in Texte(kind))
+                    yield return tiefer;
+            }
         }
 
         /// <summary>M82: der Abstand steht beim Zweiten, auch wenn seine Meldung die des Gewinners überholt, und nur in dieser Runde.</summary>

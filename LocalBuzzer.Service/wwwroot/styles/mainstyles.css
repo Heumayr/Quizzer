@@ -150,6 +150,8 @@ body {
     color: var(--text-soft);
     font-size: 18px;
     font-weight: 700;
+    text-align: center;
+    padding: 0 24px;
 }
 
 /* ===== Shared button basics ===== */

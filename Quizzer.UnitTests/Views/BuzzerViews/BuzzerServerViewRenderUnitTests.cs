@@ -174,6 +174,26 @@ namespace Quizzer.UnitTests.Views.BuzzerViews
         }
 
         /// <summary>
+        /// Vor dem ersten Start stand der Satz weiss auf Hellgrau: der Grund kam aus dem Vorgabewert des Feldes, nicht
+        /// aus der Farbwahl je Zustand (M82).
+        /// </summary>
+        [TestMethod]
+        public void BeforeTheFirstStartTheGroundIsDark()
+        {
+            OnUiThread(() =>
+            {
+                var satz = Descendants<TextBlock>(Build(BuildViewModel())).Single(t => t.Text == "Server nicht gestartet");
+
+                DependencyObject? eltern = satz;
+                while (eltern is not Border { Background: SolidColorBrush })
+                    eltern = VisualTreeHelper.GetParent(eltern!);
+
+                var grund = ((SolidColorBrush)((Border)eltern).Background).Color;
+                Assert.IsTrue(Math.Max(grund.R, Math.Max(grund.G, grund.B)) < 0x60, $"Weisse Schrift auf {grund} ist kaum zu lesen.");
+            });
+        }
+
+        /// <summary>
         /// Die Spielertabelle: nur die drei gemeinten Spalten, und der Verbindungszustand als
         /// Wort. Automatisch erzeugt waren es elf, darunter Kennung und Bilddaten.
         /// </summary>

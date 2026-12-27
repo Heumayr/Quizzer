@@ -60,6 +60,16 @@ export class LayoutManager {
         host.appendChild(root);
     }
 
+    // Nur ein Satz, ohne Knopf: es gibt gerade nichts zu tun.
+    showSentence(host, text) {
+        this.clear(host);
+
+        const satz = document.createElement("div");
+        satz.className = "layout-empty";
+        satz.textContent = text;
+        host.appendChild(satz);
+    }
+
     showExcluded(host, reason = null) {
         const root = document.createElement("div");
         root.className = "layout layout-ausgeschlossen";

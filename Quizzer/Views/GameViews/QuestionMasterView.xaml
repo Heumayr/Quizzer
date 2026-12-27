@@ -30,6 +30,16 @@
 
         <questions:QuestionStepTemplateSelector x:Key="QuestionStepTemplateSelector" />
 
+        <!-- Ohne Buzzer-Server gibt es keine Telefone. Ihre Bindungen liefen dann ins Leere, und eine leere Bindung heisst bei
+             Visibility „sichtbar": „Team wieder freigeben" stand auch ohne Team und ohne Telefon da (M82). -->
+        <Style x:Key="TelefonKarteStil" TargetType="Border" BasedOn="{StaticResource LeitungKarteStil}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding BuzzerControlsViewModel}" Value="{x:Null}">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
         <DataTemplate x:Key="DefaultStepTemplate">
             <typed:DefaultStepView IsMasterView="True" />
         </DataTemplate>
@@ -341,13 +351,14 @@
                         </StackPanel>
                     </StackPanel></Border>
 
-                        <Border Style="{StaticResource LeitungKarteStil}">
+                        <Border Style="{StaticResource TelefonKarteStil}">
                             <buzzerServer:BuzzerControlsView DataContext="{Binding BuzzerControlsViewModel}" />
                         </Border>
                     </StackPanel>
                 </ScrollViewer>
 
-                <Border Grid.Row="1" Style="{StaticResource LeitungKarteStil}" Margin="0,8,0,0">
+                <StackPanel Grid.Row="1">
+                <Border Style="{StaticResource TelefonKarteStil}" Margin="0,8,0,0">
                     <StackPanel>
                         <!-- M33: nach Ablauf des Countdowns sind die Telefone gesperrt, bis hier freigegeben wird. -->
                         <Button Style="{StaticResource LeitungHauptknopf}" Content="Eingaben wieder erlauben"
@@ -372,9 +383,12 @@
                         <Button Style="{StaticResource LeitungKnopf}" Content="Team wieder freigeben" Command="{Binding BuzzerControlsViewModel.TeamFreigebenCommand}"
                                 ToolTip="Wer bei dieser Frage schon gebuzzert hat, darf wieder buzzern – etwa nach einem Versehen. Sonst bleibt das Team bis zum Schließen der Frage gesperrt." />
                     </StackPanel>
+                    </StackPanel>
+                </Border>
 
-                    <!-- Spielmodus „Sperre statt Minuspunkte": wer aussetzt und wie lange - die Spielleitung kann jederzeit freigeben. -->
-                    <StackPanel Visibility="{Binding Sperre.Sichtbarkeit}" Margin="0,8,0,0">
+                <!-- Spielmodus „Sperre statt Minuspunkte": wer aussetzt und wie lange - die Spielleitung kann jederzeit freigeben. -->
+                <Border Style="{StaticResource LeitungKarteStil}" Visibility="{Binding Sperre.Sichtbarkeit}" Margin="0,8,0,0">
+                    <StackPanel>
                         <TextBlock Text="{Binding Sperre.Kopf}" FontWeight="Bold" TextWrapping="Wrap" />
                         <ScrollViewer MaxHeight="150" VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{Binding Sperre.Zeilen}">
@@ -395,9 +409,8 @@
                                 Visibility="{Binding Sperre.AlleFreigebenVisibility}"
                                 ToolTip="Hebt alle Sperren nach falscher Antwort auf." />
                     </StackPanel>
-
-                    </StackPanel>
                 </Border>
+                </StackPanel>
             </Grid>
         </Grid>
 

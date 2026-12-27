@@ -12,7 +12,7 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
     {
         /// <summary>
         /// Wo die Klasse eines umgeschalteten Elements nicht in derselben Datei steht (Parameter, Zerlegung):
-        /// Datei und Bezeichner, daneben die Klasse und woher sie kommt.
+        /// Datei und Bezeichner, daneben die Klasse und woher sie kommt. Mit <c>#</c> davor eine Id - das Element hat keine Klasse.
         /// </summary>
         private static readonly Dictionary<(string Datei, string Name), string> BekannteZiele = new()
         {
@@ -20,6 +20,8 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
             [("publikum.js", "ziel")] = "publikum",           // index.js: dom.publikum, index.html class="publikum"
             [("team.js", "ziel")] = "team-banner",            // index.js: dom.team, index.html class="team-banner"
             [("team.js", "sprecher")] = "team-sprecher",      // teile(ziel) liefert den Teil "team-sprecher"
+            [("index.js", "connection")] = "#connection",     // helpers.js: dom.connection, index.html id="connection"
+            [("helpers.js", "connection")] = "#connection",
         };
 
         private sealed record CssRegel(IReadOnlyList<string> Selektoren, string Inhalt);
@@ -50,7 +52,7 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
                 "Keine umgeschaltete Klasse traegt display: - dann misst die Zusicherung nichts.");
 
             var offen = mitDisplay
-                .Where(k => !allgemein && !regeln.Any(r => r.Selektoren.Contains($".{k.Klasse}[hidden]")
+                .Where(k => !allgemein && !regeln.Any(r => r.Selektoren.Contains($"{Selektor(k.Klasse)}[hidden]")
                     && Regex.IsMatch(r.Inhalt, @"display\s*:\s*none")))
                 .Select(k => $"{k.Klasse} ({k.Datei})")
                 .Distinct()
@@ -130,12 +132,14 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
                 .ToList();
         }
 
+        private static string Selektor(string ziel) => ziel.StartsWith('#') ? ziel : $".{ziel}";
+
         /// <summary>Die Klasse steht im letzten Glied eines Selektors - <c>.a input</c> stilt das Kind, nicht <c>.a</c>.</summary>
         private static bool IstSubjekt(CssRegel regel, string klasse) =>
             regel.Selektoren.Any(s =>
             {
                 var letztes = Regex.Split(s, @"[\s>+~]+").Last();
-                return !letztes.Contains("[hidden]") && Regex.IsMatch(letztes, $@"\.{Regex.Escape(klasse)}(?![\w-])");
+                return !letztes.Contains("[hidden]") && Regex.IsMatch(letztes, $@"{Regex.Escape(Selektor(klasse))}(?![\w-])");
             });
 
         private static bool SetztDisplay(CssRegel regel) =>

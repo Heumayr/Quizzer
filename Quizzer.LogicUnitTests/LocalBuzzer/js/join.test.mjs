@@ -140,6 +140,31 @@ const sofort = async () => { };
     pruefe(!s.aufrufe.some(a => a.url === "/join/request"), "Zuschauen fragt den Spielleiter");
 }
 
+// 7. War das Telefon schon verbunden, steht zuerst "Weiter als …" da - ohne Anfrage an den Spielleiter (M82).
+{
+    const s = server({ kandidaten: [{ candidateId: "k-1", name: "Anna" }] });
+    let ziel = null;
+    const h = host();
+    const flow = new JoinFlow({ host: h, fetchImpl: s.fetchImpl, navigate: u => { ziel = u; }, storage: speicher(), wait: sofort, bisher: "Bert" });
+
+    await flow.start();
+    const knopf = h.querySelector(".join-weiter");
+    const reihe = h.querySelector(".layout-join").children;
+    pruefe(knopf?.textContent === "Weiter als Bert", "der Knopf heisst: " + knopf?.textContent);
+    pruefe(reihe.indexOf(knopf) < reihe.indexOf(h.querySelector(".join-list")), "der Knopf steht unter der Namensliste");
+    knopf?.click();
+
+    pruefe(ziel === "/", "der Knopf fuehrt zurueck an den Platz, war: " + ziel);
+    pruefe(!s.aufrufe.some(a => a.url === "/join/request"), "Weiterspielen fragt den Spielleiter");
+}
+
+// 8. Ein neues Telefon sieht den Knopf nicht.
+{
+    const h = host();
+    await new JoinFlow({ host: h, fetchImpl: server().fetchImpl, navigate: () => { }, storage: speicher(), wait: sofort }).start();
+    pruefe(h.querySelector(".join-weiter") === null, "ein neues Telefon soll als jemand weiterspielen");
+}
+
 if (fehler > 0) {
     console.error(`${fehler} Pruefung(en) rot.`);
     process.exit(1);

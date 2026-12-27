@@ -50,7 +50,7 @@ namespace Quizzer.Server.Tests
         {
             // AP14: die Migrationskette laeuft je Datenbank einmal im Lauf; eine zurueckgegebene wird nur geleert.
             var gebraucht = frei.TryPop(out var datenbank);
-            datenbank ??= $"Quizzer_Client_{++angelegt}_Tests";
+            datenbank ??= NeuerName(++angelegt);
 
             var builder = new SqlConnectionStringBuilder(ServerTestHost.ConnectionString)
             {
@@ -76,6 +76,16 @@ namespace Quizzer.Server.Tests
             var tokens = new MemoryTokenStore();
             var api = new QuizzerApiClient(new Uri("https://localhost/api/v1/"), tokens, handler: factory.Server.CreateHandler());
             return new ClientHarness(builder.ConnectionString, Path.GetFullPath(media), api, tokens);
+        }
+
+        /// <summary>
+        /// <c>Quizzer_Client_1_Tests</c> zur Vorgabe <c>Quizzer_Server_Tests</c>. Der Name hängt an der Serverdatenbank: zwei Läufe zugleich,
+        /// jeder mit seiner eigenen, kommen sich so auf einem SQL Server nicht in die Quere (M82).
+        /// </summary>
+        private static string NeuerName(int nummer)
+        {
+            var server = new SqlConnectionStringBuilder(ServerTestHost.ConnectionString).InitialCatalog;
+            return $"{server[..^"_Tests".Length].Replace("Server", "Client")}_{nummer}_Tests";
         }
 
         // Ohne Sperre: die Tests laufen nacheinander (DoNotParallelize).
