@@ -44,11 +44,15 @@ namespace Quizzer.Views.GameViews
             if (Window != null)
                 Ansicht.NimmFuerMedien(Window);
 
+            Wachhalten.An();
+
             return base.OnWindow_SourceInitializedAsync();
         }
 
         protected override Task OnClosed()
         {
+            Wachhalten.Aus();
+
             try
             {
                 Ansicht.SchliesseAlle();
@@ -68,6 +72,24 @@ namespace Quizzer.Views.GameViews
             }
 
             return base.OnClosed();
+        }
+
+        /// <summary>
+        /// Was vor dem Schließen zu fragen ist (M82), <c>null</c> = nichts: ein Klick auf das Kreuz trennt sonst mitten im Abend alle
+        /// Handys. Ohne verbundene Handys oder nach der letzten Frage geht es ohne Rückfrage zu.
+        /// </summary>
+        internal string? Schliessfrage => SchliessfrageFuer(Game,
+            StaticManager.BuzzerServerViewModel is { IsBuzzerServerRunning: true } server ? server.ConnectedCount : 0);
+
+        internal static string? SchliessfrageFuer(Game? spiel, int verbunden)
+        {
+            if (verbunden == 0 || spiel == null || spiel.SpielbareZellen.All(z => z.IsDone))
+                return null;
+
+            return (verbunden == 1 ? "Ein Handy ist verbunden und wird getrennt." : $"{verbunden} Handys sind verbunden und werden getrennt.")
+                + " Die Spieleransicht geht mit zu. Was gewertet ist, bleibt gespeichert – das Spiel lässt sich später fortsetzen."
+                + Environment.NewLine + Environment.NewLine
+                + "Spiel jetzt schließen?";
         }
 
         public Brush BackgroundBrush { get; set; } = Brushes.Wheat;

@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Logging;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.Base;
 using System.Net;
@@ -62,6 +63,8 @@ namespace LocalBuzzer.Service
                 var builder = WebApplication.CreateBuilder();
                 builder.WebHost.UseKestrel();
                 builder.WebHost.UseUrls($"http://{options.BindAddress}:{options.Port}");
+
+                builder.Logging.AddProvider(new Protokollanbieter());
 
                 builder.Services.AddSingleton(new PhysicalFileProvider(options.WebRootPath));
                 builder.Services.AddSingleton<LayoutStateManager>();

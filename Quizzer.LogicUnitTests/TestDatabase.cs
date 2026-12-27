@@ -48,6 +48,9 @@ namespace Quizzer.LogicUnitTests
             Quizzer.Logic.Context.DataContext.ThrowOnUnsplitCollections = true; // AP1: eine Abfrage, die Sammlungen vervielfacht, wird rot
             Settings.FilePathQuizzer = Path.Combine(Path.GetTempPath(), "QuizzerTestAssets");
 
+            // Der Buzzer-Server schreibt seine Warnungen ins Fehlerprotokoll (M82) - nie in den Benutzerordner dessen, der testet.
+            UserSettings.UseFolderAsDefaultForTests(Path.Combine(Path.GetTempPath(), "QuizzerTestEinstellungen"));
+
             // Ein vergessenes SaveChangesAsync verliert die Aenderung ohne jeden Fehler. Im
             // Testlauf wird daraus eine Liste, die ein Test nachsehen kann.
             UnsavedChangesWatch.Handler = (controller, anzahl) =>
