@@ -44,6 +44,9 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed
         /// <summary>Die Deckkraft, von der aus abgedunkelt wird; <c>NaN</c>, wenn sich nichts ändert.</summary>
         public double BlendeVon => IstAbgedunkelt ? 1.0 : double.NaN;
 
+        /// <summary>Von welchem Platz im Raster die Kachel herüberwandert, in Feldern; null, wenn sie schon richtig steht.</summary>
+        public Vector WandertVon { get; init; }
+
         private bool IstAufloesungAmBeamer => IsVisibleSlot && !owner.IsMasterView && owner.Step?.IsFinish == true;
 
         private static Visibility Sichtbar(bool wert) => wert ? Visibility.Visible : Visibility.Collapsed;

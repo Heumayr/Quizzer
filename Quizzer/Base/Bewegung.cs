@@ -212,6 +212,38 @@ namespace Quizzer.Base
 
         public static void SetBlendeVon(DependencyObject d, double value) => d.SetValue(BlendeVonProperty, value);
 
+        // --- Von einem anderen Platz im Raster herüber, beim Laden (die Reihenfolge ordnet sich bei der Auflösung). In Feldern ---
+
+        /// <summary>Erst liest man den richtigen Platz an der Kachel, dann geht sie dorthin.</summary>
+        internal static readonly TimeSpan WandernWarten = TimeSpan.FromMilliseconds(500);
+
+        private static readonly IEasingFunction Wandernd = Gefroren(new CubicEase { EasingMode = EasingMode.EaseInOut });
+
+        public static readonly DependencyProperty WandertVonProperty = DependencyProperty.RegisterAttached(
+            "WandertVon", typeof(Vector), typeof(Bewegung), new PropertyMetadata(default(Vector), (d, e) =>
+            {
+                if (e.NewValue is Vector { LengthSquared: > 0 } felder)
+                    BeimLaden(d, element => Wandere(element, felder));
+            }));
+
+        public static Vector GetWandertVon(DependencyObject d) => (Vector)d.GetValue(WandertVonProperty);
+
+        public static void SetWandertVon(DependencyObject d, Vector value) => d.SetValue(WandertVonProperty, value);
+
+        /// <summary>Ein Feld ist so groß wie das Element samt Rand - im gleichmäßigen Raster sind alle Felder gleich.</summary>
+        private static void Wandere(FrameworkElement element, Vector felder)
+        {
+            if (!Aktiv || Verschiebung(element) is not { } schub)
+                return;
+
+            var breite = element.ActualWidth + element.Margin.Left + element.Margin.Right;
+            var hoehe = element.ActualHeight + element.Margin.Top + element.Margin.Bottom;
+            var dauer = Bewegungsablauf.Zu(Schema).WanderDauer;
+
+            schub.BeginAnimation(TranslateTransform.XProperty, Verlauf(felder.X * breite, 0, WandernWarten, dauer, Wandernd));
+            schub.BeginAnimation(TranslateTransform.YProperty, Verlauf(felder.Y * hoehe, 0, WandernWarten, dauer, Wandernd));
+        }
+
         private static void BeimLaden(DependencyObject d, Action<FrameworkElement> tu)
         {
             if (d is not FrameworkElement element)

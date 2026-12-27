@@ -26,6 +26,7 @@
         <DataTemplate x:Key="StepItemTemplate">
             <Border base:Bewegung.EinblendenWenn="{Binding IstNeu}" base:Bewegung.Stil="Springen"
                     base:Bewegung.PulsWenn="{Binding IstAufgeloest}" base:Bewegung.BlendeVon="{Binding BlendeVon}"
+                    base:Bewegung.WandertVon="{Binding WandertVon}"
                     Margin="10"
                     Padding="34,28"
                     CornerRadius="20"
