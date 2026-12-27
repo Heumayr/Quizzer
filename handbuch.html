@@ -345,6 +345,7 @@
 
     <li class="nav-section">Spielleiter</li>
     <li><a href="#spiel-erstellen">Spiel erstellen</a></li>
+    <li><a href="#ki-spiel">Spiel mit KI bauen</a></li>
     <li><a href="#kategorien">Kategorien</a></li>
     <li><a href="#fragen">Fragen anlegen</a></li>
     <li><a href="#fragetypen">Fragetypen</a></li>
@@ -484,7 +485,7 @@
   <!-- ── Spiel erstellen ── -->
   <section id="spiel-erstellen">
     <h2>🎮 Spiel erstellen</h2>
-    <p>Ein Spiel ist ein Quizabend: das Spielfeld mit seinen Fragen, die Punkteregeln und das Design. Unter <strong>Spiele</strong> gibt es drei Wege zu einem neuen.</p>
+    <p>Ein Spiel ist ein Quizabend: das Spielfeld mit seinen Fragen, die Punkteregeln und das Design. Unter <strong>Spiele</strong> gibt es vier Wege zu einem neuen.</p>
 
     <div class="steps">
       <div class="step">
@@ -508,6 +509,13 @@
           <p>Legt ein leeres Spiel mit 5 × 5 Zellen an und öffnet den Spielaufbau.</p>
         </div>
       </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h4>Spiel mit KI bauen …</h4>
+          <p>Nur mit eingerichteter KI: Du gibst Themen und die Zahl der Reihen vor, die KI schreibt alle Fragen dazu, samt Bildern und Quellen. Wie das geht, steht unter <a href="#ki-spiel">Ein ganzes Spiel mit KI bauen</a>.</p>
+        </div>
+      </div>
     </div>
 
     <h3>Erst einmal ausprobieren</h3>
@@ -526,6 +534,41 @@
     <div class="info">
       <span class="info-icon">ℹ️</span>
       <div>Einstellungen und Überschriften hält erst <strong>Speichern</strong> fest. Schließt du vorher, fragt das Programm nach, im Frageneditor genauso. Fragen auf dem Spielfeld sind sofort gespeichert.</div>
+    </div>
+  </section>
+
+  <section id="ki-spiel">
+    <h2>🪄 Ein ganzes Spiel mit KI bauen</h2>
+    <p>Klicke unter <strong>Spiele</strong> auf <strong>Spiel mit KI bauen …</strong>. Den Knopf gibt es nur mit <a href="#ki">eingerichteter KI</a>.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h4>Themen eintragen</h4>
+          <p>Je Zeile ein Thema, bis zu zwölf. Jedes Thema wird eine Spalte. Nach einem Doppelpunkt steht ein Hinweis nur für die KI: „Musik: nur die Neunziger“ gibt die Spalte „Musik“. Fehlen dir Ideen, ergänzt <strong>Vorschlagen</strong> die Liste auf fünf Themen, bei jedem weiteren Klick um eines.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h4>Reihen und Wünsche</h4>
+          <p><strong>Reihen</strong> ist die Zahl der Fragen je Thema, bis zu zehn. <strong>Punkte je Reihe</strong> bestimmt die Abstufung: bei 100 kommen 100, 200, 300 … Punkte aufs Feld. Dazu wählst du die Schwierigkeit, die erlaubten Fragetypen und schreibst auf Wunsch dazu, für wen das Spiel ist. Unter den Eingaben steht, wie viele Aufrufe das kostet.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h4>Bauen lassen und durchsehen</h4>
+          <p>Das Spielfeld füllt sich Spalte für Spalte. Die Bilder kommen von Wikipedia und Wikimedia Commons: das Filmplakat oder ein Foto zur Auflösung, Bilder zu den Antworten bei Multiple Choice und das Bild einer Aufdeckfrage. Wikimedia lässt nur wenige Abrufe auf einmal zu, das dauert bei einem großen Spiel ein paar Minuten; <strong>Bilder überspringen</strong> kürzt es ab. Ein Klick auf eine Zelle zeigt die Frage mit Antworten, Bildern und Quellen. <strong>Andere Frage</strong> ersetzt eine einzelne, <strong>↻</strong> über der Spalte ein ganzes Thema.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h4>Spiel anlegen</h4>
+          <p>Erst jetzt wird gespeichert: das Spiel, seine Fragen und die Bilder. Danach öffnet sich der Spielaufbau. Alle Fragen stehen auch in deiner Fragenliste und bleiben gekennzeichnet, bis du im Frageneditor <strong>Fakten geprüft</strong> anhakst.</p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -711,7 +754,7 @@
         <div class="step-num">4</div>
         <div class="step-body">
           <h4>Lücken mit KI füllen …</h4>
-          <p>Nur mit eingerichteter KI: Sie entwirft Fragen für die leeren Zellen jeder angekreuzten Spalte, passend zur Überschrift. Das Fenster zeigt vorher, wie viele Aufrufe das kostet. Gespeichert wird erst, was du mit <strong>Übernehmen</strong> bestätigst. Die Fakten prüfst du: bis zum Haken „Fakten geprüft“ im Frageneditor bleibt die Frage gekennzeichnet. Mehr unter <a href="#ki">Fragen mit KI entwerfen</a>.</p>
+          <p>Nur mit eingerichteter KI: Sie entwirft Fragen für die leeren Zellen jeder angekreuzten Spalte, passend zur Überschrift und so viel wert wie ihre Nachbarn in der Reihe. Mit dem Haken <strong>Bilder suchen</strong> kommen Bilder von Wikipedia und Wikimedia Commons dazu. Das Fenster zeigt vorher, wie viele Aufrufe das kostet. Danach klickst du die Zellen durch: <strong>Andere Frage</strong> holt eine neue, <strong>Zelle leeren</strong> lässt sie frei. Gespeichert wird erst, was du mit <strong>Übernehmen</strong> bestätigst. Die Fakten prüfst du: bis zum Haken „Fakten geprüft“ im Frageneditor bleibt die Frage gekennzeichnet. Mehr unter <a href="#ki">Fragen mit KI entwerfen</a>.</p>
         </div>
       </div>
       <div class="step">
@@ -1187,7 +1230,7 @@
 
   <section id="ki">
     <h2>🤖 Fragen mit KI entwerfen und prüfen</h2>
-    <p>Die KI schreibt Entwürfe, du prüfst und speicherst sie. Dafür nimmt Quizzer entweder <strong>Claude Code auf deinem Rechner</strong>, auch ohne Server, oder die KI, die der Admin am Server eingerichtet hat.</p>
+    <p>Die KI schreibt Entwürfe, du prüfst und speicherst sie. Dafür nimmt Quizzer entweder <strong>Claude Code auf deinem Rechner</strong>, auch ohne Server, oder die KI, die der Admin am Server eingerichtet hat. Ein ganzes Spiel auf einmal baut sie unter <a href="#ki-spiel">Spiele → Spiel mit KI bauen …</a></p>
 
     <h3>Aus Notizen vorbauen</h3>
     <p>Bei einer neuen Frage steht oben im Editor das Feld <strong>Aus Notizen vorbauen</strong>. Beschreib die Frage in Stichworten und klicke auf <strong>Vorbauen</strong> (oder Strg+Enter). Die KI wählt den Fragetyp und füllt Fragetext, Stufen, Antworten, Auflösung, Punkte, Schwierigkeit und Kategorie aus. Was du festlegst, gilt. Links in den Notizen werden gelesen.</p>
