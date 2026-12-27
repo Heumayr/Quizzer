@@ -11,7 +11,7 @@ namespace Quizzer.Server.Ki
     /// </summary>
     public sealed class KiDienst(KiSpeicher speicher, IKiModellFabrik fabrik, Func<LinkAbruf> linkAbruf, ILogger<KiDienst> log)
     {
-        public sealed record Ergebnis(KiEntwurfAntwort? Antwort, string? Fehler, int Status);
+        public sealed record Ergebnis<T>(T? Antwort, string? Fehler, int Status) where T : class;
 
         public async Task<KiStatusDto> StatusAsync(CurrentAccount konto, CancellationToken ct)
         {
@@ -43,36 +43,53 @@ namespace Quizzer.Server.Ki
             return (true, string.Empty);
         }
 
-        public async Task<Ergebnis> EntwurfAsync(CurrentAccount konto, KiEntwurfAnfrage anfrage, CancellationToken ct)
-        {
-            if (KiAblauf.Pruefe(anfrage) is { } ungueltig)
-                return new Ergebnis(null, ungueltig, StatusCodes.Status400BadRequest);
-
-            var k = await speicher.LadeAsync(ct);
-            var (frei, grund) = Freigabe(k, konto);
-
-            if (!frei)
-                return new Ergebnis(null, grund, StatusCodes.Status403Forbidden);
-
-            if (await speicher.ZaehleAsync(konto.AccountId, k.Tageslimit, ct) is not { } verbleibend)
-                return new Ergebnis(null, "Das Tageslimit für KI-Entwürfe ist erreicht.", StatusCodes.Status429TooManyRequests);
-
-            try
+        public Task<Ergebnis<KiEntwurfAntwort>> EntwurfAsync(CurrentAccount konto, KiEntwurfAnfrage anfrage, CancellationToken ct)
+            => FrageAsync(konto, KiAblauf.Pruefe(anfrage), async (k, verbleibend) =>
             {
                 var antwort = await KiAblauf.ErzeugeAsync(anfrage, () => fabrik.Erzeuge(k), k.LinksAbrufen ? linkAbruf : null, ct);
                 antwort.VerbleibendHeute = verbleibend;
 
                 log.LogInformation("KI-Entwurf: Konto {Konto}, {Anzahl} Entwürfe, Anbieter {Anbieter}", konto.AccountId, antwort.Entwuerfe.Count, k.Anbieter);
+                return antwort;
+            }, ct);
 
-                return new Ergebnis(antwort, null, StatusCodes.Status200OK);
+        /// <summary>Prüfen, überarbeiten, Themen (M81) - mit derselben Freigabe und auf dasselbe Tageslimit wie ein Entwurf.</summary>
+        public Task<Ergebnis<KiHilfeAntwort>> HilfeAsync(CurrentAccount konto, KiHilfeAnfrage anfrage, CancellationToken ct)
+            => FrageAsync(konto, KiHilfeAblauf.Pruefe(anfrage), async (k, verbleibend) =>
+            {
+                var antwort = await KiHilfeAblauf.ErzeugeAsync(anfrage, () => fabrik.Erzeuge(k), ct);
+                antwort.VerbleibendHeute = verbleibend;
+
+                log.LogInformation("KI-Hilfe {Art}: Konto {Konto}, Anbieter {Anbieter}", anfrage.Art, konto.AccountId, k.Anbieter);
+                return antwort;
+            }, ct);
+
+        private async Task<Ergebnis<T>> FrageAsync<T>(
+            CurrentAccount konto, string? ungueltig, Func<KiSpeicher.Konfiguration, int, Task<T>> frage, CancellationToken ct) where T : class
+        {
+            if (ungueltig != null)
+                return new Ergebnis<T>(null, ungueltig, StatusCodes.Status400BadRequest);
+
+            var k = await speicher.LadeAsync(ct);
+            var (frei, grund) = Freigabe(k, konto);
+
+            if (!frei)
+                return new Ergebnis<T>(null, grund, StatusCodes.Status403Forbidden);
+
+            if (await speicher.ZaehleAsync(konto.AccountId, k.Tageslimit, ct) is not { } verbleibend)
+                return new Ergebnis<T>(null, "Das Tageslimit für KI-Entwürfe ist erreicht.", StatusCodes.Status429TooManyRequests);
+
+            try
+            {
+                return new Ergebnis<T>(await frage(k, verbleibend), null, StatusCodes.Status200OK);
             }
             catch (KiFehler e)
             {
                 if (e.Erstatten)
                     await speicher.ErstatteAsync(konto.AccountId, CancellationToken.None);
 
-                log.LogWarning("KI-Entwurf gescheitert: {Grund}", e.Message);
-                return new Ergebnis(null, e.Message, StatusCodes.Status502BadGateway);
+                log.LogWarning("KI-Anfrage gescheitert: {Grund}", e.Message);
+                return new Ergebnis<T>(null, e.Message, StatusCodes.Status502BadGateway);
             }
         }
 

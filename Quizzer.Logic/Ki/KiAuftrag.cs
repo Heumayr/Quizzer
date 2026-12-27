@@ -185,69 +185,12 @@ namespace Quizzer.Logic.Ki
             return b.ToString();
         }
 
-        /// <summary>
-        /// Das Antwortschema. Streng (alle Felder Pflicht, keine weiteren), Leerstellen über
-        /// <c>anyOf</c> mit <c>null</c> - das verstehen Claude und OpenAI-kompatible Anbieter gleich.
-        /// </summary>
-        public static JsonElement Schema()
+        /// <summary>Das Antwortschema zu <see cref="Antwort"/>.</summary>
+        public static JsonElement Schema() => JsonSerializer.SerializeToElement(KiSchema.Objekt(new JsonObject
         {
-            static JsonObject Text() => new() { ["type"] = "string" };
-            static JsonObject OderNull(JsonObject s) => new() { ["anyOf"] = new JsonArray(s, new JsonObject { ["type"] = "null" }) };
-            static JsonObject Objekt(JsonObject eigenschaften) => new()
-            {
-                ["type"] = "object",
-                ["additionalProperties"] = false,
-                ["required"] = new JsonArray(eigenschaften.Select(e => (JsonNode)e.Key).ToArray()),
-                ["properties"] = eigenschaften,
-            };
-
-            var typen = new JsonArray(QuestionTypeProfiles.All.Where(p => p.KiCanDraft).Select(p => (JsonNode)p.Typ.ToString()).ToArray());
-            static JsonArray Namen<T>() where T : struct, Enum => new(Enum.GetNames<T>().Select(n => (JsonNode)n).ToArray());
-            var einheiten = new JsonArray(Enum.GetNames<AppreciateUnit>().Where(n => n != nameof(AppreciateUnit.Datum)).Select(n => (JsonNode)n).ToArray());
-
-            var zeile = Objekt(new JsonObject
-            {
-                ["text"] = Text(),
-                ["richtig"] = new JsonObject { ["type"] = "boolean" },
-                ["partner"] = OderNull(Text()),
-                ["bildsuche"] = OderNull(Text()),
-            });
-
-            var entwurf = Objekt(new JsonObject
-            {
-                ["typ"] = new JsonObject { ["type"] = "string", ["enum"] = typen },
-                ["fragetext"] = Text(),
-                ["bezeichnung"] = Text(),
-                ["kurz"] = Text(),
-                ["punkte"] = new JsonObject { ["type"] = "integer" },
-                ["schwierigkeit"] = new JsonObject { ["type"] = "integer" },
-                ["zeilen"] = new JsonObject { ["type"] = "array", ["items"] = zeile },
-                // Über nameof: als Zeichenfolge hielte die Umlautprüfung den Schlüssel für Anzeigetext.
-                [JsonNamingPolicy.CamelCase.ConvertName(nameof(KiFrageEntwurf.Aufloesung))] = Text(),
-                ["sollwert"] = OderNull(new JsonObject { ["type"] = "number" }),
-                ["einheit"] = OderNull(new JsonObject { ["type"] = "string", ["enum"] = einheiten }),
-                ["sollDatum"] = OderNull(Text()),
-                ["bildIndex"] = OderNull(new JsonObject { ["type"] = "integer" }),
-                ["bildsuche"] = OderNull(Text()),
-                [JsonNamingPolicy.CamelCase.ConvertName(nameof(KiFrageEntwurf.Loesungsbild))] = OderNull(Text()),
-                ["artikel"] = OderNull(Text()),
-                ["videosuche"] = OderNull(Text()),
-                ["aufdeckart"] = OderNull(new JsonObject { ["type"] = "string", ["enum"] = Namen<RevealMode>() }),
-                ["stufen"] = OderNull(new JsonObject { ["type"] = "integer" }),
-                ["punktekurve"] = OderNull(new JsonObject { ["type"] = "string", ["enum"] = Namen<ScoreReductionMode>() }),
-                ["kategorie"] = OderNull(Text()),
-                ["notizen"] = Text(),
-                ["quellen"] = new JsonObject { ["type"] = "array", ["items"] = Text() },
-            });
-
-            var wurzel = Objekt(new JsonObject
-            {
-                ["entwuerfe"] = new JsonObject { ["type"] = "array", ["items"] = entwurf },
-                ["hinweise"] = new JsonObject { ["type"] = "array", ["items"] = Text() },
-            });
-
-            return JsonSerializer.SerializeToElement(wurzel);
-        }
+            ["entwuerfe"] = KiSchema.Liste(KiSchema.Entwurf()),
+            ["hinweise"] = KiSchema.Liste(KiSchema.Text()),
+        }));
 
         /// <summary>Die Antwort des Modells, wie sie im Schema steht.</summary>
         public sealed class Antwort
