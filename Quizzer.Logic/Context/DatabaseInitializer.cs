@@ -132,6 +132,13 @@ namespace Quizzer.Logic.Context
         public static string WithDatabase(string connectionString, string database)
             => new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(connectionString) { InitialCatalog = database }.ConnectionString;
 
+        /// <summary>Ob <see cref="EnsureMigrated"/> die vorhandene Datenbank umbauen wuerde - davor wird gesichert (M82).</summary>
+        public static bool HasPendingMigrations()
+        {
+            using var context = new DataContext();
+            return context.Database.GetPendingMigrations().Any();
+        }
+
         public static void EnsureMigrated()
         {
             using var context = new DataContext();

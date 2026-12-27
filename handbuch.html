@@ -1384,11 +1384,19 @@
       <tr><th>Bereich</th><th>Wofür</th></tr>
       <tr><td>Datenordner</td><td>Bilder, Töne, Videos und Designs. Vorgabe: <code>%ProgramData%\Quizzer\Daten</code></td></tr>
       <tr><td>Datenbank</td><td>Verbindung im Einzelbetrieb. Vorgabe: LocalDB. <strong>Verbindung prüfen</strong> sagt, ob sie steht.</td></tr>
+      <tr><td>Sicherung der Datenbank</td><td>Sicherungen anlegen und zurückholen</td></tr>
       <tr><td>Server</td><td><strong>Mit Konto am Quizzer-Server arbeiten</strong>: Fragen und Spiele liegen dann am Server und lassen sich auf mehreren Rechnern bearbeiten.</td></tr>
       <tr><td>Darstellung</td><td>Zoom einstellen, Animationen und Töne ein- oder ausschalten</td></tr>
       <tr><td>Fehlerprotokoll</td><td>Je Tag eine Datei mit allem, was schiefging. Schick sie mit, wenn du einen Fehler meldest.</td></tr>
       <tr><td>Daten auf diesem Rechner</td><td>Entfernt die Daten von diesem Rechner, zum Beispiel vor dem Weitergeben</td></tr>
     </table>
+    <h3>Sicherung der Datenbank</h3>
+    <p>Im Einzelbetrieb sichert Quizzer von selbst: einmal am Tag nach dem Start und immer, bevor eine neue Fassung die Datenbank umbaut. Unter <strong>Einstellungen → Sicherung der Datenbank</strong> geht mehr:</p>
+    <ul>
+      <li><strong>Jetzt sichern</strong> legt sofort eine an. Von Hand angelegte Sicherungen löscht das Programm nie, von den täglichen bleiben zehn.</li>
+      <li><strong>Zurückholen …</strong> ersetzt Spiele, Fragen, Spieler und Punkte durch den gewählten Stand. Der jetzige wird vorher gesichert, danach startet das Programm neu.</li>
+      <li>Bilder, Töne und Videos liegen im Datenordner und sind <strong>nicht</strong> dabei. Kopiere ihn dazu, wenn du auf Nummer sicher gehen willst.</li>
+    </ul>
     <h3>Schrift zu klein? Zoom</h3>
     <p>Alle Fenster vor dem Spiel lassen sich bis 250 % vergrößern. Die Stufe gilt überall und bleibt nach dem Neustart. Reicht der Bildschirm nicht, erscheinen Rollbalken. Spielfeld, Fragefenster, Bewertungsfenster, Joker und Beamer bleiben, wie sie sind.</p>
     <table>
@@ -1430,7 +1438,7 @@
     <p>Prüfe, ob alle Geräte im selben WLAN sind, und achte auf den Hinweis im Fenster <strong>Buzzer-Server</strong>. <strong>Freigeben</strong> legt die Firewallregel für den Port an. In manchen Gäste-WLANs dürfen sich Geräte untereinander nicht erreichen; dann hilft ein anderes WLAN oder der Hotspot eines Handys.</p>
 
     <h3>Das Programm findet die Datenbank nicht</h3>
-    <p>Installiere SQL Server LocalDB oder trage unter <strong>Einstellungen → Datenbank</strong> eine andere Verbindung ein.</p>
+    <p>Installiere SQL Server LocalDB oder trage unter <strong>Einstellungen → Datenbank</strong> eine andere Verbindung ein. Ist die Datenbank beschädigt, hole darunter eine Sicherung zurück.</p>
 
     <h3>Kann ich ein gespieltes Spiel noch einmal spielen?</h3>
     <p>Ja. Setze im Spielaufbau den Haken <strong>Beim Start zurücksetzen</strong>. Beim nächsten Start sind Punkte und gespielte Zellen gelöscht, die Fragen bleiben liegen.</p>
