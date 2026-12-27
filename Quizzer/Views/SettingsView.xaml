@@ -179,6 +179,19 @@
 
                     <Border Style="{StaticResource Karte}" Margin="0,0,0,12">
                         <StackPanel>
+                            <!-- M82: was schiefging, steht danach noch da. -->
+                            <TextBlock Style="{StaticResource SectionHeader}" Text="Fehlerprotokoll" />
+                            <TextBlock Text="{Binding ProtokollOrt}" FontSize="12" Opacity="0.8" TextWrapping="Wrap" />
+                            <TextBlock FontSize="12" Opacity="0.8" Margin="0,4,0,0" TextWrapping="Wrap"
+                                       Text="Je Tag eine Datei mit den Fehlern aus Programm und Buzzer-Server. Die letzten 14 Tage mit Einträgen bleiben liegen." />
+                            <Button Content="Ordner öffnen" Command="{Binding OpenLogFolderCommand}"
+                                    HorizontalAlignment="Left" Margin="0,6,0,0" Padding="10,4"
+                                    ToolTip="Zeigt die Protokolldateien im Explorer - zum Nachsehen oder Weitergeben." />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Karte}" Margin="0,0,0,12">
+                        <StackPanel>
                             <!-- M28: alles von diesem Rechner auf einmal entfernen. -->
                             <TextBlock Style="{StaticResource SectionHeader}" Text="Daten auf diesem Rechner" />
                             <TextBlock Text="{Binding ProgramDataOrt}" FontSize="12" Opacity="0.8" TextWrapping="Wrap" />

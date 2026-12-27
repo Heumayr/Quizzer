@@ -67,6 +67,26 @@ namespace Quizzer.UnitTests.Views
             return vm;
         }
 
+        /// <summary>M82: der Knopf öffnet den Protokollordner auch dann, wenn noch nie etwas schiefging.</summary>
+        [TestMethod]
+        public void TheLogFolderOpensEvenBeforeTheFirstError()
+        {
+            string? geoeffnet = null;
+            SettingsViewModel.OrdnerOeffner = pfad => geoeffnet = pfad;
+
+            try
+            {
+                Geladen().OpenLogFolderCommand.Execute(null);
+
+                Assert.AreEqual(Fehlerprotokoll.Ordner, geoeffnet);
+                Assert.IsTrue(Directory.Exists(geoeffnet), "Der Explorer bekäme einen Ordner, den es nicht gibt.");
+            }
+            finally
+            {
+                SettingsViewModel.OrdnerOeffner = SettingsViewModel.StandardOrdnerOeffner;
+            }
+        }
+
         /// <summary>
         /// <b>Ein leerer Datenbankname wird nicht gespeichert.</b>
         /// <para>

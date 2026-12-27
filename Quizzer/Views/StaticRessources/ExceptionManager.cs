@@ -1,4 +1,5 @@
-﻿using Quizzer.Views.HelperViewModels;
+﻿using Quizzer.DataModels;
+using Quizzer.Views.HelperViewModels;
 using System.Windows;
 
 namespace Quizzer.Views.StaticRessources
@@ -29,6 +30,8 @@ namespace Quizzer.Views.StaticRessources
         {
             if (ex == null)
                 return;
+
+            Fehlerprotokoll.Schreibe("Oberfläche", ex);
 
             var dispatcher = Application.Current?.Dispatcher;
 

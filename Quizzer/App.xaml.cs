@@ -30,6 +30,7 @@ namespace Quizzer
             FensterModusFuerAnmeldungSetzen();
 
             CatchWhatWouldEndTheEvening();
+            Fehlerprotokoll.Schreibe("Programm", $"Start, Fassung {Server.ClientUpdate.RunningVersion ?? "Entwicklung"}, {Environment.OSVersion.VersionString}");
 
             Settings.LoadSettings();
 
@@ -308,6 +309,7 @@ namespace Quizzer
         {
             Server.KiZugang.Shutdown();
             Server.ServerSession.Shutdown();
+            Fehlerprotokoll.Schreibe("Programm", "Ende");
             base.OnExit(e);
         }
 
@@ -335,6 +337,10 @@ namespace Quizzer
                 args.SetObserved();
                 ExceptionManager.HandleException(args.Exception);
             };
+
+            // Was hier ankommt, beendet das Programm - aufzuhalten ist es nicht mehr, nachzulesen schon (M82).
+            AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+                Fehlerprotokoll.Schreibe("Absturz", args.ExceptionObject?.ToString() ?? "unbekannt");
         }
 
         private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
