@@ -30,6 +30,12 @@ namespace Quizzer.Views.GameViews
         public QuestionMasterView()
         {
             InitializeComponent();
+
+            Closing += (_, e) =>
+            {
+                if (!e.Cancel)
+                    (DataContext as CurrentQuestionViewModel)?.Abschluss.Stelle();
+            };
         }
     }
 }

@@ -128,6 +128,7 @@ namespace Quizzer.Views.GameViews
 
             // Das Ergebnisfenster geht mit (sonst landeten spätere Bewertungen auf der vorigen Zelle) und bucht dabei.
             await SchliesseErgebnisfensterAsync();
+            await Abschluss.ErledigeAsync();
 
             await Sperre.BeendeAsync();
 
