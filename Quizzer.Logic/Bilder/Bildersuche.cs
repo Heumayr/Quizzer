@@ -245,6 +245,12 @@ namespace Quizzer.Logic.Bilder
         /// <summary>Wie oft eine Anfrage wartet, wenn Wikimedia bremst. Vor dem Editor sitzt jemand, ein ganzes Spiel darf länger dauern.</summary>
         public int Geduld { get; init; } = 1;
 
+        /// <summary>
+        /// Wikimedia nennt oft „0" oder „1 Sekunde" und bremst danach weiter (gemessen, M80). Gewartet wird deshalb mindestens so lange,
+        /// mit jedem Versuch das Doppelte.
+        /// </summary>
+        internal TimeSpan Mindestpause { get; init; } = TimeSpan.FromSeconds(1);
+
         /// <summary>Wartet, wenn Wikimedia bremst - sonst blieben bei vielen Stellen die letzten ohne Bild.</summary>
         private async Task<HttpResponseMessage> HoleMitGeduldAsync(Uri adresse, CancellationToken ct)
         {
@@ -252,8 +258,12 @@ namespace Quizzer.Logic.Bilder
             {
                 var antwort = await http.GetAsync(adresse, HttpCompletionOption.ResponseHeadersRead, ct);
 
-                if (versuch >= Geduld || antwort.StatusCode != System.Net.HttpStatusCode.TooManyRequests
-                    || antwort.Headers.RetryAfter?.Delta is not { } pause || pause > MaxWartezeit)
+                var pause = antwort.Headers.RetryAfter?.Delta ?? TimeSpan.Zero;
+
+                if (pause < Mindestpause * (1 << versuch))
+                    pause = Mindestpause * (1 << versuch);
+
+                if (versuch >= Geduld || antwort.StatusCode != System.Net.HttpStatusCode.TooManyRequests || pause > MaxWartezeit)
                     return antwort;
 
                 antwort.Dispose();

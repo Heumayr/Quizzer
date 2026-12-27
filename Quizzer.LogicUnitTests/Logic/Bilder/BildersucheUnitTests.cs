@@ -119,7 +119,7 @@ namespace Quizzer.LogicUnitTests.Logic.Bilder
             using var halb = new Bildersuche(new Netz(a => a.Host.EndsWith("wikipedia.org") ? new(HttpStatusCode.ServiceUnavailable) : Wikimedia(a)));
             Assert.AreEqual(2, (await halb.SucheAsync("Eiffelturm", CancellationToken.None)).Count);
 
-            using var gesperrt = new Bildersuche(new Netz(_ => new(HttpStatusCode.TooManyRequests)));
+            using var gesperrt = new Bildersuche(new Netz(_ => new(HttpStatusCode.TooManyRequests))) { Mindestpause = TimeSpan.Zero };
             var fehler = await Assert.ThrowsExactlyAsync<KiFehler>(() => gesperrt.SucheAsync("Eiffelturm", CancellationToken.None));
             StringAssert.Contains(fehler.Message, "Minute");
         }
@@ -135,7 +135,7 @@ namespace Quizzer.LogicUnitTests.Logic.Bilder
             }
 
             var gebremst = false;
-            using var kurz = new Bildersuche(new Netz(a => gebremst ? Wikimedia(a) : (gebremst = true) ? Bremse(0) : throw new InvalidOperationException()));
+            using var kurz = new Bildersuche(new Netz(a => gebremst ? Wikimedia(a) : (gebremst = true) ? Bremse(0) : throw new InvalidOperationException())) { Mindestpause = TimeSpan.Zero };
             Assert.AreEqual(3, (await kurz.SucheAsync("Eiffelturm", CancellationToken.None)).Count);
 
             var netz = new Netz(_ => Bremse(3600));
@@ -235,7 +235,7 @@ namespace Quizzer.LogicUnitTests.Logic.Bilder
         [TestMethod]
         public async Task WhatTheBundlesFoundSurvivesABrakeOnTheRest()
         {
-            using var suche = new Bildersuche(new Netz(a => a.AbsoluteUri.Contains("generator=search") ? new(HttpStatusCode.TooManyRequests) : Buendel(a)));
+            using var suche = new Bildersuche(new Netz(a => a.AbsoluteUri.Contains("generator=search") ? new(HttpStatusCode.TooManyRequests) : Buendel(a))) { Mindestpause = TimeSpan.Zero };
             CollectionAssert.AreEquivalent(Drei[..2], (await suche.FindeAlleAsync(Drei, CancellationToken.None)).Keys.ToArray());
 
             using var weg = new Bildersuche(new Netz(_ => new(HttpStatusCode.ServiceUnavailable)));
@@ -257,11 +257,16 @@ namespace Quizzer.LogicUnitTests.Logic.Bilder
                 antwort.Headers.RetryAfter = new RetryConditionHeaderValue(TimeSpan.Zero);
                 return antwort;
             });
-            using var suche = new Bildersuche(netz) { Geduld = geduld };
+            using var suche = new Bildersuche(netz) { Geduld = geduld, Mindestpause = TimeSpan.FromMilliseconds(20) };
             var treffer = new Bildtreffer("commons.wikimedia.org", "File:x.jpg", new Uri("https://upload.wikimedia.org/x.jpg"), "", "", "");
 
+            var uhr = System.Diagnostics.Stopwatch.StartNew();
+
             if (kommtDurch)
+            {
                 Assert.AreEqual(3, (await suche.VorschauAsync(treffer, CancellationToken.None)).Inhalt.Length);
+                Assert.IsTrue(uhr.ElapsedMilliseconds >= 130, $"Nur {uhr.ElapsedMilliseconds} ms gewartet: 20, 40 und 80 müssten es sein.");
+            }
             else
                 await Assert.ThrowsExactlyAsync<KiFehler>(() => suche.VorschauAsync(treffer, CancellationToken.None));
         }

@@ -1,0 +1,249 @@
+<base:WindowBase x:Class="Quizzer.Views.Spielaufbau.KiSpielView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:base="clr-namespace:Quizzer.Base"
+        xmlns:val="clr-namespace:Quizzer.Validators"
+        xmlns:plan="clr-namespace:Quizzer.DataModels.Questions.Spielaufbau;assembly=Quizzer.DataModels"
+        xmlns:helpers="clr-namespace:Quizzer.Views.HelperViewModels"
+        xmlns:local="clr-namespace:Quizzer.Views.Spielaufbau"
+        Title="Spiel mit KI bauen" Height="840" Width="1320" MinWidth="980" MinHeight="600"
+        WindowStartupLocation="CenterOwner">
+    <base:WindowBase.DataContext>
+        <local:KiSpielViewModel />
+    </base:WindowBase.DataContext>
+
+    <base:WindowBase.Resources>
+        <Style x:Key="Feld" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Opacity" Value="0.8" />
+        </Style>
+
+        <Style x:Key="Kachel" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource ForegroundBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Rahmen" Background="{StaticResource ControlBgBrush}" BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="2"
+                                CornerRadius="6" Padding="8,5" Height="86" Margin="0,0,0,6">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Rahmen" Property="Background" Value="{StaticResource ControlBgAltBrush}" />
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IstGewaehlt}" Value="True">
+                                <Setter TargetName="Rahmen" Property="BorderBrush" Value="{StaticResource AkzentBrush}" />
+                            </DataTrigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Rahmen" Property="BorderBrush" Value="{StaticResource FokusBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </base:WindowBase.Resources>
+
+    <DockPanel Background="{StaticResource AppBgBrush}">
+
+        <Border DockPanel.Dock="Top" Style="{StaticResource Kopfleiste}">
+            <StackPanel>
+                <TextBlock Text="Ein ganzes Spiel aus Themen bauen" FontSize="18" FontWeight="Bold" />
+                <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Opacity="0.8" Margin="0,4,0,0" />
+            </StackPanel>
+        </Border>
+
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource Fussleiste}">
+            <DockPanel LastChildFill="False">
+                <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" FontSize="12" Opacity="0.7" TextWrapping="Wrap" MaxWidth="560"
+                           Text="Themen und Namen vorhandener Fragen gehen an die KI, Suchworte an Wikimedia. Die Fakten prüfst du: jede Frage bleibt gekennzeichnet, bis der Haken „Fakten geprüft“ sitzt." />
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="Bilder überspringen" Command="{Binding SkipPicturesCommand}" MinWidth="150" Margin="0,0,8,0" Visibility="{Binding ArbeitetVisibility}"
+                            ToolTip="Sucht keine weiteren Bilder. Die Fragen kommen weiter, Aufdeckfragen werden durch andere ersetzt." />
+                    <Button Content="Abbrechen" Command="{Binding CancelCommand}" MinWidth="110" Margin="0,0,8,0"
+                            ToolTip="Hält das Bauen an, fertige Fragen bleiben stehen - oder schließt, ohne ein Spiel anzulegen." />
+                    <Button Content="Spiel anlegen" Style="{StaticResource Hauptknopf}" Command="{Binding CreateCommand}" MinWidth="140"
+                            ToolTip="Speichert das Spiel mit allen fertigen Fragen und öffnet den Spielaufbau. Leere Zellen lassen sich dort füllen." />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Grid Margin="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="310" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <DockPanel Margin="0,0,14,0">
+                <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                    <TextBlock Text="{Binding Aufwand}" TextWrapping="Wrap" Opacity="0.85" Margin="0,0,0,6" />
+                    <Button Content="{Binding BauText}" Command="{Binding BuildCommand}" FontWeight="Bold"
+                            ToolTip="Die KI schreibt zu jedem Thema die Fragen und sucht Bilder dazu. Fertige Fragen bleiben stehen, nur leere Zellen werden gefüllt." />
+                </StackPanel>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel DataContext="{Binding Eingaben}" IsEnabled="{Binding DataContext.Bereit, RelativeSource={RelativeSource AncestorType=Window}}" Margin="0,0,6,0">
+                        <TextBlock Text="Themen, je Zeile eines" Style="{StaticResource Feld}" Margin="0,0,0,2" />
+                        <TextBox x:Name="ThemenFeld" Text="{Binding Themen, UpdateSourceTrigger=PropertyChanged, Delay=300}" AcceptsReturn="True" TextWrapping="Wrap"
+                                 MinHeight="124" MaxHeight="240" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Themen"
+                                 ToolTip="Jedes Thema wird eine Spalte. Nach einem Doppelpunkt steht, was nur die KI erfährt, etwa „Musik: nur die Neunziger“." />
+                        <TextBlock Text="Nach einem Doppelpunkt ein Hinweis für die KI: „Musik: nur die Neunziger“." FontSize="12" Opacity="0.7" TextWrapping="Wrap" Margin="0,2,0,0" />
+
+                        <Grid Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Reihen" Style="{StaticResource Feld}" Margin="0,0,0,2" />
+                                <TextBox x:Name="ReihenFeld" Height="30" VerticalContentAlignment="Center" AutomationProperties.Name="Reihen"
+                                         ToolTip="So viele Fragen bekommt jedes Thema, höchstens 10.">
+                                    <TextBox.Text>
+                                        <Binding Path="Reihen" UpdateSourceTrigger="PropertyChanged" ValidatesOnExceptions="True">
+                                            <Binding.ValidationRules>
+                                                <val:PositiveIntValidationRule Maximum="{x:Static plan:KiSpielplan.MaxReihen}" />
+                                            </Binding.ValidationRules>
+                                        </Binding>
+                                    </TextBox.Text>
+                                </TextBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Punkte je Reihe" Style="{StaticResource Feld}" Margin="0,0,0,2" />
+                                <TextBox Height="30" VerticalContentAlignment="Center" AutomationProperties.Name="Punkte je Reihe"
+                                         ToolTip="Die erste Reihe bringt einmal so viel, die zweite zweimal, die dritte dreimal.">
+                                    <TextBox.Text>
+                                        <Binding Path="Punkteschritt" UpdateSourceTrigger="PropertyChanged" ValidatesOnExceptions="True">
+                                            <Binding.ValidationRules>
+                                                <val:PositiveIntValidationRule Maximum="{x:Static plan:KiSpielplan.MaxPunkteschritt}" />
+                                            </Binding.ValidationRules>
+                                        </Binding>
+                                    </TextBox.Text>
+                                </TextBox>
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="Schwierigkeit" Style="{StaticResource Feld}" Margin="0,10,0,2" />
+                        <ComboBox ItemsSource="{Binding Niveaus}" SelectedValuePath="Wert" SelectedValue="{Binding Niveau}" DisplayMemberPath="Name" Height="30"
+                                  AutomationProperties.Name="Schwierigkeit" />
+
+                        <TextBlock Text="Für wen, und was noch wichtig ist" Style="{StaticResource Feld}" Margin="0,10,0,2" />
+                        <TextBox Text="{Binding Wuensche, UpdateSourceTrigger=PropertyChanged, Delay=300}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="56" MaxHeight="120"
+                                 VerticalScrollBarVisibility="Auto" MaxLength="{x:Static plan:KiSpielplan.MaxWuensche}" AutomationProperties.Name="Für wen, und was noch wichtig ist"
+                                 ToolTip="Etwa „Geburtstag, Leute um die 40 aus Österreich, gern etwas zum Lachen“." />
+
+                        <TextBlock Text="Name des Spiels" Style="{StaticResource Feld}" Margin="0,10,0,2" />
+                        <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Height="30" VerticalContentAlignment="Center" AutomationProperties.Name="Name des Spiels" />
+
+                        <CheckBox IsChecked="{Binding Bilder}" Margin="0,12,0,0" Content="Bilder suchen"
+                                  ToolTip="Sucht auf Wikimedia Bilder zu Fragen, Antworten und Auflösungen, etwa das Filmplakat zum Film." />
+
+                        <Expander Header="Fragetypen" Margin="0,12,0,0" ToolTip="Welche Arten von Fragen vorkommen dürfen. Gemischt werden sie von selbst.">
+                            <ItemsControl ItemsSource="{Binding Typen}" Focusable="False" Margin="4,4,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="{Binding Gewaehlt}" Content="{Binding Name}" ToolTip="{Binding Erklaerung}" Margin="0,2" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Expander>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+
+            <DockPanel Grid.Column="1">
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10" Visibility="{Binding ArbeitetVisibility}">
+                    <TextBlock DockPanel.Dock="Left" Text="{Binding Fortschritt}" FontWeight="DemiBold" VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <ProgressBar Minimum="0" Maximum="{Binding Gesamt}" Value="{Binding Fertig, Mode=OneWay}" Height="8" AutomationProperties.Name="Fortschritt" />
+                </DockPanel>
+
+                <ScrollViewer DockPanel.Dock="Bottom" MaxHeight="90" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Hinweise}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding StringFormat=! {0}}" Foreground="Orange" TextWrapping="Wrap" Margin="0,3,0,0" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <Border DockPanel.Dock="Bottom" Style="{StaticResource Karte}" Margin="0,8,0,0" Visibility="{Binding GewaehltVisibility}">
+                    <DockPanel DataContext="{Binding Gewaehlt}">
+                        <StackPanel DockPanel.Dock="Right" Width="150" Margin="12,0,0,0">
+                            <Button Content="Andere Frage" Command="{Binding DataContext.RedraftCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
+                                    Margin="0,0,0,6" ToolTip="Fragt die KI nach einer anderen Frage für diese Zelle. Kommt keine, bleibt die jetzige." />
+                            <Button Content="Zelle leeren" Command="{Binding DataContext.ClearCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
+                                    ToolTip="Nimmt die Frage heraus. Die Zelle lässt sich neu füllen oder bleibt leer." />
+                        </StackPanel>
+                        <ScrollViewer MaxHeight="250" VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="0,0,6,0">
+                                <TextBlock Text="{Binding Ort}" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding Fragetext}" FontSize="16" FontWeight="DemiBold" TextWrapping="Wrap" Margin="0,2,0,4" />
+                                <TextBlock Text="{Binding Hinweis}" Foreground="Orange" TextWrapping="Wrap" Margin="0,0,0,4" Visibility="{Binding HinweisVisibility}" />
+                                <TextBlock Text="{Binding Inhalt}" TextWrapping="Wrap" />
+                                <ItemsControl ItemsSource="{Binding Bilder}" Focusable="False" Margin="0,6,0,0">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Image Source="{Binding Bild}" Height="96" Margin="0,0,6,6" ToolTip="{Binding Titel}" AutomationProperties.Name="{Binding Titel}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <helpers:UcQuellenView DataContext="{Binding Notizen}" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+
+                <Grid>
+                    <TextBlock Text="Links die Themen eintragen - hier erscheint das Spielfeld, wie es werden soll." FontSize="16" Opacity="0.7" TextWrapping="Wrap"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20" Visibility="{Binding LeerVisibility}" />
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Spalten}" Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Width="178" Margin="0,0,8,0">
+                                        <DockPanel Margin="0,0,0,6">
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="↻" CommandParameter="{Binding}"
+                                                    Command="{Binding DataContext.RedraftColumnCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    AutomationProperties.Name="Alle Fragen dieses Themas ersetzen"
+                                                    ToolTip="Holt für jede Zelle dieses Themas eine andere Frage. Kommt keine, bleibt die jetzige." />
+                                            <TextBlock Text="{Binding Thema}" FontWeight="Bold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding Thema}" />
+                                        </DockPanel>
+                                        <ItemsControl ItemsSource="{Binding Kacheln}" Focusable="False">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Button Style="{StaticResource Kachel}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Ort}"
+                                                            Command="{Binding DataContext.WaehleCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                            ToolTip="Zeigt unten die ganze Frage mit Antworten, Bildern und Quellen.">
+                                                        <DockPanel>
+                                                            <TextBlock DockPanel.Dock="Top" Text="{Binding Kopf}" FontSize="11" Opacity="0.75" TextTrimming="CharacterEllipsis" />
+                                                            <TextBlock DockPanel.Dock="Bottom" Text="{Binding Stand}" FontSize="11" Foreground="{StaticResource AkzentBrush}" TextTrimming="CharacterEllipsis" />
+                                                            <Image DockPanel.Dock="Right" Source="{Binding Vorschau}" Visibility="{Binding VorschauVisibility}" Width="46" MaxHeight="46"
+                                                                   Margin="6,0,0,0" VerticalAlignment="Center" />
+                                                            <TextBlock Text="{Binding Titel}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                        </DockPanel>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</base:WindowBase>
