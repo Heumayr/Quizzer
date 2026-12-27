@@ -16,9 +16,7 @@
         </Border>
 
         <Border DockPanel.Dock="Bottom" Style="{StaticResource Fussleiste}">
-            <DockPanel LastChildFill="False">
-                <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" FontSize="12" Opacity="0.7" TextWrapping="Wrap" MaxWidth="520"
-                           Text="Überschriften und Namen vorhandener Fragen gehen an die KI, Suchworte an Wikimedia. Die Fakten prüfst du: jede Frage bleibt gekennzeichnet, bis der Haken „Fakten geprüft“ sitzt." />
+            <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                     <Button Content="Bilder überspringen" Command="{Binding Bau.SkipPicturesCommand}" MinWidth="150" Visibility="{Binding Bau.BautVisibility}"
                             ToolTip="Sucht keine weiteren Bilder. Die Fragen kommen weiter, Aufdeckfragen werden durch andere ersetzt." />
@@ -27,6 +25,8 @@
                     <Button Content="Übernehmen" Style="{StaticResource Hauptknopf}" Command="{Binding AcceptCommand}" MinWidth="130"
                             ToolTip="Speichert die fertigen Fragen und legt sie auf ihre Zellen. Was nicht passt, vorher tauschen oder leeren." />
                 </StackPanel>
+                <TextBlock VerticalAlignment="Center" FontSize="12" Opacity="0.7" TextWrapping="Wrap" HorizontalAlignment="Left" MaxWidth="520"
+                           Text="Überschriften und Namen vorhandener Fragen gehen an die KI, Suchworte an Wikimedia. Die Fakten prüfst du: jede Frage bleibt gekennzeichnet, bis der Haken „Fakten geprüft“ sitzt." />
             </DockPanel>
         </Border>
 
