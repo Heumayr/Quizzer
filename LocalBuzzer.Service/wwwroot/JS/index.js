@@ -1,5 +1,5 @@
 ﻿import { Layouts } from "./constants.js";
-import { dom, resolveAccessKey, clearPlayerCookie, showError, getErrMsg, toast, nextRetryDelay, setConnectionIndicator } from "./helpers.js";
+import { dom, resolveAccessKey, clearPlayerCookie, merkePlatz, gemerkterPlatz, showError, getErrMsg, toast, nextRetryDelay, setConnectionIndicator } from "./helpers.js";
 import { JoinFlow } from "./join.js";
 import { LayoutManager, EXCLUDED_TEXT } from "./layoutManager.js";
 import { BuzzerLayout } from "./layouts/buzzerLayout.js";
@@ -29,6 +29,7 @@ const state = {
     winner: null,
     teamVote: null,
     replaced: false,
+    beendet: false,
     conn: null
 };
 
@@ -178,6 +179,7 @@ function showDisconnected(reason) {
     toast("error", reason, { timeout: 0 });
 
     const unknown = isUnknownPlayer(reason);
+    if (unknown) clearPlayerCookie();
     layoutManager.showNotice(dom.host, {
         text: reason,
         buttonLabel: unknown ? "Mit Namen anmelden" : "Neu verbinden",
@@ -186,12 +188,14 @@ function showDisconnected(reason) {
 }
 
 async function startJoin() {
-    setConnectionIndicator("disconnected");
+    // "getrennt" klaenge nach einer Stoerung - vor dem Anmelden gibt es noch nichts zu trennen.
+    if (dom.connection) dom.connection.hidden = true;
     dom.name.textContent = "Anmelden";
     showError("");
     await new JoinFlow({
         host: dom.host,
-        setStatus: (text) => { dom.status.textContent = text; }
+        setStatus: (text) => { dom.status.textContent = text; },
+        bisher: gemerkterPlatz()
     }).start();
 }
 
@@ -212,10 +216,23 @@ async function handleReplaced(text) {
     await state.conn.stop();
 }
 
+// Die Spielleitung hat den Server beendet: das ist keine Stoerung. Die Seite versucht es still weiter und ist beim
+// naechsten Start von selbst wieder da - ein Knopf zum Neuladen fuehrte jetzt nur auf eine Fehlerseite (M82).
+function zeigeBeendet() {
+    state.beendet = true;
+    ersterStand = true;
+    dom.status.textContent = "Buzzer aus";
+    layoutManager.showSentence(dom.host, "Der Spielleiter hat den Buzzer beendet. Geht es weiter, bist du von selbst wieder dabei.");
+}
+
 function registerConnectionEvents(conn) {
+    conn.on("ServerEnds", zeigeBeendet);
+
     conn.on("Assigned", (serverState) => {
+        state.beendet = false;
         showError("");
         applyServerState(serverState);
+        merkePlatz(state.playerName);
         toast("info", `${state.playerName} verbunden`);
     });
 
@@ -235,6 +252,11 @@ function registerConnectionEvents(conn) {
     conn.on("Replaced", handleReplaced);
 
     conn.onreconnecting(() => {
+        if (state.beendet) {
+            setConnectionIndicator("disconnected");
+            return;
+        }
+
         const m = "Verbindung verloren – verbinde neu …";
         setConnectionIndicator("reconnecting");
         dom.status.textContent = m;
@@ -244,7 +266,8 @@ function registerConnectionEvents(conn) {
 
     conn.onreconnected(() => {
         setConnectionIndicator("connected");
-        dom.status.textContent = "Wieder verbunden";
+        // Nicht "Wieder verbunden" in die Kopfzeile: es bliebe dort stehen, wo der Stand der Runde hingehoert.
+        dom.status.textContent = buildStatusText();
         toast("info", "Wieder verbunden");
     });
 
@@ -263,11 +286,10 @@ async function start() {
         return;
     }
 
-    if (new URLSearchParams(location.search).get("join") === "1") {
-        clearPlayerCookie();
-    }
+    // Der QR-Code fuer alle fragt immer nach dem Namen. Wer schon verbunden war, sieht zuerst "Weiter als …".
+    const neuAnmelden = new URLSearchParams(location.search).get("join") === "1";
 
-    state.accessKey = resolveAccessKey();
+    state.accessKey = neuAnmelden ? null : resolveAccessKey();
     if (!state.accessKey) {
         await startJoin();
         return;
@@ -287,7 +309,8 @@ async function start() {
         await conn.start();
         showError("");
         setConnectionIndicator("connected");
-        dom.status.textContent = WAITING_FOR_HOST;
+        // Der erste Stand kann vor dieser Zeile da sein - dann laeuft vielleicht schon eine Runde.
+        dom.status.textContent = buildStatusText();
     } catch (e) {
         showDisconnected(getErrMsg(e));
     }

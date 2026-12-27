@@ -23,7 +23,7 @@ globalThis.signalR = {
         build() {
             return {
                 on: (name, fn) => { ereignis[name] = fn; },
-                onreconnecting() {}, onreconnected() {}, onclose() {},
+                onreconnecting: fn => { ereignis.reconnecting = fn; }, onreconnected: fn => { ereignis.reconnected = fn; }, onclose() {},
                 start: async () => {},
                 invoke: async (...a) => { gerufen.push(a); }
             };
@@ -97,6 +97,27 @@ pruefe(publikum.hidden === false, "Der Publikumsjoker kommt nicht an der Karte a
 publikum.querySelector(".publikum-knopf")?.click();
 await new Promise(r => setTimeout(r, 0));
 pruefe(JSON.stringify(gerufen) === JSON.stringify([["PublikumAnsehen", 3]]), "Der Knopf ruft: " + JSON.stringify(gerufen));
+
+// --- Wieder verbunden mitten in der Runde: in der Kopfzeile steht der Stand der Runde, nicht die Verbindung ---
+const kopf = dokument.getElementById("status");
+ereignis.reconnecting();
+pruefe(kopf.textContent.startsWith("Verbindung verloren"), "Beim Abriss steht oben: " + kopf.textContent);
+ereignis.reconnected();
+pruefe(kopf.textContent === "Runde 1: Auswahl treffen", "Nach dem Wiederverbinden steht oben: " + kopf.textContent);
+
+// --- Die Spielleitung beendet den Server (M82): ein Satz statt einer Stoerung, und beim naechsten Start ist alles wieder da ---
+const verbindung = dokument.getElementById("connection");
+ereignis.ServerEnds();
+ereignis.reconnecting();
+pruefe(host.querySelector(".layout-empty")?.textContent.includes("von selbst wieder dabei"), "Nach dem Beenden steht da: " + host.textContent);
+pruefe(kopf.textContent === "Buzzer aus" && verbindung.dataset.state === "disconnected",
+    "Das Beenden sieht aus wie eine Stoerung: " + kopf.textContent + " / " + verbindung.dataset.state);
+
+ereignis.Assigned(stand(4, laeuft(["B"])));
+ereignis.reconnected();
+pruefe(gewaehlt() === "B" && kopf.textContent === "Runde 1: Auswahl treffen", "Nach dem naechsten Start fehlt die Frage: " + kopf.textContent);
+ereignis.reconnecting();
+pruefe(kopf.textContent.startsWith("Verbindung verloren"), "Ein echter Abriss danach gilt noch als Beenden.");
 
 if (fehler > 0) {
     console.error(`${fehler} Zusicherung(en) rot.`);

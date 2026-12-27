@@ -7,6 +7,7 @@ export const PENDING_KEY = "quizzerJoinRequest";
 
 export const Texts = Object.freeze({
     title: "Wer bist du?",
+    weiterAls: "Weiter als ",
     guestLabel: "Nicht in der Liste? Als Gast:",
     guestButton: "Als Gast mitspielen",
     guestPlaceholder: "Dein Name",
@@ -34,7 +35,8 @@ function clear(host) {
 }
 
 export class JoinFlow {
-    constructor({ host, setStatus, fetchImpl, navigate, storage, pollMs = 2000, wait }) {
+    // bisher: der Name, unter dem dieses Telefon schon verbunden war - es braucht keine zweite Bestaetigung (M82).
+    constructor({ host, setStatus, fetchImpl, navigate, storage, pollMs = 2000, wait, bisher }) {
         this.host = host;
         this.setStatus = setStatus ?? (() => { });
         this.fetch = fetchImpl ?? ((...a) => fetch(...a));
@@ -43,6 +45,7 @@ export class JoinFlow {
         this.pollMs = pollMs;
         this.wait = wait ?? ((ms) => new Promise(r => setTimeout(r, ms)));
         this.stopped = false;
+        this.bisher = bisher ?? null;
     }
 
     async start() {
@@ -75,6 +78,13 @@ export class JoinFlow {
 
         if (candidates.length === 0) {
             root.appendChild(el("p", "join-message", Texts.noGame));
+        }
+
+        if (this.bisher) {
+            const weiter = el("button", "join-guest join-weiter", Texts.weiterAls + this.bisher);
+            weiter.type = "button";
+            weiter.addEventListener("click", () => this.navigate("/"));
+            root.appendChild(weiter);
         }
 
         const list = el("div", "join-list");

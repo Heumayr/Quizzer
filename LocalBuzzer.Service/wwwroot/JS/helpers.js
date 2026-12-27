@@ -65,6 +65,21 @@ export function resolveAccessKey() {
     return null;
 }
 
+// Der Name zum gespeicherten Schluessel, nur fuer den Knopf "Weiter als …" (M82). Ohne Speicher (privater Modus) fehlt der Knopf.
+const PLATZ_NAME = "quizzerPlatzName";
+
+export function merkePlatz(name) {
+    try { window.localStorage.setItem(PLATZ_NAME, name); } catch { /* dann eben ohne Knopf */ }
+}
+
+export function gemerkterPlatz() {
+    try {
+        return isAccessKey(decodeURIComponent(getCookie(COOKIE_NAME) ?? "")) ? window.localStorage.getItem(PLATZ_NAME) : null;
+    } catch {
+        return null;
+    }
+}
+
 export function clearPlayerCookie() {
     document.cookie = `${encodeURIComponent(COOKIE_NAME)}=; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/; SameSite=Lax`;
 }
@@ -96,6 +111,7 @@ export function nextRetryDelay(retryContext) {
 export function setConnectionIndicator(kind) {
     const key = CONNECTION_LABELS[kind] ? kind : "disconnected";
     if (!dom.connection) return;
+    dom.connection.hidden = false;
     dom.connection.textContent = CONNECTION_LABELS[key];
     dom.connection.dataset.state = key;
 }

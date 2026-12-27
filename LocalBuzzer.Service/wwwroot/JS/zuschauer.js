@@ -181,8 +181,10 @@ export async function starteZuschauer() {
 
     const ansicht = new ZuschauerAnsicht(dom.host, (stimme) => conn.invoke("Vote", stimme), () => location.replace("/?join=1"));
     let abgeloest = false;
+    let beendet = false;
 
     const verbunden = () => {
+        beendet = false;
         showError("");
         setConnectionIndicator("connected");
         dom.status.textContent = "Du schaust zu";
@@ -200,9 +202,11 @@ export async function starteZuschauer() {
         await conn.stop();
     });
 
+    conn.on("ServerEnds", () => { beendet = true; });
+
     conn.onreconnecting(() => {
-        setConnectionIndicator("reconnecting");
-        dom.status.textContent = "Verbindung verloren – verbinde neu …";
+        setConnectionIndicator(beendet ? "disconnected" : "reconnecting");
+        dom.status.textContent = beendet ? "Buzzer aus – geht es weiter, bist du wieder dabei" : "Verbindung verloren – verbinde neu …";
         ansicht.setzeGetrennt(true);
     });
 

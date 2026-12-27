@@ -109,6 +109,16 @@ pruefe(tasten().every(t => t.disabled), "Ohne Verbindung sind die Tasten offen."
 ereignis.reconnected();
 pruefe(tasten().every(t => !t.disabled), "Nach dem Wiederverbinden bleiben die Tasten zu.");
 
+// --- Die Spielleitung beendet den Server (M82): das ist keine verlorene Verbindung ---
+const kopf = dokument.getElementById("status");
+ereignis.ServerEnds();
+ereignis.reconnecting();
+pruefe(kopf.textContent.startsWith("Buzzer aus"), "Nach dem Beenden steht oben: " + kopf.textContent);
+ereignis.reconnected();
+ereignis.reconnecting();
+pruefe(kopf.textContent.startsWith("Verbindung verloren"), "Ein echter Abriss danach gilt noch als Beenden.");
+ereignis.reconnected();
+
 await ereignis.Replaced("anderes Fenster");
 ereignis.close();
 pruefe(gestoppt === 1 && host.querySelector(".notice-text")?.textContent === "anderes Fenster", "Die Abloesung steht nicht da.");

@@ -88,6 +88,7 @@ finger();
 pruefe(gesendet === 2, "Neben dem offenen Knopf loest die Flaeche den Buzzer aus.");
 gewinnt("Bert");
 pruefe(knopf().disabled === true && knopf().style.pointerEvents === "none", "Der Knopf sieht offen aus oder verschluckt den Finger.");
+await warte(NACHZUG_MS / 2);
 finger();
 finger();
 pruefe(gesendet === 3, "Vom Nachzuegler kamen " + (gesendet - 2) + " statt 1 Druck an.");

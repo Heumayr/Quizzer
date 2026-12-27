@@ -122,6 +122,10 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
         [TestMethod]
         public void TheJoinFlowWaitsForTheGameMaster() => LaufeMit("join.test.mjs");
 
+        /// <summary>M82: wer den QR-Code für alle noch einmal scannt, spielt mit einem Tipp an seinem Platz weiter.</summary>
+        [TestMethod]
+        public void WhoComesBackKeepsTheSeat() => LaufeMit("wiederkommen.test.mjs");
+
         /// <summary>
         /// V5: der Bildschirm bleibt wach - im http-WLAN über ein stummes Video, unter https über
         /// Wake Lock, und nach dem Zurückkommen aus dem Hintergrund neu.
