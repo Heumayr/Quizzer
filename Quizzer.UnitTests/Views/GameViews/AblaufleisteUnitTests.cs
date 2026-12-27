@@ -3,7 +3,9 @@ using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Models.QuestionTypes;
 using Quizzer.UnitTests.PlayThrough;
 using Quizzer.Base;
+using Quizzer.DataModels.Enumerations;
 using Quizzer.Views.GameViews;
+using System.Windows;
 
 namespace Quizzer.UnitTests.Views.GameViews
 {
@@ -84,6 +86,25 @@ namespace Quizzer.UnitTests.Views.GameViews
 
             Assert.AreSame(ziel.Step, vm.CurrentStep);
             Assert.AreSame(vm.QuestionOrderedSteps[4], vm.NextStep);
+        }
+
+        /// <summary>Ein Minispiel mit eigener Tafel braucht den Platz der beiden kleinen Karten, die sonst dieselbe Tafel zeigen (M82).</summary>
+        [TestMethod]
+        [DataRow(MinigameKind.Memory, Visibility.Collapsed, 2)]
+        [DataRow(MinigameKind.Majority, Visibility.Visible, 1)]
+        public void AMinigameBoardTakesTheWholeColumn(MinigameKind art, Visibility vorschau, int zeilen)
+        {
+            var frage = new MinigameQuestion { Id = Guid.NewGuid(), Kind = art };
+            frage.CalculateOrderdSteps();
+
+            var vm = new TestableCurrentQuestionViewModel
+            {
+                Coordinate = new GameGridCoordinate { Id = Guid.NewGuid(), QuestionBaseId = frage.Id, QuestionBase = frage },
+            };
+
+            Assert.AreEqual(vorschau, vm.Leiste.VorschauVisibility);
+            Assert.AreEqual(zeilen, vm.Leiste.Hauptkartenzeilen);
+            Assert.AreEqual(1, Baue().Leiste.Hauptkartenzeilen, "Eine gewöhnliche Frage behält ihre drei Karten.");
         }
 
         /// <summary>Die Leiste zeichnet neu, wenn weitergeschaltet wird - sonst bliebe die Marke stehen.</summary>

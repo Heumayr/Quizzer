@@ -139,7 +139,7 @@
                     <RowDefinition Height="4*" />
                 </Grid.RowDefinitions>
 
-                <Border Grid.ColumnSpan="2" Margin="0,0,0,8" Style="{StaticResource LeitungKarteStil}" BorderBrush="{StaticResource LeitungAkzent}" BorderThickness="2">
+                <Border x:Name="Hauptkarte" Grid.ColumnSpan="2" Grid.RowSpan="{Binding Leiste.Hauptkartenzeilen}" Margin="0,0,0,8" Style="{StaticResource LeitungKarteStil}" BorderBrush="{StaticResource LeitungAkzent}" BorderThickness="2">
                     <DockPanel ClipToBounds="True">
                         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
                             <TextBlock Style="{StaticResource LeitungTitel}" Text="{Binding Vorlesen.Kartentitel}" />
@@ -176,7 +176,7 @@
                     </DockPanel>
                 </Border>
 
-                <Border Grid.Row="1" Margin="0,0,4,0" Style="{StaticResource LeitungKarteStil}">
+                <Border x:Name="Naechstkarte" Grid.Row="1" Margin="0,0,4,0" Style="{StaticResource LeitungKarteStil}" Visibility="{Binding Leiste.VorschauVisibility}">
                     <DockPanel ClipToBounds="True">
                         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
                             <TextBlock Style="{StaticResource LeitungTitel}" Text="Als Nächstes" />
@@ -190,7 +190,7 @@
                     </DockPanel>
                 </Border>
 
-                <Border Grid.Row="1" Grid.Column="1" Margin="4,0,0,0" Style="{StaticResource LeitungKarteStil}">
+                <Border Grid.Row="1" Grid.Column="1" Margin="4,0,0,0" Style="{StaticResource LeitungKarteStil}" Visibility="{Binding Leiste.VorschauVisibility}">
                     <DockPanel ClipToBounds="True">
                         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
                             <TextBlock Style="{StaticResource LeitungTitel}" Text="Abschluss" />
