@@ -81,7 +81,7 @@ export function rundenText(serverInfo) {
 }
 
 // Sonderregel oder Joker-Runde: die Vorphase vor einer gewoehnlichen Frage, keine Minispiel-Runde.
-function vorDerFrage(serverInfo) {
+export function vorDerFrage(serverInfo) {
     return !!serverInfo.specialRule || serverInfo.prePhase === PrePhases.Joker;
 }
 

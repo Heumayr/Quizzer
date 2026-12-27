@@ -276,6 +276,25 @@ namespace Quizzer.UnitTests.Views.BuzzerViews
             Assert.AreEqual("wartet", bertLine.StatusText);
         }
 
+        /// <summary>M82: Experte, Auktion, Allianz - auf wen niemand wartet, bei dem steht das auch, bis alle wieder dürfen.</summary>
+        [TestMethod]
+        public async Task WhoMayNotAnswerIsNotWaitedFor()
+        {
+            var vm = Open(new DefaultQuestion { Id = Guid.NewGuid(), Designation = "Frage" });
+            anna.ConnectionState = bert.ConnectionState = PlayerConnection.Connected;
+            string Stand(Player spieler) => vm.LivePlayers.First(p => p.PlayerId == spieler.Id).StatusText;
+
+            await vm.SetAnswerersAsync([anna.Id]);
+            Assert.AreEqual("wartet", Stand(anna));
+            Assert.AreEqual("nicht dran", Stand(bert));
+
+            vm.OnReset(2);
+            Assert.AreEqual("nicht dran", Stand(bert), "„Runde zurücksetzen“ hebt die Regel nicht auf.");
+
+            vm.ClearAnswerers();
+            Assert.AreEqual("wartet", Stand(bert));
+        }
+
         [TestMethod]
         public void ANewRoundClearsTheAnswers()
         {

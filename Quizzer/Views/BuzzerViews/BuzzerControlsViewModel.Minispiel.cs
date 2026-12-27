@@ -47,14 +47,22 @@ namespace Quizzer.Views.BuzzerViews
 
         /// <summary>Nur diese duerfen die gewoehnliche Frage beantworten (M35 C3b); <c>null</c>: alle. Mit Satz je Gesperrtem (C7b).</summary>
         public Task SetAnswerersAsync(IReadOnlyCollection<Guid>? antwortende, IReadOnlyDictionary<Guid, string>? saetze = null)
-            => BuzzerController?.SetAnswerersAsync(antwortende, saetze) ?? Task.CompletedTask;
+        {
+            MerkeAntwortende(antwortende);
+
+            return BuzzerController?.SetAnswerersAsync(antwortende, saetze) ?? Task.CompletedTask;
+        }
 
         /// <summary>Die Joker-Runde ist eingeloest - die Telefone erfahren, was gilt und was abgelehnt ist (V12).</summary>
         public Task<bool> ConfirmJokersAsync(IReadOnlyCollection<Guid> eingeloest)
             => BuzzerController?.ConfirmJokersAsync(eingeloest) ?? Task.FromResult(false);
 
         /// <summary>Hebt die Sperre auf, ohne zu senden - das tut das Zuruecksetzen danach.</summary>
-        public void ClearAnswerers() => BuzzerController?.StateManager.AnswerLock.Clear();
+        public void ClearAnswerers()
+        {
+            MerkeAntwortende(null);
+            BuzzerController?.StateManager.AnswerLock.Clear();
+        }
 
         /// <summary>Der Spielleiter lost für jedes Team ohne Stellvertreter (M37 T10, E1).</summary>
         public Task<bool> DrawOpenProxiesAsync()
