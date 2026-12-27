@@ -87,21 +87,6 @@ namespace Quizzer.LogicUnitTests.DataModels.Spielaufbau
         }
 
         [TestMethod]
-        public void ARequestNeverExceedsWhatTheServerAccepts()
-        {
-            var spiel = Leer(12, "Musik");
-            var spalte = KiLuecken.Plane(spiel, [Musik]).Spalten.Single();
-            var viele = Enumerable.Range(0, 200).Select(i => $"Eine schon vorhandene Frage Nummer {i}");
-
-            var anfragen = KiLuecken.Portionen(spalte).Select(p => KiLuecken.Anfrage(spiel, spalte.Thema, p, viele)).ToList();
-
-            Assert.AreEqual(KiLuecken.Aufrufe(spalte), anfragen.Count);
-            CollectionAssert.AreEqual(new[] { 5, 5, 2 }, anfragen.Select(a => a.Anzahl).ToList());
-            Assert.IsTrue(anfragen.All(a => a.Anzahl <= KiEntwurfAnfrage.MaxAnzahl && a.Wuensche!.Length <= KiLuecken.MaxWuenscheZeichen));
-            StringAssert.Contains(anfragen[0].Wuensche!, "Nummer 0;");
-        }
-
-        [TestMethod]
         public void PointsRiseFromTheTopRowToTheBottomRow()
         {
             var spiel = Leer(5, "Musik");
@@ -111,13 +96,24 @@ namespace Quizzer.LogicUnitTests.DataModels.Spielaufbau
         }
 
         [TestMethod]
-        public void DraftsAreOrderedFromEasyToHard()
+        public void AGapIsWorthAsMuchAsItsNeighbours()
         {
-            var zellen = Leer(3, "Musik").GameGridCoordinates;
+            var spiel = Leer(3, "Musik", "Film");
+            var auftrag = KiLuecken.Auftrag(spiel, KiLuecken.Plane(spiel, []).Spalten, bilder: false, " lustig ");
+            CollectionAssert.AreEqual(new[] { "Musik", "Film" }, auftrag.Themen.Select(t => t.Titel).ToList());
+            Assert.AreEqual((false, "lustig", 3), (auftrag.Bilder, auftrag.Wuensche, auftrag.Reihen));
 
-            var belegung = KiLuecken.Ordne(zellen, [Frage(Musik, 500), Frage(Musik, 100)]);
+            var mitte = spiel.GameGridCoordinates.Single(c => c is { X: 1, Y: 1 });
+            var allein = KiLuecken.Zellenplan(spiel, auftrag, "Film", mitte);
+            Assert.AreEqual((2, 300), (allein.Reihe.Nummer, allein.Reihe.Punkte));
+            Assert.AreNotEqual(QuestionType.Reveal, allein.Reihe.Typ);
 
-            CollectionAssert.AreEqual(new[] { (0, 100), (1, 500) }, belegung.Select(b => (b.Zelle.Y, b.Frage.Points)).ToList());
+            var nachbar = Frage(Musik, 250);
+            nachbar.Difficulty = Difficulty.Level7;
+            spiel.GameGridCoordinates.Single(c => c is { X: 0, Y: 1 }).QuestionBase = nachbar;
+
+            var plan = KiLuecken.Zellenplan(spiel, auftrag, "Film", mitte);
+            Assert.AreEqual((250, (int)Difficulty.Level7), (plan.Reihe.Punkte, plan.Reihe.Schwierigkeit));
         }
     }
 }

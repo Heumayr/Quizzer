@@ -49,6 +49,9 @@ namespace Quizzer.Logic.Ki
                 bekannt[name] = [.. jeKategorie[id]];
         }
 
+        /// <summary>Welche Fragen es zu einem Thema schon gibt, wenn seine Kategorie anders heißt.</summary>
+        public void Kenne(string thema, IEnumerable<string> vorhanden) => bekannt[thema] = [.. vorhanden];
+
         /// <summary>Der Spielleiter will diese Frage nicht. Die Zelle ist wieder offen, und dieselbe kommt nicht noch einmal.</summary>
         public void Verwirf(KiSpielzelle zelle)
         {
@@ -150,7 +153,7 @@ namespace Quizzer.Logic.Ki
             try
             {
                 var auftrag = Bilder is { Aus: false } ? lauf.Auftrag : lauf.Auftrag with { Bilder = false };
-                var anfrage = KiSpielplan.Problem(auftrag) == null
+                var anfrage = KiSpielplan.HatTypen(auftrag)
                     ? KiSpielplan.Anfrage(auftrag, [.. zellen.Select(z => z.Plan)], Vorhanden(lauf.Alle, zellen[0].Plan), lauf.Nachbesserung)
                     : throw new KiFehler("Ohne Bildersuche gibt es keine Aufdeckfragen, und andere Fragetypen sind nicht angekreuzt.");
 

@@ -2,28 +2,30 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:base="clr-namespace:Quizzer.Base"
-        Title="Lücken mit KI füllen" Height="760" Width="1000" MinWidth="860" MinHeight="520"
+        xmlns:plan="clr-namespace:Quizzer.DataModels.Questions.Spielaufbau;assembly=Quizzer.DataModels"
+        xmlns:local="clr-namespace:Quizzer.Views.Spielaufbau"
+        Title="Lücken mit KI füllen" Height="800" Width="1240" MinWidth="940" MinHeight="560"
         WindowStartupLocation="CenterOwner">
     <DockPanel Background="{StaticResource AppBgBrush}">
 
         <Border DockPanel.Dock="Top" Style="{StaticResource Kopfleiste}">
             <StackPanel>
                 <TextBlock Text="Leere Zellen mit Fragen der KI füllen" FontSize="18" FontWeight="Bold" />
-                <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Opacity="0.8" Margin="0,4,0,0" />
+                <TextBlock Text="{Binding Bau.Status}" TextWrapping="Wrap" Opacity="0.8" Margin="0,4,0,0" />
             </StackPanel>
         </Border>
 
         <Border DockPanel.Dock="Bottom" Style="{StaticResource Fussleiste}">
             <DockPanel LastChildFill="False">
-                <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" FontSize="12" Opacity="0.7" TextWrapping="Wrap" MaxWidth="400"
-                           Text="Bei einem externen Anbieter gehen die Überschriften und die Namen vorhandener Fragen an ihn. Die Fakten prüfst du: jeder Entwurf bleibt gekennzeichnet, bis der Haken „Fakten geprüft“ sitzt." />
+                <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" FontSize="12" Opacity="0.7" TextWrapping="Wrap" MaxWidth="520"
+                           Text="Überschriften und Namen vorhandener Fragen gehen an die KI, Suchworte an Wikimedia. Die Fakten prüfst du: jede Frage bleibt gekennzeichnet, bis der Haken „Fakten geprüft“ sitzt." />
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="Bilder überspringen" Command="{Binding Bau.SkipPicturesCommand}" MinWidth="150" Visibility="{Binding Bau.BautVisibility}"
+                            ToolTip="Sucht keine weiteren Bilder. Die Fragen kommen weiter, Aufdeckfragen werden durch andere ersetzt." />
                     <Button Content="Abbrechen" Command="{Binding CancelCommand}" MinWidth="110"
-                            ToolTip="Bricht eine laufende Anfrage ab - oder schließt, ohne etwas zu übernehmen." />
-                    <Button Content="Entwürfe holen" Style="{StaticResource Hauptknopf}" Command="{Binding DraftCommand}" MinWidth="140"
-                            ToolTip="Fragt die KI des Servers für jede angekreuzte Spalte. Abgewählte Entwürfe werden dabei durch neue ersetzt." />
-                    <Button Content="Übernehmen" Command="{Binding AcceptCommand}" MinWidth="120"
-                            ToolTip="Speichert die angehakten Entwürfe als Fragen und legt sie auf ihre Zellen." />
+                            ToolTip="Hält das Füllen an, fertige Fragen bleiben stehen - oder schließt, ohne etwas zu übernehmen." />
+                    <Button Content="Übernehmen" Style="{StaticResource Hauptknopf}" Command="{Binding AcceptCommand}" MinWidth="130"
+                            ToolTip="Speichert die fertigen Fragen und legt sie auf ihre Zellen. Was nicht passt, vorher tauschen oder leeren." />
                 </StackPanel>
             </DockPanel>
         </Border>
@@ -34,57 +36,44 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,12,0">
-                <StackPanel>
-                    <TextBlock Text="Spalten mit leeren Zellen" Style="{StaticResource SectionHeader}" Margin="0,0,0,6" />
-                    <ItemsControl ItemsSource="{Binding Spalten}" Focusable="False">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <CheckBox IsChecked="{Binding Gewaehlt}" Margin="0,3" ToolTip="Für diese Spalte Entwürfe holen">
-                                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
-                                </CheckBox>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    <TextBlock Text="{Binding Aufwand}" TextWrapping="Wrap" Opacity="0.8" Margin="0,8,0,0" />
+            <DockPanel Margin="0,0,14,0">
+                <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                    <TextBlock Text="{Binding Aufwand}" TextWrapping="Wrap" Opacity="0.85" Margin="0,0,0,6" />
+                    <Button Content="Lücken füllen" Command="{Binding DraftCommand}" FontWeight="Bold"
+                            ToolTip="Die KI schreibt Fragen für die leeren Zellen der angekreuzten Spalten und sucht Bilder dazu. Fertige Fragen bleiben stehen." />
                 </StackPanel>
-            </ScrollViewer>
 
-            <DockPanel Grid.Column="1">
-                <TextBlock DockPanel.Dock="Top" Text="Entwürfe" Style="{StaticResource SectionHeader}" Margin="0,0,0,4" />
-                <TextBlock DockPanel.Dock="Top" Text="Die KI arbeitet …" Visibility="{Binding ArbeitetVisibility}"
-                           FontSize="16" FontWeight="DemiBold" Margin="0,8" />
-                <ScrollViewer DockPanel.Dock="Bottom" MaxHeight="120" VerticalScrollBarVisibility="Auto" Margin="0,6,0,0">
-                    <ItemsControl ItemsSource="{Binding Hinweise}" Focusable="False">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding StringFormat=! {0}}" Foreground="Orange" TextWrapping="Wrap" Margin="0,1" />
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <ItemsControl ItemsSource="{Binding Entwuerfe}" Focusable="False">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border Background="{StaticResource PanelBgBrush}" BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1"
-                                        CornerRadius="4" Padding="10,8" Margin="0,0,0,8">
-                                    <DockPanel>
-                                        <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Gewaehlt}" VerticalAlignment="Top" Margin="0,2,10,0"
-                                                  AutomationProperties.Name="{Binding Kopf}" ToolTip="Diesen Entwurf übernehmen" />
-                                        <StackPanel>
-                                            <TextBlock Text="{Binding Kopf}" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
-                                            <TextBlock Text="{Binding Fragetext}" FontSize="15" FontWeight="DemiBold" TextWrapping="Wrap" Margin="0,2,0,4" />
-                                            <TextBlock Text="{Binding Inhalt}" TextWrapping="Wrap" />
-                                            <TextBlock Text="{Binding Quellen}" TextWrapping="Wrap" Opacity="0.6" FontSize="11" Margin="0,2,0,0" />
-                                        </StackPanel>
-                                    </DockPanel>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel IsEnabled="{Binding Bau.Bereit}" Margin="0,0,6,0">
+                        <TextBlock Text="Spalten mit leeren Zellen" Style="{StaticResource SectionHeader}" Margin="0,0,0,6" />
+                        <ItemsControl ItemsSource="{Binding Spalten}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <CheckBox IsChecked="{Binding Gewaehlt}" Margin="0,3" ToolTip="Die leeren Zellen dieser Spalte füllen">
+                                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                                    </CheckBox>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ItemsControl ItemsSource="{Binding Hinweise}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding StringFormat=! {0}}" Foreground="Orange" TextWrapping="Wrap" Margin="0,3,0,0" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="Für wen, und was noch wichtig ist" FontSize="12" Opacity="0.8" Margin="0,14,0,2" />
+                        <TextBox Text="{Binding Wuensche, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="56" MaxHeight="120"
+                                 VerticalScrollBarVisibility="Auto" MaxLength="{x:Static plan:KiSpielplan.MaxWuensche}" AutomationProperties.Name="Für wen, und was noch wichtig ist"
+                                 ToolTip="Etwa „Geburtstag, Leute um die 40, gern etwas zum Lachen“." />
+                        <CheckBox IsChecked="{Binding Bilder}" Margin="0,12,0,0" Content="Bilder suchen"
+                                  ToolTip="Sucht auf Wikimedia Bilder zu Fragen, Antworten und Auflösungen, etwa das Filmplakat zum Film." />
+                    </StackPanel>
                 </ScrollViewer>
             </DockPanel>
+
+            <local:UcKiFragenbau Grid.Column="1" DataContext="{Binding Bau}" />
         </Grid>
     </DockPanel>
 </base:WindowBase>

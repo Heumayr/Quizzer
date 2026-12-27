@@ -58,17 +58,15 @@ namespace Quizzer.UnitTests.Views.Spielaufbau
             UserPrompt.Current = new RecordingUserPrompt(answer: true);
             antworte = a => Task.FromResult(Antwort(a));
 
-            vm = new KiSpielViewModel
+            vm = new KiSpielViewModel();
+            vm.Bau.FrageStatus = _ => Task.FromResult(new KiStatusDto(true, string.Empty, 20, false, "Probe-KI"));
+            vm.Bau.FrageKi = (anfrage, _) =>
             {
-                FrageStatus = _ => Task.FromResult(new KiStatusDto(true, string.Empty, 20, false, "Probe-KI")),
-                FrageKi = (anfrage, _) =>
-                {
-                    anfragen.Add(anfrage);
-                    return antworte(anfrage);
-                },
-                Sammlung = sammlung,
-                Gleichzeitig = 1,
+                anfragen.Add(anfrage);
+                return antworte(anfrage);
             };
+            vm.Bau.Sammlung = sammlung;
+            vm.Bau.Gleichzeitig = 1;
             await vm.LoadAsync();
             vm.Eingaben.Name = $"Abend-{marke}";
         }
@@ -76,7 +74,7 @@ namespace Quizzer.UnitTests.Views.Spielaufbau
         [TestCleanup]
         public async Task TearDown()
         {
-            vm.RaeumeAuf();
+            vm.Bau.Dispose();
             Settings.FilePathQuizzer = alterOrdner;
             UserPrompt.Reset();
 
@@ -108,20 +106,20 @@ namespace Quizzer.UnitTests.Views.Spielaufbau
             Zeilen = [new KiZeile { Text = "Hinweis" }],
         };
 
-        private KiSpielkachel Kachel(int x, int y) => vm.Spalten[x].Kacheln[y];
+        private KiSpielkachel Kachel(int x, int y) => vm.Bau.Spalten[x].Kacheln[y];
 
         [TestMethod]
         public async Task ThemesAndRowsBecomeAStoredGameWithPictures()
         {
             vm.Eingaben.Themen = $"Filme{marke}: nur Klassiker\nBerge{marke}";
             vm.Eingaben.Reihen = 3;
-            Assert.AreEqual("Filme|Berge", string.Join('|', vm.Spalten.Select(s => s.Thema.Replace(marke, string.Empty))));
+            Assert.AreEqual("Filme|Berge", string.Join('|', vm.Bau.Spalten.Select(s => s.Thema.Replace(marke, string.Empty))));
             StringAssert.Contains(vm.Aufwand, "6 Fragen in 2 Aufrufen");
             StringAssert.Contains(vm.Aufwand, "20 frei");
 
             await vm.BuildAsync();
 
-            Assert.AreEqual((6, 6), (vm.Fertig, vm.Gesamt), vm.Status);
+            Assert.AreEqual((6, 6), (vm.Bau.Fertig, vm.Bau.Gesamt), vm.Bau.Status);
             Assert.AreEqual($"Filme{marke}: nur Klassiker", anfragen[0].Thema);
             Assert.AreEqual("fertig · 1 Bild", Kachel(0, 1).Stand);
             Assert.IsNotNull(Kachel(0, 1).Vorschau, "Die Vorschau zeigt das geladene Bild nicht.");
@@ -153,18 +151,18 @@ namespace Quizzer.UnitTests.Views.Spielaufbau
             var kachel = Kachel(1, 0);
             var vorher = kachel.Titel;
 
-            await vm.RedraftAsync([kachel.Zelle]);
+            await vm.Bau.RedraftAsync([kachel.Zelle]);
             Assert.AreNotEqual(vorher, kachel.Titel);
             Assert.AreEqual(1, anfragen[^1].Anzahl);
             CollectionAssert.Contains(anfragen[^1].Spielfeld!.Vorhanden, $"{vorher} (Lösung Berge 1)");
 
             var bleibt = kachel.Titel;
             antworte = _ => throw new KiFehler("Limit erreicht.");
-            await vm.RedraftAsync([kachel.Zelle]);
+            await vm.Bau.RedraftAsync([kachel.Zelle]);
 
             Assert.AreEqual(bleibt, kachel.Titel);
-            Assert.AreEqual(4, vm.Fertig);
-            StringAssert.Contains(vm.Status, "bleibt stehen");
+            Assert.AreEqual(4, vm.Bau.Fertig);
+            StringAssert.Contains(vm.Bau.Status, "bleibt stehen");
         }
 
         [TestMethod]
@@ -176,7 +174,7 @@ namespace Quizzer.UnitTests.Views.Spielaufbau
             antworte = a => a.Thema == "Berge" ? halt.Task : Task.FromResult(Antwort(a));
 
             var lauf = vm.BuildAsync();
-            Assert.IsTrue(vm.Arbeitet && !vm.Bereit);
+            Assert.IsTrue(vm.Bau.Arbeitet && !vm.Bau.Bereit);
             Assert.AreEqual("KI schreibt …", Kachel(1, 0).Stand);
             Assert.IsFalse(vm.CreateCommand.CanExecute(null) || vm.BuildCommand.CanExecute(null));
 
@@ -184,14 +182,14 @@ namespace Quizzer.UnitTests.Views.Spielaufbau
             halt.SetCanceled();
             await lauf;
 
-            Assert.AreEqual((2, "noch leer"), (vm.Fertig, Kachel(1, 0).Stand), vm.Status);
-            StringAssert.StartsWith(vm.Status, "Abgebrochen");
+            Assert.AreEqual((2, "noch leer"), (vm.Bau.Fertig, Kachel(1, 0).Stand), vm.Bau.Status);
+            StringAssert.StartsWith(vm.Bau.Status, "Abgebrochen");
             Assert.AreEqual("Fehlende füllen", vm.BauText);
 
             antworte = a => Task.FromResult(Antwort(a));
             var bisher = anfragen.Count;
             await vm.BuildAsync();
-            Assert.AreEqual((6, 2), (vm.Fertig, anfragen.Count - bisher));
+            Assert.AreEqual((6, 2), (vm.Bau.Fertig, anfragen.Count - bisher));
         }
 
         [TestMethod]
@@ -203,13 +201,13 @@ namespace Quizzer.UnitTests.Views.Spielaufbau
 
             var lauf = vm.BuildAsync();
             Assert.AreEqual("sucht Bilder …", Kachel(0, 0).Stand);
-            Assert.IsTrue(vm.SkipPicturesCommand.CanExecute(null));
+            Assert.IsTrue(vm.Bau.SkipPicturesCommand.CanExecute(null));
 
-            vm.SkipPicturesCommand.Execute(null);
+            vm.Bau.SkipPicturesCommand.Execute(null);
             await lauf;
 
-            Assert.AreEqual((2, "fertig"), (vm.Fertig, Kachel(0, 0).Stand), vm.Status);
-            Assert.IsFalse(vm.SkipPicturesCommand.CanExecute(null));
+            Assert.AreEqual((2, "fertig"), (vm.Bau.Fertig, Kachel(0, 0).Stand), vm.Bau.Status);
+            Assert.IsFalse(vm.Bau.SkipPicturesCommand.CanExecute(null));
         }
 
         [TestMethod]
@@ -227,12 +225,12 @@ namespace Quizzer.UnitTests.Views.Spielaufbau
             await vm.SuggestThemesAsync();
 
             Assert.AreEqual((4, "Leute um die 40", "Filme"), (gefragt!.Anzahl, gefragt.Anweisung, gefragt.Stand));
-            Assert.AreEqual("Filme|Raumfahrt", string.Join('|', vm.Spalten.Select(s => s.Thema)));
+            Assert.AreEqual("Filme|Raumfahrt", string.Join('|', vm.Bau.Spalten.Select(s => s.Thema)));
             StringAssert.Contains(vm.Aufwand, "4 frei");
 
             vm.FrageHilfe = (_, _) => throw new KiFehler("Gerade nicht.");
             await vm.SuggestThemesAsync();
-            Assert.AreEqual(("Gerade nicht.", 2, false), (vm.Status, vm.Spalten.Count, vm.Arbeitet));
+            Assert.AreEqual(("Gerade nicht.", 2, false), (vm.Bau.Status, vm.Bau.Spalten.Count, vm.Bau.Arbeitet));
         }
 
         [TestMethod]
@@ -244,7 +242,7 @@ namespace Quizzer.UnitTests.Views.Spielaufbau
 
             vm.Eingaben.Themen = "Filme";
             Assert.IsTrue(vm.BuildCommand.CanExecute(null));
-            Assert.AreEqual((Visibility.Collapsed, 5), (vm.LeerVisibility, vm.Spalten.Single().Kacheln.Count));
+            Assert.AreEqual((Visibility.Collapsed, 5), (vm.LeerVisibility, vm.Bau.Spalten.Single().Kacheln.Count));
 
             foreach (var typ in vm.Eingaben.Typen)
                 typ.Gewaehlt = false;

@@ -8,7 +8,7 @@ using System.Windows.Media;
 namespace Quizzer.Views.Spielaufbau
 {
     /// <summary>Ein Thema mit seinen Zellen, wie es am Spielfeld stehen wird.</summary>
-    public sealed record KiSpielspalte(string Thema, string Hinweis, IReadOnlyList<KiSpielkachel> Kacheln);
+    public sealed record KiSpielspalte(string Thema, IReadOnlyList<KiSpielkachel> Kacheln);
 
     /// <summary>Eine Zelle des entstehenden Spiels in der Vorschau (M80). Geht mit, während die KI und die Bildersuche daran arbeiten.</summary>
     public sealed class KiSpielkachel : UcViewModelBase

@@ -26,10 +26,21 @@ namespace Quizzer.Logic.Ki
         /// <summary>Stellt die Zellen auf einen geänderten Auftrag um. Nicht, während ein Lauf sie füllt.</summary>
         public void Passe(KiSpielauftrag auftrag)
         {
+            Merke();
+            Zellen = [.. KiSpielplan.Plane(auftrag).Select(Zelle)];
+        }
+
+        /// <summary>Kein Thema mehr, keine Zelle. Fertige Fragen bleiben gemerkt.</summary>
+        public void Leere()
+        {
+            Merke();
+            Zellen = [];
+        }
+
+        private void Merke()
+        {
             foreach (var zelle in Zellen.Where(z => z.Frage != null))
                 gemerkt[Stelle(zelle.Plan)] = zelle;
-
-            Zellen = [.. KiSpielplan.Plane(auftrag).Select(Zelle)];
         }
 
         private KiSpielzelle Zelle(KiZellenplan plan)

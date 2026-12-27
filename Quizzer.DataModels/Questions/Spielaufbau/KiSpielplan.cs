@@ -43,6 +43,8 @@ namespace Quizzer.DataModels.Questions.Spielaufbau
         public const int MaxWuensche = 500;
         public const int MaxPunkteschritt = 1000;
 
+        private const int MaxThema = 400;
+
         /// <summary>
         /// Der Wechsel der Fragetypen. Buzzerfrage und Multiple Choice stehen doppelt, denn sie tragen den Abend; was länger
         /// dauert, kommt einmal vor.
@@ -81,10 +83,13 @@ namespace Quizzer.DataModels.Questions.Spielaufbau
             if (auftrag.Wuensche.Length > MaxWuensche)
                 return $"Die Wünsche sind zu lang, es gehen {MaxWuensche} Zeichen.";
 
-            return Folgefuer(auftrag).Count == 0
+            return !HatTypen(auftrag)
                 ? "Mindestens einen Fragetyp ankreuzen. Aufdeckfragen brauchen die Bildersuche."
                 : null;
         }
+
+        /// <summary>Ob nach dem Abwählen noch ein Fragetyp bleibt - ohne Bilder fällt die Aufdeckfrage weg.</summary>
+        public static bool HatTypen(KiSpielauftrag auftrag) => Folgefuer(auftrag).Count > 0;
 
         /// <summary>Die Fragetypen in ihrem Wechsel; ohne Bildersuche gibt es keine Aufdeckfragen.</summary>
         private static List<QuestionType> Folgefuer(KiSpielauftrag auftrag)
@@ -96,9 +101,6 @@ namespace Quizzer.DataModels.Questions.Spielaufbau
             if (Problem(auftrag) is { } problem)
                 throw new ArgumentException(problem, nameof(auftrag));
 
-            var folge = Folgefuer(auftrag);
-            var versatz = Versatz(folge.Count, auftrag.Reihen);
-
             return
             [
                 .. from x in Enumerable.Range(0, auftrag.Themen.Count)
@@ -108,9 +110,16 @@ namespace Quizzer.DataModels.Questions.Spielaufbau
                        Nummer = y + 1,
                        Punkte = (y + 1) * auftrag.Punkteschritt,
                        Schwierigkeit = Schwierigkeit(auftrag.Niveau, y, auftrag.Reihen),
-                       Typ = folge[(x * versatz + y) % folge.Count],
+                       Typ = Typ(auftrag, x, y),
                    }),
             ];
+        }
+
+        /// <summary>Welcher Fragetyp an diese Stelle passt, damit sich die Arten übers ganze Feld mischen.</summary>
+        public static QuestionType Typ(KiSpielauftrag auftrag, int x, int y)
+        {
+            var folge = Folgefuer(auftrag);
+            return folge[(x * Versatz(folge.Count, auftrag.Reihen) + y) % folge.Count];
         }
 
         /// <summary>
@@ -128,7 +137,7 @@ namespace Quizzer.DataModels.Questions.Spielaufbau
                 .First();
         }
 
-        private static int Schwierigkeit(KiNiveau niveau, int y, int reihen)
+        internal static int Schwierigkeit(KiNiveau niveau, int y, int reihen)
         {
             var (von, bis) = niveau switch
             {
@@ -169,7 +178,7 @@ namespace Quizzer.DataModels.Questions.Spielaufbau
 
             return new KiEntwurfAnfrage
             {
-                Thema = thema.Hinweis.Length == 0 ? thema.Titel : $"{thema.Titel}: {thema.Hinweis}",
+                Thema = Kappe(thema.Hinweis.Length == 0 ? thema.Titel : $"{thema.Titel}: {thema.Hinweis}", MaxThema),
                 Anzahl = zellen.Count,
                 Wuensche = wuensche.Length == 0 ? null : wuensche,
                 BilderSuchen = auftrag.Bilder,
@@ -177,7 +186,7 @@ namespace Quizzer.DataModels.Questions.Spielaufbau
                 {
                     Reihen = [.. zellen.Select(z => typen.Contains(z.Reihe.Typ ?? QuestionType.Reveal) ? z.Reihe : OhneTyp(z.Reihe))],
                     Typen = typen,
-                    AndereThemen = [.. auftrag.Themen.Where(t => t.Titel != thema.Titel).Select(t => t.Titel).Take(KiSpielfeld.MaxAndereThemen)],
+                    AndereThemen = [.. auftrag.Themen.Where(t => t.Titel != thema.Titel).Select(t => Kappe(t.Titel, KiSpielfeld.MaxZeichen)).Take(KiSpielfeld.MaxAndereThemen)],
                     Vorhanden = [.. vorhanden.Select(v => Kappe(v, KiSpielfeld.MaxZeichen)).Where(v => v.Length > 0).Distinct().Take(KiSpielfeld.MaxVorhanden)],
                 },
             };
