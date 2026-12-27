@@ -111,6 +111,47 @@ namespace Quizzer.UnitTests.Views.GameViews
                 }
             });
 
+        /// <summary>Taste und Schild passen auch in niedrige Kacheln: viele Elemente, dazu ein Text am Ende.</summary>
+        [TestMethod]
+        [DataRow(5, true)]
+        [DataRow(8, false)]
+        [DataRow(8, true)]
+        public void KeyAndBadgeAreNeverCutOff(int anzahl, bool mitText)
+            => UiTestHost.Run(() =>
+            {
+                var frage = Factory.CreateNewQuestion(QuestionType.Ordering);
+                frage.Id = Guid.NewGuid();
+
+                for (var i = 0; i < anzahl; i++)
+                    frage.Steps.Add(new QuestionStepResource { Id = Guid.NewGuid(), SequenceNumber = i + 1, StepText = $"Element {i}", SolutionNumber = i + 1 });
+
+                if (mitText)
+                    frage.Steps.Add(new QuestionStepResource { Id = Guid.NewGuid(), SequenceNumber = 90, StepText = "Darum.", IsFinish = true });
+
+                var ansicht = new MultipleChoiceStepView { DataContext = Kontext(frage, amAbschluss: true) };
+
+                // Die Buehne ist 900 hoch, die Kopfzeile mit zweizeiliger Frage nimmt davon rund 190.
+                ansicht.Measure(new Size(1600, 710));
+                ansicht.Arrange(new Rect(0, 0, 1600, 710));
+                ansicht.UpdateLayout();
+
+                var kacheln = Kacheln(ansicht).ToArray();
+                Assert.AreEqual(anzahl, kacheln.Length);
+
+                foreach (var kachel in kacheln)
+                {
+                    var teile = Nachfahren<Border>(kachel).Where(b => b.IsVisible || b.ActualHeight > 0).ToArray();
+                    Assert.AreEqual(2, teile.Length, "Taste oder Schild fehlt.");
+
+                    foreach (var teil in teile)
+                    {
+                        var platz = teil.TransformToAncestor(kachel).TransformBounds(new Rect(teil.RenderSize));
+                        Assert.IsTrue(platz.Top >= kachel.Padding.Top - 0.5 && platz.Bottom <= kachel.ActualHeight - kachel.Padding.Bottom + 0.5,
+                            $"Angeschnitten: {platz} in einer Kachel von {kachel.ActualHeight:0}");
+                    }
+                }
+            });
+
         [TestMethod]
         public void NoStyleHoldsUpTheGameWhileTheTilesWander()
             => Assert.IsTrue(Enum.GetValues<AnimationScheme>()
@@ -132,6 +173,11 @@ namespace Quizzer.UnitTests.Views.GameViews
                     SolutionNumber = Gemischt[i] == ohnePlatz ? 0 : Array.IndexOf(Richtig, Gemischt[i]) + 1,
                 });
 
+            return Kontext(frage, amAbschluss, spielleitung);
+        }
+
+        private static QuestionStepViewContext Kontext(QuestionBase frage, bool amAbschluss, bool spielleitung = false)
+        {
             frage.CalculateOrderdSteps();
 
             return new QuestionStepViewContext
@@ -150,9 +196,11 @@ namespace Quizzer.UnitTests.Views.GameViews
 
         /// <summary>Wo jede Kachel gerade gezeichnet wird, samt laufender Bewegung.</summary>
         private static Dictionary<string, Point> Plaetze(FrameworkElement ansicht)
+            => Kacheln(ansicht).ToDictionary(b => ((StepDisplayItem)b.DataContext).DisplayText, b => b.TranslatePoint(new Point(), ansicht));
+
+        private static IEnumerable<Border> Kacheln(FrameworkElement ansicht)
             => Nachfahren<Border>(ansicht)
-                .Where(b => b.DataContext is StepDisplayItem && VisualTreeHelper.GetParent(b) is ContentPresenter { Content: StepDisplayItem })
-                .ToDictionary(b => ((StepDisplayItem)b.DataContext).DisplayText, b => b.TranslatePoint(new Point(), ansicht));
+                .Where(b => b.DataContext is StepDisplayItem && VisualTreeHelper.GetParent(b) is ContentPresenter { Content: StepDisplayItem });
 
         private static bool Gleich(Dictionary<string, Point> soll, Dictionary<string, Point> ist)
             => soll.Count == ist.Count && soll.All(p => (p.Value - ist[p.Key]).Length < 1);
