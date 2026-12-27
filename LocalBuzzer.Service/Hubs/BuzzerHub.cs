@@ -142,10 +142,17 @@ namespace LocalBuzzer.Service.Hubs
             if (!_stateManager.AnswerLock.Allows(player.Id))
                 return;
 
+            // Vor dem Buzzern gelesen: kommt ein Zurücksetzen dazwischen, trägt die Meldung die alte Marke und fällt weg.
+            var resetCount = _stateManager.ResetCount;
+
             if (buzz.TryBuzz(player))
             {
                 _bus.OnWinner(player, _stateManager.Round);
                 await SendStateToEachAsync();
+            }
+            else if (buzz.TakeLate(player) is { } behind)
+            {
+                _bus.OnBuzzedLate(player, behind, resetCount);
             }
         }
 

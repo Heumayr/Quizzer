@@ -40,6 +40,7 @@ namespace Quizzer.Views.BuzzerViews
             //guard
             ctrl?.EventBus.RoundReset -= OnReset;
             ctrl?.EventBus.WinnerDeclared -= OnBuzzerWinner;
+            ctrl?.EventBus.BuzzedLate -= OnBuzzedLate;
             ctrl?.EventBus.ClientAssigned -= OnAssigned;
 
             ctrl?.EventBus.PlayerSelectedKeys -= OnPlayerSelectedKeys;
@@ -48,6 +49,7 @@ namespace Quizzer.Views.BuzzerViews
             //add
             ctrl?.EventBus.RoundReset += OnReset;
             ctrl?.EventBus.WinnerDeclared += OnBuzzerWinner;
+            ctrl?.EventBus.BuzzedLate += OnBuzzedLate;
             ctrl?.EventBus.ClientAssigned += OnAssigned;
 
             ctrl?.EventBus.PlayerSelectedKeys += OnPlayerSelectedKeys;
@@ -269,6 +271,13 @@ namespace Quizzer.Views.BuzzerViews
             }
         }
 
+        /// <summary>Wer knapp dahinter war (M82) - nur für den Spielleiter, falls der Gewinner danebenliegt.</summary>
+        public void OnBuzzedLate(Player player, TimeSpan behind, int resetCount) => RunOnUi(() =>
+        {
+            if (!SeitherZurueckgesetzt(resetCount))
+                Find(player.Id)?.SetBehind(behind);
+        });
+
         /// <summary>
         /// Stellt die Tastenwahl auf die Frage ein. <paramref name="showDesignations"/> wurde bis
         /// 2026-09-05 durch ein festes <c>true</c> ersetzt - der Schalter des Editors blieb wirkungslos.
@@ -320,6 +329,7 @@ namespace Quizzer.Views.BuzzerViews
             var ctrl = BuzzerServerViewModel?._server?.BuzzerController;
             ctrl?.EventBus.RoundReset -= OnReset;
             ctrl?.EventBus.WinnerDeclared -= OnBuzzerWinner;
+            ctrl?.EventBus.BuzzedLate -= OnBuzzedLate;
             ctrl?.EventBus.ClientAssigned -= OnAssigned;
 
             ctrl?.EventBus.PlayerSelectedKeys -= OnPlayerSelectedKeys;
