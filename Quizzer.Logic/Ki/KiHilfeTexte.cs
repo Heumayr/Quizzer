@@ -28,7 +28,8 @@ namespace Quizzer.Logic.Ki
             - Song (Lied erkennen), Location (Stelle im Bild), Reveal (Bild wird aufgedeckt): Bild und Ton siehst du nicht.
             - Appreciate (Schätzfrage): keine Zeilen, sondern sollwert mit einheit oder sollDatum (yyyy-MM-dd).
             aufloesung steht am Ende auf dem Beamer, notizen sieht nur der Spielleiter. kurz ist die Beschriftung auf dem
-            Spielfeld (höchstens 12 Zeichen), schwierigkeit geht von 0 bis 10.
+            Spielfeld (höchstens 12 Zeichen), schwierigkeit geht von 0 bis 10. Was unter „Außerdem" steht, gehört zur Frage,
+            lässt sich hier aber nicht ändern. „(Bild ohne Text)" heißt: diese Zeile ist ein Bild, das du nicht siehst.
             """;
 
         public const string FragePruefen = Rahmen + "\n\n" + Frageformat + "\n\n" + """
@@ -56,7 +57,7 @@ namespace Quizzer.Logic.Ki
             deutlich leichter oder schwerer, passe punkte und schwierigkeit mit an. Bekommt sie eine andere Lösung, passe auch
             bezeichnung und kurz an.
 
-            - Liefere in entwurf die ganze Frage, nicht nur die Änderung.
+            - Liefere in entwurf die ganze Frage, nicht nur die Änderung. Zeilen wie „(Bild ohne Text)" bleiben genau so stehen.
             - MultipleChoice hat höchstens 8 Antworten, mindestens eine richtige und nie nur richtige.
             - Erfinde keine Tatsachen. Bist du bei einer neuen Angabe nicht sicher, schreibe es in die notizen
               („Bitte prüfen: …"). Sonst bleiben die notizen leer.
