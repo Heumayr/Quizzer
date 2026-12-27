@@ -9,7 +9,11 @@ using System.Text.Json.Serialization;
 namespace Quizzer.Logic.Ki
 {
     /// <summary>Was an das Modell geht: fester Systemtext, die Bitte, die Bilder, das Antwortschema.</summary>
-    public sealed record KiAuftrag(string System, string Nutzer, IReadOnlyList<KiBild> Bilder, JsonElement Schema);
+    public sealed record KiAuftrag(string System, string Nutzer, IReadOnlyList<KiBild> Bilder, JsonElement Schema)
+    {
+        /// <summary>Während des Spiels warten alle: lieber gleich eine gute Antwort als später eine lang überlegte.</summary>
+        public bool Zuegig { get; init; }
+    }
 
     /// <summary>Ein Fehler, dessen Text der Nutzer sehen darf (kein Schlüssel, keine Interna).</summary>
     public sealed class KiFehler(string nachricht, bool erstatten = true) : Exception(nachricht)

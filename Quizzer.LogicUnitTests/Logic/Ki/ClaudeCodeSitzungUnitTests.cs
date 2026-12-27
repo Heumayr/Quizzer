@@ -144,6 +144,14 @@ namespace Quizzer.LogicUnitTests.Logic.Ki
             }
         }
 
+        /// <summary>M81: im Spiel zählt die Wartezeit - als Umgebungsvariable, weil eine ältere Fassung den Schalter nicht kennt.</summary>
+        [TestMethod]
+        public void AQuickRequestStartsClaudeCodeWithLessThinking()
+        {
+            Assert.AreEqual("low", ClaudeCodeProzess.Startangaben("claude.exe", null, Auftrag() with { Zuegig = true }).Environment["CLAUDE_CODE_EFFORT_LEVEL"]);
+            Assert.IsFalse(ClaudeCodeProzess.Startangaben("claude.exe", null, Auftrag()).Environment.TryGetValue("CLAUDE_CODE_EFFORT_LEVEL", out var sonst) && sonst == "low");
+        }
+
         [TestMethod]
         public void TheSearchTakesTheExeBehindNpmAndNeverReplacesAGivenPath()
         {

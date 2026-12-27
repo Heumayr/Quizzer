@@ -111,6 +111,8 @@
                             <!-- M35 C7a: Joker von Hand, mit Grund -->
                             <Button Style="{StaticResource LeitungKnopf}" Content="Joker vergeben …" Command="{Binding JokerCommand}"
                                     ToolTip="Einem Mitspieler einen Joker geben, seine Joker sehen und einen offenen zurücknehmen." />
+                            <Button Style="{StaticResource LeitungKnopf}" Content="KI-Moderation …" Command="{Binding ModerationCommand}" Visibility="{Binding ModerationVisibility}"
+                                    ToolTip="Begrüßung, Zwischenstand und Siegerrede zum Vorlesen, passend zum Punktestand, dazu eine Stechfrage bei Gleichstand. Nur bei dir, nichts davon geht auf den Beamer." />
                         </StackPanel>
                     </Border>
 

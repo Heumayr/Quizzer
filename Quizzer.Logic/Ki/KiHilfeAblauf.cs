@@ -31,8 +31,13 @@ namespace Quizzer.Logic.Ki
             if (a.Fragen.Any(f => f.Frage == null || string.IsNullOrWhiteSpace(f.Kennung) || JsonSerializer.Serialize(f).Length > 20_000))
                 return "Eine der Fragen ist zu lang oder unvollständig.";
 
+            if (a.Antworten.Count > KiHilfeAnfrage.MaxAntworten || a.Antworten.Any(t => string.IsNullOrWhiteSpace(t.Kennung) || t.Text is not { Length: <= KiHilfeAnfrage.MaxAntwortZeichen }))
+                return "Es sind zu viele Antworten auf einmal, oder eine davon ist zu lang.";
+
             return a.Art switch
             {
+                KiHilfeArt.AntwortWerten when a.Antworten.Count == 0 => "Es ist keine Antwort dabei.",
+                KiHilfeArt.AntwortWerten or KiHilfeArt.Zusatzhinweis or KiHilfeArt.Wissenswertes when a.Fragen.Count != 1 => "Es geht um eine Frage auf einmal.",
                 KiHilfeArt.FragePruefen when a.Fragen.Count == 0 => "Es ist keine Frage dabei.",
                 KiHilfeArt.FrageUeberarbeiten when a.Fragen.Count != 1 => "Überarbeitet wird eine Frage auf einmal.",
                 KiHilfeArt.FrageUeberarbeiten when string.IsNullOrWhiteSpace(a.Anweisung) => "Bitte dazuschreiben, was anders werden soll.",
@@ -108,6 +113,12 @@ namespace Quizzer.Logic.Ki
 
             foreach (var schritt in antwort.Schritte)
                 schritt.Text = string.IsNullOrWhiteSpace(schritt.Text) ? null : Kappe(schritt.Text, MaxText);
+
+            var gefragt = anfrage.Antworten.Select(a => a.Kennung).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            antwort.Urteile = (antwort.Urteile ?? []).Where(u => gefragt.Contains(u.Kennung)).DistinctBy(u => u.Kennung, StringComparer.OrdinalIgnoreCase).ToList();
+
+            foreach (var urteil in antwort.Urteile)
+                urteil.Grund = Kappe(urteil.Grund, 300);
 
             // Der Typ bleibt: eine Frage in einen anderen umzuwandeln ist ein eigener Schritt im Editor.
             if (anfrage.Art == KiHilfeArt.FrageUeberarbeiten && antwort.Entwurf is { } entwurf && entwurf.Typ != anfrage.Fragen[0].Frage.Typ)

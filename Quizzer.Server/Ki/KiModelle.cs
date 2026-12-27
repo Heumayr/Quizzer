@@ -54,20 +54,15 @@ namespace Quizzer.Server.Ki
             Message antwort;
             try
             {
-                antwort = await client.Messages.Create(new MessageCreateParams
+                try
                 {
-                    Model = modell,
-                    MaxTokens = 16000,
-                    System = new List<TextBlockParam> { new() { Text = auftrag.System, CacheControl = new CacheControlEphemeral() } },
-                    OutputConfig = new OutputConfig
-                    {
-                        Format = new JsonOutputFormat
-                        {
-                            Schema = auftrag.Schema.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.Clone()),
-                        },
-                    },
-                    Messages = [new UserMessageParam { Content = inhalt }],
-                }, ct);
+                    antwort = await client.Messages.Create(Anfrage(auftrag, inhalt, auftrag.Zuegig), ct);
+                }
+                catch (AnthropicBadRequestException) when (auftrag.Zuegig)
+                {
+                    // Ältere Modelle kennen die Vorgabe nicht und weisen die Anfrage ab.
+                    antwort = await client.Messages.Create(Anfrage(auftrag, inhalt, zuegig: false), ct);
+                }
             }
             catch (AnthropicRateLimitException)
             {
@@ -89,6 +84,23 @@ namespace Quizzer.Server.Ki
                 throw new KiFehler("Die Antwort wurde zu lang und abgeschnitten. Bitte weniger Entwürfe auf einmal anfordern.", erstatten: false);
 
             return string.Concat(antwort.Content.Select(b => b.Value).OfType<TextBlock>().Select(t => t.Text));
+        }
+
+        private MessageCreateParams Anfrage(KiAuftrag auftrag, List<ContentBlockParam> inhalt, bool zuegig)
+        {
+            var format = new JsonOutputFormat
+            {
+                Schema = auftrag.Schema.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.Clone()),
+            };
+
+            return new MessageCreateParams
+            {
+                Model = modell,
+                MaxTokens = 16000,
+                System = new List<TextBlockParam> { new() { Text = auftrag.System, CacheControl = new CacheControlEphemeral() } },
+                OutputConfig = zuegig ? new OutputConfig { Format = format, Effort = Effort.Low } : new OutputConfig { Format = format },
+                Messages = [new UserMessageParam { Content = inhalt }],
+            };
         }
     }
 

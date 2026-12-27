@@ -20,6 +20,41 @@ namespace Quizzer.DataModels.Transfer.Ki
 
         /// <summary>Eine Anweisung zum Spielfeld in Schritte zerlegen: <see cref="KiHilfeAntwort.Schritte"/> und <see cref="KiHilfeAntwort.Text"/>.</summary>
         SpielAnweisung = 4,
+
+        /// <summary>Während der Frage: gelten diese Antworten? <see cref="KiHilfeAntwort.Urteile"/> zu <see cref="KiHilfeAnfrage.Antworten"/>.</summary>
+        AntwortWerten = 5,
+
+        /// <summary>Ein Hinweis mehr, wenn niemand weiterkommt: <see cref="KiHilfeAntwort.Text"/>. Was schon gesagt wurde, steht im Stand.</summary>
+        Zusatzhinweis = 6,
+
+        /// <summary>Etwas Überraschendes zur Auflösung: <see cref="KiHilfeAntwort.Text"/>.</summary>
+        Wissenswertes = 7,
+
+        /// <summary>Ein Text zum Vorlesen, Anlass und Ton in der Anweisung, der Punktestand im Stand: <see cref="KiHilfeAntwort.Text"/>.</summary>
+        Moderation = 8,
+
+        /// <summary>Eine Schätzfrage gegen den Gleichstand: <see cref="KiHilfeAntwort.Entwurf"/>.</summary>
+        Stechfrage = 9,
+    }
+
+    /// <summary>Was ein Mitspieler geantwortet hat. Die Kennung ist eine Nummer - wer es war, geht die KI nichts an.</summary>
+    public sealed record KiSpielerantwort(string Kennung, string Text);
+
+    public enum KiAntworturteil
+    {
+        Gilt = 0,
+        Grenzfall = 1,
+        GiltNicht = 2,
+    }
+
+    /// <summary>Ob eine Antwort gilt. Gewertet wird vom Spielleiter.</summary>
+    public sealed class KiUrteil
+    {
+        public string Kennung { get; set; } = string.Empty;
+
+        public KiAntworturteil Urteil { get; set; } = KiAntworturteil.Grenzfall;
+
+        public string Grund { get; set; } = string.Empty;
     }
 
     /// <summary>Was der Assistent am Spielfeld tun kann - ein geschlossener Wortschatz, ausgeführt wird jeder Schritt vom Programm.</summary>
@@ -90,6 +125,9 @@ namespace Quizzer.DataModels.Transfer.Ki
         /// <summary>Was die KI sonst wissen muss, als Text: vorhandene Themen, Spielstand.</summary>
         public string Stand { get; set; } = string.Empty;
 
+        /// <summary>Die Antworten der Mitspieler, die zu werten sind.</summary>
+        public List<KiSpielerantwort> Antworten { get; set; } = new();
+
         /// <summary>Wie viele Vorschläge gewünscht sind - nur, wo es mehrere gibt.</summary>
         public int Anzahl { get; set; } = 1;
 
@@ -97,6 +135,8 @@ namespace Quizzer.DataModels.Transfer.Ki
         public const int MaxStand = 40_000;
         public const int MaxFragen = 10;
         public const int MaxAnzahl = 12;
+        public const int MaxAntworten = 60;
+        public const int MaxAntwortZeichen = 300;
     }
 
     public enum KiBefundstufe
@@ -170,6 +210,8 @@ namespace Quizzer.DataModels.Transfer.Ki
         public List<KiThema> Themen { get; set; } = new();
 
         public List<KiSpielschritt> Schritte { get; set; } = new();
+
+        public List<KiUrteil> Urteile { get; set; } = new();
 
         /// <summary>Aufrufe, die heute noch frei sind; <c>null</c> ohne Tageslimit.</summary>
         public int? VerbleibendHeute { get; set; }
