@@ -117,7 +117,7 @@ namespace Quizzer.Views.BuzzerViews
             return brush;
         }
 
-        private Brush backgroundBrush = Brushes.DarkGray;
+        private Brush backgroundBrush = IdleBrush;
 
         public Brush BackgroundBrush
         {
