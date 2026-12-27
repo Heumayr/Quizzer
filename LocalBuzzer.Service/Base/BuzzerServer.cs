@@ -7,9 +7,11 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.Base;
@@ -21,6 +23,11 @@ namespace LocalBuzzer.Service
 {
     public sealed class BuzzerServer : IAsyncDisposable
     {
+        /// <summary>Kommt vor dem Beenden an alle Telefone: sie zeigen dann, dass Schluss ist, statt einer verlorenen Verbindung (M82).</summary>
+        public const string ServerEnds = "ServerEnds";
+
+        private static readonly TimeSpan Schliesszeit = TimeSpan.FromSeconds(1);
+
         private WebApplication? _app;
 
         public BuzzerController? BuzzerController { get; private set; }
@@ -79,12 +86,17 @@ namespace LocalBuzzer.Service
                 // muss, steht in HubException-Texten - die kommen auch so an.
                 builder.Services.AddSignalR();
 
+                // Ein schlafendes Telefon haelt das Beenden nicht auf - sonst dauerte es bis zu 30 Sekunden (M82).
+                builder.Services.Configure<HostOptions>(o => o.ShutdownTimeout = 2 * Schliesszeit);
+
                 var app = builder.Build(); // local until started successfully
 
                 try
                 {
                     var gameAccessor = app.Services.GetRequiredService<GameAccessor>();
                     gameAccessor.GetGame = GetGame;
+
+                    WeiseAbBeimBeenden(app);
 
                     var fp = app.Services.GetRequiredService<PhysicalFileProvider>();
                     app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = fp });
@@ -96,8 +108,8 @@ namespace LocalBuzzer.Service
                         OnPrepareResponse = ctx => ctx.Context.Response.Headers.CacheControl = "no-cache",
                     });
 
-                    app.MapHub<BuzzerHub>("/hub");
-                    app.MapHub<SpectatorHub>("/zuschauer");
+                    app.MapHub<BuzzerHub>("/hub", o => o.WebSockets.CloseTimeout = Schliesszeit);
+                    app.MapHub<SpectatorHub>("/zuschauer", o => o.WebSockets.CloseTimeout = Schliesszeit);
 
                     JoinRequests = new JoinRequestRegistry();
                     JoinEndpoints.Map(app, JoinRequests, CurrentCandidates, AccessKeys);
@@ -147,6 +159,7 @@ namespace LocalBuzzer.Service
 
                 try
                 {
+                    await VerabschiedeAsync(_app.Services);
                     await _app.StopAsync(ct);
                     await _app.DisposeAsync();
                     ServerState = ServerState.None;
@@ -166,6 +179,29 @@ namespace LocalBuzzer.Service
             {
                 _gate.Release();
             }
+        }
+
+        /// <summary>
+        /// Wer beim Beenden getrennt wird, verbindet sich sofort neu - und Kestrel nimmt noch an, solange ein anderes Telefon
+        /// nicht geantwortet hat. Das neue Telefon hinge dann am Server, der gerade zumacht.
+        /// </summary>
+        private static void WeiseAbBeimBeenden(WebApplication app) => app.Use((anfrage, weiter) =>
+        {
+            if (!app.Lifetime.ApplicationStopping.IsCancellationRequested)
+                return weiter(anfrage);
+
+            anfrage.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+            return Task.CompletedTask;
+        });
+
+        private static async Task VerabschiedeAsync(IServiceProvider dienste)
+        {
+            var alle = Task.WhenAll(
+                dienste.GetRequiredService<IHubContext<BuzzerHub>>().Clients.All.SendAsync(ServerEnds),
+                dienste.GetRequiredService<IHubContext<SpectatorHub>>().Clients.All.SendAsync(ServerEnds));
+
+            // Hoechstens die Schliesszeit: wer den Abschied nicht abnimmt, wird eben ohne ihn getrennt.
+            await Task.WhenAny(alle, Task.Delay(Schliesszeit));
         }
 
         private IReadOnlyList<JoinCandidate> CurrentCandidates()
