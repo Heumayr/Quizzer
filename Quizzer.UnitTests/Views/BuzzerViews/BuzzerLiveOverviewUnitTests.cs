@@ -172,6 +172,24 @@ namespace Quizzer.UnitTests.Views.BuzzerViews
             Assert.IsFalse(vm.LivePlayers.First(p => p.PlayerId == anna.Id).IsWinner);
         }
 
+        /// <summary>M82: der Abstand steht beim Zweiten, auch wenn seine Meldung die des Gewinners überholt, und nur in dieser Runde.</summary>
+        [TestMethod]
+        public void WhoWasCloseBehindIsShownUntilTheNextRound()
+        {
+            var vm = Open(new DefaultQuestion { Id = Guid.NewGuid(), Designation = "Frage" });
+            anna.ConnectionState = bert.ConnectionState = PlayerConnection.Connected;
+            var bertLine = vm.LivePlayers.First(p => p.PlayerId == bert.Id);
+
+            vm.OnBuzzedLate(bert, TimeSpan.FromMilliseconds(124), 0);
+            vm.OnBuzzerWinner(anna, 1);
+
+            Assert.AreEqual($"{0.12:0.00} s dahinter", bertLine.StatusText);
+            Assert.AreEqual("gebuzzert", vm.LivePlayers.First(p => p.PlayerId == anna.Id).StatusText);
+
+            vm.OnReset(2);
+            Assert.AreEqual("wartet", bertLine.StatusText);
+        }
+
         [TestMethod]
         public void ANewRoundClearsTheAnswers()
         {

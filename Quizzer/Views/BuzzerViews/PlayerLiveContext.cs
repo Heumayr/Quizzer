@@ -68,6 +68,22 @@ namespace Quizzer.Views.BuzzerViews
             }
         }
 
+        /// <summary>Wie viel später als der Gewinner er gebuzzert hat (M82); <c>null</c>, solange er nicht gedrückt hat.</summary>
+        public TimeSpan? Behind
+        {
+            get => field;
+            private set
+            {
+                if (field == value)
+                    return;
+
+                field = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(StatusText));
+                OnPropertyChanged(nameof(StatusBrush));
+            }
+        }
+
         /// <summary>Setzt nach einer falschen Antwort aus (Spielmodus „Sperre statt Minuspunkte").</summary>
         public bool IsLocked
         {
@@ -101,6 +117,9 @@ namespace Quizzer.Views.BuzzerViews
                 if (IsLocked)
                     return "gesperrt";
 
+                if (Behind is { } abstand)
+                    return $"{abstand.TotalSeconds:0.00} s dahinter";
+
                 return HasAnswered ? "abgegeben" : "wartet";
             }
         }
@@ -118,6 +137,9 @@ namespace Quizzer.Views.BuzzerViews
                 if (IsLocked)
                     return Brushes.Salmon;
 
+                if (Behind != null)
+                    return Brushes.LightSkyBlue;
+
                 return HasAnswered ? Brushes.LightGreen : Brushes.Wheat;
             }
         }
@@ -126,6 +148,8 @@ namespace Quizzer.Views.BuzzerViews
 
         public void SetWinner(bool isWinner) => IsWinner = isWinner;
 
+        public void SetBehind(TimeSpan behind) => Behind = behind;
+
         public void SetLocked(bool isLocked) => IsLocked = isLocked;
 
         /// <summary>Neue Runde: Abgabe und Buzzer-Ausgang fallen weg, die Verbindung bleibt.</summary>
@@ -133,6 +157,7 @@ namespace Quizzer.Views.BuzzerViews
         {
             AnswerText = string.Empty;
             IsWinner = false;
+            Behind = null;
         }
 
         public void RaiseConnectionChanged()
