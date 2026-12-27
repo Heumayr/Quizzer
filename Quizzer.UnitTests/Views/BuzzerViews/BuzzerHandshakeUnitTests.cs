@@ -303,6 +303,32 @@ namespace Quizzer.UnitTests.Views.BuzzerViews
             TestEnvironment.ThrowIfAnythingWasSwallowed();
         }
 
+        /// <summary>Zu Beginn des Abends melden sich alle auf einmal: ein Klick nimmt jede Anfrage an (M82).</summary>
+        [TestMethod]
+        public async Task OneClickAcceptsEveryPendingRequest()
+        {
+            await StartServerAsync(QuestionType.Default, playerCount: 3);
+
+            var register = serverVm!._server!.JoinRequests;
+            var kandidaten = world!.Players.Select(p => new LocalBuzzer.Service.Base.JoinCandidate(p.Id, p.CalculatedDisplayName)).ToList();
+            var anfragen = new List<JoinRequest>();
+
+            Assert.AreEqual(System.Windows.Visibility.Collapsed, serverVm.AcceptAllVisibility);
+
+            foreach (var (spieler, i) in world.Players.Select((p, i) => (p, i)))
+            {
+                anfragen.Add(register.Create(spieler.Id, null, kandidaten, $"192.0.2.{i + 1}").Request!);
+                Assert.AreEqual(i > 0 ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed, serverVm.AcceptAllVisibility, $"Bei {i + 1} Anfragen.");
+            }
+
+            await ((AsyncRelayCommand)serverVm.AcceptAllJoinsCommand).ExecuteAsync(null);
+
+            CollectionAssert.AreEqual(world.Players.Select(p => ((Guid?)p.Id, JoinStatus.Accepted)).ToList(),
+                anfragen.Select(a => (a.AssignedPlayerId, a.Status)).ToList(), "Nicht jede Anfrage bekam ihren Platz.");
+            Assert.AreEqual(0, serverVm.PendingJoins.Count, "Angenommene Anfragen stehen noch in der Liste.");
+            Assert.AreEqual(System.Windows.Visibility.Collapsed, serverVm.AcceptAllVisibility);
+        }
+
         /// <summary>
         /// Ein Spieler ohne frei gewaehlten Namen: die Meldungen muessen trotzdem einen Namen
         /// tragen. <c>DisplayName</c> ist dann leer, <c>CalculatedDisplayName</c> faellt auf die
