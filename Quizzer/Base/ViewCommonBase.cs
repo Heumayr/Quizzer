@@ -4,7 +4,11 @@ using System.Windows;
 
 namespace Quizzer.Base
 {
-    public abstract class ViewCommonBase
+    /// <summary>
+    /// Traegt <see cref="INotifyPropertyChanged"/> selbst: fehlte die Schnittstelle, meldete eine Zeile ihre Aenderung,
+    /// und WPF hoerte nicht hin - die Telefonliste im Fragefenster blieb so auf „wartet" stehen (M82).
+    /// </summary>
+    public abstract class ViewCommonBase : INotifyPropertyChanged
     {
         public event PropertyChangedEventHandler? PropertyChanged;
 
