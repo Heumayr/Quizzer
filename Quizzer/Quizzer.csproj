@@ -19,6 +19,11 @@
 		<Folder Include="Styles\" />
 	</ItemGroup>
 
+	<!-- M82: steht da, bis das erste Fenster erscheint; LocalDB braucht nach einer Pause Sekunden. Gezeichnet von .harness/tools/startbild.py -->
+	<ItemGroup>
+		<SplashScreen Include="Startbild.png" />
+	</ItemGroup>
+
 	<!-- M44: das mitgelieferte Design; Settings.ResolveGrundtextur sucht es neben dem Programm. -->
 	<ItemGroup>
 		<Content Include="Grunddesign\*.png">

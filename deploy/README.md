@@ -279,6 +279,9 @@ Das Paket liegt dann als `client/Quizzer-<Version>.zip` im Medien-Volume; älter
 entfernt. Installiert wird nach `%LOCALAPPDATA%\Quizzer\app\<Version>\`, und die erste
 Installation startet beim Start von selbst die neueste.
 
+Das Paket ist vorübersetzt (`PublishReadyToRun`, M82), damit es schneller startet: gemessen rund ein Fünftel weniger
+Zeit bis zu den ersten fünf Fenstern, dafür 10 MB mehr im ZIP. Der erste Bau lädt dafür einmal ein Paket von nuget.org.
+
 **Die erste Installation** holt sich der Freund von der Downloadseite (M52): `https://quizzer.<domain>/download`,
 Anmeldung mit dem Quizzer-Konto. Ausgeliefert wird dasselbe Paket, also beim Bereitstellen `-ServerUrl` mitgeben:
 
