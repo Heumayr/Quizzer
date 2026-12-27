@@ -358,11 +358,6 @@ body {
     animation: rad-drehen 2.4s linear infinite;
 }
 
-/* Kopf, Rad und Satz untereinander - nebeneinander bliebe dem Rad nur ein Streifen. */
-.minispiel-feld:has(> .gluecksrad-inhalt) {
-    flex-direction: column;
-}
-
 @keyframes rad-drehen {
     to { transform: rotate(360deg); }
 }

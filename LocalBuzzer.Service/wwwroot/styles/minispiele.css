@@ -28,10 +28,22 @@
     overflow-wrap: break-word;
 }
 
+/* Untereinander: Kopf, Auswahl und Satz teilten sich sonst die schmale Breite des Telefons (M82). */
 .minispiel-feld {
     flex: 1 1 auto;
     display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
     min-height: 0;
+}
+
+/* Ein Eingabefeld ist von Haus aus so breit wie zwanzig Zeichen - auf schmalen Telefonen schob es den Knopf daneben hinaus. */
+.minispiel-feld input {
+    min-width: 0;
+}
+
+.minispiel-feld input + button {
+    white-space: nowrap;
 }
 
 /* Nie nur Farbe: jeder Zustand hat dazu ein Symbol und einen Text (reaktion.js, M35 C1 auch
@@ -131,7 +143,7 @@
 .teilen-inhalt,
 .risiko-inhalt,
 .wahl-inhalt {
-    flex: 1 1 auto;
+    flex: 0 1 auto; /* nur so hoch wie noetig: der Satz darunter rutscht sonst ans Ende des Bildschirms */
     display: flex;
     flex-direction: column;
     gap: var(--space-sm);
