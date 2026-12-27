@@ -26,6 +26,7 @@
         <DataTemplate x:Key="StepItemTemplate">
             <Border base:Bewegung.EinblendenWenn="{Binding IstNeu}" base:Bewegung.Stil="Springen"
                     base:Bewegung.PulsWenn="{Binding IstAufgeloest}" base:Bewegung.BlendeVon="{Binding BlendeVon}"
+                    base:Bewegung.WandertVon="{Binding WandertVon}"
                     Margin="10"
                     Padding="34,28"
                     CornerRadius="20"
@@ -46,38 +47,41 @@
                     </Grid.ColumnDefinitions>
 
                     <!-- Taste als Plakette: dunkler Grund, weisse Schrift - lesbar auf jedem Design. MinWidth: so breit wie das
-                         Schild "richtig" darunter, sonst ruckt die Antwort beim Aufloesen zur Seite. -->
-                    <StackPanel Grid.Column="0" MinWidth="112"
-                                VerticalAlignment="Center"
-                                Margin="0,0,16,0">
-                        <Border Width="84"
-                                Height="84"
-                                CornerRadius="42"
-                                Background="#D9101010"
-                                BorderBrush="WhiteSmoke"
-                                BorderThickness="3"
-                                HorizontalAlignment="Center">
-                            <Viewbox Margin="12" Stretch="Uniform">
-                                <TextBlock Text="{Binding QuestionViewKey}"
-                                           FontWeight="Bold"
-                                           Foreground="White"
-                                           TextAlignment="Center" />
-                            </Viewbox>
-                        </Border>
+                         Schild "richtig" darunter, sonst ruckt die Antwort beim Aufloesen zur Seite. In niedrigen Kacheln
+                         (ab drei Zeilen mit Text am Ende, ab vier immer) werden beide kleiner, statt angeschnitten. -->
+                    <Viewbox Grid.Column="0" MinWidth="112" StretchDirection="DownOnly"
+                             VerticalAlignment="Center"
+                             Margin="0,0,16,0">
+                        <StackPanel>
+                            <Border Width="84"
+                                    Height="84"
+                                    CornerRadius="42"
+                                    Background="#D9101010"
+                                    BorderBrush="WhiteSmoke"
+                                    BorderThickness="3"
+                                    HorizontalAlignment="Center">
+                                <Viewbox Margin="12" Stretch="Uniform">
+                                    <TextBlock Text="{Binding QuestionViewKey}"
+                                               FontWeight="Bold"
+                                               Foreground="White"
+                                               TextAlignment="Center" />
+                                </Viewbox>
+                            </Border>
 
-                        <!-- Reihenfolgefrage: der richtige Platz, unter der Taste -->
-                        <Border Visibility="{Binding SolutionBadgeVisibility}"
-                                Background="#D9101010"
-                                CornerRadius="6"
-                                Padding="8,2"
-                                Margin="0,8,0,0"
-                                HorizontalAlignment="Center">
-                            <TextBlock Text="{Binding SolutionBadge}"
-                                       FontSize="26"
-                                       FontWeight="Bold"
-                                       Foreground="White" />
-                        </Border>
-                    </StackPanel>
+                            <!-- Reihenfolgefrage: der richtige Platz, unter der Taste -->
+                            <Border Visibility="{Binding SolutionBadgeVisibility}"
+                                    Background="#D9101010"
+                                    CornerRadius="6"
+                                    Padding="8,2"
+                                    Margin="0,8,0,0"
+                                    HorizontalAlignment="Center">
+                                <TextBlock Text="{Binding SolutionBadge}"
+                                           FontSize="26"
+                                           FontWeight="Bold"
+                                           Foreground="White" />
+                            </Border>
+                        </StackPanel>
+                    </Viewbox>
 
                     <beamer:MedienTextPanel MindestTextbreite="60" Grid.Column="1" Abstand="20" HorizontalAlignment="{Binding InhaltAusrichtung}">
                         <Grid Visibility="{Binding HasResourceVisibility}">

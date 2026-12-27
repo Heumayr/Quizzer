@@ -206,7 +206,9 @@ namespace Quizzer.Views.GameViews.QuestionViews
 
         private void RebuildDisplaySteps()
         {
-            if (LayoutReferenceSteps.Length == 0)
+            var gemischt = LayoutReferenceSteps;
+
+            if (gemischt.Length == 0)
             {
                 DisplaySteps = [];
                 return;
@@ -214,11 +216,14 @@ namespace Quizzer.Views.GameViews.QuestionViews
 
             int currentSequence = Step?.SequenceNumber ?? int.MinValue;
 
-            DisplaySteps = LayoutReferenceSteps
-                .Select(s => new StepDisplayItem(
+            DisplaySteps = Kachelfolge(gemischt)
+                .Select((s, platz) => new StepDisplayItem(
                     this,
                     s,
-                    s.SequenceNumber <= currentSequence))
+                    s.SequenceNumber <= currentSequence)
+                {
+                    WandertVon = WegInFeldern(Array.IndexOf(gemischt, s), platz),
+                })
                 .ToArray();
         }
 
