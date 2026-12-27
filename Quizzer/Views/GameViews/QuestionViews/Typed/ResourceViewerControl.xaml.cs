@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
 
@@ -20,10 +21,13 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed
 
         private static readonly Bildvorrat Bilder = new(256L * 1024 * 1024, pfad => Bildlader.Lade(pfad));
 
+        /// <summary>Ein Test setzt sein eigenes ein, um zu sehen, welche Ansicht ihre Datei öffnet.</summary>
+        internal static Func<MediaElement, IMedienlaufwerk> NeuesLaufwerk { get; set; } = element => new MediaElementLaufwerk(element);
+
         public ResourceViewerControl()
         {
             InitializeComponent();
-            spieler = new(new MediaElementLaufwerk(MediaPlayer), BeiEnde);
+            spieler = new(NeuesLaufwerk(MediaPlayer), BeiEnde);
             DataContextChanged += ResourceViewerControl_DataContextChanged;
             Loaded += Wiedergabe_Loaded;
             Unloaded += Wiedergabe_Unloaded;
@@ -167,7 +171,7 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed
 
             try
             {
-                spieler.Halte();
+                spieler.Entlade();
             }
             catch
             {
@@ -214,6 +218,11 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed
             MediaHinweis.Visibility = Visibility.Visible;
         }
 
+        /// <summary>
+        /// Der Ton wird erst beim Abspielen geöffnet. Beim Lied steht dieselbe Datei in vielen Ansichten zugleich (jede Stufe, laufend,
+        /// als Nächstes, am Beamer), und ein vorab geöffnetes <c>MediaElement</c> spielt sie an: gemessen 27 Spieler beim Öffnen der
+        /// Frage und rund zehn je Stufe.
+        /// </summary>
         private void ShowAudio(string fullPath)
         {
             MediaPlayer.Source = new Uri(fullPath, UriKind.Absolute);
@@ -226,6 +235,7 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed
         private void ShowVideo(string fullPath)
         {
             MediaPlayer.Source = new Uri(fullPath, UriKind.Absolute);
+            spieler.OeffneVorab();
             ZeigeMedienkarte(video: true);
             ZeigePlatzhalter(VideoPlaceholderFile);
             MediaPlayerBorder.Visibility = Visibility.Visible;

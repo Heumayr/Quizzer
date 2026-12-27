@@ -70,7 +70,7 @@
 
                         <Grid Grid.Column="1" MaxWidth="180" Margin="20,0,0,0" Visibility="{Binding VorschaubildVisibility}">
                             <local:ResourceViewerControl HorizontalAlignment="Center" VerticalAlignment="Center"
-                                DataContext="{Binding Step}"
+                                DataContext="{Binding Vorschaubild}"
                                 RootFolder="{Binding DataContext.ResourceRootFolder, RelativeSource={RelativeSource AncestorType={x:Type local:UserControlStepViewBase}}}"
                                 IsMasterView="{Binding DataContext.IsMasterView, RelativeSource={RelativeSource AncestorType={x:Type local:UserControlStepViewBase}}}"
                                 AudioPlaceholderFile="{Binding DataContext.AudioPlaceholderFile, RelativeSource={RelativeSource AncestorType={x:Type local:UserControlStepViewBase}}}"

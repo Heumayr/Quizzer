@@ -38,6 +38,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             public void Play() => Verlauf.Add(IsMuted ? "spielt stumm" : "spielt");
             public void Pause() => Verlauf.Add("Pause");
             public void Stop() { stelle = TimeSpan.Zero; Verlauf.Add("Stop"); }
+            public void Close() { stelle = TimeSpan.Zero; Offen = false; Verlauf.Add("Zu"); }
 
             public void SpieltBis(double sekunden) => stelle = TimeSpan.FromSeconds(sekunden);
         }
@@ -115,6 +116,32 @@ namespace Quizzer.UnitTests.Views.GameViews
 
             CollectionAssert.AreEqual(new[] { "spielt" }, laufwerk.Verlauf);
             Assert.AreEqual(0, enden);
+        }
+
+        /// <summary>Angehalten statt geschlossen öffnete das <c>MediaElement</c> die nächste Datei von selbst.</summary>
+        [TestMethod]
+        public void UnloadingClosesTheFileAndForgetsThatItWasOpen()
+        {
+            var spieler = Spieler(0, 1_000);
+            spieler.Starte();
+            Oeffne(spieler);
+
+            spieler.Entlade();
+            Assert.AreEqual(("Zu", false), (laufwerk.Verlauf[^1], spieler.Laeuft));
+
+            spieler.Lade(new Medienausschnitt(30_000, 40_000));
+            spieler.Starte();
+            Assert.AreEqual("spielt stumm", laufwerk.Verlauf[^1], "Die neue Datei gilt als offen und ist vor ihrem Anfang zu hören.");
+        }
+
+        [TestMethod]
+        public void AFileWithAStartIsNotOpenedAhead()
+        {
+            Spieler(30_000, 0).OeffneVorab();
+            Assert.IsEmpty(laufwerk.Verlauf, "Vorab geöffnet beginnt das erste Abspielen am Anfang der Datei.");
+
+            Spieler(0, 0).OeffneVorab();
+            CollectionAssert.AreEqual(new[] { "Stop" }, laufwerk.Verlauf);
         }
 
         [TestMethod]

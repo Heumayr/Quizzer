@@ -1,4 +1,5 @@
 using Quizzer.DataModels.Enumerations;
+using Quizzer.DataModels.Models.Base;
 using System.Windows;
 
 namespace Quizzer.Views.GameViews.QuestionViews.Typed
@@ -24,6 +25,9 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed
         /// dieselbe Datei, und zwei Spieler liefen übereinander.
         /// </summary>
         public Visibility VorschaubildVisibility => Sichtbar(HasResource && !IstNeu && owner.QuestionType != QuestionType.Song);
+
+        /// <summary>Was das kleine Bild lädt - <c>null</c>, solange es nicht zu sehen ist; auch eine unsichtbare Ansicht lädt ihr Medium.</summary>
+        public QuestionStepResource? Vorschaubild => VorschaubildVisibility == Visibility.Visible ? Step : null;
 
         /// <summary>Text in der Seitenspalte nur bei der Auflösung; der Text eines Hinweises steht schon links.</summary>
         public Visibility SeitentextVisibility => Sichtbar(HasText && Step.IsFinish);
