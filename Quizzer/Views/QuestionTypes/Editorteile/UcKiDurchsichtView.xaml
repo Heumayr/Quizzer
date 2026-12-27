@@ -12,30 +12,7 @@
         <!-- Ergebnis der Prüfung -->
         <StackPanel Visibility="{Binding ErgebnisVisibility}" Margin="5,2,5,6">
             <TextBlock Text="{Binding Einschaetzung}" TextWrapping="Wrap" />
-            <ItemsControl ItemsSource="{Binding Befunde}" Margin="0,4,0,0">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <DockPanel Margin="0,3">
-                            <TextBlock DockPanel.Dock="Left" Text="{Binding Stufe}" FontWeight="Bold" MinWidth="70">
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock">
-                                        <Setter Property="Foreground" Value="Orange" />
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding IstFehler}" Value="True">
-                                                <Setter Property="Foreground" Value="#FF6B6B" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
-                            <StackPanel>
-                                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
-                                <TextBlock Text="{Binding Vorschlag}" Visibility="{Binding VorschlagVisibility}" TextWrapping="Wrap" Opacity="0.8" />
-                            </StackPanel>
-                        </DockPanel>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
+            <teile:UcKiBefundeView DataContext="{Binding Befunde}" Margin="0,4,0,0" />
             <WrapPanel Margin="0,4,0,0">
                 <Button Content="Beanstandungen beheben lassen" Command="{Binding BehebenCommand}" Visibility="{Binding BehebenVisibility}" Margin="0,0,8,4"
                         ToolTip="Die KI macht einen Vorschlag, der genau diese Punkte behebt. Du siehst ihn vor dem Übernehmen." />

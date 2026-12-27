@@ -1,0 +1,29 @@
+<UserControl x:Class="Quizzer.Views.QuestionTypes.Editorteile.UcKiBefundeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Der DataContext ist eine Liste von KiBefundzeile. -->
+    <ItemsControl ItemsSource="{Binding}" Focusable="False">
+        <ItemsControl.ItemTemplate>
+            <DataTemplate>
+                <DockPanel Margin="0,3">
+                    <TextBlock DockPanel.Dock="Left" Text="{Binding Stufe}" FontWeight="Bold" MinWidth="70">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="Orange" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IstFehler}" Value="True">
+                                        <Setter Property="Foreground" Value="#FF6B6B" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <StackPanel>
+                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Vorschlag}" Visibility="{Binding VorschlagVisibility}" TextWrapping="Wrap" Opacity="0.8" />
+                    </StackPanel>
+                </DockPanel>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+</UserControl>

@@ -10,15 +10,7 @@ namespace Quizzer.Logic.Spielaufbau
         public static async Task<Dictionary<Guid, QuestionBase>> LoadAsync(Game game)
         {
             using var questions = new QuestionBasesController();
-            var result = new Dictionary<Guid, QuestionBase>();
-
-            foreach (var id in game.GameGridCoordinates.Select(c => c.QuestionBaseId).OfType<Guid>().Where(id => id != Guid.Empty).Distinct())
-            {
-                if (await questions.GetAsync(id) is { } question)
-                    result[id] = question;
-            }
-
-            return result;
+            return await questions.GetManyAsync(game.GameGridCoordinates.Select(c => c.QuestionBaseId).OfType<Guid>());
         }
 
         /// <summary>

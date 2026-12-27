@@ -133,6 +133,24 @@ namespace Quizzer.Views
             }
         }
 
+        /// <summary>Viele Fragen auf einmal prüfen lassen (M81): die Auswahl, ohne Auswahl alles, was der Filter zeigt.</summary>
+        public Visibility KiPruefenVisibility => Server.KiZugang.Moeglich ? Visibility.Visible : Visibility.Collapsed;
+
+        public ICommand KiPruefenCommand => field ??= new AsyncRelayCommand(_ => KiPruefenAsync(), _ => !QuestionsView.IsEmpty);
+
+        internal IReadOnlyCollection<QuestionBase> ZuPruefen => SelectedQuestions.Count > 0 ? [.. SelectedQuestions] : [.. QuestionsView.Cast<QuestionBase>()];
+
+        private async Task KiPruefenAsync()
+        {
+            new KiFragenpruefungView
+            {
+                DataContext = new KiFragenpruefungViewModel(ZuPruefen, EditQuestionAsync),
+                Owner = Window,
+            }.ShowDialog();
+
+            await OnloadAsync();
+        }
+
         private AsyncRelayCommand? removeQuestionCommand;
         public ICommand RemoveQuestionCommand => removeQuestionCommand ??= new AsyncRelayCommand(RemoveQuestionAsync);
 
