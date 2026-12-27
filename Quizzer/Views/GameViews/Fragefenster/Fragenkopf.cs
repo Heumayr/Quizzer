@@ -12,15 +12,15 @@ namespace Quizzer.Views.GameViews.Fragefenster
     {
         private readonly Func<GameGridCoordinate?> zelle;
         private readonly Func<int> punkteJetzt;
-        private readonly Func<PlayerResultContext?> antwortetAllein;
+        private readonly Func<IReadOnlyList<PlayerResultContext>> antwortende;
 
         /// <param name="punkteJetzt">Was „richtig" in diesem Moment bringt - es sinkt bei Hinweisfragen mit jedem Schritt.</param>
-        /// <param name="antwortetAllein">Wer nach der Sonderregel als Einziger antwortet - bei der Auktion gelten für ihn andere Punkte.</param>
-        internal Fragenkopf(Func<GameGridCoordinate?> zelle, Func<int> punkteJetzt, Func<PlayerResultContext?> antwortetAllein)
+        /// <param name="antwortende">Wer unter einer Sonderregel antwortet - bei Auktion und Einsatz gelten für jeden andere Punkte.</param>
+        internal Fragenkopf(Func<GameGridCoordinate?> zelle, Func<int> punkteJetzt, Func<IReadOnlyList<PlayerResultContext>> antwortende)
         {
             this.zelle = zelle;
             this.punkteJetzt = punkteJetzt;
-            this.antwortetAllein = antwortetAllein;
+            this.antwortende = antwortende;
         }
 
         private GameGridCoordinate? Coordinate => zelle();
@@ -102,8 +102,8 @@ namespace Quizzer.Views.GameViews.Fragefenster
                 if (Coordinate == null)
                     return string.Empty;
 
-                if (antwortetAllein() is { } karte)
-                    return $"Für {karte.Player.CalculatedDisplayName}: richtig {karte.PreviewRightPoints:+0;−0;0} · falsch {karte.PreviewWrongPoints:+0;−0;0}";
+                if (MitSonderregel(antwortende()) is { } eigene)
+                    return eigene;
 
                 var sinkt = Question?.UseProportionalScoreReductionOnStep == true;
                 var falsch = Sperrmodus.Gilt(Coordinate.Game) ? "keine Punkte" : $"−{CurrentMinusPoints}";
@@ -112,6 +112,23 @@ namespace Quizzer.Views.GameViews.Fragefenster
                 return sinkt ? text + " (sinkt mit jedem Hinweis)" : text;
             }
         }
+
+        /// <summary>Unter einer Sonderregel, die Punkte umrechnet: der Name bei einem Antwortenden, sonst die Spanne; <c>null</c>: wie immer.</summary>
+        private string? MitSonderregel(IReadOnlyList<PlayerResultContext> karten)
+        {
+            var richtig = karten.Select(k => k.PreviewRightPoints).ToList();
+            var falsch = karten.Select(k => k.PreviewWrongPoints).ToList();
+
+            if (karten is [var einer])
+                return $"Für {einer.Player.CalculatedDisplayName}: richtig {Spanne(richtig)} · falsch {Spanne(falsch)}";
+
+            return richtig.Exists(p => p != punkteJetzt()) || falsch.Exists(p => p != -CurrentMinusPoints)
+                ? $"Jetzt: richtig {Spanne(richtig)} · falsch {Spanne(falsch)}"
+                : null;
+        }
+
+        private static string Spanne(IEnumerable<int> werte)
+            => string.Join(" bis ", new[] { werte.MinBy(Math.Abs), werte.MaxBy(Math.Abs) }.Distinct().Select(w => $"{w:+0;−0;0}"));
 
         internal void MeldePunkte() => OnPropertyChanged(nameof(PointsNowText));
 

@@ -110,9 +110,11 @@ namespace Quizzer.Views.GameViews.Sonderregeln
             return werte(eingaenge).GetValueOrDefault(karte.Player.Id)?.Punkte;
         }
 
-        /// <summary>Die Karte dessen, der als Einziger antwortet (Auktion, Experte); <c>null</c>: mehrere oder alle.</summary>
-        internal PlayerResultContext? AntwortetAllein
-            => sonderregel is { VorphaseZu: true, Antwortende: { Count: 1 } nur } ? Karten.FirstOrDefault(k => nur.Contains(k.Player.Id)) : null;
+        /// <summary>Wer unter der Sonderregel antwortet; leer ohne Regel und an einer Teamregel, denn dort teilt das Team die Punkte.</summary>
+        internal IReadOnlyList<PlayerResultContext> Antwortende
+            => sonderregel is { VorphaseZu: true } regel && Team.Regel is null
+                ? [.. Karten.Where(k => regel.Antwortende?.Contains(k.Player.Id) ?? true)]
+                : [];
 
         /// <summary>Setzt die Regel dieser Zelle - aus der Vorphase oder, im Test, von aussen.</summary>
         internal void SetzeSonderregel(SonderregelAblauf regel)

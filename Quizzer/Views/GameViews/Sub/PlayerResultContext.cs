@@ -97,6 +97,7 @@ namespace Quizzer.Views.GameViews.Sub
 
                 CorrectAnswered = KorrektNach(value);
                 CurrentQuestionViewModel?.Sperre.Bewertet(Player.Id, value, bucht);
+                PlayersResultViewModel?.Falsche.Melde();
 
                 OnPropertyChanged(nameof(CanNotEditManipulation));
                 OnPropertyChanged(nameof(SuggestionText));
@@ -161,6 +162,9 @@ namespace Quizzer.Views.GameViews.Sub
                     Result.Correction += CurrentScoreManipulation;
                     break;
             }
+
+            if (Suggestion != ScoreSuggestion.None)
+                Antworten.Gebucht();
 
             bucht = true;
             Suggestion = ScoreSuggestion.None;
