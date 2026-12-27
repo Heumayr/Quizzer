@@ -67,6 +67,9 @@ namespace Quizzer.UnitTests
             // settings.json des Rechners, auf dem er laeuft.
             Klang.Aktiv = false;
 
+            // Ein Testlauf soll den Rechner nicht wach halten (M82).
+            Wachhalten.Setzer = _ => { };
+
             // Der Rueckfallwert fuer Rueckfragen wirft, statt ein Fenster zu oeffnen. Warum das
             // sein muss, steht in ThrowingUserPrompt - kurz: ein modales Fenster im Testprozess
             // haelt den Lauf an, ohne rot zu werden und ohne einen Namen zu nennen.
