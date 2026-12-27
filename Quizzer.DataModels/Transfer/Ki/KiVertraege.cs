@@ -1,4 +1,5 @@
 using Quizzer.DataModels.Enumerations;
+using System.Text.Json.Serialization;
 
 namespace Quizzer.DataModels.Transfer.Ki
 {
@@ -131,6 +132,7 @@ namespace Quizzer.DataModels.Transfer.Ki
     public sealed class KiFrageEntwurf
     {
         /// <summary>Für welche <see cref="KiReihe"/> der Entwurf gedacht ist (M80), 0 ohne Spielfeld.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public int Reihe { get; set; }
 
         public QuestionType Typ { get; set; }

@@ -345,6 +345,7 @@
 
     <li class="nav-section">Spielleiter</li>
     <li><a href="#spiel-erstellen">Spiel erstellen</a></li>
+    <li><a href="#ki-spiel">Spiel mit KI bauen</a></li>
     <li><a href="#kategorien">Kategorien</a></li>
     <li><a href="#fragen">Fragen anlegen</a></li>
     <li><a href="#fragetypen">Fragetypen</a></li>
@@ -512,12 +513,33 @@
         <div class="step-num">4</div>
         <div class="step-body">
           <h4>Spiel mit KI bauen …</h4>
-          <p>Nur mit eingerichteter KI: Du gibst Themen und die Zahl der Reihen vor, die KI schreibt alle Fragen dazu, samt Bildern und Quellen. Wie das geht, steht <a href="#ki-spiel">gleich darunter</a>.</p>
+          <p>Nur mit eingerichteter KI: Du gibst Themen und die Zahl der Reihen vor, die KI schreibt alle Fragen dazu, samt Bildern und Quellen. Wie das geht, steht unter <a href="#ki-spiel">Ein ganzes Spiel mit KI bauen</a>.</p>
         </div>
       </div>
     </div>
 
-    <h3 id="ki-spiel">Ein ganzes Spiel mit KI bauen</h3>
+    <h3>Erst einmal ausprobieren</h3>
+    <p>Beim ersten Start legt das Programm von selbst zwei fertige Spiele an, die du leitest; am Server geschieht das beim ersten Start des Admins. Du findest sie unter <strong>Spiele</strong>. <strong>Alles einmal</strong> enthält jeden Fragetyp, jedes Minispiel und jede Sonderregel sowie Fragen mit Bild, Ton und Video. Der <strong>Teamabend</strong> zeigt mit sechs Mitspielern in drei Teams, was es nur im Teamspiel gibt. Spiele, Fragen, Kategorien und Mitspieler daraus tragen <strong>[Demo]</strong> im Namen. Bringt eine neue Programmversion neue Fragetypen, Minispiele oder Regeln mit, kommen sie beim nächsten Start dazu.</p>
+    <p>Was du löschst, bleibt gelöscht, und nach dem Zurücksetzen der Datenbank entstehen sie nicht wieder. Mit <strong>Demospiele anlegen …</strong> unter <strong>Spiele</strong> bekommst du jederzeit zwei frische.</p>
+
+    <p>Danach öffnet sich der <strong>Spielaufbau</strong>. Später kommst du mit <strong>Bearbeiten</strong> in der Zeile des Spiels wieder hin. Links stehen die Einstellungen:</p>
+    <ul>
+      <li><strong>Zeilen / Spalten:</strong> die Größe des Spielfelds, je Richtung höchstens 30. Fallen beim Verkleinern Fragen vom Feld, wird vorher gefragt.</li>
+      <li><strong>Schwierigkeit, Minuspunkte und Phase, je Faktor / Zuschlag:</strong> wie aus den Punkten einer Frage der Wert ihrer Zelle wird, siehe <a href="#punkte">Punktesystem</a>.</li>
+      <li><strong>Phasen im Abend:</strong> in wie viele Blöcke der Abend geteilt ist, siehe <a href="#phasen">Phasen &amp; Schwierigkeit</a>.</li>
+      <li><strong>Design</strong>, <strong>Teamspiel</strong> und <strong>Sonderregeln</strong>: siehe <a href="#assets">Designs &amp; Bilder</a>, <a href="#teams">Teams</a> und <a href="#sonderregeln">Sonderregeln</a>.</li>
+    </ul>
+    <p>Einen Moderator wählst du nicht: wer das Spiel anlegt, leitet es. Die Mitspieler kommen erst beim Start dazu.</p>
+
+    <div class="info">
+      <span class="info-icon">ℹ️</span>
+      <div>Einstellungen und Überschriften hält erst <strong>Speichern</strong> fest. Schließt du vorher, fragt das Programm nach, im Frageneditor genauso. Fragen auf dem Spielfeld sind sofort gespeichert.</div>
+    </div>
+  </section>
+
+  <section id="ki-spiel">
+    <h2>🪄 Ein ganzes Spiel mit KI bauen</h2>
+    <p>Klicke unter <strong>Spiele</strong> auf <strong>Spiel mit KI bauen …</strong>. Den Knopf gibt es nur mit <a href="#ki">eingerichteter KI</a>.</p>
     <div class="steps">
       <div class="step">
         <div class="step-num">1</div>
@@ -547,24 +569,6 @@
           <p>Erst jetzt wird gespeichert: das Spiel, seine Fragen und die Bilder. Danach öffnet sich der Spielaufbau. Alle Fragen stehen auch in deiner Fragenliste und bleiben gekennzeichnet, bis du im Frageneditor <strong>Fakten geprüft</strong> anhakst.</p>
         </div>
       </div>
-    </div>
-
-    <h3>Erst einmal ausprobieren</h3>
-    <p>Beim ersten Start legt das Programm von selbst zwei fertige Spiele an, die du leitest; am Server geschieht das beim ersten Start des Admins. Du findest sie unter <strong>Spiele</strong>. <strong>Alles einmal</strong> enthält jeden Fragetyp, jedes Minispiel und jede Sonderregel sowie Fragen mit Bild, Ton und Video. Der <strong>Teamabend</strong> zeigt mit sechs Mitspielern in drei Teams, was es nur im Teamspiel gibt. Spiele, Fragen, Kategorien und Mitspieler daraus tragen <strong>[Demo]</strong> im Namen. Bringt eine neue Programmversion neue Fragetypen, Minispiele oder Regeln mit, kommen sie beim nächsten Start dazu.</p>
-    <p>Was du löschst, bleibt gelöscht, und nach dem Zurücksetzen der Datenbank entstehen sie nicht wieder. Mit <strong>Demospiele anlegen …</strong> unter <strong>Spiele</strong> bekommst du jederzeit zwei frische.</p>
-
-    <p>Danach öffnet sich der <strong>Spielaufbau</strong>. Später kommst du mit <strong>Bearbeiten</strong> in der Zeile des Spiels wieder hin. Links stehen die Einstellungen:</p>
-    <ul>
-      <li><strong>Zeilen / Spalten:</strong> die Größe des Spielfelds, je Richtung höchstens 30. Fallen beim Verkleinern Fragen vom Feld, wird vorher gefragt.</li>
-      <li><strong>Schwierigkeit, Minuspunkte und Phase, je Faktor / Zuschlag:</strong> wie aus den Punkten einer Frage der Wert ihrer Zelle wird, siehe <a href="#punkte">Punktesystem</a>.</li>
-      <li><strong>Phasen im Abend:</strong> in wie viele Blöcke der Abend geteilt ist, siehe <a href="#phasen">Phasen &amp; Schwierigkeit</a>.</li>
-      <li><strong>Design</strong>, <strong>Teamspiel</strong> und <strong>Sonderregeln</strong>: siehe <a href="#assets">Designs &amp; Bilder</a>, <a href="#teams">Teams</a> und <a href="#sonderregeln">Sonderregeln</a>.</li>
-    </ul>
-    <p>Einen Moderator wählst du nicht: wer das Spiel anlegt, leitet es. Die Mitspieler kommen erst beim Start dazu.</p>
-
-    <div class="info">
-      <span class="info-icon">ℹ️</span>
-      <div>Einstellungen und Überschriften hält erst <strong>Speichern</strong> fest. Schließt du vorher, fragt das Programm nach, im Frageneditor genauso. Fragen auf dem Spielfeld sind sofort gespeichert.</div>
     </div>
   </section>
 
