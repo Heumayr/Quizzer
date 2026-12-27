@@ -97,7 +97,7 @@ namespace Quizzer.Views.GameViews.Teamregeln
 
             Vorbereitet = true;
 
-            foreach (var karte in Karten.Where(k => k.Player.ConnectionState == PlayerConnection.Disconnected))
+            foreach (var karte in Karten.Where(KannNichtSprechen).ToList())
                 regel.LasseGetrenntAus(karte.Player.Id);
 
             if (Joker.Wirksam is { } ablauf)
@@ -110,10 +110,28 @@ namespace Quizzer.Views.GameViews.Teamregeln
             regeln.Beratungszeit.Vormerken();
         }
 
+        /// <summary>
+        /// Wer getrennt ist - oder nie ein Telefon angemeldet hat, solange sonst jemand im Team eins hat (M82). Hat keiner eins,
+        /// antwortet das Team mündlich, und die Folge bleibt, wie sie ist.
+        /// </summary>
+        private bool KannNichtSprechen(PlayerResultContext karte)
+            => karte.Player.ConnectionState switch
+            {
+                PlayerConnection.Disconnected => true,
+                PlayerConnection.Unknown => Karten.Any(k => k.Player.ConnectionState == PlayerConnection.Connected && Teamschluessel(k) == Teamschluessel(karte)),
+                _ => false,
+            };
+
+        private Guid Teamschluessel(PlayerResultContext karte)
+            => (Coordinate?.Game is { } spiel ? karte.ZaehltFuerTeam(spiel) : null) ?? karte.Player.Id;
+
         /// <summary>Beamer, Karten und Telefone folgen den Sprechern dieser Frage.</summary>
         private async Task WendeAnAsync(TeamregelAblauf regel)
         {
             Zeige(regel);
+
+            if (regel.ErklaertSichAmStart)
+                regeln.Anzeige.ErklaereAmStart();
 
             foreach (var karte in Karten)
                 karte.SonderregelGeaendert();

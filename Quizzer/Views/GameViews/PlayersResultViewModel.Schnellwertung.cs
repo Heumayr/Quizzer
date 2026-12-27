@@ -33,9 +33,9 @@ namespace Quizzer.Views.GameViews
 
         public string WinnerText => WinnerContext is { } w ? $"Gebuzzert: {w.Player.CalculatedDisplayName}" : string.Empty;
 
-        public string WinnerRightText => WinnerContext is { } w ? $"Richtig  +{w.PreviewRightPoints}" : string.Empty;
+        public string WinnerRightText => WinnerContext is { } w ? $"Richtig  {w.PreviewRightPoints:+0;-0;0}" : string.Empty;
 
-        public string WinnerWrongText => WinnerContext is { } w ? w.WirdGesperrt ? "Falsch  sperren" : $"Falsch  {w.PreviewWrongPoints}" : string.Empty;
+        public string WinnerWrongText => WinnerContext is { } w ? w is { WirdGesperrt: true, PreviewWrongPoints: 0 } ? "Falsch  sperren" : $"Falsch  {w.PreviewWrongPoints}" : string.Empty;
 
         public string WinnerWrongTooltip => $"Setzt für den Buzzer-Gewinner „falsch“. {WinnerContext?.FalschTooltip} Gespeichert wird mit Speichern oder spätestens beim Schließen.";
 
@@ -62,9 +62,15 @@ namespace Quizzer.Views.GameViews
 
             OnPropertyChanged(nameof(WinnerBarVisibility));
             OnPropertyChanged(nameof(WinnerText));
+            OnPropertyChanged(nameof(WinnerWrongTooltip));
+            MeldeGewinnerwerte();
+        }
+
+        /// <summary>Die Werte auf den beiden großen Knöpfen: sie ändern sich mit Sonderregel, Joker und jedem Hinweis (M82).</summary>
+        internal void MeldeGewinnerwerte()
+        {
             OnPropertyChanged(nameof(WinnerRightText));
             OnPropertyChanged(nameof(WinnerWrongText));
-            OnPropertyChanged(nameof(WinnerWrongTooltip));
         }
 
         private RelayCommand? selectCardCommand;

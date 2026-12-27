@@ -94,7 +94,25 @@ namespace Quizzer.Views.GameViews.Sonderregeln
 
             foreach (var karte in karten)
                 karte.UebernimmSonderregel(vorschlaege.GetValueOrDefault(karte.Player.Id));
+
+            fenster.PunkteGeaendert();
         }
+
+        /// <summary>Was die Regel aus dieser Bewertung machte, ohne sie zu setzen; <c>null</c>: sie greift nicht (M82).</summary>
+        internal int? Vorschau(PlayerResultContext karte, RatingKind bewertung, int grundwert)
+        {
+            if (ZellenWertung() is not { } werte)
+                return null;
+
+            var eingaenge = Karten.ToDictionary(k => k.Player.Id, k => k.SonderregelEingang);
+            eingaenge[karte.Player.Id] = karte.SonderregelEingang with { Bewertung = bewertung, Grundwert = grundwert };
+
+            return werte(eingaenge).GetValueOrDefault(karte.Player.Id)?.Punkte;
+        }
+
+        /// <summary>Die Karte dessen, der als Einziger antwortet (Auktion, Experte); <c>null</c>: mehrere oder alle.</summary>
+        internal PlayerResultContext? AntwortetAllein
+            => sonderregel is { VorphaseZu: true, Antwortende: { Count: 1 } nur } ? Karten.FirstOrDefault(k => nur.Contains(k.Player.Id)) : null;
 
         /// <summary>Setzt die Regel dieser Zelle - aus der Vorphase oder, im Test, von aussen.</summary>
         internal void SetzeSonderregel(SonderregelAblauf regel)
@@ -126,6 +144,9 @@ namespace Quizzer.Views.GameViews.Sonderregeln
             {
                 regel.Schliesse(new Dictionary<Guid, object>());
                 ZeigeVorphase();
+
+                if (regel.ErklaertSichAmStart)
+                    Anzeige.ErklaereAmStart();
 
                 foreach (var karte in Karten)
                     karte.SonderregelGeaendert();
@@ -294,10 +315,11 @@ namespace Quizzer.Views.GameViews.Sonderregeln
             if (sonderregel == null)
                 return;
 
-            var gesamt = Karten.Count();
-            var stand = !sonderregel.HatVorphase ? "Ohne Vorphase"
-                : VorphaseLaeuft ? $"Vorphase: {abgegeben} von {gesamt} haben abgegeben"
-                : $"Vorphase zu: {abgegeben} von {gesamt} haben abgegeben";
+            // Wer kein Telefon angemeldet hat, gibt nichts ab - darauf wartet auch der Server nicht.
+            var gesamt = Math.Min(sonderregel.Abgebende, Karten.Count(k => k.Player.ConnectionState != PlayerConnection.Unknown));
+            var stand = !sonderregel.HatVorphase ? string.Empty
+                : VorphaseLaeuft ? $"Vorphase: {abgegeben} von {gesamt} abgegeben"
+                : $"Vorphase zu: {abgegeben} von {gesamt} abgegeben";
 
             Anzeige.Zeige(sonderregel.Titel, sonderregel.Regeltext, stand, VorphaseLaeuft, sonderregel.Hinweis);
         }

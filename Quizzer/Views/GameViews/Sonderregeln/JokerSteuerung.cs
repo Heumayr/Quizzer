@@ -223,7 +223,7 @@ namespace Quizzer.Views.GameViews.Sonderregeln
                 return;
 
             var stand = fenster.VorphaseLaeuft
-                ? $"Joker-Runde: {entschieden} von {ablauf.Halter} haben entschieden"
+                ? $"Joker-Runde: {entschieden} von {ablauf.Halter} entschieden"
                 : ablauf.Hinweis.Length > 0 ? "Joker-Runde zu" : "Joker-Runde zu – kein Joker im Spiel";
 
             fenster.Sonderregel.Zeige(JokerAblauf.Titel, JokerAblauf.Regeltext, stand, fenster.VorphaseLaeuft, ablauf.Hinweis, JokerAblauf.Bereich);

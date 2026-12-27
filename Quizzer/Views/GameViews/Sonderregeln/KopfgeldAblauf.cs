@@ -22,6 +22,9 @@ namespace Quizzer.Views.GameViews.Sonderregeln
                 ? $"Kopfgeld auf {string.Join(" und ", gesuchte.Select(Grundlage.NameVon))}"
                 : "Kein Kopfgeld – alle gleichauf";
 
+        /// <summary>Sind alle gleichauf, entfaellt es - dann gibt es nichts zu erklaeren.</summary>
+        public override bool ErklaertSichAmStart => gesuchte.Count > 0;
+
         protected override void BeimOeffnen() => gesuchte = KopfgeldRegel.Gesuchte(Grundlage.Kontostaende);
 
         protected override void Uebernimm(IReadOnlyDictionary<Guid, object> abgaben)

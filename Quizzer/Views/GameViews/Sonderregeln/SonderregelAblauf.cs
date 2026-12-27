@@ -51,11 +51,26 @@ namespace Quizzer.Views.GameViews.Sonderregeln
         /// <summary>Wer die Frage nach der Vorphase beantworten darf (M35 C3b); <c>null</c>: alle.</summary>
         public virtual IReadOnlyCollection<Guid>? Antwortende => null;
 
-        /// <summary>Je Gesperrtem der Satz fuer sein Telefon (M37 T5: „Berate dich mit Anna"); <c>null</c>: das Telefon sagt es allgemein.</summary>
-        public virtual IReadOnlyDictionary<Guid, string>? Sperrsaetze => null;
+        /// <summary>
+        /// Je Gesperrtem der Satz fuer sein Telefon: wer antwortet (M82), an einer Teamregel eigens (M37 T5: „Berate dich mit
+        /// Anna"); <c>null</c>: niemand ist gesperrt.
+        /// </summary>
+        public virtual IReadOnlyDictionary<Guid, string>? Sperrsaetze
+            => Antwortende is { } nur && Hinweis.Length > 0
+                ? Grundlage.Spielerfolge.Except(nur).ToDictionary(id => id, _ => $"{Hinweis}. Du schaust zu.")
+                : null;
+
+        /// <summary>Wie viele in der Vorphase etwas abgeben koennen - danach richtet sich „1 von 4 abgegeben“.</summary>
+        public virtual int Abgebende => Grundlage.Spielerfolge.Count;
 
         /// <summary>Ob die Regel eine Vorphase am Telefon spielt (M35 C3b) - das Kopfgeld nicht, es steht beim Oeffnen fest.</summary>
         public virtual bool HatVorphase => Profil.HasPrePhase;
+
+        /// <summary>
+        /// Eine Regel mit Vorphase liest dabei jeder. Ohne steht sie auf dem Startbildschirm, sonst wuesste niemand, was ein
+        /// Kopfgeld ist (M82).
+        /// </summary>
+        public virtual bool ErklaertSichAmStart => !Profil.HasPrePhase;
 
         /// <summary>Was Beamer und Spielleiter waehrend der Frage dazu lesen, etwa „Kopfgeld auf Anna"; leer: nichts.</summary>
         public virtual string Hinweis => string.Empty;

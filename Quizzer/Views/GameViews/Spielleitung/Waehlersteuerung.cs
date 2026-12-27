@@ -15,11 +15,11 @@ namespace Quizzer.Views.GameViews.Spielleitung
         /// <summary>Der Mitspieler, der gerade wählt, oder <c>null</c>.</summary>
         public Player? Spieler => Game is { } spiel ? spiel.Players.FirstOrDefault(p => p.Id == spiel.CurrentChoosingPlayerId) : null;
 
-        /// <summary>Name und Anzeigename des Wählers, untereinander.</summary>
+        /// <summary>Name und Anzeigename des Wählers, untereinander - einmal, wenn beide gleich sind.</summary>
         public string Text => Spieler switch
         {
             null => "Noch nicht festgelegt",
-            { DisplayName: { Length: > 0 } anzeigename } spieler => $"{spieler.Designation}{Environment.NewLine}{anzeigename}",
+            { DisplayName: { Length: > 0 } anzeigename } spieler when anzeigename != spieler.Designation => $"{spieler.Designation}{Environment.NewLine}{anzeigename}",
             var spieler => $"{spieler.Designation}",
         };
 

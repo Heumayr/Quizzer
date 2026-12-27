@@ -127,6 +127,8 @@ namespace Quizzer.UnitTests.Views.GameViews
             Assert.IsTrue(await WarteAsync(() => !vm.VorphaseLaeuft), "Die Runde schloss nicht.");
 
             var anna = Karte(vm, 0);
+            Assert.AreEqual((2 * Feld, -2 * Minus), (anna.PreviewRightPoints, anna.PreviewWrongPoints), "Die Knoepfe nennen die Punkte ohne Joker.");
+            Assert.AreEqual((Feld, -Minus), (Karte(vm, 1).PreviewRightPoints, Karte(vm, 1).PreviewWrongPoints), "Ohne Joker gelten die Punkte der Zelle.");
             anna.Suggestion = ScoreSuggestion.Right;
             Assert.AreEqual(2 * Feld, anna.CurrentScoreManipulation, "Doppelt verdoppelt das Plus nicht.");
             anna.Suggestion = ScoreSuggestion.Wrong;

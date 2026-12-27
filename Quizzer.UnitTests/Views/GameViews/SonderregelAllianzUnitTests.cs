@@ -25,6 +25,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             var steuerung = serverVm!._server!.BuzzerController!;
 
             Assert.IsTrue(vm.VorphaseLaeuft, "Mit Ausloeser spielt die Allianz keine Vorphase.");
+            StringAssert.Contains(vm.Sonderregel.Stand, "0 von 1", "Es waehlt nur Anna.");
             Assert.IsTrue(Zustand.IsLockedFor(world.Players[1]), "Bert darf in der Vorphase abgeben, obwohl nur Anna waehlt.");
 
             // Bert waehlt trotzdem (WLAN): verworfen, die Vorphase bleibt offen.
@@ -38,6 +39,7 @@ namespace Quizzer.UnitTests.Views.GameViews
             Assert.IsTrue(await WarteAsync(() => steuerung.StateManager.AnswerLock.Answerers?.OrderBy(i => i).SequenceEqual(new[] { ids[0], ids[1] }.OrderBy(i => i)) == true),
                 "Am Server antwortet nicht genau das Paar.");
             Assert.IsTrue(await WarteAsync(() => Stand(2)?.ExcludedFromQuestion == true), "Claras Telefon ist nicht gesperrt.");
+            StringAssert.Contains(Stand(2)!.ExcludedReason, "Allianz", "Claras Telefon sagt nicht, warum es gesperrt ist.");
             StringAssert.Contains(Karte(vm, 0).SonderregelText, world.Players[1].CalculatedDisplayName);
 
             // --- Nur Anna richtig: kein Plus; dann beide: volle Punkte ---

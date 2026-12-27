@@ -89,6 +89,20 @@ namespace Quizzer.UnitTests.PlayThrough
             StringAssert.StartsWith(vm.GamePlayerViewModel.WaehlerHinweis, neu.CalculatedDisplayName);
         }
 
+        /// <summary>Sagt der Anzeigename dasselbe wie die Bezeichnung, steht der Name einmal da (M82).</summary>
+        [TestMethod]
+        public async Task TheChooserIsNamedOnceIfBothNamesAreEqual()
+        {
+            var vm = await OpenAsync();
+            var waehler = vm.ChoosingPlayerItem!;
+
+            waehler.DisplayName = "Die Chefin";
+            Assert.AreEqual($"{waehler.Designation}{Environment.NewLine}Die Chefin", vm.Waehler.Text);
+
+            waehler.DisplayName = waehler.Designation;
+            Assert.AreEqual(waehler.Designation, vm.Waehler.Text);
+        }
+
         private async Task<GameMasterViewModel> OpenAsync()
         {
             // Der Builder setzt keinen Spielleiter - ohne ihn öffnet sich kein Spiel. Am Spiel aus
