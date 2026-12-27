@@ -45,7 +45,7 @@ namespace Quizzer.Logic.Bilder
     /// Wikimedia, auch wenn eine Antwort anderswohin zeigt.
     /// </para>
     /// </summary>
-    public sealed class Bildersuche : IBildersuche, IDisposable
+    public sealed partial class Bildersuche : IBildersuche, IBildersammlung, IDisposable
     {
         public const int MaxTreffer = 8;
         public const int MaxBytes = 20 * 1024 * 1024;
@@ -132,7 +132,7 @@ namespace Quizzer.Logic.Bilder
             return await HoleBildAsync(gross.Vorschau, ct);
         }
 
-        private async Task<IEnumerable<Bildtreffer>> ArtikelbilderAsync(string wiki, string worte, CancellationToken ct)
+        private async Task<IEnumerable<Bildtreffer>> ArtikelbilderAsync(string wiki, string worte, CancellationToken ct, int breite = Vorschaubreite)
         {
             using var antwort = await FrageAsync(wiki,
                 "prop=pageimages&piprop=name&pilicense=any&generator=search&gsrnamespace=0&gsrlimit=3&gsrsearch=" + Uri.EscapeDataString(worte), ct);
@@ -142,15 +142,15 @@ namespace Quizzer.Logic.Bilder
             if (namen.Count == 0)
                 return [];
 
-            var bilder = await DateienAsync(wiki, "titles=" + Uri.EscapeDataString(string.Join('|', namen.Select(n => "File:" + n))), Vorschaubreite, MinArtikelbreite, ct);
+            var bilder = await DateienAsync(wiki, "titles=" + Uri.EscapeDataString(string.Join('|', namen.Select(n => "File:" + n))), breite, MinArtikelbreite, ct);
 
             // Die zweite Antwort kommt in eigener Ordnung - die der Suche zählt.
             return namen.SelectMany(n => bilder.Where(b => Schluessel(b.Datei) == Schluessel(n)));
         }
 
-        private async Task<IEnumerable<Bildtreffer>> CommonsAsync(string worte, CancellationToken ct)
+        private async Task<IEnumerable<Bildtreffer>> CommonsAsync(string worte, CancellationToken ct, int breite = Vorschaubreite)
             => await DateienAsync(Commons,
-                "generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch=" + Uri.EscapeDataString("filetype:bitmap|drawing " + worte), Vorschaubreite, MinBreite, ct);
+                "generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch=" + Uri.EscapeDataString("filetype:bitmap|drawing " + worte), breite, MinBreite, ct);
 
         /// <summary>Dateien samt Adresse in der gewünschten Breite, Urheber und Lizenz.</summary>
         private async Task<List<Bildtreffer>> DateienAsync(string wiki, string welche, int breite, int minBreite, CancellationToken ct)
@@ -242,17 +242,23 @@ namespace Quizzer.Logic.Bilder
             }
         }
 
-        /// <summary>Wartet einmal, wenn Wikimedia bremst - sonst blieben bei vielen Stellen die letzten ohne Bild.</summary>
+        /// <summary>Wie oft eine Anfrage wartet, wenn Wikimedia bremst. Vor dem Editor sitzt jemand, ein ganzes Spiel darf länger dauern.</summary>
+        public int Geduld { get; init; } = 1;
+
+        /// <summary>Wartet, wenn Wikimedia bremst - sonst blieben bei vielen Stellen die letzten ohne Bild.</summary>
         private async Task<HttpResponseMessage> HoleMitGeduldAsync(Uri adresse, CancellationToken ct)
         {
-            var antwort = await http.GetAsync(adresse, HttpCompletionOption.ResponseHeadersRead, ct);
+            for (var versuch = 0; ; versuch++)
+            {
+                var antwort = await http.GetAsync(adresse, HttpCompletionOption.ResponseHeadersRead, ct);
 
-            if (antwort.StatusCode != System.Net.HttpStatusCode.TooManyRequests || antwort.Headers.RetryAfter?.Delta is not { } pause || pause > MaxWartezeit)
-                return antwort;
+                if (versuch >= Geduld || antwort.StatusCode != System.Net.HttpStatusCode.TooManyRequests
+                    || antwort.Headers.RetryAfter?.Delta is not { } pause || pause > MaxWartezeit)
+                    return antwort;
 
-            antwort.Dispose();
-            await Task.Delay(pause, ct);
-            return await http.GetAsync(adresse, HttpCompletionOption.ResponseHeadersRead, ct);
+                antwort.Dispose();
+                await Task.Delay(pause, ct);
+            }
         }
 
         internal static bool IstWikimedia(Uri adresse)

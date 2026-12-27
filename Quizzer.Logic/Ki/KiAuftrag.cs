@@ -98,6 +98,13 @@ namespace Quizzer.Logic.Ki
             notizen. Verlangt er einen Typ, den es hier nicht gibt, nimm den nächstliegenden und sage es
             in „hinweise".
 
+            Spielfeld:
+            Steht „Spielfeld" da, füllen die Entwürfe eine Spalte, je Reihe einen: reihe = Nummer der Reihe (ohne
+            Spielfeld 0). Punkte und Schwierigkeit gelten wie angegeben. Der vorgeschlagene Fragetyp bringt
+            Abwechslung: nimm ihn, wenn er zum Thema passt, sonst einen anderen der erlaubten. Die Fragen einer
+            Spalte zeigen verschiedene Seiten des Themas, jede hat eine andere Antwort, und keine verrät die einer
+            anderen. „Andere Themen" haben eigene Spalten. Was unter „Gibt es schon" steht, kommt nicht noch einmal.
+
             Bilder:
             Nur bei „Bildersuche: ja" füllst du bildsuche und loesungsbild; sonst sind sie null. Das
             Programm sucht damit Bilder bei Wikipedia und Wikimedia Commons. Die Fragen sollen reich bebildert
@@ -145,7 +152,9 @@ namespace Quizzer.Logic.Ki
             }
 
             b.AppendLine($"Anzahl Entwürfe: {anfrage.Anzahl}");
-            b.AppendLine(anfrage.Typ is { } typ ? $"Fragetyp: {typ} (nur diesen Typ)" : "Fragetyp: wähle je Entwurf den passendsten");
+            b.AppendLine(anfrage.Typ is { } typ ? $"Fragetyp: {typ} (nur diesen Typ)"
+                : anfrage.Spielfeld != null ? "Fragetyp: siehe Spielfeld"
+                : "Fragetyp: wähle je Entwurf den passendsten");
 
             if (anfrage.Schwierigkeit is { } stufe)
                 b.AppendLine($"Schwierigkeit: {(int)stufe} von 10");
@@ -162,6 +171,9 @@ namespace Quizzer.Logic.Ki
                 if (!string.IsNullOrWhiteSpace(anfrage.Vorauswahl))
                     b.AppendLine($"Vorauswahl: {anfrage.Vorauswahl}");
             }
+
+            if (anfrage.Spielfeld is { } feld)
+                Spielfeld(b, feld);
 
             for (var i = 0; i < anfrage.Bilder.Count; i++)
                 b.AppendLine($"Bild {i}: „{anfrage.Bilder[i].Name}\" (ist angehängt)");
@@ -183,6 +195,23 @@ namespace Quizzer.Logic.Ki
             }
 
             return b.ToString();
+        }
+
+        private static void Spielfeld(StringBuilder b, KiSpielfeld feld)
+        {
+            b.AppendLine("Spielfeld:");
+
+            foreach (var r in feld.Reihen)
+                b.AppendLine($"- Reihe {r.Nummer}: {r.Punkte} Punkte, Schwierigkeit {r.Schwierigkeit} von 10{(r.Typ is { } t ? $", Vorschlag {t}" : string.Empty)}");
+
+            if (feld.Typen.Count > 0)
+                b.AppendLine($"Erlaubte Fragetypen: {string.Join(", ", feld.Typen)}");
+
+            if (feld.AndereThemen.Count > 0)
+                b.AppendLine($"Andere Themen: {string.Join("; ", feld.AndereThemen)}");
+
+            if (feld.Vorhanden.Count > 0)
+                b.AppendLine($"Gibt es schon: {string.Join("; ", feld.Vorhanden)}");
         }
 
         /// <summary>
@@ -215,6 +244,7 @@ namespace Quizzer.Logic.Ki
 
             var entwurf = Objekt(new JsonObject
             {
+                ["reihe"] = new JsonObject { ["type"] = "integer" },
                 ["typ"] = new JsonObject { ["type"] = "string", ["enum"] = typen },
                 ["fragetext"] = Text(),
                 ["bezeichnung"] = Text(),

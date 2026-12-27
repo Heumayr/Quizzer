@@ -97,6 +97,9 @@ namespace Quizzer.DataModels.Transfer.Ki
         /// <summary>Welche davon im Editor gerade eingestellt ist - sie gilt, wenn sie passt.</summary>
         public string? Vorauswahl { get; set; }
 
+        /// <summary>Die Entwürfe füllen eine Spalte im Spielfeld (M80); <c>null</c> für einzelne Fragen.</summary>
+        public KiSpielfeld? Spielfeld { get; set; }
+
         public const int MaxAnzahl = 5;
         public const int MaxNotizen = 4000;
         public const int MaxKategorien = 200;
@@ -127,6 +130,9 @@ namespace Quizzer.DataModels.Transfer.Ki
     /// </summary>
     public sealed class KiFrageEntwurf
     {
+        /// <summary>Für welche <see cref="KiReihe"/> der Entwurf gedacht ist (M80), 0 ohne Spielfeld.</summary>
+        public int Reihe { get; set; }
+
         public QuestionType Typ { get; set; }
 
         public string Fragetext { get; set; } = string.Empty;

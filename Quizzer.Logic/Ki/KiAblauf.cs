@@ -1,4 +1,5 @@
 using Quizzer.DataModels.Enumerations;
+using Quizzer.DataModels.Questions;
 using Quizzer.DataModels.Transfer.Ki;
 
 namespace Quizzer.Logic.Ki
@@ -104,6 +105,9 @@ namespace Quizzer.Logic.Ki
             if (a.Kategorien.Count > KiEntwurfAnfrage.MaxKategorien || a.Kategorien.Append(a.Vorauswahl).Any(k => k?.Length > 200))
                 return "Zu viele oder zu lange Kategorien.";
 
+            if (a.Spielfeld is { } feld && Pruefe(feld, a.Anzahl) is { } falsch)
+                return falsch;
+
             foreach (var bild in a.Bilder)
             {
                 if (!Bildtypen.Contains(bild.MediaType))
@@ -117,6 +121,17 @@ namespace Quizzer.Logic.Ki
             }
 
             return null;
+        }
+
+        private static string? Pruefe(KiSpielfeld feld, int anzahl)
+        {
+            if (feld.Reihen.Count != anzahl)
+                return "Je Entwurf braucht es genau eine Reihe.";
+
+            return feld.AndereThemen.Count > KiSpielfeld.MaxAndereThemen || feld.Vorhanden.Count > KiSpielfeld.MaxVorhanden
+                || feld.Typen.Count > QuestionTypeProfiles.All.Count || feld.AndereThemen.Concat(feld.Vorhanden).Any(t => t?.Length > KiSpielfeld.MaxZeichen)
+                ? "Die Angaben zum Spielfeld sind zu lang."
+                : null;
         }
     }
 }
