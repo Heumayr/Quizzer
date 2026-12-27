@@ -28,6 +28,8 @@ namespace LocalBuzzer.Service
 
         private static readonly TimeSpan Schliesszeit = TimeSpan.FromSeconds(1);
 
+        private static readonly TimeSpan Abschiedszeit = TimeSpan.FromMilliseconds(200);
+
         private WebApplication? _app;
 
         public BuzzerController? BuzzerController { get; private set; }
@@ -202,6 +204,9 @@ namespace LocalBuzzer.Service
 
             // Hoechstens die Schliesszeit: wer den Abschied nicht abnimmt, wird eben ohne ihn getrennt.
             await Task.WhenAny(alle, Task.Delay(Schliesszeit));
+
+            // SendAsync legt nur in den Puffer der Verbindung. Ein Server, der sofort zumacht, wirft ihn meist ungesendet weg.
+            await Task.Delay(Abschiedszeit);
         }
 
         private IReadOnlyList<JoinCandidate> CurrentCandidates()

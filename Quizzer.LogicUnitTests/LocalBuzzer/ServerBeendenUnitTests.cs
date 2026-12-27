@@ -63,7 +63,24 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
             Assert.IsTrue(uhr.Elapsed < TimeSpan.FromSeconds(5), $"Das Beenden dauerte {uhr.Elapsed.TotalSeconds:0.0} s.");
             Assert.IsTrue(await TestNetwork.WarteAsync(() => telefone.All(t => t.State != HubConnectionState.Connected), 3000),
                 "Ein Telefon hält sich noch für verbunden.");
-            lock (abschied) Assert.AreEqual(4, abschied.Count, "So viele Telefone haben erfahren, dass Schluss ist.");
+        }
+
+        /// <summary>Mehrmals, weil es beim ersten Beenden nach dem Programmstart auch ohne Wartezeit gut ging - erst danach nicht mehr.</summary>
+        [TestMethod]
+        public async Task EveryPhoneHearsThatItIsOver()
+        {
+            await VerbindeAlleAsync();
+
+            for (var runde = 1; runde <= 6; runde++)
+            {
+                await server.StopAsync();
+
+                Assert.IsTrue(await TestNetwork.WarteAsync(() => AnzahlAbschiede() == 4 * runde, 1000),
+                    $"Beim {runde}. Beenden: {AnzahlAbschiede() - 4 * (runde - 1)} von 4 Telefonen haben erfahren, dass Schluss ist.");
+
+                await HubTest.StartAsync(server, TestPort);
+                Assert.IsTrue(await TestNetwork.WarteAsync(() => telefone.All(t => t.State == HubConnectionState.Connected), 8000));
+            }
         }
 
         /// <summary>Nach dem naechsten Start sind alle von selbst wieder da - ohne neuen QR-Code.</summary>
@@ -77,6 +94,11 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
 
             Assert.IsTrue(await TestNetwork.WarteAsync(() => telefone.All(t => t.State == HubConnectionState.Connected), 8000),
                 "Nicht alle Telefone sind wieder da: " + string.Join(", ", telefone.Select(t => t.State)));
+        }
+
+        private int AnzahlAbschiede()
+        {
+            lock (abschied) return abschied.Count;
         }
 
         /// <summary>Ein Telefon mit gesperrtem Bildschirm: verbunden, antwortet aber auf nichts mehr.</summary>
