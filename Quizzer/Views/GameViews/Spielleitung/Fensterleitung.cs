@@ -32,9 +32,13 @@ namespace Quizzer.Views.GameViews.Spielleitung
         {
             this.leitung = leitung;
             Beamer = new Beamerfenster(leitung, NimmFuerMedien);
+            Bild = new Beamerbild(leitung, Beamer);
         }
 
         public Beamerfenster Beamer { get; }
+
+        /// <summary>Die Siegerehrung als Bilddatei.</summary>
+        public Beamerbild Bild { get; }
 
         private GamePlayerViewModel Spieleransicht => leitung.GamePlayerViewModel;
 

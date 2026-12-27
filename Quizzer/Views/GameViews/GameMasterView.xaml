@@ -96,6 +96,18 @@
                                     </Style>
                                 </Button.Style>
                             </Button>
+                            <Button Content="Als Bild speichern …" Command="{Binding Ansicht.Bild.SpeichernCommand}"
+                                    ToolTip="Speichert, was am Beamer gerade steht, als Bild - zum Verschicken an die Mitspieler. Blättere vorher zur gewünschten Tafel.">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource LeitungKnopf}">
+                                        <Style.Triggers>
+                                            <Trigger Property="IsEnabled" Value="False">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
                         </StackPanel>
                     </Border>
 
