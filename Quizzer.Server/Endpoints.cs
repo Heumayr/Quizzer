@@ -189,12 +189,10 @@ namespace Quizzer.Server
                 Results.Ok(await dienst.StatusAsync(CurrentAccount.From(http.User), ct)));
 
             ki.MapPost("/entwurf", async (KiEntwurfAnfrage anfrage, HttpContext http, Ki.KiDienst dienst, CancellationToken ct) =>
-            {
-                var ergebnis = await dienst.EntwurfAsync(CurrentAccount.From(http.User), anfrage, ct);
-                return ergebnis.Antwort != null
-                    ? Results.Ok(ergebnis.Antwort)
-                    : Results.Json(new ApiError(ergebnis.Fehler ?? "Fehler"), statusCode: ergebnis.Status);
-            });
+                KiErgebnis(await dienst.EntwurfAsync(CurrentAccount.From(http.User), anfrage, ct)));
+
+            ki.MapPost("/hilfe", async (KiHilfeAnfrage anfrage, HttpContext http, Ki.KiDienst dienst, CancellationToken ct) =>
+                KiErgebnis(await dienst.HilfeAsync(CurrentAccount.From(http.User), anfrage, ct)));
 
             var kiAdmin = ki.MapGroup("/einstellungen").RequireAuthorization(ServerSetup.AdminPolicy);
 
@@ -301,5 +299,10 @@ namespace Quizzer.Server
                 return error != null ? Results.BadRequest(new ApiError(error)) : Results.NoContent();
             });
         }
+
+        private static IResult KiErgebnis<T>(Ki.KiDienst.Ergebnis<T> ergebnis) where T : class
+            => ergebnis.Antwort != null
+                ? Results.Ok(ergebnis.Antwort)
+                : Results.Json(new ApiError(ergebnis.Fehler ?? "Fehler"), statusCode: ergebnis.Status);
     }
 }
