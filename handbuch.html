@@ -362,7 +362,7 @@
     <li><a href="#joker">Joker</a></li>
     <li><a href="#teams">Teams</a></li>
     <li><a href="#ende">Siegerehrung & Bestenliste</a></li>
-    <li><a href="#ki">Fragen mit KI entwerfen</a></li>
+    <li><a href="#ki">Fragen mit KI entwerfen und prüfen</a></li>
     <li><a href="#einreichen">Fragen von Freunden</a></li>
 
     <li class="nav-section">Spieler</li>
@@ -1178,7 +1178,7 @@
   </section>
 
   <section id="ki">
-    <h2>🤖 Fragen mit KI entwerfen</h2>
+    <h2>🤖 Fragen mit KI entwerfen und prüfen</h2>
     <p>Die KI schreibt Entwürfe, du prüfst und speicherst sie. Dafür nimmt Quizzer entweder <strong>Claude Code auf deinem Rechner</strong>, auch ohne Server, oder die KI, die der Admin am Server eingerichtet hat.</p>
 
     <h3>Aus Notizen vorbauen</h3>
@@ -1231,6 +1231,14 @@
       <span class="info-icon">💡</span>
       <div>Bei Multiple Choice ergänzt <strong>Falsche Antworten vorschlagen</strong> nur die falschen Antworten. Frage und richtige Antwort bleiben, wie sie sind.</div>
     </div>
+    <h3>Eine Frage prüfen und überarbeiten lassen</h3>
+    <p>Im Editor steht bei jeder Frage außer dem Minispiel der Block <strong>Mit KI prüfen und überarbeiten</strong>, auch bei schon gespeicherten.</p>
+    <ul>
+      <li><strong>Frage prüfen</strong>: Stimmen Fakten und Lösung, könnte noch eine andere Antwort gelten, verrät ein Hinweis zu viel? Dazu schätzt die KI, wie viele Gäste es wüssten und welche Schwierigkeit passt. Geändert wird dabei nichts.</li>
+      <li><strong>Beanstandungen beheben lassen</strong>: Die KI schlägt eine Fassung vor, die genau diese Punkte behebt.</li>
+      <li><strong>Überarbeiten</strong>: Schreib in eigenen Worten, was anders werden soll, oder nimm einen fertigen Wunsch wie „Leichter“, „Kürzer und klarer“ oder „Mehr Hinweise“.</li>
+    </ul>
+    <p>Du siehst jede Änderung mit vorher und nachher und entscheidest mit <strong>Übernehmen</strong> oder <strong>Verwerfen</strong>. Bilder und Töne bleiben an ihren Zeilen. <strong>Rückgängig</strong> holt die alte Fassung zurück, solange du nicht gespeichert hast.</p>
     <h3>Claude Code auf deinem Rechner</h3>
     <p>Startfenster → <strong>KI einrichten</strong> → Haken bei <strong>Fragen mit Claude Code entwerfen</strong>. Einen API-Schlüssel brauchst du nicht, die Entwürfe laufen über dein Claude-Konto und zählen auf dessen Kontingent.</p>
     <p>Fehlt Claude Code noch, steht dort der Befehl zum Installieren. <strong>Anmelden</strong> öffnet einmal ein Terminal mit der Anmeldung. Danach wählst du das <strong>Modell</strong> und prüfst mit <strong>Claude Code testen</strong>, ob es antwortet.</p>
@@ -1239,7 +1247,7 @@
     <p>Startfenster → <strong>KI einrichten</strong>: Anbieter (Claude oder eine OpenAI-kompatible Schnittstelle, auch lokal mit Ollama), Modell, API-Schlüssel, Tageslimit je Konto und wer die KI benutzen darf. <strong>Speichern und testen</strong> prüft die Verbindung.</p>
     <div class="warning">
       <span class="info-icon">⚠️</span>
-      <div>Bei einem externen Anbieter gehen Thema, Text, der Inhalt der Links und die Bilder an ihn. Eine KI im eigenen Netz behält alles im Haus.</div>
+      <div>Bei einem externen Anbieter gehen Thema, Text, der Inhalt der Links, die Bilder und beim Prüfen und Überarbeiten die Frage an ihn. Eine KI im eigenen Netz behält alles im Haus.</div>
     </div>
   </section>
 

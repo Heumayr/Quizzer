@@ -27,7 +27,7 @@ namespace Quizzer.Logic.Ki
             if (a.Anzahl is < 1 or > KiHilfeAnfrage.MaxAnzahl)
                 return $"Es gehen 1 bis {KiHilfeAnfrage.MaxAnzahl} auf einmal.";
 
-            if (a.Fragen.Any(f => f.Frage == null || string.IsNullOrWhiteSpace(f.Kennung) || JsonSerializer.Serialize(f.Frage).Length > 20_000))
+            if (a.Fragen.Any(f => f.Frage == null || string.IsNullOrWhiteSpace(f.Kennung) || JsonSerializer.Serialize(f).Length > 20_000))
                 return "Eine der Fragen ist zu lang oder unvollständig.";
 
             return a.Art switch

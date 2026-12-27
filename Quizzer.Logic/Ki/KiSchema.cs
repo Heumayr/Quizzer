@@ -37,8 +37,10 @@ namespace Quizzer.Logic.Ki
         /// <remarks>Über <c>nameof</c>: als Zeichenfolge hielte die Umlautprüfung manche Schlüssel für Anzeigetext.</remarks>
         public static string Feld(string name) => JsonNamingPolicy.CamelCase.ConvertName(name);
 
-        /// <summary>Ein <see cref="KiFrageEntwurf"/>.</summary>
-        public static JsonObject Entwurf()
+        /// <summary>Ein <see cref="KiFrageEntwurf"/> von einem Typ, den die KI entwerfen kann.</summary>
+        public static JsonObject Entwurf() => Entwurf(QuestionTypeProfiles.All.Where(p => p.KiCanDraft).Select(p => p.Typ));
+
+        public static JsonObject Entwurf(IEnumerable<QuestionType> typen)
         {
             var zeile = Objekt(new JsonObject
             {
@@ -50,7 +52,7 @@ namespace Quizzer.Logic.Ki
 
             return Objekt(new JsonObject
             {
-                ["typ"] = Auswahl(QuestionTypeProfiles.All.Where(p => p.KiCanDraft).Select(p => p.Typ.ToString())),
+                ["typ"] = Auswahl(typen.Select(t => t.ToString())),
                 ["fragetext"] = Text(),
                 ["bezeichnung"] = Text(),
                 ["kurz"] = Text(),
