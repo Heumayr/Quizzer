@@ -175,8 +175,23 @@ namespace Quizzer.Logic.Spielaufbau
                 await questions.SaveWithStepsAsync(question);
             }
 
+            await SetzeFragenAsync(game, [.. drafts.Select(d => d.Belegung)], cells);
+        }
+
+        /// <summary>Legt andere Fragen auf schon belegte Zellen (M82); Punkte und Zeilenfassung zieht es nach.</summary>
+        public static async Task TauscheFragenAsync(Game game, IReadOnlyCollection<SpielfeldFueller.Belegung> neu)
+        {
+            ArgumentNullException.ThrowIfNull(game);
+
+            using var cells = new GameGridCoordinatesController();
+            await SetzeFragenAsync(game, neu, cells);
+        }
+
+        private static async Task SetzeFragenAsync(
+            Game game, IReadOnlyCollection<SpielfeldFueller.Belegung> belegungen, GameGridCoordinatesController cells)
+        {
             // Erst auf Klone: scheitert das Speichern, zeigt das Spielfeld nicht auf Fragen, die es nicht gibt.
-            var filled = drafts.Select(d => (d.Belegung.Zelle, d.Belegung.Frage, Klon: d.Belegung.Zelle.CloneWithoutReferences())).ToList();
+            var filled = belegungen.Select(b => (b.Zelle, b.Frage, Klon: b.Zelle.CloneWithoutReferences())).ToList();
 
             foreach (var (_, question, clone) in filled)
             {

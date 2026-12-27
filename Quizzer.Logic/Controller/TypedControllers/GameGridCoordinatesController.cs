@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.Base;
+using Quizzer.DataModels.Questions.Spielaufbau;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -98,6 +99,26 @@ namespace Quizzer.Logic.Controller.TypedControllers
                 .Select(c => c.QuestionBaseId!.Value)
                 .Distinct()
                 .ToHashSetAsync();
+
+        /// <summary>
+        /// Wer welche Frage schon kennt (M82): alle, die in einem Spiel saßen, in dem sie dran war, und wer es geleitet hat.
+        /// </summary>
+        /// <param name="ohneSpiel">Dieses Spiel zählt nicht mit; <c>null</c> nimmt alle.</param>
+        public async Task<Fragenkenntnis> FragenkenntnisAsync(Guid? ohneSpiel)
+        {
+            var gespielt = EntitySet.Where(c => c.IsDone && c.QuestionBaseId != null && c.GameId != ohneSpiel);
+
+            var amTisch = gespielt.Join(CurrentContext.PlayerXGames, c => c.GameId, x => x.GameId,
+                (c, x) => new { Frage = c.QuestionBaseId!.Value, Spieler = x.PlayerId });
+
+            var geleitet = gespielt.Where(c => c.Game.ModeratorPlayerId != null)
+                .Select(c => new { Frage = c.QuestionBaseId!.Value, Spieler = c.Game.ModeratorPlayerId!.Value });
+
+            var paare = await amTisch.Union(geleitet).ToListAsync();
+
+            return new Fragenkenntnis(paare.GroupBy(p => p.Frage)
+                .ToDictionary(g => g.Key, g => (IReadOnlySet<Guid>)g.Select(p => p.Spieler).ToHashSet()));
+        }
 
         public async Task<int> DeleteByGameIdAsync(Guid gameId)
         {

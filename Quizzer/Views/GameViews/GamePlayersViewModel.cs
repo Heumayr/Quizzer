@@ -43,6 +43,16 @@ namespace Quizzer.Views.GameViews
         private string newGuestName = string.Empty;
         private string message = string.Empty;
 
+        public GamePlayersViewModel()
+        {
+            Bekannt = new Mitspieler.BekannteFragen(Choices);
+            Choices.CollectionChanged += (_, e) =>
+            {
+                foreach (var wahl in e.NewItems?.OfType<Choice>() ?? [])
+                    Bekannt.Beobachte(wahl);
+            };
+        }
+
         public Guid GameId { get; set; }
 
         public bool Confirmed { get; private set; }
@@ -52,6 +62,9 @@ namespace Quizzer.Views.GameViews
         public string GameName => game?.Designation ?? string.Empty;
 
         public string GameMasterName { get; private set; } = string.Empty;
+
+        /// <summary>Welche Fragen des Spiels jemand von den Angehakten schon kennt (M82).</summary>
+        public Mitspieler.BekannteFragen Bekannt { get; }
 
         /// <summary>Was eine falsche Antwort kostet - beim Start zu wählen.</summary>
         public Sperre.Moduswahl Moduswahl { get; } = new();
@@ -101,6 +114,7 @@ namespace Quizzer.Views.GameViews
                 Choices.Add(new Choice(player, seated.Contains(player.Id), withResults.Contains(player.Id)));
 
             Moduswahl.Lade(game);
+            await Bekannt.LadeAsync(game);
 
             OnPropertyChanged(nameof(GameName));
             OnPropertyChanged(nameof(GameMasterName));
