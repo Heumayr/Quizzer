@@ -64,6 +64,41 @@ namespace Quizzer.LogicUnitTests.DataModels
             Assert.AreEqual(300, UserSettings.Load().Vorbelegung!.Punkte, "Eine andere Einstellung hat die Vorbelegung gelöscht.");
         }
 
+        /// <summary>
+        /// Eine beschädigte Datei wird vor dem Überschreiben beiseitegelegt (M82) - sonst löschte schon ein Klick auf „Töne"
+        /// Datenbankverbindung und Serveradresse, ohne dass davon etwas übrig bliebe.
+        /// </summary>
+        [TestMethod]
+        public void ADamagedFileIsKeptBeforeItIsReplaced()
+        {
+            Directory.CreateDirectory(ordner);
+            const string beschaedigt = "{ \"MsSqlConString\": \"Server=mein-server;Data";
+            File.WriteAllText(UserSettings.FilePath, beschaedigt);
+
+            UserSettings.SaveToene(false);
+
+            Assert.IsFalse(UserSettings.Load().Toene, "Die Änderung ist nicht angekommen.");
+            Assert.AreEqual(beschaedigt, File.ReadAllText(UserSettings.DefektPfad));
+        }
+
+        /// <summary>
+        /// Hält ein anderes Programm die Datei fest, wird gewartet und dann geworfen - nie auf leeren Werten weitergeschrieben (M82).
+        /// </summary>
+        [TestMethod]
+        public void ALockedFileIsNeverReplacedByEmptyValues()
+        {
+            UserSettings.Save(@"C:\Eigener\Ordner", "Eigene-Verbindung");
+            var vorher = File.ReadAllText(UserSettings.FilePath);
+
+            using (new FileStream(UserSettings.FilePath, FileMode.Open, FileAccess.Read, FileShare.None))
+                Assert.Throws<IOException>(() => UserSettings.SaveToene(false));
+
+            Assert.AreEqual(vorher, File.ReadAllText(UserSettings.FilePath));
+
+            UserSettings.SaveToene(false);
+            Assert.AreEqual("Eigene-Verbindung", UserSettings.Load().MsSqlConString);
+        }
+
         /// <summary>Gespeichert, gelesen, angewandt - und die Datei liegt beim Nutzer.</summary>
         [TestMethod]
         public void SavedValuesOverrideTheShippedDefaults()

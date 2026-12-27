@@ -112,7 +112,7 @@ namespace Quizzer.DataModels
 
             try
             {
-                var text = File.ReadAllText(FilePath);
+                var text = MitGeduld(() => File.ReadAllText(FilePath));
                 var gelesen = JsonSerializer.Deserialize<Werte>(text);
 
                 return gelesen ?? new Werte(null, null);
@@ -120,6 +120,73 @@ namespace Quizzer.DataModels
             catch (Exception)
             {
                 return new Werte(null, null);
+            }
+        }
+
+        private static readonly JsonSerializerOptions Lesbar = new() { WriteIndented = true };
+
+        private static readonly object Schreibsperre = new();
+
+        /// <summary>
+        /// Ändert die Werte in der Datei; alles, was <paramref name="aenderung"/> nicht nennt, bleibt.
+        /// <para>
+        /// <b>Strenger als <see cref="Load"/>, und das mit Absicht (M82):</b> Load macht aus einer unlesbaren Datei leere Werte.
+        /// Wer darauf eine einzelne Änderung setzt und zurückschreibt, löscht Datenbankverbindung und Serveradresse - dazu genügte ein
+        /// Virenscanner, der die Datei gerade offen hielt. Deshalb: gesperrt heißt kurz warten, dann werfen; beschädigt heißt,
+        /// die alte Datei als <see cref="DefektPfad"/> beiseitelegen. Geschrieben wird über eine zweite Datei, damit ein
+        /// Absturz mitten im Schreiben nie eine halbe hinterlässt.
+        /// </para>
+        /// </summary>
+        private static void Aendere(Func<Werte, Werte> aenderung)
+        {
+            lock (Schreibsperre)
+            {
+                Directory.CreateDirectory(Folder);
+
+                var neu = aenderung(MitGeduld(LiesStreng));
+                var zwischen = FilePath + ".neu";
+
+                File.WriteAllText(zwischen, JsonSerializer.Serialize(neu, Lesbar));
+                MitGeduld(() =>
+                {
+                    File.Move(zwischen, FilePath, overwrite: true);
+                    return true;
+                });
+            }
+        }
+
+        /// <summary>Wohin eine beschädigte Datei kommt, bevor eine neue entsteht.</summary>
+        internal static string DefektPfad => FilePath + ".defekt";
+
+        private static Werte LiesStreng()
+        {
+            if (!Exists())
+                return new Werte(null, null);
+
+            try
+            {
+                return JsonSerializer.Deserialize<Werte>(File.ReadAllText(FilePath)) ?? new Werte(null, null);
+            }
+            catch (JsonException)
+            {
+                File.Copy(FilePath, DefektPfad, overwrite: true);
+                return new Werte(null, null);
+            }
+        }
+
+        /// <summary>Eine kurz gesperrte Datei ist nach einem Augenblick wieder frei; danach wirft es.</summary>
+        private static T MitGeduld<T>(Func<T> vorgang)
+        {
+            for (var versuch = 1; ; versuch++)
+            {
+                try
+                {
+                    return vorgang();
+                }
+                catch (Exception ex) when (versuch < 5 && (ex is IOException or UnauthorizedAccessException))
+                {
+                    Thread.Sleep(40 * versuch);
+                }
             }
         }
 
@@ -143,18 +210,12 @@ namespace Quizzer.DataModels
         /// </summary>
         public static void Save(string? filePathQuizzer, string? msSqlConString)
         {
-            Directory.CreateDirectory(Folder);
-
             // Die Serverangaben bleiben, wie sie sind - diese Methode aendert nur Ordner und Datenbank.
-            var werte = Load() with
+            Aendere(werte => werte with
             {
                 FilePathQuizzer = string.IsNullOrWhiteSpace(filePathQuizzer) ? null : filePathQuizzer.Trim(),
                 MsSqlConString = string.IsNullOrWhiteSpace(msSqlConString) ? null : msSqlConString.Trim(),
-            };
-
-            File.WriteAllText(
-                FilePath,
-                JsonSerializer.Serialize(werte, new JsonSerializerOptions { WriteIndented = true }));
+            });
 
             Apply();
         }
@@ -162,49 +223,25 @@ namespace Quizzer.DataModels
         /// <summary>Merkt sich, ob Abläufe animiert werden (2026-10-21). Alles andere bleibt unberührt.</summary>
         public static void SaveAnimationen(bool an)
         {
-            Directory.CreateDirectory(Folder);
-
-            var werte = Load() with { Animationen = an };
-
-            File.WriteAllText(
-                FilePath,
-                JsonSerializer.Serialize(werte, new JsonSerializerOptions { WriteIndented = true }));
+            Aendere(werte => werte with { Animationen = an });
         }
 
         /// <summary>Merkt sich die Vergrößerung der Fenster vor dem Spiel (M67); 1 = Originalgröße.</summary>
         public static void SaveZoom(double faktor)
         {
-            Directory.CreateDirectory(Folder);
-
-            var werte = Load() with { Zoom = faktor };
-
-            File.WriteAllText(
-                FilePath,
-                JsonSerializer.Serialize(werte, new JsonSerializerOptions { WriteIndented = true }));
+            Aendere(werte => werte with { Zoom = faktor });
         }
 
         /// <summary>Merkt sich, ob und wie Claude Code auf diesem Rechner Fragen entwirft (M71).</summary>
         public static void SaveClaudeCode(ClaudeCodeWerte claudeCode)
         {
-            Directory.CreateDirectory(Folder);
-
-            var werte = Load() with { ClaudeCode = claudeCode };
-
-            File.WriteAllText(
-                FilePath,
-                JsonSerializer.Serialize(werte, new JsonSerializerOptions { WriteIndented = true }));
+            Aendere(werte => werte with { ClaudeCode = claudeCode });
         }
 
         /// <summary>Merkt sich, ob der Beamer-Rechner Töne spielt (Buzzer, Countdown - V5, 2026-10-22).</summary>
         public static void SaveToene(bool an)
         {
-            Directory.CreateDirectory(Folder);
-
-            var werte = Load() with { Toene = an };
-
-            File.WriteAllText(
-                FilePath,
-                JsonSerializer.Serialize(werte, new JsonSerializerOptions { WriteIndented = true }));
+            Aendere(werte => werte with { Toene = an });
         }
 
         /// <summary>
@@ -213,13 +250,7 @@ namespace Quizzer.DataModels
         /// </summary>
         public static void SaveScoresLeft(bool scoresLeft)
         {
-            Directory.CreateDirectory(Folder);
-
-            var werte = Load() with { ScoresLeft = scoresLeft };
-
-            File.WriteAllText(
-                FilePath,
-                JsonSerializer.Serialize(werte, new JsonSerializerOptions { WriteIndented = true }));
+            Aendere(werte => werte with { ScoresLeft = scoresLeft });
         }
 
         /// <summary>
@@ -228,25 +259,13 @@ namespace Quizzer.DataModels
         /// </summary>
         public static void SaveRememberSignIn(bool merken)
         {
-            Directory.CreateDirectory(Folder);
-
-            var werte = Load() with { RememberSignIn = merken };
-
-            File.WriteAllText(
-                FilePath,
-                JsonSerializer.Serialize(werte, new JsonSerializerOptions { WriteIndented = true }));
+            Aendere(werte => werte with { RememberSignIn = merken });
         }
 
         /// <summary>Merkt sich, unter welcher Adresse Freunde den Server erreichen (M51) - für Einladungslinks.</summary>
         public static void SaveEinreichAdresse(string? adresse)
         {
-            Directory.CreateDirectory(Folder);
-
-            var werte = Load() with { EinreichAdresse = string.IsNullOrWhiteSpace(adresse) ? null : adresse.Trim() };
-
-            File.WriteAllText(
-                FilePath,
-                JsonSerializer.Serialize(werte, new JsonSerializerOptions { WriteIndented = true }));
+            Aendere(werte => werte with { EinreichAdresse = string.IsNullOrWhiteSpace(adresse) ? null : adresse.Trim() });
         }
 
         /// <summary>
@@ -255,14 +274,7 @@ namespace Quizzer.DataModels
         /// </summary>
         public static void SaveDemostand(string datenbank, int stand)
         {
-            Directory.CreateDirectory(Folder);
-
-            var alt = Load();
-            var werte = alt with { Demostand = new(alt.Demostand ?? []) { [datenbank] = stand } };
-
-            File.WriteAllText(
-                FilePath,
-                JsonSerializer.Serialize(werte, new JsonSerializerOptions { WriteIndented = true }));
+            Aendere(werte => werte with { Demostand = new(werte.Demostand ?? []) { [datenbank] = stand } });
         }
 
         /// <summary>
@@ -272,13 +284,10 @@ namespace Quizzer.DataModels
         /// </summary>
         public static bool SwitchServer()
         {
-            var w = Load();
-            if (string.IsNullOrWhiteSpace(w.OtherServerUrl))
+            if (string.IsNullOrWhiteSpace(Load().OtherServerUrl))
                 return false;
 
-            Directory.CreateDirectory(Folder);
-
-            var getauscht = w with
+            Aendere(w => w with
             {
                 UseServer = true,
                 ServerUrl = w.OtherServerUrl,
@@ -290,11 +299,8 @@ namespace Quizzer.DataModels
                 OtherServerName = w.ServerName,
                 OtherLastUserName = w.LastUserName,
                 EinreichAdresse = null, // gehört zum bisherigen Server
-            };
+            });
 
-            File.WriteAllText(
-                FilePath,
-                JsonSerializer.Serialize(getauscht, new JsonSerializerOptions { WriteIndented = true }));
             return true;
         }
 
@@ -306,13 +312,7 @@ namespace Quizzer.DataModels
         /// <summary>Merkt sich die Vorbelegung neuer Fragen (M32). Alles andere bleibt unberührt.</summary>
         public static void SaveVorbelegung(VorbelegungWerte vorbelegung)
         {
-            Directory.CreateDirectory(Folder);
-
-            var werte = Load() with { Vorbelegung = vorbelegung };
-
-            File.WriteAllText(
-                FilePath,
-                JsonSerializer.Serialize(werte, new JsonSerializerOptions { WriteIndented = true }));
+            Aendere(werte => werte with { Vorbelegung = vorbelegung });
         }
 
         /// <summary>
@@ -322,19 +322,13 @@ namespace Quizzer.DataModels
         /// </summary>
         public static void SaveServer(bool useServer, string? serverUrl, string? certificateSha256, string? lastUserName)
         {
-            Directory.CreateDirectory(Folder);
-
-            var werte = Load() with
+            Aendere(werte => werte with
             {
                 UseServer = useServer,
                 ServerUrl = string.IsNullOrWhiteSpace(serverUrl) ? null : serverUrl.Trim(),
                 ServerCertificateSha256 = string.IsNullOrWhiteSpace(certificateSha256) ? null : certificateSha256.Trim(),
                 LastUserName = string.IsNullOrWhiteSpace(lastUserName) ? null : lastUserName.Trim(),
-            };
-
-            File.WriteAllText(
-                FilePath,
-                JsonSerializer.Serialize(werte, new JsonSerializerOptions { WriteIndented = true }));
+            });
         }
     }
 }

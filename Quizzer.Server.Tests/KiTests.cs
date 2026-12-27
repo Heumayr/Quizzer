@@ -197,6 +197,35 @@ namespace Quizzer.Server.Tests
             Assert.IsTrue(antwort.Hinweise.Any(h => h.Contains("anderen Fragetyp")), string.Join("; ", antwort.Hinweise));
         }
 
+        /// <summary>M81: die Hilfen laufen über dieselbe Freigabe und zählen auf dasselbe Limit wie die Entwürfe.</summary>
+        [TestMethod]
+        public async Task HelpNeedsTheSamePermissionAndCountsTowardsTheSameLimit()
+        {
+            var (factory, ki) = Server();
+            await using var _ = factory;
+            var admin = await AdminAsync(factory);
+            var (mitglied, _) = await ServerTestHost.NewMemberAsync(factory, "Mitglied");
+            await SetzeAsync(admin, Claude(limit: 2));
+
+            Task<HttpResponseMessage> Themen(HttpClient c, int anzahl = 3)
+                => c.PostAsJsonAsync("/api/v1/ki/hilfe", new KiHilfeAnfrage { Art = KiHilfeArt.Themen, Anweisung = "Filmabend", Anzahl = anzahl });
+
+            Assert.AreEqual(HttpStatusCode.Unauthorized, (await Themen(factory.CreateClient())).StatusCode);
+            Assert.AreEqual(HttpStatusCode.Forbidden, (await Themen(mitglied)).StatusCode);
+            Assert.AreEqual(HttpStatusCode.BadRequest, (await Themen(admin, anzahl: 0)).StatusCode);
+
+            ki.Antwort = _ => """{"themen":[{"name":"Filme","beschreibung":"Klassiker"}]}""";
+            var gut = await Themen(admin);
+            Assert.AreEqual(HttpStatusCode.OK, gut.StatusCode, await gut.Content.ReadAsStringAsync());
+            var antwort = (await gut.Content.ReadFromJsonAsync<KiHilfeAntwort>(KiAuftragsbau.Json))!;
+            Assert.AreEqual(("Filme", 1), (antwort.Themen.Single().Name, antwort.VerbleibendHeute));
+            StringAssert.Contains(ki.Auftraege.Single().Nutzer, "Filmabend");
+
+            ki.Antwort = _ => Entwurf(QuestionType.MultipleChoice);
+            Assert.AreEqual(HttpStatusCode.OK, (await EntwurfAsync(admin)).StatusCode);
+            Assert.AreEqual(HttpStatusCode.TooManyRequests, (await Themen(admin)).StatusCode);
+        }
+
         [TestMethod]
         public async Task InvalidRequestsAreRefusedBeforeTheModelIsAsked()
         {

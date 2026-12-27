@@ -10,7 +10,8 @@ namespace Quizzer.Logic.Ki
     /// Sitzung - sie kennt damit die schon entworfenen Fragen.
     /// <para>
     /// Neu gestartet wird nach <see cref="MaxAuftraege"/> Anfragen (der Verlauf geht jedes Mal mit), nach
-    /// <see cref="Ruhezeit"/> ohne Anfrage, nach Abbruch und nach jedem Fehler.
+    /// <see cref="Ruhezeit"/> ohne Anfrage, nach Abbruch, nach jedem Fehler und wenn ein Auftrag einen anderen Systemtext oder
+    /// ein anderes Schema hat (M81) - beides nimmt Claude Code nur beim Start.
     /// </para>
     /// </summary>
     public sealed class ClaudeCodeSitzung : IKiModell, IDisposable
@@ -24,6 +25,7 @@ namespace Quizzer.Logic.Ki
 
         private IClaudeCodeProzess? prozess;
         private int auftraege;
+        private (string System, string Schema) gestartetMit;
         private volatile bool beendet;
 
         public static TimeSpan Ruhezeit { get; } = TimeSpan.FromMinutes(10);
@@ -83,13 +85,16 @@ namespace Quizzer.Logic.Ki
         {
             ObjectDisposedException.ThrowIf(beendet, this);
 
-            if (auftraege >= MaxAuftraege)
+            var vorgabe = (auftrag.System, auftrag.Schema.GetRawText());
+
+            if (auftraege >= MaxAuftraege || gestartetMit != vorgabe)
                 BeendeProzess();
 
             var p = prozess;
             if (p == null)
             {
                 prozess = p = starte(auftrag);
+                gestartetMit = vorgabe;
                 auftraege = 0;
             }
 

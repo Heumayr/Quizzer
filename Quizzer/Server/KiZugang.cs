@@ -12,8 +12,11 @@ namespace Quizzer.Server
     public static class KiZugang
     {
         private static readonly Lock Sperre = new();
-        private static ClaudeCodeSitzung? sitzung;
-        private static (string Programm, string? Modell) sitzungFuer;
+        private static readonly Dictionary<string, ClaudeCodeSitzung> Sitzungen = [];
+        private static (string Programm, string? Modell) sitzungenFuer;
+
+        /// <summary>Entwürfe und jede Hilfe haben eigene Vorgaben, also je eine eigene Sitzung - sonst startete Claude Code bei jedem Wechsel neu.</summary>
+        private const string Entwuerfe = "Entwurf";
 
         internal const string NichtGefunden = "Claude Code ist auf diesem Rechner nicht zu finden. Installieren und anmelden: Startfenster → KI einrichten.";
 
@@ -47,10 +50,34 @@ namespace Quizzer.Server
             {
                 return KiAblauf.Pruefe(anfrage) is { } ungueltig
                     ? throw new KiFehler(ungueltig)
-                    : KiAblauf.ErzeugeAsync(anfrage, () => Sitzung(lokal), () => new LinkAbruf(), ct);
+                    : KiAblauf.ErzeugeAsync(anfrage, () => Sitzung(lokal, Entwuerfe), () => new LinkAbruf(), ct);
             }
 
             return ServerSession.Api is { } api ? api.PostKiEntwurfAsync(anfrage, ct) : throw new KiFehler(NichtEingerichtet);
+        }
+
+        /// <summary>Eine Hilfe neben den Entwürfen (M81): prüfen, überarbeiten, Themen.</summary>
+        public static async Task<KiHilfeAntwort> HilfeAsync(KiHilfeAnfrage anfrage, CancellationToken ct = default)
+        {
+            if (KiHilfeAblauf.Pruefe(anfrage) is { } ungueltig)
+                throw new KiFehler(ungueltig);
+
+            var lokal = ClaudeCode;
+
+            if (lokal.Aktiv)
+                return await KiHilfeAblauf.ErzeugeAsync(anfrage, () => Sitzung(lokal, anfrage.Art.ToString()), ct);
+
+            if (ServerSession.Api is not { } api)
+                throw new KiFehler(NichtEingerichtet);
+
+            try
+            {
+                return await api.PostKiHilfeAsync(anfrage, ct);
+            }
+            catch (ApiException e) when (e.StatusCode is System.Net.HttpStatusCode.NotFound or System.Net.HttpStatusCode.MethodNotAllowed)
+            {
+                throw new KiFehler("Der Server kennt diese KI-Hilfe noch nicht. Er braucht die neue Fassung - oder du schaltest unter „KI einrichten“ Claude Code auf diesem Rechner ein.");
+            }
         }
 
         /// <summary>Ob Claude Code antwortet - über dieselbe Sitzung wie die Entwürfe. <c>null</c>: ja, sonst der Grund.</summary>
@@ -58,7 +85,7 @@ namespace Quizzer.Server
         {
             try
             {
-                return await KiAblauf.ProbeAsync(Sitzung(ClaudeCode), ct);
+                return await KiAblauf.ProbeAsync(Sitzung(ClaudeCode, Entwuerfe), ct);
             }
             catch (KiFehler e)
             {
@@ -74,22 +101,32 @@ namespace Quizzer.Server
 
         internal static string ModellName(string? modell) => string.IsNullOrWhiteSpace(modell) ? "Standardmodell" : modell.Trim();
 
-        /// <summary>Eine Sitzung je Programm und Modell - ein anderes Modell gilt damit ab der nächsten Anfrage.</summary>
-        private static ClaudeCodeSitzung Sitzung(UserSettings.ClaudeCodeWerte werte)
+        /// <summary>Eine Sitzung je Zweck. Ein anderes Programm oder Modell gilt ab der nächsten Anfrage.</summary>
+        private static ClaudeCodeSitzung Sitzung(UserSettings.ClaudeCodeWerte werte, string zweck)
         {
             var programm = ClaudeCodeSuche.Finde(werte.Programm) ?? throw new KiFehler(NichtGefunden);
 
             lock (Sperre)
             {
-                if (sitzung == null || sitzungFuer != (programm, werte.Modell))
+                if (sitzungenFuer != (programm, werte.Modell))
                 {
-                    sitzung?.Dispose();
-                    sitzung = new ClaudeCodeSitzung(programm, werte.Modell);
-                    sitzungFuer = (programm, werte.Modell);
+                    BeendeAlle();
+                    sitzungenFuer = (programm, werte.Modell);
                 }
+
+                if (!Sitzungen.TryGetValue(zweck, out var sitzung))
+                    Sitzungen[zweck] = sitzung = new ClaudeCodeSitzung(programm, werte.Modell);
 
                 return sitzung;
             }
+        }
+
+        private static void BeendeAlle()
+        {
+            foreach (var sitzung in Sitzungen.Values)
+                sitzung.Dispose();
+
+            Sitzungen.Clear();
         }
 
         /// <summary>Beim Beenden, beim Ausschalten und nach einer neuen Anmeldung: das Claude Code im Hintergrund schließen.</summary>
@@ -97,8 +134,7 @@ namespace Quizzer.Server
         {
             lock (Sperre)
             {
-                sitzung?.Dispose();
-                sitzung = null;
+                BeendeAlle();
             }
         }
     }

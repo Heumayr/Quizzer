@@ -176,7 +176,7 @@ namespace Quizzer.LogicUnitTests.Logic.Spielaufbau
         [TestMethod]
         public async Task ANewGameBringsItsQuestionsAndMissingCategoriesAlong()
         {
-            var auftrag = new KiSpielauftrag($"Themen-{marke}", [new KiThema(kategorie.Designation), new KiThema($"Vulkane-{marke}")], 2);
+            var auftrag = new KiSpielauftrag($"Themen-{marke}", [new KiSpielthema(kategorie.Designation), new KiSpielthema($"Vulkane-{marke}")], 2);
             var fragen = KiSpielplan.Plane(auftrag).Where(z => (z.X, z.Y) != (0, 1)).Select(z => (Zelle: z, Frage: (QuestionBase)new DefaultQuestion
             {
                 Id = Guid.NewGuid(), Designation = $"Neu {z.X}{z.Y}", DesignationShort = "N", QuestionText = "?", KiUngeprueft = true,

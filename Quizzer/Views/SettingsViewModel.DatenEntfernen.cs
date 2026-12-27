@@ -11,6 +11,22 @@ namespace Quizzer.Views
         /// <summary>Wo Quizzer auf diesem Rechner ablegt - die Zeile über dem Knopf.</summary>
         public string ProgramDataOrt => Settings.ProgramDataRoot;
 
+        /// <summary>Wo die Fehlerprotokolle liegen (M82).</summary>
+        public string ProtokollOrt => Fehlerprotokoll.Ordner;
+
+        /// <summary>Öffnet einen Ordner im Explorer; ein Test setzt eine Attrappe.</summary>
+        internal static Action<string> OrdnerOeffner { get; set; } = StandardOrdnerOeffner;
+
+        internal static void StandardOrdnerOeffner(string ordner)
+            => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(ordner) { UseShellExecute = true })?.Dispose();
+
+        /// <summary>Ohne Fehler gibt es den Ordner vielleicht noch nicht - dann entsteht er leer.</summary>
+        public ICommand OpenLogFolderCommand => field ??= new RelayCommand(_ =>
+        {
+            System.IO.Directory.CreateDirectory(ProtokollOrt);
+            OrdnerOeffner(ProtokollOrt);
+        });
+
         private AsyncRelayCommand? removeDataCommand;
 
         /// <summary>

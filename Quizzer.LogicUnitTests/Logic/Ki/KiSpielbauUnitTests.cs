@@ -70,7 +70,7 @@ namespace Quizzer.LogicUnitTests.Logic.Ki
         }
 
         private static KiSpielauftrag Auftrag(int themen = 2, int reihen = 3)
-            => new("Abend", [.. Enumerable.Range(1, themen).Select(i => new KiThema($"T{i}"))], reihen);
+            => new("Abend", [.. Enumerable.Range(1, themen).Select(i => new KiSpielthema($"T{i}"))], reihen);
 
         private static List<KiSpielzelle> Zellen(KiSpielauftrag auftrag) => [.. KiSpielplan.Plane(auftrag).Select(p => new KiSpielzelle(p))];
 
@@ -337,7 +337,7 @@ namespace Quizzer.LogicUnitTests.Logic.Ki
             Assert.AreEqual((4, 0, 4), (brett.Fertig, brett.Aufrufe, brett.Fragen.Count));
 
             // T1 fällt weg, T2 rückt nach links, eine Reihe kommt dazu, die Punkte ändern sich.
-            brett.Passe(auftrag with { Themen = [new KiThema("t2")], Reihen = 3, Punkteschritt = 50 });
+            brett.Passe(auftrag with { Themen = [new KiSpielthema("t2")], Reihen = 3, Punkteschritt = 50 });
             Assert.AreSame(frage, brett.Zellen[0].Frage);
             Assert.AreEqual((0, 50), (brett.Zellen[0].Plan.X, brett.Zellen[0].Plan.Reihe.Punkte));
             Assert.AreEqual((2, 1), (brett.Fertig, brett.Aufrufe));

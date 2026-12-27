@@ -1,0 +1,148 @@
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Quizzer.DataModels.Enumerations;
+using Quizzer.DataModels.Transfer.Ki;
+using Quizzer.Logic.Ki;
+using System.Text.Json;
+
+namespace Quizzer.LogicUnitTests.Logic.Ki
+{
+    /// <summary>M81: die KI-Hilfen neben den Entwürfen - eigener Auftrag je Art, und der Antwort wird nicht getraut.</summary>
+    [TestClass]
+    public sealed class KiHilfeUnitTests
+    {
+        private sealed class Modell(string antwort) : IKiModell
+        {
+            public KiAuftrag? Auftrag { get; private set; }
+
+            public Task<string> ErzeugeAsync(KiAuftrag auftrag, CancellationToken ct)
+            {
+                Auftrag = auftrag;
+                return Task.FromResult(antwort);
+            }
+        }
+
+        private static KiFragenstand Frage(string kennung, QuestionType typ = QuestionType.MultipleChoice) => new(kennung, new KiFrageEntwurf
+        {
+            Typ = typ, Fragetext = "Hauptstadt von Österreich?", Zeilen = [new() { Text = "Wien", Richtig = true }, new() { Text = "Graz" }],
+        });
+
+        public static IEnumerable<object[]> Arten => Enum.GetValues<KiHilfeArt>().Select(a => new object[] { a });
+
+        /// <summary>Wie bei den Entwürfen: beides geht Claude Code als Argument mit, Windows nimmt höchstens 32.767 Zeichen.</summary>
+        [TestMethod]
+        [DynamicData(nameof(Arten))]
+        public void EveryKindHasAnOrderThatFitsOnAWindowsCommandLine(KiHilfeArt art)
+        {
+            Assert.IsTrue(KiHilfeAuftragsbau.Kennt(art), "Kein Auftrag für diese Art.");
+
+            var auftrag = KiHilfeAuftragsbau.Baue(new KiHilfeAnfrage { Art = art }, DateTime.Today);
+            Assert.IsTrue(auftrag.System.Length + auftrag.Schema.GetRawText().Length * 2 < 28_000);
+            Assert.IsFalse(auftrag.System.Contains(DateTime.Today.Year.ToString()), "Veränderliches im Systemtext.");
+        }
+
+        /// <summary>Ein Feld, das im Schema anders heißt als im Vertrag, käme still als leer an.</summary>
+        [TestMethod]
+        [DynamicData(nameof(Arten))]
+        public void EverythingTheSchemaAsksForArrivesInTheContract(KiHilfeArt art)
+        {
+            var schema = KiHilfeAuftragsbau.Baue(new KiHilfeAnfrage { Art = art }, DateTime.Today).Schema;
+            PruefeFelder(schema, typeof(KiHilfeAntwort), art.ToString());
+        }
+
+        private static void PruefeFelder(JsonElement schema, Type typ, string pfad)
+        {
+            if (schema.TryGetProperty("anyOf", out var wahl))
+                schema = wahl[0];
+
+            typ = Nullable.GetUnderlyingType(typ) ?? typ;
+
+            if (schema.TryGetProperty("items", out var glied))
+            {
+                PruefeFelder(glied, typ.GetGenericArguments()[0], pfad + "[]");
+                return;
+            }
+
+            if (schema.TryGetProperty("enum", out var namen) && typ.IsEnum)
+                Assert.IsTrue(namen.EnumerateArray().All(n => Enum.IsDefined(typ, n.GetString()!)), $"{pfad}: Wert nicht im Enum.");
+
+            if (!schema.TryGetProperty("properties", out var felder))
+                return;
+
+            foreach (var feld in felder.EnumerateObject())
+            {
+                var ziel = typ.GetProperties().FirstOrDefault(p => JsonNamingPolicy.CamelCase.ConvertName(p.Name) == feld.Name);
+                Assert.IsNotNull(ziel, $"{pfad}.{feld.Name} fehlt am Vertrag.");
+                PruefeFelder(feld.Value, ziel.PropertyType, $"{pfad}.{feld.Name}");
+            }
+        }
+
+        [TestMethod]
+        public void TheModelReadsTheQuestionWithoutItsEmptyFieldsAndWithRealUmlauts()
+        {
+            var text = KiHilfeAuftragsbau.Nutzer(new KiHilfeAnfrage
+            {
+                Art = KiHilfeArt.FrageUeberarbeiten, Anweisung = " kürzer ", Fragen = [Frage("S1Z1")], Stand = "Runde 3",
+            }, new DateTime(2026, 12, 27));
+
+            StringAssert.StartsWith(text, "Heute ist der 27.12.2026.");
+            StringAssert.Contains(text, "Wunsch: kürzer");
+            StringAssert.Contains(text, "<frage kennung=\"S1Z1\">");
+            StringAssert.Contains(text, "Hauptstadt von Österreich?");
+            StringAssert.Contains(text, "Runde 3");
+            Assert.IsFalse(text.Contains("null") || text.Contains("sollwert") || text.Contains("bildsuche"), text);
+        }
+
+        [TestMethod]
+        public async Task FindingsAboutUnknownQuestionsAreDroppedAndTheWorstComesFirst()
+        {
+            var modell = new Modell("""
+                {"einschaetzungen":[{"kennung":"S1Z1","fakten":"Falsch","wissen":140,"schwierigkeit":-3},{"kennung":"S9Z9","fakten":"Stimmt","wissen":1,"schwierigkeit":1}],
+                 "befunde":[{"kennung":"S1Z1","stufe":"Tipp","text":"Kürzer.","vorschlag":" "},{"kennung":"S9Z9","stufe":"Fehler","text":"erfunden","vorschlag":null},
+                            {"kennung":"s1z1","stufe":"Fehler","text":"Graz ist es nicht.","vorschlag":"Linz"}]}
+                """);
+
+            var antwort = await KiHilfeAblauf.ErzeugeAsync(new KiHilfeAnfrage { Fragen = [Frage("S1Z1")] }, () => modell, CancellationToken.None);
+
+            CollectionAssert.AreEqual(new[] { "Graz ist es nicht.", "Kürzer." }, antwort.Befunde.Select(b => b.Text).ToArray());
+            Assert.IsNull(antwort.Befunde[1].Vorschlag);
+
+            var schaetzung = antwort.Einschaetzungen.Single();
+            Assert.AreEqual((KiFaktenurteil.Falsch, 100, 0), (schaetzung.Fakten, schaetzung.Wissen, schaetzung.Schwierigkeit));
+        }
+
+        [TestMethod]
+        public async Task ARevisionNeverChangesTheType()
+        {
+            string Antwort(string typ) => $$"""{"text":"","entwurf":{"typ":"{{typ}}","fragetext":"?"} }""";
+            var anfrage = new KiHilfeAnfrage { Art = KiHilfeArt.FrageUeberarbeiten, Anweisung = "leichter", Fragen = [Frage("1")] };
+
+            Assert.IsNotNull((await KiHilfeAblauf.ErzeugeAsync(anfrage, () => new Modell(Antwort("MultipleChoice")), CancellationToken.None)).Entwurf);
+            var fehler = await Assert.ThrowsExactlyAsync<KiFehler>(() => KiHilfeAblauf.ErzeugeAsync(anfrage, () => new Modell(Antwort("FreeText")), CancellationToken.None));
+            StringAssert.Contains(fehler.Message, "Fragetyp");
+        }
+
+        [TestMethod]
+        public async Task ThemesComeOnceEachAndNotMoreThanAsked()
+        {
+            var modell = new Modell("""{"themen":[{"name":"Filme","beschreibung":"a"},{"name":" filme ","beschreibung":"b"},{"name":"","beschreibung":"c"},{"name":"Alpen","beschreibung":"d"},{"name":"Musik","beschreibung":"e"}]}""");
+
+            var antwort = await KiHilfeAblauf.ErzeugeAsync(new KiHilfeAnfrage { Art = KiHilfeArt.Themen, Anzahl = 2 }, () => modell, CancellationToken.None);
+
+            CollectionAssert.AreEqual(new[] { "Filme", "Alpen" }, antwort.Themen.Select(t => t.Name).ToArray());
+            StringAssert.Contains(modell.Auftrag!.Nutzer, "Anzahl: 2");
+        }
+
+        [TestMethod]
+        public void RequestsThatCannotWorkAreRefusedBeforeTheyCostACall()
+        {
+            Assert.IsNull(KiHilfeAblauf.Pruefe(new KiHilfeAnfrage { Fragen = [Frage("1")] }));
+            Assert.IsNull(KiHilfeAblauf.Pruefe(new KiHilfeAnfrage { Art = KiHilfeArt.Themen, Anzahl = 6 }));
+
+            Assert.IsNotNull(KiHilfeAblauf.Pruefe(new KiHilfeAnfrage()), "ohne Frage");
+            Assert.IsNotNull(KiHilfeAblauf.Pruefe(new KiHilfeAnfrage { Art = (KiHilfeArt)99 }), "unbekannte Art");
+            Assert.IsNotNull(KiHilfeAblauf.Pruefe(new KiHilfeAnfrage { Art = KiHilfeArt.FrageUeberarbeiten, Fragen = [Frage("1")] }), "ohne Wunsch");
+            Assert.IsNotNull(KiHilfeAblauf.Pruefe(new KiHilfeAnfrage { Fragen = [.. Enumerable.Range(0, KiHilfeAnfrage.MaxFragen + 1).Select(i => Frage($"{i}"))] }), "zu viele");
+            Assert.IsNotNull(KiHilfeAblauf.Pruefe(new KiHilfeAnfrage { Art = KiHilfeArt.Themen, Stand = new string('x', KiHilfeAnfrage.MaxStand + 1) }), "zu lang");
+        }
+    }
+}

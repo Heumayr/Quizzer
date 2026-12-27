@@ -17,10 +17,10 @@ namespace Quizzer.DataModels.Questions.Spielaufbau
     /// <summary>Ein Thema wird eine Spalte.</summary>
     /// <param name="Titel">Die Überschrift, zugleich der Name der Kategorie.</param>
     /// <param name="Hinweis">Was nur die KI erfährt („nur die Neunziger").</param>
-    public sealed record KiThema(string Titel, string Hinweis = "");
+    public sealed record KiSpielthema(string Titel, string Hinweis = "");
 
     /// <summary>Was ein ganzes Spiel ausmacht, bevor die KI es füllt (M80).</summary>
-    public sealed record KiSpielauftrag(string Name, IReadOnlyList<KiThema> Themen, int Reihen)
+    public sealed record KiSpielauftrag(string Name, IReadOnlyList<KiSpielthema> Themen, int Reihen)
     {
         /// <summary>Reihe 1 bringt einmal so viel, Reihe 2 zweimal.</summary>
         public int Punkteschritt { get; init; } = 100;
@@ -36,7 +36,7 @@ namespace Quizzer.DataModels.Questions.Spielaufbau
     }
 
     /// <summary>Eine Zelle, die eine Frage bekommen soll; <paramref name="X"/> und <paramref name="Y"/> ab 0.</summary>
-    public sealed record KiZellenplan(int X, int Y, KiThema Thema, KiReihe Reihe);
+    public sealed record KiZellenplan(int X, int Y, KiSpielthema Thema, KiReihe Reihe);
 
     /// <summary>
     /// Vom Auftrag zu den Anfragen an die KI (M80): Themen lesen, Punkte, Schwierigkeit und Fragetyp je Zelle festlegen, die
@@ -77,7 +77,7 @@ namespace Quizzer.DataModels.Questions.Spielaufbau
         /// Je Zeile ein Thema; was nach einem Doppelpunkt steht, ist der Hinweis an die KI. Eine einzige Zeile mit Kommas ist
         /// eine Aufzählung. Doppelte fallen weg.
         /// </summary>
-        public static IReadOnlyList<KiThema> LiesThemen(string? text)
+        public static IReadOnlyList<KiSpielthema> LiesThemen(string? text)
         {
             var zeilen = (text ?? string.Empty).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
@@ -92,7 +92,7 @@ namespace Quizzer.DataModels.Questions.Spielaufbau
 
             return zeilen
                 .Select(z => z.IndexOf(':') is var i and > 0 ? (Titel: z[..i], Hinweis: z[(i + 1)..]) : (Titel: z.Trim(':'), Hinweis: string.Empty))
-                .Select(t => new KiThema(Kappe(t.Titel, MaxTitel), Kappe(t.Hinweis, MaxHinweis)))
+                .Select(t => new KiSpielthema(Kappe(t.Titel, MaxTitel), Kappe(t.Hinweis, MaxHinweis)))
                 .Where(t => t.Titel.Length > 0)
                 .DistinctBy(t => t.Titel, StringComparer.CurrentCultureIgnoreCase)
                 .ToList();

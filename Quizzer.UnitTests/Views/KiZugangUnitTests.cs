@@ -54,6 +54,9 @@ namespace Quizzer.UnitTests.Views
             var fehler = await Assert.ThrowsExactlyAsync<KiFehler>(() => KiZugang.EntwurfAsync(new KiEntwurfAnfrage { Thema = "Alpen" }));
             Assert.AreEqual(KiZugang.NichtGefunden, fehler.Message);
             Assert.IsTrue(KiZugang.IstMeldung(fehler));
+
+            var hilfe = await Assert.ThrowsExactlyAsync<KiFehler>(() => KiZugang.HilfeAsync(new KiHilfeAnfrage { Art = KiHilfeArt.Themen }));
+            Assert.AreEqual(KiZugang.NichtGefunden, hilfe.Message);
         }
 
         [TestMethod]

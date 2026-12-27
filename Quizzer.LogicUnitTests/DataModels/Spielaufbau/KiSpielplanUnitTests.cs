@@ -11,7 +11,7 @@ namespace Quizzer.LogicUnitTests.DataModels.Spielaufbau
     public class KiSpielplanUnitTests
     {
         private static KiSpielauftrag Auftrag(int themen = 5, int reihen = 5)
-            => new("Quizabend", Enumerable.Range(1, themen).Select(i => new KiThema($"Thema {i}")).ToList(), reihen);
+            => new("Quizabend", Enumerable.Range(1, themen).Select(i => new KiSpielthema($"Thema {i}")).ToList(), reihen);
 
         [TestMethod]
         [DataRow("Musik\r\nSport\r\n\r\n sport \nFilme", "Musik|Sport|Filme")]
@@ -31,7 +31,7 @@ namespace Quizzer.LogicUnitTests.DataModels.Spielaufbau
             var thema = KiSpielplan.LiesThemen("Österreich: eher Geschichte, keine Berge").Single();
             Assert.AreEqual(("Österreich", "eher Geschichte, keine Berge"), (thema.Titel, thema.Hinweis));
 
-            var auftrag = Auftrag() with { Themen = [thema, new KiThema("Musik")], Wuensche = " für Kinder " };
+            var auftrag = Auftrag() with { Themen = [thema, new KiSpielthema("Musik")], Wuensche = " für Kinder " };
             var anfrage = KiSpielplan.Anfrage(auftrag, [.. KiSpielplan.Plane(auftrag).Where(z => z.X == 0)], ["Ortler", " ", "Ortler"]);
 
             Assert.AreEqual("Österreich: eher Geschichte, keine Berge", anfrage.Thema);
