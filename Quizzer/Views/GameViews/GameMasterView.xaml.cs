@@ -33,6 +33,13 @@ namespace Quizzer.Views.GameViews
             InitializeComponent();
 
             WindowTyp = WindowTyp.Game;
+            Closing += FrageVorDemSchliessen;
+        }
+
+        private void FrageVorDemSchliessen(object? sender, System.ComponentModel.CancelEventArgs e)
+        {
+            if (!e.Cancel && DataContext is GameMasterViewModel { Schliessfrage: { } frage } && !UserPrompt.Confirm(frage, "Spiel schließen"))
+                e.Cancel = true;
         }
     }
 }
