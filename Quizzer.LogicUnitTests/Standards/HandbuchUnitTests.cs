@@ -43,18 +43,60 @@ namespace Quizzer.LogicUnitTests.Standards
             Assert.AreEqual(string.Empty, string.Join(", ", ziele.Except(verweise)), "Abschnitte ohne Verweis");
         }
 
+        /// <summary>Jedes Kürzel aus dem XAML steht im Abschnitt „Tasten" (M82) - geraten wird es sonst nie gefunden.</summary>
+        [TestMethod]
+        public void EveryKeyboardShortcutIsInTheManual()
+        {
+            var tasten = Abschnitt("tasten");
+            var kuerzel = Directory.EnumerateFiles(Path.Combine(Wurzel(), "Quizzer"), "*.xaml", SearchOption.AllDirectories)
+                .Where(d => !d.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}") && !d.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
+                .SelectMany(d => Regex.Matches(File.ReadAllText(d), "<base:WindowBase\\.InputBindings>.*?</base:WindowBase\\.InputBindings>", RegexOptions.Singleline))
+                .SelectMany(m => Regex.Matches(m.Value, "<KeyBinding [^>]*>"))
+                .Select(m => Taste(m.Value))
+                .Distinct()
+                .ToList();
+
+            Assert.IsTrue(kuerzel.Count >= 8, $"Die Suche nach den Kürzeln greift nicht mehr: {string.Join(", ", kuerzel)}");
+
+            // Strg+1 bis Strg+9 stehen als Bereich da.
+            var fehlend = kuerzel.Where(k => !Regex.IsMatch(k, "<kbd>[2-9]</kbd>$") && !tasten.Contains(k, StringComparison.Ordinal));
+            Assert.AreEqual(string.Empty, string.Join(", ", fehlend), "Fehlt im Handbuch, Abschnitt „tasten“");
+        }
+
+        private static string Taste(string bindung)
+        {
+            var name = Regex.Match(bindung, "\\bKey=\"([^\"]+)\"").Groups[1].Value switch
+            {
+                "Return" => "Enter",
+                "Back" => "Rücktaste",
+                "Delete" => "Entf",
+                "Escape" => "Esc",
+                ['D', var ziffer] => ziffer.ToString(),
+                var taste => taste,
+            };
+
+            return bindung.Contains("Modifiers=\"Control\"", StringComparison.Ordinal) ? $"<kbd>Strg</kbd>+<kbd>{name}</kbd>" : $"<kbd>{name}</kbd>";
+        }
+
         private static void AssertNennt(string abschnitt, IEnumerable<string> namen)
         {
-            var text = Regex.Match(Lies(), $"<section id=\"{abschnitt}\">.*?</section>", RegexOptions.Singleline).Value;
-
-            Assert.AreNotEqual(string.Empty, text, $"Abschnitt „{abschnitt}“ fehlt im Handbuch.");
-
+            var text = Abschnitt(abschnitt);
             var fehlend = namen.Where(n => !text.Contains($"<strong>{n}</strong>", StringComparison.Ordinal)).ToList();
 
             Assert.AreEqual(0, fehlend.Count, $"Fehlt im Handbuch, Abschnitt „{abschnitt}“: {string.Join(", ", fehlend)}");
         }
 
-        private static string Lies()
+        private static string Abschnitt(string id)
+        {
+            var text = Regex.Match(Lies(), $"<section id=\"{id}\">.*?</section>", RegexOptions.Singleline).Value;
+
+            Assert.AreNotEqual(string.Empty, text, $"Abschnitt „{id}“ fehlt im Handbuch.");
+            return text;
+        }
+
+        private static string Lies() => File.ReadAllText(Path.Combine(Wurzel(), "handbuch.html"));
+
+        private static string Wurzel()
         {
             var ordner = new DirectoryInfo(AppContext.BaseDirectory);
 
@@ -62,7 +104,7 @@ namespace Quizzer.LogicUnitTests.Standards
                 ordner = ordner.Parent;
 
             Assert.IsNotNull(ordner, "Quizzer.slnx nicht gefunden.");
-            return File.ReadAllText(Path.Combine(ordner.FullName, "handbuch.html"));
+            return ordner.FullName;
         }
     }
 }

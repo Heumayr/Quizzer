@@ -35,6 +35,13 @@
 		</Content>
 	</ItemGroup>
 
+	<!-- M82: das Handbuch liegt neben dem Programm; F1 oeffnet es (Views/Hilfe/Handbuch). -->
+	<ItemGroup>
+		<Content Include="..\handbuch.html" Link="handbuch.html">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Content>
+	</ItemGroup>
+
 	<!-- Testnaehte (UiInvokerOverride, LoadForTestAsync, StaticManager.Reset) sind internal. -->
 	<ItemGroup>
 		<InternalsVisibleTo Include="Quizzer.UnitTests" />
