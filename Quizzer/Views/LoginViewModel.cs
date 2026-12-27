@@ -31,6 +31,11 @@ namespace Quizzer.Views
         private string kennwort = string.Empty;
         private string fehler = string.Empty;
 
+        public LoginViewModel() => Erster = new ErsterSpielleiter(ErstenAnmeldenAsync);
+
+        /// <summary>Legt beim ersten Start den Spielleiter an (M82).</summary>
+        public ErsterSpielleiter Erster { get; }
+
         /// <summary>Ob die Anmeldung gelungen ist. Der Aufrufer liest das nach dem Schließen.</summary>
         public bool SignedIn { get; private set; }
 
@@ -53,7 +58,7 @@ namespace Quizzer.Views
 
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(Untertitel));
-                OnPropertyChanged(nameof(AbbruchText));
+                MeldeAbbruch();
             }
         }
 
@@ -61,8 +66,22 @@ namespace Quizzer.Views
         public string Untertitel =>
             IstWechsel ? "Wer übernimmt die Spielleitung?" : "Wer leitet heute das Quiz?";
 
-        /// <summary>Was auf dem linken Knopf steht.</summary>
-        public string AbbruchText => IstWechsel ? "Abbrechen" : "Beenden";
+        /// <summary>
+        /// Was auf dem linken Knopf steht. Ohne Spielleiter öffnet er das Programm trotzdem (<c>App.Anmelden</c>) - „Beenden“
+        /// wäre dort das Gegenteil von dem, was er tut (M82).
+        /// </summary>
+        public string AbbruchText => IstWechsel ? "Abbrechen" : OhneSpielleiter ? "Ohne Anmeldung weiter" : "Beenden";
+
+        public string AbbruchHinweis =>
+            IstWechsel ? "Schließt das Fenster. Die bisherige Anmeldung bleibt."
+            : OhneSpielleiter ? "Öffnet das Programm ohne Spielleiter. Anlegen kannst du ihn später unter „Mitspieler“."
+            : "Schließt das Programm. Ohne angemeldeten Spielleiter geht es nicht weiter.";
+
+        private void MeldeAbbruch()
+        {
+            OnPropertyChanged(nameof(AbbruchText));
+            OnPropertyChanged(nameof(AbbruchHinweis));
+        }
 
         /// <summary>Alle, die das Quiz leiten dürfen.</summary>
         public ObservableCollection<Player> Moderators
@@ -74,17 +93,22 @@ namespace Quizzer.Views
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(HasModerators));
                 OnPropertyChanged(nameof(EmptyHintVisibility));
+                OnPropertyChanged(nameof(AuswahlVisibility));
+                MeldeAbbruch();
             }
         }
 
         public bool HasModerators => Moderators.Count > 0;
 
-        /// <summary>
-        /// Der Hinweis, wenn noch niemand als Spielleiter angelegt ist. Ohne ihn stünde die
-        /// Anmeldung leer da und niemand wüsste, was zu tun ist.
-        /// </summary>
-        public Visibility EmptyHintVisibility =>
-            HasModerators ? Visibility.Collapsed : Visibility.Visible;
+        private bool geladen;
+
+        /// <summary>Erst nach dem Laden wahr - sonst blitzte bei jedem Start kurz die Maske für den ersten Spielleiter auf.</summary>
+        private bool OhneSpielleiter => geladen && !HasModerators;
+
+        /// <summary>Die Maske für den ersten Spielleiter statt einer leeren Auswahl.</summary>
+        public Visibility EmptyHintVisibility => OhneSpielleiter ? Visibility.Visible : Visibility.Collapsed;
+
+        public Visibility AuswahlVisibility => OhneSpielleiter ? Visibility.Collapsed : Visibility.Visible;
 
         public Player? SelectedModerator
         {
@@ -136,6 +160,7 @@ namespace Quizzer.Views
 
             var alle = await ctrl.GetAllAsync();
 
+            geladen = true;
             Moderators = new ObservableCollection<Player>(
                 alle.Where(p => p.IsModerator)
                     .OrderBy(p => p.CalculatedDisplayName, StringComparer.CurrentCultureIgnoreCase));
@@ -153,6 +178,19 @@ namespace Quizzer.Views
 
         public ICommand SignInCommand =>
             signInCommand ??= new RelayCommand(SignIn, _ => SelectedModerator != null);
+
+        /// <summary>Hat die Person schon ein Kennwort, wird sie nicht einfach angemeldet - dann steht sie zur Auswahl.</summary>
+        private async Task ErstenAnmeldenAsync(Player person)
+        {
+            if (!Session.SignIn(person))
+            {
+                await OnloadAsync();
+                return;
+            }
+
+            SignedIn = true;
+            Window?.Close();
+        }
 
         private void SignIn(object? _)
         {
@@ -172,7 +210,7 @@ namespace Quizzer.Views
 
         private RelayCommand? cancelCommand;
 
-        /// <summary>Abbrechen heißt: das Programm nicht starten. Ohne Anmeldung gibt es nichts zu tun.</summary>
+        /// <summary>Schließt ohne Anmeldung. Ob das Programm dann weiterläuft, entscheidet <c>App.Anmelden</c>.</summary>
         public ICommand CancelCommand => cancelCommand ??= new RelayCommand(_ =>
         {
             SignedIn = false;
