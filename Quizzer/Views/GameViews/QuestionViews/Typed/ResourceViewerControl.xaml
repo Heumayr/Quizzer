@@ -4,6 +4,8 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:local="clr-namespace:Quizzer.Views.GameViews.QuestionViews.Typed"
+             xmlns:media="clr-namespace:Quizzer.Views.GameViews.QuestionViews.Typed.Media"
+             xmlns:base="clr-namespace:Quizzer.Base"
              mc:Ignorable="d">
 
     <Grid Margin="8">
@@ -100,6 +102,7 @@
                     <MediaElement x:Name="MediaPlayer"
                                   LoadedBehavior="Manual"
                                   UnloadedBehavior="Manual"
+                                  Volume="{Binding Anteil, Source={x:Static base:Lautstaerke.Aktuell}, Mode=OneWay}"
                                   MediaOpened="MediaPlayer_MediaOpened"
                                   MediaEnded="MediaPlayer_MediaEnded"
                                   MediaFailed="MediaPlayer_MediaFailed"
@@ -128,6 +131,11 @@
                         Margin="6"
                         ToolTip="Hält die Wiedergabe an. Erneutes Abspielen beginnt wieder von vorn."
                         Click="Stop_Click" />
+                <media:Lautstaerkeregler Margin="18,0,6,0">
+                    <media:Lautstaerkeregler.LayoutTransform>
+                        <ScaleTransform ScaleX="2" ScaleY="2" />
+                    </media:Lautstaerkeregler.LayoutTransform>
+                </media:Lautstaerkeregler>
             </StackPanel>
             </Viewbox>
         </Grid>

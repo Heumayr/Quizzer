@@ -6,6 +6,7 @@
         xmlns:local="clr-namespace:Quizzer"
         xmlns:vm="clr-namespace:Quizzer.Views"
         xmlns:base="clr-namespace:Quizzer.Base"
+        xmlns:hilfe="clr-namespace:Quizzer.Views.Hilfe"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
         Title="Quizzer" Height="640" Width="860">
@@ -45,6 +46,12 @@
                         Command="{Binding SettingsCommand}"
                         Height="38"
                         ToolTip="Datenordner und Datenbank. Die Werte liegen im Benutzerordner und überschreiben die ausgelieferten." />
+
+                <!-- M82: das Handbuch liegt neben dem Programm. -->
+                <Button Content="Handbuch"
+                        Command="{x:Static hilfe:Handbuch.OeffnenCommand}"
+                        Height="32"
+                        ToolTip="Öffnet die Anleitung im Browser, auch ohne Internet. In jedem Fenster geht das mit F1, dann gleich beim passenden Abschnitt." />
 
                 <TextBlock Text="Spielabend"
                            Style="{StaticResource SectionHeader}"

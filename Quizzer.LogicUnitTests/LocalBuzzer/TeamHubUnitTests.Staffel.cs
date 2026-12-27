@@ -95,7 +95,7 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
             Assert.IsTrue(await WarteAsync(() => Zahl(staffelAbgaben) == 3));
             await LaufeAsync(c, Zug, "Erde");
             Assert.IsTrue(await WarteAsync(() => Staffelinfo(d)?.GetProperty("resolution").GetArrayLength() == 3), "Die Auflösung erreicht Doras Telefon nicht.");
-            Assert.IsTrue(AlleStaende(a).Contains("Erde"), "Die Gegenprobe findet die Lösung auch nach dem Ende nicht - die Suche misst nichts.");
+            Assert.IsTrue(await WarteAsync(() => AlleStaende(a).Contains("Erde")), "Die Gegenprobe findet die Lösung auch nach dem Ende nicht - die Suche misst nichts.");
         }
 
         [TestMethod]

@@ -1,5 +1,6 @@
 ﻿using Quizzer.Base.Zoom;
 using Quizzer.Views.Base;
+using Quizzer.Views.Hilfe;
 using System;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -41,6 +42,7 @@ namespace Quizzer.Base
 
             KeyDown += DefaultKeyDown;
             PreviewKeyDown += TastenkuerzelVorrangGeben;
+            PreviewKeyDown += Hilfetaste;
 
             // Sofort dunkel, nicht erst wenn der Stil greift. WPF setzt den Grund eines Fensters
             // sonst auf SystemColors.WindowBrush - also Weiss -, und genau das blitzt beim
@@ -192,6 +194,18 @@ namespace Quizzer.Base
                 Close();
                 e.Handled = true;
             }
+        }
+
+        /// <summary>F1 schlägt das Handbuch beim Abschnitt zu diesem Fenster auf (M82); eine gehaltene Taste zählt einmal.</summary>
+        private void Hilfetaste(object? sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.F1 || e.IsRepeat || Keyboard.Modifiers != ModifierKeys.None)
+                return;
+
+            if (Handbuchabschnitte.Fuer(GetType()) is not Handbuchabschnitte.Keiner and var abschnitt)
+                Handbuch.Oeffne(abschnitt);
+
+            e.Handled = true;
         }
 
         /// <summary>

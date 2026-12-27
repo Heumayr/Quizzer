@@ -1,3 +1,4 @@
+using Quizzer.Base;
 using Quizzer.DataModels;
 using Quizzer.DataModels.Questions;
 using Quizzer.DataModels.Questions.Schrittbau;
@@ -5,6 +6,7 @@ using Quizzer.Views.GameViews.QuestionViews.Typed.Media;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 
 namespace Quizzer.Views.QuestionTypes.Typed
 {
@@ -64,6 +66,7 @@ namespace Quizzer.Views.QuestionTypes.Typed
             Raeume();
 
             element = new MediaElement { LoadedBehavior = MediaState.Manual, UnloadedBehavior = MediaState.Manual, MaxHeight = 180 };
+            element.SetBinding(MediaElement.VolumeProperty, new Binding(nameof(Lautstaerke.Anteil)) { Source = Lautstaerke.Aktuell, Mode = BindingMode.OneWay });
             spieler = new Ausschnittspieler(new MediaElementLaufwerk(element), Halte);
             spieler.Weiter += stelle => Stelle.Text = Medienausschnitt.Text((int)stelle.TotalSeconds * 1000) is { Length: > 0 } text ? text : "0:00";
             element.MediaOpened += (_, _) => spieler?.Geoeffnet();
@@ -74,6 +77,7 @@ namespace Quizzer.Views.QuestionTypes.Typed
                 Stelle.Text = "Diese Datei lässt sich nicht abspielen.";
             };
             Bild.Content = element;
+            Regler.Visibility = Visibility.Visible;
             element.Source = new Uri(pfad, UriKind.Absolute);
             geladen = pfad;
         }
@@ -92,6 +96,7 @@ namespace Quizzer.Views.QuestionTypes.Typed
             Halte();
             element.Source = null;
             Bild.Content = null;
+            Regler.Visibility = Visibility.Collapsed;
             Stelle.Text = string.Empty;
             (element, spieler, geladen) = (null, null, null);
         }
