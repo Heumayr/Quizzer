@@ -189,6 +189,7 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
         public async Task ASubmittedValueArrivesAtTheServer()
         {
             var (connection, _) = await ConnectAsync(anna);
+            var (connB, _) = await ConnectAsync(bert);
 
             try
             {
@@ -219,6 +220,7 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
             finally
             {
                 await connection.DisposeAsync();
+                await connB.DisposeAsync();
             }
         }
 
@@ -251,33 +253,26 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer
         }
 
         /// <summary>
-        /// <b>Der Notausgang: eine Runde schliessen, obwohl ein Telefon fehlt.</b>
-        /// <para>
-        /// <b>Gemessen 2026-09-07.</b> Eine Runde schliesst sonst nur, wenn <b>restlos jeder</b>
-        /// Mitspieler abgegeben hat. Ein leerer Akku, ein iPhone mit gesperrtem Bildschirm oder
-        /// jemand ganz ohne Telefon genuegt, und die Schaetzfrage bekommt nie ihre Auswertung -
-        /// kein "am naechsten dran"-Vorschlag, keine Bewertung, und die uebrigen koennen ihren
-        /// Tipp weiter aendern, nachdem er vorgelesen wurde.
-        /// </para>
-        /// <para>
-        /// <c>LockAllAsync</c> gab es dafuer schon - es hatte im ganzen Programm <b>keinen
-        /// einzigen Aufrufer</b> und loeste ausserdem die Sammelereignisse nicht aus, an denen
-        /// die Auswertung haengt.
-        /// </para>
+        /// Faellt ein Telefon aus (leerer Akku, gesperrter Bildschirm), schliesst die Runde nicht von selbst. „Runde jetzt
+        /// schliessen" muss dann auch die Auswertung ausloesen, nicht nur sperren (gemessen 2026-09-07).
         /// </summary>
         [TestMethod]
         public async Task TheRoundCanBeClosedWhileAPhoneIsMissing()
         {
             var (connA, _) = await ConnectAsync(anna);
+            var (connB, _) = await ConnectAsync(bert);
+            await connB.DisposeAsync();
 
             try
             {
+                Assert.IsTrue(await WaitForAsync(() => bert.ConnectionState == PlayerConnection.Disconnected), "Bert gilt noch als verbunden.");
+
                 ConcurrentDictionary<Guid, BuzzerInputState.InputResult>? received = null;
                 server.BuzzerController!.EventBus.AllPlayersSubmittedInput += (dic, _) => received = dic;
 
                 await server.BuzzerController.ResetRoundAsync(1, BuzzerControlsLayout.Input);
 
-                // Bert hat kein Telefon in der Hand - nur Anna gibt ab.
+                // Berts Telefon ist ausgefallen - nur Anna gibt ab.
                 await connA.InvokeAsync("SubmitInput", new { playerId = anna.Id, value = "3798" });
 
                 Assert.IsTrue(await WaitForAsync(() =>
