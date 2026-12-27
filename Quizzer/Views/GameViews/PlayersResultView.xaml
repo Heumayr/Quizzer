@@ -31,6 +31,7 @@
     <Grid Background="{StaticResource AppBgBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <!-- Die Karten nehmen den Platz, die Knopfleiste bleibt darunter stehen. Bis
                  2026-09-06 war die erste Zeile auf "auto": ab etwa fuenf Mitspielern wuchsen
                  die Karten aus dem Fenster, und die Knoepfe rutschten mit hinaus. -->
@@ -54,7 +55,18 @@
             </DockPanel>
         </Border>
 
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+        <!-- M82: Minuspunkte gibt es nie von selbst - hier steht, wer sie bekäme, und ein Klick reicht für alle. -->
+        <Border Grid.Row="1" Background="#2A1B1B" Padding="10" Visibility="{Binding Falsche.Sichtbarkeit}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="{Binding Falsche.Knopf}" Command="{Binding Falsche.WerteCommand}"
+                        Background="DarkRed" FontSize="16" FontWeight="Bold" Padding="16,6" Margin="16,0,0,0" VerticalAlignment="Center"
+                        ToolTip="Setzt bei allen Genannten „falsch“. Von selbst zieht das Programm nie Punkte ab. Gespeichert wird mit Speichern oder spätestens beim Schließen." />
+                <TextBlock Text="{Binding Falsche.Text}" FontSize="18" VerticalAlignment="Center" Foreground="White"
+                           TextWrapping="Wrap" Margin="4,0,0,0" />
+            </DockPanel>
+        </Border>
+
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Disabled">
             <Grid>
             <ItemsControl ItemsSource="{Binding PlayerResultContextList}" Visibility="{Binding EinzelkartenVisibility}">
@@ -108,7 +120,7 @@
             </Grid>
         </ScrollViewer>
 
-        <Border Grid.Row="2" Style="{StaticResource Fussleiste}">
+        <Border Grid.Row="3" Style="{StaticResource Fussleiste}">
             <StackPanel>
             <TextBlock Text="{x:Static local:PlayersResultViewModel.KeyHint}" Foreground="Gray" FontSize="12"
                        HorizontalAlignment="Center" Margin="0,0,0,6" TextWrapping="Wrap" />

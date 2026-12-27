@@ -1,4 +1,5 @@
 using Quizzer.Base;
+using Quizzer.Views.GameViews.Ergebnisfenster;
 using Quizzer.Views.GameViews.Sub;
 using System.Windows;
 using System.Windows.Input;
@@ -25,6 +26,11 @@ namespace Quizzer.Views.GameViews
             + "Strg+S speichern · Strg+Enter speichern und Zelle abschließen";
 
         public PlayerResultContext? SelectedContext { get; private set; }
+
+        private FalscheAntworten? falsche;
+
+        /// <summary>Wer falsch getippt hat und noch nicht bewertet ist.</summary>
+        public FalscheAntworten Falsche => falsche ??= new FalscheAntworten(() => PlayerResultContextList);
 
         public PlayerResultContext? WinnerContext =>
             CurrentBuzzerWinner == null ? null : PlayerResultContextList.FirstOrDefault(c => c.Player.Id == CurrentBuzzerWinner.Id);
@@ -71,6 +77,7 @@ namespace Quizzer.Views.GameViews
         {
             OnPropertyChanged(nameof(WinnerRightText));
             OnPropertyChanged(nameof(WinnerWrongText));
+            Falsche.Melde();
         }
 
         private RelayCommand? selectCardCommand;

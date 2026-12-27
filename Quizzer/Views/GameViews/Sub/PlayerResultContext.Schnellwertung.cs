@@ -58,6 +58,13 @@ namespace Quizzer.Views.GameViews.Sub
         private int? Regelwert(RatingKind bewertung, int grundwert)
             => Player == null ? null : CurrentQuestionViewModel?.Regeln.Vorschau(this, bewertung, grundwert);
 
+        /// <summary>
+        /// Falsch geantwortet, aber noch nicht so bewertet - und es kostete etwas. Nicht an einer Teamregel, dort zählt das Team, und
+        /// nicht nach „Ohne Wertung": das war eine Entscheidung.
+        /// </summary>
+        internal bool FalschUndOffen => Antworten.LiegtFalsch && !ohneWertungVonHand && (suggestion == ScoreSuggestion.None || regelKorrektur)
+            && PreviewWrongPoints != 0 && CurrentQuestionViewModel?.Regeln.Team.Regel == null;
+
         /// <summary>Ob „falsch" an dieser Zelle sperrt, statt Minuspunkte zu kosten.</summary>
         internal bool WirdGesperrt => CurrentQuestionViewModel?.Sperre.Wirkung.Length > 0;
 

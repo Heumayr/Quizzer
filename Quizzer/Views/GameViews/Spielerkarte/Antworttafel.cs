@@ -29,6 +29,12 @@ namespace Quizzer.Views.GameViews.Spielerkarte
 
         public Visibility SatzVisibility => Satz.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
 
+        /// <summary>Keine Taste war richtig - die Karte steht trotzdem auf „nicht bewertet", siehe <see cref="Ergebnisfenster.FalscheAntworten"/>.</summary>
+        internal bool LiegtFalsch { get; private set; }
+
+        /// <summary>Die Bewertung ist gebucht, damit ist die Abgabe erledigt.</summary>
+        internal void Gebucht() => LiegtFalsch = false;
+
         /// <summary>Tasten und Satz in einem Zug - auch für Minispiele, die über alle Karten gerechnet werden.</summary>
         internal void Zeige(IReadOnlyList<Tastenantwort> tasten, Visibility sichtbar, string? satz)
         {
@@ -46,6 +52,7 @@ namespace Quizzer.Views.GameViews.Spielerkarte
         internal void Werte(List<string>? gewaehlt)
         {
             var frage = karte.Coordinate?.QuestionBase;
+            LiegtFalsch = false;
 
             // Wahr oder falsch: eine leere Abgabe heisst "alles falsch" und wird gewertet - der Abbruch unten gilt dort nicht.
             if (gewaehlt != null && frage?.Typ == QuestionType.TrueFalse)
@@ -79,9 +86,10 @@ namespace Quizzer.Views.GameViews.Spielerkarte
                 .Select(p => new Tastenantwort(p.Taste, p.Schritt?.Designation ?? p.Schritt?.StepText, p.Schritt is { IsResult: true }))
                 .ToList();
 
-            karte.Suggestion = tasten.All(t => t.IsCorrect) && frage.BuzzerMaxAllowedKeySelect == tasten.Count
-                ? ScoreSuggestion.Right
-                : tasten.Any(t => !t.IsCorrect) ? NichtRichtig : ScoreSuggestion.None;
+            if (tasten.Any(t => !t.IsCorrect))
+                WerteFalsch();
+            else
+                karte.Suggestion = frage.BuzzerMaxAllowedKeySelect == tasten.Count ? ScoreSuggestion.Right : ScoreSuggestion.None;
 
             Zeige(tasten, Visibility.Visible, Satz);
         }
@@ -125,7 +133,11 @@ namespace Quizzer.Views.GameViews.Spielerkarte
             return true;
         }
 
-        private ScoreSuggestion NichtRichtig => karte.SchlaegtFalschVor ? ScoreSuggestion.Wrong : ScoreSuggestion.None;
+        private void WerteFalsch()
+        {
+            LiegtFalsch = true;
+            karte.Suggestion = karte.SchlaegtFalschVor ? ScoreSuggestion.Wrong : ScoreSuggestion.None;
+        }
 
         /// <summary>
         /// Teilweise richtig wird zum eigenen Wert, nicht zu „richtig": „richtig" gibt immer den vollen Wert und zählt in der
@@ -138,7 +150,7 @@ namespace Quizzer.Views.GameViews.Spielerkarte
             else if (richtige > 0)
                 karte.SchlageTeilwertVor(punkte);
             else
-                karte.Suggestion = NichtRichtig;
+                WerteFalsch();
         }
     }
 
