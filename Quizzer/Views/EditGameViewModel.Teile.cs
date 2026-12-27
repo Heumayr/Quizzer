@@ -38,6 +38,8 @@ namespace Quizzer.Views
 
         public ICommand KiLueckenCommand => field ??= new RelayCommand(_ => KiLueckenView.ShowFor(this), _ => IsBuilding);
 
+        public ICommand KiAssistentCommand => field ??= new RelayCommand(_ => KiAssistentView.ShowFor(this), _ => IsBuilding);
+
         Game? ISpielaufbauFenster.Spiel => Game;
 
         Task ISpielaufbauFenster.RunLockedAsync(Func<Task> work) => Raster.GesperrtAsync(work);
@@ -50,5 +52,13 @@ namespace Quizzer.Views
 
         Task ISpielaufbauFenster.OpenCellAsync(GameGridCoordinate cell)
             => OnCellClickedAsync(Raster.CellVMs.FirstOrDefault(c => ReferenceEquals(c.Coordinate, cell)));
+
+        void ISpielaufbauFenster.Benenne(string name) => Designation = name;
+
+        void ISpielaufbauFenster.Ueberschreibe(int spalte, string text)
+        {
+            if (Raster.ColumnHeaderVMs.FirstOrDefault(h => h.Index == spalte + 1) is { } kopf)
+                kopf.Text = text;
+        }
     }
 }

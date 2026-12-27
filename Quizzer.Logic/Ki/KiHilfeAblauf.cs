@@ -11,6 +11,7 @@ namespace Quizzer.Logic.Ki
     {
         private const int MaxText = 2000;
         private const int MaxBefunde = 50;
+        private const int MaxSchritte = 100;
 
         /// <summary>Was an der Anfrage nicht geht; <c>null</c>, wenn alles passt.</summary>
         public static string? Pruefe(KiHilfeAnfrage a)
@@ -35,6 +36,8 @@ namespace Quizzer.Logic.Ki
                 KiHilfeArt.FragePruefen when a.Fragen.Count == 0 => "Es ist keine Frage dabei.",
                 KiHilfeArt.FrageUeberarbeiten when a.Fragen.Count != 1 => "Überarbeitet wird eine Frage auf einmal.",
                 KiHilfeArt.FrageUeberarbeiten when string.IsNullOrWhiteSpace(a.Anweisung) => "Bitte dazuschreiben, was anders werden soll.",
+                KiHilfeArt.SpielPruefen or KiHilfeArt.SpielAnweisung when string.IsNullOrWhiteSpace(a.Stand) => "Es ist kein Spielfeld dabei.",
+                KiHilfeArt.SpielAnweisung when string.IsNullOrWhiteSpace(a.Anweisung) => "Bitte dazuschreiben, was sich am Spiel ändern soll.",
                 _ => null,
             };
         }
@@ -59,7 +62,10 @@ namespace Quizzer.Logic.Ki
             }
         }
 
-        /// <summary>Kappt, was zu lang ist, und wirft weg, was auf Fragen zeigt, die es nicht gibt - vertrauenswürdig ist die Antwort nicht.</summary>
+        /// <summary>
+        /// Kappt, was zu lang ist, und wirft weg, was auf Fragen zeigt, die es nicht gibt - vertrauenswürdig ist die Antwort nicht.
+        /// Zellen eines Spielfelds kennt nur der Anfragende, die prüft er selbst.
+        /// </summary>
         private static void Bereinige(KiHilfeAntwort antwort, KiHilfeAnfrage anfrage)
         {
             var bekannt = anfrage.Fragen.Select(f => f.Kennung).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -67,7 +73,7 @@ namespace Quizzer.Logic.Ki
             antwort.Text = Kappe(antwort.Text, MaxText);
 
             antwort.Befunde = (antwort.Befunde ?? [])
-                .Where(b => !string.IsNullOrWhiteSpace(b.Text) && (b.Kennung == null || bekannt.Contains(b.Kennung)))
+                .Where(b => !string.IsNullOrWhiteSpace(b.Text) && (b.Kennung == null || bekannt.Count == 0 || bekannt.Contains(b.Kennung)))
                 .OrderBy(b => b.Stufe)
                 .Take(MaxBefunde)
                 .ToList();
@@ -97,6 +103,11 @@ namespace Quizzer.Logic.Ki
 
             foreach (var t in antwort.Themen)
                 (t.Name, t.Beschreibung) = (Kappe(t.Name, 60), Kappe(t.Beschreibung, 300));
+
+            antwort.Schritte = (antwort.Schritte ?? []).Take(MaxSchritte).ToList();
+
+            foreach (var schritt in antwort.Schritte)
+                schritt.Text = string.IsNullOrWhiteSpace(schritt.Text) ? null : Kappe(schritt.Text, MaxText);
 
             // Der Typ bleibt: eine Frage in einen anderen umzuwandeln ist ein eigener Schritt im Editor.
             if (anfrage.Art == KiHilfeArt.FrageUeberarbeiten && antwort.Entwurf is { } entwurf && entwurf.Typ != anfrage.Fragen[0].Frage.Typ)

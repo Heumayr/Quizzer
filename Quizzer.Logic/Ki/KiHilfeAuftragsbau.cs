@@ -42,6 +42,24 @@ namespace Quizzer.Logic.Ki
                     ["beschreibung"] = KiSchema.Text(),
                 })),
             }),
+            [KiHilfeArt.SpielPruefen] = new(KiHilfeTexte.SpielPruefen, () => new JsonObject
+            {
+                ["text"] = KiSchema.Text(),
+                ["befunde"] = Befunde(KiSchema.OderNull(KiSchema.Text())),
+            }),
+            [KiHilfeArt.SpielAnweisung] = new(KiHilfeTexte.SpielAnweisung, () => new JsonObject
+            {
+                ["text"] = KiSchema.Text(),
+                ["schritte"] = KiSchema.Liste(KiSchema.Objekt(new JsonObject
+                {
+                    ["aktion"] = KiSchema.Auswahl<KiSpielaktion>(),
+                    ["zelle"] = KiSchema.OderNull(KiSchema.Text()),
+                    ["ziel"] = KiSchema.OderNull(KiSchema.Text()),
+                    ["spalte"] = KiSchema.OderNull(KiSchema.Zahl()),
+                    ["zahl"] = KiSchema.OderNull(KiSchema.Zahl()),
+                    ["text"] = KiSchema.OderNull(KiSchema.Text()),
+                })),
+            }),
         };
 
         private static JsonObject Befunde(JsonObject kennung) => KiSchema.Liste(KiSchema.Objekt(new JsonObject

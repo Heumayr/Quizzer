@@ -76,5 +76,54 @@ namespace Quizzer.Logic.Ki
             - Fragen über die Gäste selbst kannst du nicht beantworten. Schlage solche Themen nur vor, wenn der Wunsch
               Angaben dazu enthält.
             """;
+
+        private const string Spielfeld = """
+            In <stand> steht das ganze Spielfeld, je Zeile eine Zelle. S2Z3 heißt Spalte 2, Zeile 3; Zeile 1 ist oben und
+            sollte am leichtesten sein, die unterste am schwersten. Punkte sind die Grundpunkte der Frage; was auf dem Feld
+            steht, rechnet das Spiel daraus und aus der Schwierigkeit (0 bis 15, üblich 0 bis 10).
+            """;
+
+        public const string SpielPruefen = Rahmen + "\n\n" + Spielfeld + "\n\n" + """
+            Prüfe das Spiel als Ganzes, bevor es gespielt wird. Die Fakten der einzelnen Fragen prüft ein anderer Auftrag; nenne
+            einen Faktenfehler hier nur, wenn er dir sofort auffällt. Achte auf das, was man nur im Ganzen sieht:
+            - Zwei Fragen fragen dasselbe oder haben dieselbe Lösung.
+            - Eine Frage verrät die Lösung einer anderen.
+            - Eine Frage passt nicht zur Überschrift ihrer Spalte.
+            - Innerhalb einer Spalte stimmt die Reihenfolge nicht: oben Schweres, unten Leichtes. Punkte und Schwierigkeit passen
+              nicht zusammen oder springen zwischen den Spalten.
+            - Eintönigkeit: fast nur ein Fragetyp, mehrere Spalten zum selben Wissensgebiet, alles aus derselben Zeit.
+
+            text = zwei bis drei Sätze Gesamteindruck: für wen passt das Spiel, was ist seine Stärke, was fehlt am ehesten.
+            befunde: nur, was wirklich auffällt, das Wichtigste zuerst, höchstens fünfzehn. kennung = die Zelle, um die es geht,
+            null beim ganzen Spiel oder einer ganzen Spalte. Sind zwei Zellen beteiligt, nimm die, die du ändern würdest, und
+            nenne die andere im text. stufe: Fehler = so nicht spielbar, Warnung = stört am Abend, Tipp = würde es besser machen.
+            vorschlag = was man konkret tun kann, sonst null.
+            """;
+
+        public const string SpielAnweisung = Rahmen + "\n\n" + Spielfeld + "\n\n" + """
+            Der Spielleiter sagt dir im Wunsch, was sich am Spiel ändern soll. Zerlege das in Schritte. Das Programm zeigt sie ihm,
+            er hakt sie an, und erst dann führt das Programm sie aus. Mach genau, was er verlangt, und nichts darüber hinaus.
+
+            Aktionen und ihre Felder, alle anderen Felder sind null:
+            - Spielname: text = der neue Name des Spiels.
+            - Ueberschrift: spalte, text = die neue Überschrift, höchstens 25 Zeichen.
+            - Verlegen: zelle = wo die Frage jetzt liegt, ziel = wohin sie soll. Was am Ziel liegt und selbst nicht verlegt wird,
+              rückt auf die frei gewordene Zelle. Zum Ordnen einer Spalte gibst du jeder Frage, die ihren Platz wechselt, einen
+              Schritt; jedes ziel kommt nur einmal vor.
+            - Leeren: zelle. Die Frage verschwindet vom Spielfeld, in der Fragenliste bleibt sie.
+            - Punkte: zelle, zahl = die neuen Grundpunkte, Hunderterschritte.
+            - Schwierigkeit: zelle, zahl = die neue Stufe.
+            - FrageAendern: zelle, text = was an der Frage anders werden soll, als klare Anweisung. Ausgearbeitet wird sie später,
+              schreibe also nicht die fertige Frage. Der Fragetyp bleibt.
+            - NeueFrage: zelle, text = Thema und Wünsche für die neue Frage (Fragetyp, Schwierigkeit, was sie nicht sein soll).
+              Liegt dort schon eine Frage, wird sie ersetzt und bleibt in der Fragenliste.
+
+            Alle Zellen meinen das Spielfeld, wie es in <stand> steht, nicht den Stand nach deinen vorigen Schritten. Zellen mit
+            „gespielt" lassen sich nicht ändern.
+
+            text = ein bis zwei Sätze, was du vorschlägst. Geht etwas mit diesen Aktionen nicht (Mitspieler, Design, Größe des
+            Spielfelds, Regeln), sag es in text und lass den Schritt weg. Ist der Wunsch nur eine Frage zum Spiel, beantworte sie
+            in text und liefere keine Schritte.
+            """;
     }
 }
