@@ -3,6 +3,7 @@ using Quizzer.DataModels;
 using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models;
 using Quizzer.DataModels.Models.Base;
+using Quizzer.DataModels.Models.QuestionTypes;
 using Quizzer.Extentions;
 using Quizzer.Views.HelperViewModels;
 using Quizzer.Views.StaticRessources;
@@ -162,9 +163,19 @@ namespace Quizzer.ViewModels
 
         public WinnerDisplayItem[] WinnerEntries =>
                 Coordinate.QuestionResults
-                .Where(r => r.CorrectAnswered && r.Player != null)
+                .Where(r => HatGewonnen(r) && r.Player != null)
                 .Select(r => new WinnerDisplayItem(r.Player))
                 .ToArray();
+
+        /// <summary>
+        /// Manche Minispiele verteilen Punkte, ohne dass jemand „richtig“ liegt (Räuber und Wächter, Teilen oder Nehmen). Dort
+        /// zählt, wer etwas bekommen hat (M82).
+        /// </summary>
+        private bool HatGewonnen(QuestionResult ergebnis)
+            => ergebnis.CorrectAnswered || Question is MinigameQuestion && ergebnis.FinalScore > 0;
+
+        /// <summary>Steht in einer gespielten Zelle ohne Gewinner. Ein Minispiel lässt sich nicht „lösen“.</summary>
+        public string OhneGewinnerText => Question is MinigameQuestion ? "Gespielt" : "Nicht gelöst";
 
         public int PlayerGridColums => WinnerEntries.Length <= 0
             ? 1
