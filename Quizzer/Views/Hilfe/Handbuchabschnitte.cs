@@ -60,6 +60,7 @@ namespace Quizzer.Views.Hilfe
             [typeof(KiEntwurfView)] = "ki",
             [typeof(KiAssistentView)] = "ki",
             [typeof(KiLueckenView)] = "ki",
+            [typeof(KiFragenpruefungView)] = "ki",
             [typeof(KiSpielView)] = "ki-spiel",
             [typeof(KiBeisitzerView)] = "ki",
             [typeof(KiModerationView)] = "ki",
