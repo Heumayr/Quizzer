@@ -18,7 +18,11 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed.Media
 
         void Pause();
 
+        /// <summary>Hält an und spult zurück. An einer noch geschlossenen Datei öffnet es sie - wie <c>MediaElement.Stop</c>.</summary>
         void Stop();
+
+        /// <summary>Gibt die Datei frei; geöffnet wird sie erst wieder vom nächsten Befehl.</summary>
+        void Close();
     }
 
     internal sealed class MediaElementLaufwerk(MediaElement element) : IMedienlaufwerk
@@ -34,6 +38,8 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed.Media
         public void Pause() => element.Pause();
 
         public void Stop() => element.Stop();
+
+        public void Close() => element.Close();
     }
 
     /// <summary>
@@ -64,11 +70,33 @@ namespace Quizzer.Views.GameViews.QuestionViews.Typed.Media
         /// <summary>Nach jedem Takt, mit der Stelle in der Datei.</summary>
         public event Action<TimeSpan>? Weiter;
 
-        /// <summary>Eine neue Datei liegt im Laufwerk.</summary>
+        /// <summary>Eine neue Datei liegt im Laufwerk. Geöffnet wird sie erst beim Abspielen.</summary>
         public void Lade(Medienausschnitt neu)
         {
             ausschnitt = neu;
             offen = false;
+        }
+
+        /// <summary>
+        /// Öffnet die Datei vorab, damit sie ohne Verzögerung anläuft. Nicht mit einem Anfang: das erste Abspielen öffnet sie noch
+        /// einmal und beginnt bei null, und weil sie schon als offen gilt, bliebe sie dabei nicht stumm.
+        /// </summary>
+        public void OeffneVorab()
+        {
+            if (ausschnitt.StartMs == 0)
+                laufwerk.Stop();
+        }
+
+        /// <summary>
+        /// Nimmt die Datei heraus. Nicht <see cref="Halte"/>: ein angehaltenes <c>MediaElement</c> öffnet jede neue Datei sofort
+        /// und spielt sie stumm an.
+        /// </summary>
+        public void Entlade()
+        {
+            Laeuft = false;
+            offen = false;
+            takt.Stop();
+            laufwerk.Close();
         }
 
         /// <summary>Dieselbe Datei, andere Grenzen - gilt ab dem nächsten Abspielen.</summary>
