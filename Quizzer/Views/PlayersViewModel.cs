@@ -94,7 +94,7 @@ namespace Quizzer.Views
 
         private AsyncRelayCommand? removePlayerCommand;
 
-        public ICommand RemovePlayerCommand => removePlayerCommand ??= new AsyncRelayCommand(RemovePlayerAsync);
+        public ICommand RemovePlayerCommand => removePlayerCommand ??= new AsyncRelayCommand(RemovePlayerAsync, _ => SelectedPlayers.Count > 0);
 
         /// <summary>
         /// Entfernt die ausgewählten Mitspieler - und nennt vorher, was daran hängt.

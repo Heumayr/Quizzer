@@ -19,7 +19,7 @@
         <Border Style="{StaticResource Seitenleiste}">
             <StackPanel MinWidth="170">
                 <Button Content="Spiel starten" Command="{Binding StartGameCommand}"
-                        ToolTip="Öffnet das Spielfeld für den Abend. Ein Doppelklick auf die Zeile tut dasselbe." />
+                        ToolTip="Öffnet das gewählte Spiel für den Abend. Ein Doppelklick auf die Zeile tut dasselbe." ToolTipService.ShowOnDisabled="True" />
                 <Button Content="Neues Spiel" Command="{Binding AddGameCommand}"
                         ToolTip="Legt ein leeres Spiel an und öffnet den Spielaufbau." />
                 <Button Content="Spiel zusammenstellen …" Command="{Binding WizardCommand}"
@@ -27,14 +27,14 @@
                 <Button Content="Spiel mit KI bauen …" Command="{Binding KiGameCommand}" Visibility="{Binding KiVisibility}"
                         ToolTip="Themen und Reihenzahl vorgeben: die KI schreibt ein ganzes Spiel samt Bildern und Quellen. Du siehst es durch, bevor es angelegt wird." />
                 <Button Content="Spiel duplizieren …" Command="{Binding DuplicateGameCommand}"
-                        ToolTip="Nimmt das gewählte Spiel als Vorlage für ein neues. Die Fragen werden dabei nicht verdoppelt." />
+                        ToolTip="Nimmt das gewählte Spiel als Vorlage für ein neues. Die Fragen werden dabei nicht verdoppelt." ToolTipService.ShowOnDisabled="True" />
                 <Button Content="Spiel entfernen" Command="{Binding RemoveGameCommand}" Style="{StaticResource DangerButton}" Margin="0,0,0,6"
-                        ToolTip="Löscht das Spiel samt Spielfeld und dem gesamten Punktestand seines Abends. Nicht rückgängig zu machen." />
+                        ToolTip="Löscht das gewählte Spiel samt Spielfeld und dem gesamten Punktestand seines Abends. Nicht rückgängig zu machen." ToolTipService.ShowOnDisabled="True" />
 
                 <TextBlock Text="Weitergeben" Style="{StaticResource SectionHeader}" Margin="0,20,0,4" />
 
                 <Button Content="Exportieren …" Command="{Binding ExportGameCommand}"
-                        ToolTip="Schreibt das gewählte Spiel samt Fragen, Medien und Design in eine Datei." />
+                        ToolTip="Schreibt das gewählte Spiel samt Fragen, Medien und Design in eine Datei." ToolTipService.ShowOnDisabled="True" />
                 <Button Content="Importieren …" Command="{Binding ImportGameCommand}"
                         ToolTip="Liest ein Spiel aus einer Datei. Der Spielleiter bist du; die Mitspieler wählst du dabei." />
 
@@ -74,5 +74,21 @@
                 <DataGridTextColumn ElementStyle="{StaticResource Zelltext}" Header="Mitspieler" Binding="{Binding Uebersicht.MitspielerText}" Width="1.5*" MinWidth="130" />
             </DataGrid.Columns>
         </DataGrid>
+
+        <Border Grid.Column="1" Visibility="{Binding LeerVisibility}" MaxWidth="520" Padding="20" CornerRadius="8"
+                HorizontalAlignment="Center" VerticalAlignment="Center"
+                Background="{StaticResource PanelBgBrush}" BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1">
+            <StackPanel>
+                <TextBlock Text="Noch kein Spiel. So geht es los:" FontSize="18" FontWeight="Bold" />
+                <TextBlock TextWrapping="Wrap" Margin="0,12,0,0"
+                           Text="•  „Demospiele anlegen …“ legt zwei fertige Spiele zum Ausprobieren an." />
+                <TextBlock TextWrapping="Wrap" Margin="0,6,0,0"
+                           Text="•  „Spiel zusammenstellen …“ füllt ein Spielfeld mit deinen eigenen Fragen." />
+                <TextBlock TextWrapping="Wrap" Margin="0,6,0,0" Visibility="{Binding KiVisibility}"
+                           Text="•  „Spiel mit KI bauen …“ schreibt ein ganzes Spiel zu deinen Themen." />
+                <TextBlock TextWrapping="Wrap" Margin="0,6,0,0"
+                           Text="•  „Neues Spiel“ beginnt mit einem leeren Spielfeld." />
+            </StackPanel>
+        </Border>
     </Grid>
 </base:WindowBase>

@@ -54,7 +54,15 @@ namespace Quizzer.Views
                 spiel.Uebersicht = uebersicht.GetValueOrDefault(spiel.Id, DataModels.Anzeige.SpielUebersicht.Leer);
 
             liste.Zeige(spiele);
+
+            geladen = true;
+            OnPropertyChanged(nameof(LeerVisibility));
         }
+
+        private bool geladen;
+
+        /// <summary>„So geht es los“ statt eines leeren Rasters (M82). Erst nach dem Laden - vorher weiß die Liste noch nichts.</summary>
+        public Visibility LeerVisibility => geladen && Games.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
         public ObservableCollection<Game> SelectedGames => liste.Auswahl;
 
@@ -168,7 +176,7 @@ namespace Quizzer.Views
 
         private AsyncRelayCommand? removeGameCommand;
 
-        public ICommand RemoveGameCommand => removeGameCommand ??= new AsyncRelayCommand(RemoveGameAsync);
+        public ICommand RemoveGameCommand => removeGameCommand ??= new AsyncRelayCommand(RemoveGameAsync, _ => SelectedGames.Count > 0);
 
         private async Task RemoveGameAsync(object? commandParameter)
         {
@@ -243,7 +251,7 @@ namespace Quizzer.Views
         }
 
         private AsyncRelayCommand? startGameCommand;
-        public ICommand StartGameCommand => startGameCommand ??= new AsyncRelayCommand(StartGameAsync);
+        public ICommand StartGameCommand => startGameCommand ??= new AsyncRelayCommand(StartGameAsync, p => WelchesSpiel(p) != null);
 
         /// <summary>
         /// Startet ein Spiel. Der Doppelklick reicht die Zeile herein, der Knopf links nicht -

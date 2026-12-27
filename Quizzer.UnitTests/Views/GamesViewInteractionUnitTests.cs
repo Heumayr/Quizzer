@@ -1,6 +1,7 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Quizzer.DataModels.Models;
 using Quizzer.DataModels.Models.Base;
+using Quizzer.DataModels.Models.QuestionTypes;
 using Quizzer.Views;
 using System.Windows;
 using System.Windows.Controls;
@@ -66,6 +67,56 @@ namespace Quizzer.UnitTests.Views
 
             Assert.IsNull(leer.WelchesSpiel(null),
                 "Ohne Zeile und ohne Auswahl darf kein Spiel herauskommen.");
+        }
+
+        /// <summary>Ohne Auswahl taten die Knöpfe links wortlos nichts (M82). Mit einer Zeile, wie beim Doppelklick, geht es immer.</summary>
+        [TestMethod]
+        public void WithoutASelectionTheButtonsAreClosed()
+        {
+            var vm = new GamesViewModel();
+            var spiel = new Game { Id = Guid.NewGuid(), Designation = "Abend" };
+            var knoepfe = new[] { vm.StartGameCommand, vm.DuplicateGameCommand, vm.RemoveGameCommand, vm.ExportGameCommand };
+
+            Assert.IsFalse(knoepfe.Any(k => k.CanExecute(null)), "Ein Knopf ist bereit, obwohl kein Spiel gewählt ist.");
+            Assert.IsTrue(vm.AddGameCommand.CanExecute(null) && vm.ImportGameCommand.CanExecute(null), "Neu anfangen geht immer.");
+            Assert.IsTrue(vm.OpenGameCommand.CanExecute(spiel) && vm.EditGameCommand.CanExecute(spiel));
+
+            vm.SelectedGames.Add(spiel);
+
+            Assert.IsTrue(knoepfe.All(k => k.CanExecute(null)), "Mit einem gewählten Spiel bleibt ein Knopf gesperrt.");
+        }
+
+        [TestMethod]
+        public void RemovingNeedsASelectionInTheOtherListsToo()
+        {
+            var spieler = new PlayersViewModel();
+            var fragen = new QuestionsViewModel();
+
+            Assert.IsFalse(spieler.RemovePlayerCommand.CanExecute(null) || fragen.RemoveQuestionCommand.CanExecute(null));
+
+            spieler.SelectedPlayers.Add(new Player { Id = Guid.NewGuid() });
+            fragen.SelectedQuestions.Add(new DefaultQuestion { Id = Guid.NewGuid() });
+
+            Assert.IsTrue(spieler.RemovePlayerCommand.CanExecute(null) && fragen.RemoveQuestionCommand.CanExecute(null));
+        }
+
+        /// <summary>„So geht es los“ steht nur über einer wirklich leeren Liste - und nicht schon, bevor geladen ist.</summary>
+        [TestMethod]
+        public async Task TheEmptyListSaysHowToBegin()
+        {
+            var vm = new GamesViewModel();
+
+            Assert.AreEqual(Visibility.Collapsed, vm.LeerVisibility);
+
+            await vm.LoadForTestAsync();
+
+            Assert.AreEqual(vm.Games.Count == 0, vm.LeerVisibility == Visibility.Visible);
+
+            vm.Games = [];
+            Assert.AreEqual(Visibility.Visible, vm.LeerVisibility);
+
+            vm.Games = [new Game { Id = Guid.NewGuid(), Designation = "Abend" }];
+            Assert.AreEqual(Visibility.Collapsed, vm.LeerVisibility);
         }
 
         /// <summary>
