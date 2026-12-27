@@ -30,22 +30,16 @@ namespace Quizzer.DataModels.Questions.Spielaufbau
             return new Spickzettel(spiel.Designation?.Trim() ?? string.Empty, [.. spalten]);
         }
 
-        private static Spickzettelfrage Eintrag(Game spiel, GameGridCoordinate zelle, QuestionBase frage)
+        /// <summary>Eine Frage für sich, ohne Zelle. Von einem Minispiel steht nur der Kopf da: seine Regeln hängen am Spiel.</summary>
+        public static Spickzettelfrage Lies(QuestionBase frage)
         {
-            var regel = zelle.SpecialRule != CellSpecialRule.None && SpecialRuleProfiles.TryFor(zelle.SpecialRule, out var profil)
-                ? profil.DisplayName
-                : string.Empty;
-            var kopf = new Spickzettelfrage(zelle.Y, zelle.CurrentPoints, zelle.CurrentMinusPoints, frage.TypDisplayName, regel,
+            ArgumentNullException.ThrowIfNull(frage);
+
+            var kopf = new Spickzettelfrage(0, frage.Points, frage.MinusPoints, frage.TypDisplayName, string.Empty,
                 Kurz(frage), Text(frage), [], string.Empty, frage.Notes?.Trim() ?? string.Empty);
 
-            if (frage is MinigameQuestion minispiel)
-            {
-                return kopf with
-                {
-                    Typ = $"Minispiel „{MinigameProfiles.For(minispiel.Kind).DisplayName}“",
-                    Zeilen = [new(MinigameProfiles.RulesFor(minispiel, spiel), Richtig: false)],
-                };
-            }
+            if (frage is MinigameQuestion)
+                return kopf;
 
             var stand = KiFragenleser.Lies(frage);
             var geloest = Eingabewertung.Loesung(frage);
@@ -58,6 +52,20 @@ namespace Quizzer.DataModels.Questions.Spielaufbau
                 Loesung = geloest.Length > 0 && !stand.Frage.Aufloesung.Contains(geloest, StringComparison.CurrentCultureIgnoreCase)
                     ? string.Join(" – ", new[] { geloest, stand.Frage.Aufloesung }.Where(t => t.Length > 0))
                     : stand.Frage.Aufloesung,
+            };
+        }
+
+        private static Spickzettelfrage Eintrag(Game spiel, GameGridCoordinate zelle, QuestionBase frage)
+        {
+            var regel = zelle.SpecialRule != CellSpecialRule.None && SpecialRuleProfiles.TryFor(zelle.SpecialRule, out var profil)
+                ? profil.DisplayName
+                : string.Empty;
+            var eintrag = Lies(frage) with { Zeile = zelle.Y, Punkte = zelle.CurrentPoints, Minuspunkte = zelle.CurrentMinusPoints, Sonderregel = regel };
+
+            return frage is not MinigameQuestion minispiel ? eintrag : eintrag with
+            {
+                Typ = $"Minispiel „{MinigameProfiles.For(minispiel.Kind).DisplayName}“",
+                Zeilen = [new(MinigameProfiles.RulesFor(minispiel, spiel), Richtig: false)],
             };
         }
 

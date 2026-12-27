@@ -26,6 +26,8 @@
                         ToolTip="Legt eine Kopie samt Schritten an und öffnet sie zum Bearbeiten." />
                 <Button Content="Auswahl ändern …" Command="{Binding Sammelaenderung.OeffnenCommand}"
                         ToolTip="Ändert Kategorie, Punkte, Schwierigkeit oder Teilen an allen ausgewählten Fragen auf einmal. Mehrere wählst du mit gedrückter Strg- oder Umschalttaste." />
+                <Button Content="Mit KI prüfen …" Command="{Binding KiPruefenCommand}" Visibility="{Binding KiPruefenVisibility}"
+                        ToolTip="Die KI sieht bei den ausgewählten Fragen nach, ob Fakten und Lösung stimmen und wie schwer sie sind. Ohne Auswahl nimmt sie alle, die gerade in der Liste stehen." />
                 <!-- M35 C8 (V4): die inhaltsfreien Minispiele als geteilte Fragen fuer alle Konten. -->
                 <Button Content="Minispiel-Vorrat anlegen" Command="{Binding VorratAnlegenCommand}" Margin="0,12,0,6"
                         ToolTip="Legt je Minispiel, das ohne eigenen Inhalt auskommt, eine fertige Frage an – geteilt mit allen Konten. Was schon da ist, bleibt unverändert." />

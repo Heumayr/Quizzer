@@ -102,18 +102,19 @@ namespace Quizzer.Views.QuestionTypes.Editorteile
         {
             Befunde = befunde;
             passendeStufe = urteil is { } u ? (Difficulty)u.Schwierigkeit : null;
-            Einschaetzung = urteil == null ? string.Empty : string.Join(" · ",
-                urteil.Fakten switch
-                {
-                    KiFaktenurteil.Stimmt => "Die Fakten stimmen nach Wissen der KI",
-                    KiFaktenurteil.Falsch => "An den Fakten stimmt etwas nicht",
-                    _ => "Bei den Fakten ist sich die KI nicht sicher",
-                },
-                $"etwa {urteil.Wissen} von 100 Gästen wüssten es",
-                $"passende Schwierigkeit: Stufe {urteil.Schwierigkeit}");
-
+            Einschaetzung = urteil == null ? string.Empty : Beschreibe(urteil);
             OnPropertyChanged(string.Empty);
         }
+
+        internal static string Beschreibe(KiEinschaetzung urteil) => string.Join(" · ",
+            urteil.Fakten switch
+            {
+                KiFaktenurteil.Stimmt => "Die Fakten stimmen nach Wissen der KI",
+                KiFaktenurteil.Falsch => "An den Fakten stimmt etwas nicht",
+                _ => "Bei den Fakten ist sich die KI nicht sicher",
+            },
+            $"etwa {urteil.Wissen} von 100 Gästen wüssten es",
+            $"passende Schwierigkeit: Stufe {urteil.Schwierigkeit}");
 
         public ICommand StufeCommand => field ??= new RelayCommand(_ =>
         {
