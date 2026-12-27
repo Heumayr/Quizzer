@@ -1,0 +1,128 @@
+<UserControl x:Class="Quizzer.Views.QuestionTypes.Editorteile.UcKiDurchsichtView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <DockPanel>
+            <Button DockPanel.Dock="Right" Content="Frage prüfen" Command="{Binding PruefenCommand}" MinWidth="130" Margin="8,2,5,2"
+                    ToolTip="Die KI sieht nach, ob Fakten und Lösung stimmen, ob noch eine andere Antwort gelten könnte und wie schwer die Frage ist. Geändert wird nichts. Zählt einen Aufruf des Tageslimits." />
+            <TextBlock Text="Mit KI prüfen und überarbeiten" Style="{StaticResource SectionHeader}" Margin="5,2,5,4" VerticalAlignment="Center" />
+        </DockPanel>
+
+        <!-- Ergebnis der Prüfung -->
+        <StackPanel Visibility="{Binding ErgebnisVisibility}" Margin="5,2,5,6">
+            <TextBlock Text="{Binding Einschaetzung}" TextWrapping="Wrap" />
+            <ItemsControl ItemsSource="{Binding Befunde}" Margin="0,4,0,0">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel Margin="0,3">
+                            <TextBlock DockPanel.Dock="Left" Text="{Binding Stufe}" FontWeight="Bold" MinWidth="70">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="Orange" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IstFehler}" Value="True">
+                                                <Setter Property="Foreground" Value="#FF6B6B" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <StackPanel>
+                                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding Vorschlag}" Visibility="{Binding VorschlagVisibility}" TextWrapping="Wrap" Opacity="0.8" />
+                            </StackPanel>
+                        </DockPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <WrapPanel Margin="0,4,0,0">
+                <Button Content="Beanstandungen beheben lassen" Command="{Binding BehebenCommand}" Visibility="{Binding BehebenVisibility}" Margin="0,0,8,4"
+                        ToolTip="Die KI macht einen Vorschlag, der genau diese Punkte behebt. Du siehst ihn vor dem Übernehmen." />
+                <Button Content="{Binding StufeText}" Command="{Binding StufeCommand}" Visibility="{Binding StufeVisibility}" Margin="0,0,8,4"
+                        ToolTip="Setzt die Schwierigkeit der Frage auf den Vorschlag der KI. Die Punkte auf dem Spielfeld ändern sich mit." />
+            </WrapPanel>
+        </StackPanel>
+
+        <!-- Der Vorschlag: vorher und nachher -->
+        <Border Visibility="{Binding VorschlagVisibility}" Margin="5,2,5,6" Padding="8,6" CornerRadius="4"
+                BorderBrush="{StaticResource AkzentBrush}" BorderThickness="1">
+            <StackPanel>
+                <TextBlock Text="{Binding Erklaerung}" TextWrapping="Wrap" FontWeight="DemiBold" Margin="0,0,0,4" />
+                <ItemsControl ItemsSource="{Binding Aenderungen}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="0,3">
+                                <TextBlock Text="{Binding Feld}" Opacity="0.7" FontSize="12" />
+                                <TextBlock Text="{Binding Vorher}" TextWrapping="Wrap" TextDecorations="Strikethrough" Opacity="0.6">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Vorher}" Value="">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBlock TextWrapping="Wrap">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                            <Setter Property="Text" Value="{Binding Nachher}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Nachher}" Value="">
+                                                    <Setter Property="Text" Value="entfällt" />
+                                                    <Setter Property="FontStyle" Value="Italic" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <WrapPanel Margin="0,6,0,0">
+                    <Button Content="Übernehmen" Style="{StaticResource Hauptknopf}" Command="{Binding UebernehmenCommand}" MinWidth="120" Margin="0,0,8,0"
+                            ToolTip="Setzt den Vorschlag in die Frage. Bilder und Töne bleiben an ihren Zeilen. Gespeichert wird erst unten." />
+                    <Button Content="Verwerfen" Command="{Binding VerwerfenCommand}"
+                            ToolTip="Der Vorschlag verschwindet, die Frage bleibt, wie sie ist." />
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
+        <TextBlock Text="Was soll anders werden? In eigenen Worten oder mit einem der fertigen Wünsche." TextWrapping="Wrap" Opacity="0.75" Margin="5,0,5,4" />
+        <DockPanel Margin="5,0,5,4">
+            <Button DockPanel.Dock="Right" Content="Überarbeiten" Command="{Binding UeberarbeitenCommand}" MinWidth="120" Margin="8,0,0,0"
+                    ToolTip="Die KI ändert die Frage nach deinem Wunsch. Du siehst vorher und nachher und entscheidest dann. Zählt einen Aufruf des Tageslimits." />
+            <TextBox Text="{Binding Wunsch, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center" MaxLength="2000"
+                     AutomationProperties.Name="Was soll anders werden?"
+                     ToolTip="Was anders werden soll, in eigenen Worten: „statt Österreich über Italien“, „für Kinder ab 8“, „Hinweis 2 ist zu leicht“. Enter schickt es ab.">
+                <TextBox.InputBindings>
+                    <KeyBinding Key="Return" Command="{Binding UeberarbeitenCommand}" />
+                </TextBox.InputBindings>
+            </TextBox>
+        </DockPanel>
+
+        <ItemsControl ItemsSource="{Binding Wuensche}" Margin="5,0,5,2">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Button Content="{Binding Name}" ToolTip="{Binding Anweisung}" Margin="0,0,6,4" MinWidth="0" Padding="10,3"
+                            Command="{Binding DataContext.WunschCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <DockPanel Margin="5,0,5,2">
+            <Button DockPanel.Dock="Right" Content="Abbrechen" Command="{Binding Lauf.AbbrechenCommand}" Visibility="{Binding Lauf.AbbrechenVisibility}" Margin="8,0,0,0"
+                    ToolTip="Bricht die laufende Anfrage ab. Die Frage bleibt, wie sie ist." />
+            <Button DockPanel.Dock="Right" Content="Rückgängig" Command="{Binding RueckgaengigCommand}" Visibility="{Binding RueckgaengigVisibility}" Margin="8,0,0,0"
+                    ToolTip="Stellt die Fassung vor der Überarbeitung wieder her. Geht bis zum Speichern." />
+            <TextBlock Text="{Binding Lauf.Status}" Visibility="{Binding Lauf.StatusVisibility}" TextWrapping="Wrap" Opacity="0.85" VerticalAlignment="Center" />
+        </DockPanel>
+    </StackPanel>
+</UserControl>

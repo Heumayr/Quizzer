@@ -263,6 +263,10 @@
                     <teile:UcBildvorschlaegeView DataContext="{Binding Ki.Bilder}" />
                 </Border>
 
+                <Border Style="{StaticResource Karte}" Margin="5,5,5,8" Padding="6" Visibility="{Binding Durchsicht.Visibility}">
+                    <teile:UcKiDurchsichtView DataContext="{Binding Durchsicht}" />
+                </Border>
+
                 <Border Style="{StaticResource Karte}" Margin="5,5,5,8" Padding="6">
                     <StackPanel>
                         <TextBlock Text="Einordnung" Style="{StaticResource SectionHeader}" Margin="5,2,5,4" />

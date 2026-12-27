@@ -1,3 +1,5 @@
+using Quizzer.DataModels.Enumerations;
+using Quizzer.DataModels.Questions;
 using Quizzer.DataModels.Transfer.Ki;
 using System.Text;
 using System.Text.Json;
@@ -17,7 +19,7 @@ namespace Quizzer.Logic.Ki
         {
             [KiHilfeArt.FragePruefen] = new(KiHilfeTexte.FragePruefen, () => new JsonObject
             {
-                [JsonNamingPolicy.CamelCase.ConvertName(nameof(KiHilfeAntwort.Einschaetzungen))] = KiSchema.Liste(KiSchema.Objekt(new JsonObject
+                [KiSchema.Feld(nameof(KiHilfeAntwort.Einschaetzungen))] = KiSchema.Liste(KiSchema.Objekt(new JsonObject
                 {
                     ["kennung"] = KiSchema.Text(),
                     ["fakten"] = KiSchema.Auswahl<KiFaktenurteil>(),
@@ -28,7 +30,8 @@ namespace Quizzer.Logic.Ki
             }),
             [KiHilfeArt.FrageUeberarbeiten] = new(KiHilfeTexte.FrageUeberarbeiten, () => new JsonObject
             {
-                ["entwurf"] = KiSchema.OderNull(KiSchema.Entwurf()),
+                // Ändern lässt sich auch, was die KI nicht entwerfen kann: am Lied und am Ort bleiben Text und Auflösung.
+                ["entwurf"] = KiSchema.OderNull(KiSchema.Entwurf(Enum.GetValues<QuestionType>().Where(KiFragenleser.Kennt))),
                 ["text"] = KiSchema.Text(),
             }),
             [KiHilfeArt.Themen] = new(KiHilfeTexte.Themen, () => new JsonObject
@@ -74,6 +77,10 @@ namespace Quizzer.Logic.Ki
                 b.AppendLine();
                 b.AppendLine($"<frage kennung=\"{stand.Kennung}\">");
                 b.AppendLine(JsonSerializer.Serialize(Karte(stand.Frage), Kurzform));
+
+                if (stand.Zusatz is { Count: > 0 } zusatz)
+                    b.AppendLine("Außerdem: " + string.Join("; ", zusatz));
+
                 b.AppendLine("</frage>");
             }
 
