@@ -153,6 +153,20 @@ namespace Quizzer.LogicUnitTests.Logic.Katalog
             Assert.AreEqual(50, (await LadeAsync(fremde))!.MinusPoints, "Eine nicht ausgewählte Frage änderte sich.");
         }
 
+        /// <summary>M81: „Angehakte als geprüft kennzeichnen" - und sonst rührt eine Sammeländerung nicht daran.</summary>
+        [TestMethod]
+        public void TheCheckedMarkIsSetOnlyWhenNamed()
+        {
+            var frage = new DefaultQuestion { KiUngeprueft = true };
+
+            Assert.IsTrue(new Sammelaenderung(Punkte: 500).Wende(frage));
+            Assert.IsTrue(frage.KiUngeprueft);
+
+            Assert.IsTrue(new Sammelaenderung(FaktenGeprueft: true).Wende(frage));
+            Assert.IsFalse(frage.KiUngeprueft);
+            Assert.IsFalse(new Sammelaenderung(FaktenGeprueft: true).Wende(frage), "Zum zweiten Mal ändert sich nichts.");
+        }
+
         [TestMethod]
         public async Task AMemberLeavesForeignQuestionsAlone()
         {

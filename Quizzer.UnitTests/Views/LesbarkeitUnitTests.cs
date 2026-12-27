@@ -75,6 +75,7 @@ namespace Quizzer.UnitTests.Views
             typeof(Quizzer.Views.QuestionTypes.KiEntwurfView),
             typeof(Quizzer.Views.Spielaufbau.KiLueckenView),
             typeof(Quizzer.Views.Spielaufbau.KiAssistentView),
+            typeof(Quizzer.Views.Fragenkatalog.KiFragenpruefungView),
             typeof(Quizzer.Views.GameViews.Fragefenster.KiBeisitzerView),
             typeof(Quizzer.Views.GameViews.Spielleitung.KiModerationView),
             typeof(Quizzer.Views.Spielaufbau.KiSpielView),
