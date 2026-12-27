@@ -111,6 +111,8 @@ namespace Quizzer.Logic.Ki
 
                     try
                     {
+                        // Der frei gewordene Platz kann schneller sein als der Abbruch, der ihn frei machte.
+                        ende.Token.ThrowIfCancellationRequested();
                         bildauftraege = await EntwirfAsync(lauf, zellen, ende.Token);
                     }
                     finally
