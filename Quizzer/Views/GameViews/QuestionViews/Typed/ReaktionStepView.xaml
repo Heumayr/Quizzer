@@ -81,10 +81,11 @@
 
         <Viewbox Stretch="Uniform" StretchDirection="DownOnly" VerticalAlignment="Top" Margin="10,8"
                  Visibility="{Binding Reaktion.ZeilenVisibility}">
-            <StackPanel Width="900">
+            <!-- Mindestbreite statt Breite: lange Saetze („bestiehlt Bert, am Schild gescheitert") drueckten sonst die Namen auf null. -->
+            <StackPanel MinWidth="900">
             <!-- M37 T9: das Seil des Tauziehens bei zwei Teams. Der Knoten wandert (TauziehenSeil.Versatz), die Lage steht als
                  Satz darunter, und die Teams tragen Symbol und Name - nie nur die Position oder eine Farbe. -->
-            <Grid x:Name="Seil" Margin="0,0,0,16" Visibility="{Binding Reaktion.SeilVisibility}">
+            <Grid x:Name="Seil" Width="900" Margin="0,0,0,16" Visibility="{Binding Reaktion.SeilVisibility}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="56" />
@@ -117,7 +118,7 @@
                                 <ColumnDefinition Width="220" />
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="40" Foreground="WhiteSmoke"
-                                       TextTrimming="CharacterEllipsis" />
+                                       MaxWidth="560" HorizontalAlignment="Left" Margin="0,0,24,0" TextTrimming="CharacterEllipsis" />
                             <Border Grid.Column="1" Width="300" Height="32" Margin="12,0" CornerRadius="6"
                                     Background="#40FFFFFF" VerticalAlignment="Center"
                                     Visibility="{Binding HatBalken, Converter={StaticResource BalkenSichtbar}}">
@@ -127,8 +128,8 @@
                                     </Rectangle.RenderTransform>
                                 </Rectangle>
                             </Border>
-                            <TextBlock Grid.Column="2" Text="{Binding Zeit}" FontSize="40" FontWeight="Bold"
-                                       Foreground="WhiteSmoke" TextAlignment="Right" />
+                            <TextBlock Grid.Column="2" Text="{Binding Zeit}" FontSize="40" FontWeight="Bold" MaxWidth="1000"
+                                       Foreground="WhiteSmoke" TextAlignment="Right" TextWrapping="Wrap" />
                             <TextBlock Grid.Column="3" Text="{Binding SiegerText}" FontSize="40" FontWeight="Bold"
                                        Foreground="Gold" TextAlignment="Right" />
                         </Grid>
@@ -144,7 +145,8 @@
                     <ItemsControl ItemsSource="{Binding Reaktion.Aufloesung}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <TextBlock Text="{Binding}" FontSize="30" Foreground="WhiteSmoke" TextWrapping="Wrap" Margin="0,2" />
+                                <TextBlock Text="{Binding}" FontSize="30" Foreground="WhiteSmoke" TextWrapping="Wrap" MaxWidth="876"
+                                           HorizontalAlignment="Left" Margin="0,2" />
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
