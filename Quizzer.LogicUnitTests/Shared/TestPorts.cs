@@ -62,6 +62,7 @@ namespace Quizzer.TestShared
         public const int NeueTypen = 5525;
         public const int Antwortaufdeckung = 5527;
         public const int Sperrmodus = 5529;
+        public const int KnappDahinter = 5531;
 
         // Quizzer.Server.Tests: keine festen Ports (In-Memory-Server, sonst Port 0).
     }

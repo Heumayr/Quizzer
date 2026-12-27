@@ -229,6 +229,73 @@ namespace Quizzer.LogicUnitTests.Logic.Spielaufbau
             TestDatabase.ThrowIfChangesWereDiscarded();
         }
 
+        [TestMethod]
+        public async Task WhoSatAtTheTableKnowsTheQuestionsOfAnotherGame()
+        {
+            using var cells = new GameGridCoordinatesController();
+            var alle = await cells.FragenkenntnisAsync(ohneSpiel: null);
+
+            Assert.IsTrue(alle.Kennt(spieler.Id, frage.Id));
+            Assert.IsFalse(alle.Kennt(Guid.NewGuid(), frage.Id));
+            Assert.IsFalse((await cells.FragenkenntnisAsync(vorlage.Id)).Kennt(spieler.Id, frage.Id), "Das eigene Spiel zählt mit.");
+        }
+
+        [TestMethod]
+        public async Task WhoLedTheGameKnowsItsQuestions()
+        {
+            var geleitet = await KopiereAsync(mitFragen: true, mitTeams: false);
+            geleitet.ModeratorPlayerId = spieler.Id;
+            geleitet.SpielbareZellen.Single().IsDone = true;
+            using (var games = new GamesController())
+            using (var cells = new GameGridCoordinatesController(games))
+            {
+                await games.UpdateAsync(geleitet);
+                await cells.UpsertAsync(geleitet.SpielbareZellen.Single());
+                await games.SaveChangesAsync();
+            }
+
+            using var ctrl = new GameGridCoordinatesController();
+
+            Assert.IsTrue((await ctrl.FragenkenntnisAsync(vorlage.Id)).Kennt(spieler.Id, frage.Id));
+        }
+
+        [TestMethod]
+        public async Task AQuestionInAnOpenCellIsNotKnownYet()
+        {
+            var kopie = await KopiereAsync(mitFragen: true, mitTeams: false);
+            using (var seats = new PlayerXGamesController())
+            {
+                await seats.InsertAsync(new PlayerXGame { Id = Guid.NewGuid(), GameId = kopie.Id, PlayerId = spieler.Id });
+                await seats.SaveChangesAsync();
+            }
+
+            using var cells = new GameGridCoordinatesController();
+
+            Assert.IsFalse((await cells.FragenkenntnisAsync(vorlage.Id)).Kennt(spieler.Id, frage.Id));
+        }
+
+        [TestMethod]
+        public async Task AnExchangedQuestionBringsItsOwnPoints()
+        {
+            var spiel = await KopiereAsync(mitFragen: true, mitTeams: false);
+            var zelle = spiel.SpielbareZellen.Single();
+            var neu = new DefaultQuestion { Id = Guid.NewGuid(), Designation = "Neu", DesignationShort = "N", CategoryId = kategorie.Id, Points = 250 };
+            using (var questions = new QuestionBasesController())
+            {
+                await questions.InsertAsync(neu);
+                await questions.SaveChangesAsync();
+            }
+
+            var vorher = zelle.CurrentPoints;
+            await Spielanlage.TauscheFragenAsync(spiel, [new(zelle, neu)]);
+
+            var gespeichert = (await LadeAsync(spiel.Id)).SpielbareZellen.Single();
+            Assert.AreEqual((neu.Id, neu.Id), (zelle.QuestionBaseId, gespeichert.QuestionBaseId));
+            Assert.AreEqual(vorher * 250 / 100, gespeichert.CurrentPoints);
+            Assert.AreEqual(gespeichert.CurrentPoints, zelle.CurrentPoints);
+            TestDatabase.ThrowIfChangesWereDiscarded();
+        }
+
         private static async Task<int> FragenzahlAsync()
         {
             using var ctrl = new QuestionBasesController();

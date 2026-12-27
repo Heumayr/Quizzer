@@ -17,6 +17,11 @@ namespace LocalBuzzer.Service.Base
 
         public event Action<Player?, int>? WinnerDeclared;
 
+        /// <summary>
+        /// Jemand hat gebuzzert, als schon ein anderer dran war (M82) - mit dem Abstand und der Marke der Runde (<c>ResetCount</c>).
+        /// </summary>
+        public event Action<Player, TimeSpan, int>? BuzzedLate;
+
         public event Action<int>? RoundReset;
 
         /// <summary>Eine Tastenwahl ist angenommen - mit der Marke der Runde, in der sie zaehlt (P12-1, wie P11-3).</summary>
@@ -37,6 +42,8 @@ namespace LocalBuzzer.Service.Base
         public void OnAssigned(string name, Guid playerId) => ClientAssigned?.Invoke(name, playerId);
 
         public void OnWinner(Player? player, int round) => WinnerDeclared?.Invoke(player, round);
+
+        public void OnBuzzedLate(Player player, TimeSpan behind, int resetCount) => BuzzedLate?.Invoke(player, behind, resetCount);
 
         public void OnReset(int round) => RoundReset?.Invoke(round);
 
