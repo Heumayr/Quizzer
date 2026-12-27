@@ -1,4 +1,5 @@
 using Quizzer.Base;
+using Quizzer.DataModels.Questions.Sonderregeln;
 using System.Windows.Input;
 using System.Windows.Media;
 
@@ -27,6 +28,9 @@ namespace Quizzer.Views.GameViews.Sub
 
         public string CardLabel => CardNumber is > 0 and < 10 ? $"{CardNumber} · {Player?.Designation}" : Player?.Designation ?? string.Empty;
 
+        /// <summary>Der Anzeigename unter der Bezeichnung - nur, wenn er etwas anderes sagt.</summary>
+        public string CardSubLabel => Player is { } spieler && spieler.DisplayName != spieler.Designation ? spieler.DisplayName : string.Empty;
+
         public bool IsSelected
         {
             get => isSelected;
@@ -43,11 +47,16 @@ namespace Quizzer.Views.GameViews.Sub
 
         public Brush SelectionBorderBrush => IsSelected ? Auswahlrahmen : Normalrahmen;
 
-        /// <summary>Was „richtig" gerade bringt - dieselbe Rechnung wie beim Klick.</summary>
-        public int PreviewRightPoints => GetCurrentPoints();
+        /// <summary>Was „richtig" gerade bringt - dieselbe Rechnung wie beim Klick, mit Sonderregel und Joker.</summary>
+        public int PreviewRightPoints => Regelwert(RatingKind.Right, GetCurrentPoints()) ?? GetCurrentPoints();
 
         /// <summary>Was „falsch" kostet (negativ).</summary>
-        public int PreviewWrongPoints => -(Coordinate?.CurrentMinusPoints ?? 0);
+        public int PreviewWrongPoints => Regelwert(RatingKind.Wrong, Minuswert) ?? KappeMinus(Minuswert);
+
+        private int Minuswert => -(Coordinate?.CurrentMinusPoints ?? 0);
+
+        private int? Regelwert(RatingKind bewertung, int grundwert)
+            => Player == null ? null : CurrentQuestionViewModel?.Regeln.Vorschau(this, bewertung, grundwert);
 
         /// <summary>Ob „falsch" an dieser Zelle sperrt, statt Minuspunkte zu kosten.</summary>
         internal bool WirdGesperrt => CurrentQuestionViewModel?.Sperre.Wirkung.Length > 0;

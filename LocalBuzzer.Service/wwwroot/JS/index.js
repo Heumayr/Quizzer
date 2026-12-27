@@ -73,7 +73,8 @@ function buildStatusText() {
         case Layouts.Buzzer:
             return `Runde ${state.round}: bereit`;
         case Layouts.KeySelect:
-            return `Runde ${state.round}: Auswahl treffen`;
+            // M62: die Tasten kommen erst mit den Antworten am Beamer - bis dahin gibt es nichts auszuwaehlen.
+            return `Runde ${state.round}: ${Object.keys(state.layoutInfo?.keysAndDesignations ?? {}).length > 0 ? "Auswahl treffen" : "Die Antworten kommen gleich"}`;
         case Layouts.Input:
             return `Runde ${state.round}: Eingabe erwartet`;
         case Layouts.Minigame:

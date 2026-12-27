@@ -20,7 +20,7 @@ namespace Quizzer.Views.GameViews.Sub
 
         public string Regeltext { get; private set; } = string.Empty;
 
-        /// <summary>„2 von 3 haben abgegeben" - waehrend und nach der Vorphase.</summary>
+        /// <summary>„2 von 3 abgegeben" - waehrend und nach der Vorphase.</summary>
         public string Stand { get; private set; } = string.Empty;
 
         /// <summary>Die Zelle traegt eine Regel, die gespielt wird.</summary>
@@ -41,6 +41,18 @@ namespace Quizzer.Views.GameViews.Sub
 
         public Visibility SchliessenVisibility => VorphaseLaeuft ? Visibility.Visible : Visibility.Collapsed;
 
+        /// <summary>
+        /// Eine Regel ohne Vorphase steht auf dem Startbildschirm, wo sonst die Fragenart steht (M82) - bei Beamer und
+        /// Spielleitung. Mit dem naechsten Schritt gehoert der Bildschirm der Frage.
+        /// </summary>
+        public bool AmStart { get; private set; }
+
+        internal void ErklaereAmStart()
+        {
+            AmStart = true;
+            OnPropertyChanged(nameof(AmStart));
+        }
+
         internal void Zeige(string titel, string regeltext, string stand, bool vorphaseLaeuft, string hinweis = "", string bereich = SonderregelBereich)
         {
             Bereich = bereich;
@@ -56,7 +68,7 @@ namespace Quizzer.Views.GameViews.Sub
         internal void Leere()
         {
             Titel = Regeltext = Stand = Hinweis = string.Empty;
-            Aktiv = VorphaseLaeuft = false;
+            Aktiv = VorphaseLaeuft = AmStart = false;
             Aufloesung = [];
             Melde();
         }
@@ -82,6 +94,7 @@ namespace Quizzer.Views.GameViews.Sub
             OnPropertyChanged(nameof(Stand));
             OnPropertyChanged(nameof(Aktiv));
             OnPropertyChanged(nameof(VorphaseLaeuft));
+            OnPropertyChanged(nameof(AmStart));
             OnPropertyChanged(nameof(BeamerVisibility));
             OnPropertyChanged(nameof(SpielleiterVisibility));
             OnPropertyChanged(nameof(SchliessenVisibility));

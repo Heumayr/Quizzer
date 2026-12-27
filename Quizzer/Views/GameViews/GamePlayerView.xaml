@@ -5,6 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Quizzer.Views.GameViews"
         xmlns:base="clr-namespace:Quizzer.Base"
+        xmlns:beamer="clr-namespace:Quizzer.Base.Beamer"
         xmlns:helper="clr-namespace:Quizzer.Views.HelperViewModels"
         xmlns:sub="clr-namespace:Quizzer.Views.GameViews.Sub"
         mc:Ignorable="d"
@@ -262,50 +263,52 @@
             </Viewbox>
         </Grid>
 
-        <!-- V5: COUNTDOWN oben rechts, ueber Raster und Frage. Rot in den letzten Sekunden. -->
-        <Border Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" Grid.ColumnSpan="2"
-                DataContext="{Binding Countdown}"
-                Visibility="{Binding Visibility, FallbackValue=Collapsed}"
-                HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,24,24,0"
-                MinWidth="220" Padding="28,10,28,14" CornerRadius="18"
-                BorderThickness="3" IsHitTestVisible="False" Panel.ZIndex="950"
-                base:Bewegung.Einblenden="True" base:Bewegung.Stil="Zoomen">
-            <Border.Style>
-                <Style TargetType="Border">
-                    <Setter Property="Background" Value="#E6101010" />
-                    <Setter Property="BorderBrush" Value="WhiteSmoke" />
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding Knapp}" Value="True">
-                            <Setter Property="Background" Value="#E6801010" />
-                            <Setter Property="BorderBrush" Value="#FFFF8A80" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </Border.Style>
-            <StackPanel>
-                <TextBlock Text="{Binding Text}" FontSize="96" FontWeight="Bold" Foreground="WhiteSmoke"
-                           HorizontalAlignment="Center" FontFamily="Segoe UI">
-                    <!-- In den letzten Sekunden pocht die Zahl mit jedem Wechsel. -->
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding Knapp}" Value="True">
-                                    <Setter Property="base:Bewegung.PulsBeiWechsel" Value="{Binding Text}" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </TextBlock.Style>
-                </TextBlock>
-                <!-- Der Balken schrumpft von rechts nach links; nur Skalierung, kein Layout. -->
-                <Border Height="10" CornerRadius="5" Background="#33FFFFFF" Margin="0,4,0,0">
-                    <Border CornerRadius="5" Background="WhiteSmoke" HorizontalAlignment="Stretch" RenderTransformOrigin="0,0.5">
-                        <Border.RenderTransform>
-                            <ScaleTransform ScaleX="{Binding Anteil}" />
-                        </Border.RenderTransform>
+        <!-- V5: COUNTDOWN oben rechts, ueber Raster und Frage. Rot in den letzten Sekunden. Auf der Buehne, damit er auf
+             einem kleinen Beamer nicht die halbe Frage verdeckt (M82). -->
+        <beamer:Buehne Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" Grid.ColumnSpan="2" IsHitTestVisible="False" Panel.ZIndex="950">
+            <Border x:Name="CountdownTafel" DataContext="{Binding Countdown}"
+                    Visibility="{Binding Visibility, FallbackValue=Collapsed}"
+                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,20,20,0"
+                    MinWidth="184" Padding="23,8,23,12" CornerRadius="15"
+                    BorderThickness="2.5"
+                    base:Bewegung.Einblenden="True" base:Bewegung.Stil="Zoomen">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="#E6101010" />
+                        <Setter Property="BorderBrush" Value="WhiteSmoke" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Knapp}" Value="True">
+                                <Setter Property="Background" Value="#E6801010" />
+                                <Setter Property="BorderBrush" Value="#FFFF8A80" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <StackPanel>
+                    <TextBlock Text="{Binding Text}" FontSize="80" FontWeight="Bold" Foreground="WhiteSmoke"
+                               HorizontalAlignment="Center" FontFamily="Segoe UI">
+                        <!-- In den letzten Sekunden pocht die Zahl mit jedem Wechsel. -->
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Knapp}" Value="True">
+                                        <Setter Property="base:Bewegung.PulsBeiWechsel" Value="{Binding Text}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <!-- Der Balken schrumpft von rechts nach links; nur Skalierung, kein Layout. -->
+                    <Border Height="8" CornerRadius="4" Background="#33FFFFFF" Margin="0,3,0,0">
+                        <Border CornerRadius="4" Background="WhiteSmoke" HorizontalAlignment="Stretch" RenderTransformOrigin="0,0.5">
+                            <Border.RenderTransform>
+                                <ScaleTransform ScaleX="{Binding Anteil}" />
+                            </Border.RenderTransform>
+                        </Border>
                     </Border>
-                </Border>
-            </StackPanel>
-        </Border>
+                </StackPanel>
+            </Border>
+        </beamer:Buehne>
 
         <!-- PUNKTE DIESER FRAGE: nur wenn die Leiste ausgeblendet ist (2026-10-21). Faehrt
              vergroessert ein, steht einige Sekunden und blendet aus. -->

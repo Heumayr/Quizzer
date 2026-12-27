@@ -165,11 +165,11 @@ namespace Quizzer.Views
                 alle.Where(p => p.IsModerator)
                     .OrderBy(p => p.CalculatedDisplayName, StringComparer.CurrentCultureIgnoreCase));
 
-            // Beim Wechsel steht der bisher Angemeldete vorgewaehlt - sonst waehlt das Fenster
-            // stillschweigend jemand anderen aus, nur weil er alphabetisch vorn steht.
-            SelectedModerator =
-                Moderators.FirstOrDefault(m => m.Id == Session.CurrentModeratorId)
-                ?? Moderators.FirstOrDefault();
+            // Beim Wechsel steht der bisher Angemeldete vorgewaehlt, beim Start der vom letzten Mal - sonst waehlt das
+            // Fenster stillschweigend jemand anderen aus, nur weil er alphabetisch vorn steht.
+            var bisher = Session.CurrentModeratorId ?? UserSettings.Load().LetzterSpielleiter;
+
+            SelectedModerator = Moderators.FirstOrDefault(m => m.Id == bisher) ?? Moderators.FirstOrDefault();
         }
 
         public override Task VMSaveAsync() => Task.CompletedTask;
@@ -188,6 +188,12 @@ namespace Quizzer.Views
                 return;
             }
 
+            Angemeldet();
+        }
+
+        private void Angemeldet()
+        {
+            UserSettings.SaveLetzterSpielleiter(Session.CurrentModeratorId);
             SignedIn = true;
             Window?.Close();
         }
@@ -203,9 +209,7 @@ namespace Quizzer.Views
                 return;
             }
 
-            SignedIn = true;
-
-            Window?.Close();
+            Angemeldet();
         }
 
         private RelayCommand? cancelCommand;

@@ -2,6 +2,7 @@ using LocalBuzzer.Service.Base;
 using LocalBuzzer.Service.Base.States;
 using LocalBuzzer.Service.Hubs.Accessors;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Quizzer.DataModels.Enumerations;
 using Quizzer.DataModels.Models.Base;
 using System.Collections.Concurrent;
 
@@ -17,7 +18,7 @@ namespace Quizzer.LogicUnitTests.LocalBuzzer.Base.States
     {
         private const int Laeufe = 2000;
 
-        private static Player NewPlayer(string name) => new() { Id = Guid.NewGuid(), Designation = name };
+        private static Player NewPlayer(string name) => new() { Id = Guid.NewGuid(), Designation = name, ConnectionState = PlayerConnection.Connected };
 
         /// <summary>Ein Spiel mit drei Spielern. Den Zugriff darauf ruft der Zustand innen in der Sperre - dort schreibt der
         /// Tastentest den Verlauf mit: sieht ein Aufruf die Runde schon geschlossen, hat er in sie geschrieben.</summary>

@@ -105,6 +105,14 @@ pruefe(kopf.textContent.startsWith("Verbindung verloren"), "Beim Abriss steht ob
 ereignis.reconnected();
 pruefe(kopf.textContent === "Runde 1: Auswahl treffen", "Nach dem Wiederverbinden steht oben: " + kopf.textContent);
 
+// --- Bevor der Beamer die erste Antwort zeigt, gibt es nichts auszuwaehlen (M82) ---
+const nochOhne = stand(3, laeuft([]));
+nochOhne.layoutInfo.keysAndDesignations = {};
+ereignis.StateChanged(nochOhne);
+pruefe(kopf.textContent === "Runde 1: Die Antworten kommen gleich", "Ohne Antworten steht oben: " + kopf.textContent);
+ereignis.StateChanged(stand(3, laeuft([])));
+pruefe(kopf.textContent === "Runde 1: Auswahl treffen", "Mit Antworten steht oben: " + kopf.textContent);
+
 // --- Die Spielleitung beendet den Server (M82): ein Satz statt einer Stoerung, und beim naechsten Start ist alles wieder da ---
 const verbindung = dokument.getElementById("connection");
 ereignis.ServerEnds();

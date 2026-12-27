@@ -2,6 +2,7 @@ using Quizzer.Base;
 using Quizzer.DataModels.Models;
 using Quizzer.DataModels.Models.Base;
 using Quizzer.DataModels.Questions.Sperre;
+using Quizzer.Views.GameViews.Sub;
 using System.Windows;
 
 namespace Quizzer.Views.GameViews.Fragefenster
@@ -11,12 +12,15 @@ namespace Quizzer.Views.GameViews.Fragefenster
     {
         private readonly Func<GameGridCoordinate?> zelle;
         private readonly Func<int> punkteJetzt;
+        private readonly Func<PlayerResultContext?> antwortetAllein;
 
         /// <param name="punkteJetzt">Was „richtig" in diesem Moment bringt - es sinkt bei Hinweisfragen mit jedem Schritt.</param>
-        internal Fragenkopf(Func<GameGridCoordinate?> zelle, Func<int> punkteJetzt)
+        /// <param name="antwortetAllein">Wer nach der Sonderregel als Einziger antwortet - bei der Auktion gelten für ihn andere Punkte.</param>
+        internal Fragenkopf(Func<GameGridCoordinate?> zelle, Func<int> punkteJetzt, Func<PlayerResultContext?> antwortetAllein)
         {
             this.zelle = zelle;
             this.punkteJetzt = punkteJetzt;
+            this.antwortetAllein = antwortetAllein;
         }
 
         private GameGridCoordinate? Coordinate => zelle();
@@ -97,6 +101,9 @@ namespace Quizzer.Views.GameViews.Fragefenster
             {
                 if (Coordinate == null)
                     return string.Empty;
+
+                if (antwortetAllein() is { } karte)
+                    return $"Für {karte.Player.CalculatedDisplayName}: richtig {karte.PreviewRightPoints:+0;−0;0} · falsch {karte.PreviewWrongPoints:+0;−0;0}";
 
                 var sinkt = Question?.UseProportionalScoreReductionOnStep == true;
                 var falsch = Sperrmodus.Gilt(Coordinate.Game) ? "keine Punkte" : $"−{CurrentMinusPoints}";

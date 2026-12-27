@@ -60,7 +60,7 @@ namespace Quizzer.Views.GameViews
         public Vorlesetext Vorlesen => vorlesen ??= new Vorlesetext(this);
 
         /// <summary>Titel, Kategorie, Notiz und Punkte der Frage.</summary>
-        public Fragenkopf Kopf => kopf ??= new Fragenkopf(() => Coordinate, () => PointsNowRight);
+        public Fragenkopf Kopf => kopf ??= new Fragenkopf(() => Coordinate, () => PointsNowRight, () => Regeln.AntwortetAllein);
 
         /// <summary>Der Satz, wenn die Frage die Telefone braucht und der Buzzer-Server nicht läuft.</summary>
         public Buzzerhinweis Buzzerhinweis => buzzerhinweis ??= new Buzzerhinweis(() => Coordinate);
@@ -162,6 +162,12 @@ namespace Quizzer.Views.GameViews
         bool IRegelFenster.FrageLesbar => CurrentStep is { IsStart: false } && Aufdeckung.Vollstaendig;
 
         void IRegelFenster.TelefonlayoutGeaendert() => TelefonlayoutGeaendert();
+
+        void IRegelFenster.PunkteGeaendert()
+        {
+            Kopf.MeldePunkte();
+            PlayersResultViewModel?.MeldeGewinnerwerte();
+        }
 
         Task IRegelFenster.SpieleFrageAusAsync() => PrepareBuzzerlayoutAsync();
 

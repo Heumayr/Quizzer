@@ -30,6 +30,9 @@ namespace Quizzer.Views.GameViews.Sonderregeln
         /// <summary>Was auf den Telefonen liegt, hat gewechselt - die Bindungen lesen neu.</summary>
         void TelefonlayoutGeaendert();
 
+        /// <summary>Was „richtig" und „falsch" bringen, kann sich geaendert haben - Kopf und Bewertungsleiste lesen neu.</summary>
+        void PunkteGeaendert();
+
         /// <summary>Bringt nach der Vorphase die Frage auf die Telefone.</summary>
         Task SpieleFrageAusAsync();
     }

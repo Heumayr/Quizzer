@@ -28,7 +28,7 @@ namespace Quizzer.Views.GameViews.Fragefenster
             // Die Vorphase schließt ohne Schrittwechsel - danach ist die Frage dran, nicht mehr die Regel.
             fenster.Sonderregel.PropertyChanged += (_, e) =>
             {
-                if (e.PropertyName is nameof(SonderregelAnzeige.VorphaseLaeuft))
+                if (e.PropertyName is nameof(SonderregelAnzeige.VorphaseLaeuft) or nameof(SonderregelAnzeige.AmStart))
                     Melde();
             };
         }
@@ -86,7 +86,9 @@ namespace Quizzer.Views.GameViews.Fragefenster
                     return (regel.Titel, regel.Regeltext);
 
                 if (schritt.IsStart)
-                    return (frage.TypDisplayName, frage.QuestionText);
+                    return fenster.Sonderregel is { AmStart: true } erklaert
+                        ? (erklaert.Titel, $"{erklaert.Regeltext}{Environment.NewLine}{Environment.NewLine}{frage.QuestionText}")
+                        : (frage.TypDisplayName, frage.QuestionText);
 
                 var danach = Danach is { } folgt && !IstLoesung(folgt) && WirdVorgelesen(frage) ? folgt : null;
                 var text = danach == null ? string.Empty : TextVon(danach);
@@ -126,7 +128,7 @@ namespace Quizzer.Views.GameViews.Fragefenster
                 if (Frage is not { } frage || Schritt is not { } schritt)
                     return "noch nichts";
 
-                if (fenster.Sonderregel.VorphaseLaeuft)
+                if (fenster.Sonderregel.VorphaseLaeuft || (schritt.IsStart && fenster.Sonderregel.AmStart))
                     return "die Regel";
 
                 if (schritt.IsStart)

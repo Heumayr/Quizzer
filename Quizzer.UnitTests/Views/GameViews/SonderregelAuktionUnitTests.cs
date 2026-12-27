@@ -43,12 +43,17 @@ namespace Quizzer.UnitTests.Views.GameViews
                 "Am Server antwortet nicht genau der Gewinner.");
             Assert.IsTrue(await WarteAsync(() => Stand(1)?.ExcludedFromQuestion == true), "Berts Telefon ist nicht gesperrt.");
             Assert.IsFalse(Stand(0)!.ExcludedFromQuestion, "Der Gewinner ist gesperrt.");
+            StringAssert.Contains(Stand(1)!.ExcludedReason, world.Players[0].CalculatedDisplayName, "Berts Telefon sagt nicht, wer die Auktion gewonnen hat.");
             StringAssert.Contains(vm.Sonderregel.Hinweis, world.Players[0].CalculatedDisplayName, "Der Beamer nennt den Gewinner nicht.");
 
             var annaKarte = Karte(vm, 0);
             Assert.AreEqual($"Gebot {gebot} – ersteigert für {gebot}", annaKarte.SonderregelText);
             Assert.AreEqual($"Gebot {gebot} – überboten", Karte(vm, 1).SonderregelText);
             Assert.AreEqual("Gepasst", Karte(vm, 2).SonderregelText);
+
+            // --- Knopf und Kopfzeile nennen, was der Klick dann auch bringt (M82) ---
+            Assert.AreEqual((2 * feld - gebot, -gebot), (annaKarte.PreviewRightPoints, annaKarte.PreviewWrongPoints), "Die Knoepfe nennen die Punkte der Zelle statt die der Auktion.");
+            StringAssert.StartsWith(vm.Kopf.PointsNowText, $"Für {world.Players[0].CalculatedDisplayName}: richtig +{2 * feld - gebot} ", "Die Kopfzeile nennt andere Punkte als der Knopf.");
 
             // --- Der Preis steht sofort auf der Karte; richtig doppelt, falsch nur der Preis ---
             Assert.AreEqual(-gebot, annaKarte.CurrentScoreManipulation, "Der Gewinner zahlt nicht schon vor der Bewertung.");

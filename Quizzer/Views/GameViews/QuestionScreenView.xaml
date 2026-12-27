@@ -67,9 +67,16 @@
                                  MaxHeight="136" MaxBreite="1300" />
             </Border>
 
+            <!-- Hinweis und Aufloesung einer Regel haben eigene Zeilen: darueber gelegt verdeckten sie Antworten (M82). -->
             <Grid Grid.Row="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
                 <!-- Was beim Blaettern geht und kommt. Kopfzeile und Einblendungen darunter bleiben dabei stehen. -->
-                <Grid x:Name="Inhalt" RenderTransformOrigin="0.5,0.5">
+                <Grid x:Name="Inhalt" Grid.Row="1" RenderTransformOrigin="0.5,0.5">
                     <Grid.RenderTransform>
                         <TransformGroup>
                             <ScaleTransform x:Name="InhaltGroesse" />
@@ -101,8 +108,22 @@
 
                 <!-- M35 C3: Vorphase einer Sonderregel - deckend ueber allem, wie Bildschirm 1: die Frage
                      darf noch nicht zu lesen sein. Gezeigt wird nur, wie viele abgegeben haben, nie was. -->
-                <Border Visibility="{Binding QuestionStepViewContext.Sonderregel.BeamerVisibility, FallbackValue=Collapsed}"
-                        Background="Black" Padding="40">
+                <Border Grid.RowSpan="3" Background="Black" Padding="40">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Visibility" Value="{Binding QuestionStepViewContext.Sonderregel.BeamerVisibility, FallbackValue=Collapsed}" />
+                            <Style.Triggers>
+                                <!-- M82: eine Regel ohne Vorphase (Kopfgeld, Teamregeln) steht statt der Fragenart auf dem Startbildschirm. -->
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding QuestionStepViewContext.Sonderregel.AmStart, FallbackValue=False}" Value="True" />
+                                        <Condition Binding="{Binding IsStartStep}" Value="True" />
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
                     <Viewbox Stretch="Uniform" MaxHeight="700" MaxWidth="1200"
                              base:Bewegung.Einblenden="True" base:Bewegung.Stil="Springen">
                         <StackPanel Width="1100">
@@ -120,16 +141,16 @@
                 </Border>
 
                 <!-- M35 C3b: was waehrend der Frage dazu gilt, etwa „Kopfgeld auf Anna" - oben, die Frage bleibt lesbar. -->
-                <Border Visibility="{Binding QuestionStepViewContext.Sonderregel.HinweisVisibility, FallbackValue=Collapsed}"
-                        VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,16,0,0" Padding="28,10"
+                <Border x:Name="Regelhinweis" Visibility="{Binding QuestionStepViewContext.Sonderregel.HinweisVisibility, FallbackValue=Collapsed}"
+                        HorizontalAlignment="Center" Margin="0,16,0,0" Padding="28,10" MaxWidth="1300"
                         Background="#DD000000" CornerRadius="8">
                     <TextBlock Text="{Binding QuestionStepViewContext.Sonderregel.Hinweis}" Foreground="WhiteSmoke"
                                FontSize="36" FontWeight="Bold" TextWrapping="Wrap" TextAlignment="Center" />
                 </Border>
 
                 <!-- M37 E4: die Aufloesung des Finales - unten, je aufgedeckter Platz eine Zeile mit Stand, Einsatz und Antwort. -->
-                <Border Visibility="{Binding QuestionStepViewContext.Sonderregel.AufloesungVisibility, FallbackValue=Collapsed}"
-                        VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,24" Padding="28,12"
+                <Border x:Name="Regelaufloesung" Grid.Row="2" Visibility="{Binding QuestionStepViewContext.Sonderregel.AufloesungVisibility, FallbackValue=Collapsed}"
+                        HorizontalAlignment="Center" Margin="0,0,0,24" Padding="28,12"
                         Background="#EE000000" CornerRadius="8"
                         base:Bewegung.Einblenden="True" base:Bewegung.Stil="Gleiten">
                     <ItemsControl ItemsSource="{Binding QuestionStepViewContext.Sonderregel.Aufloesung}">

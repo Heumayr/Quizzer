@@ -44,6 +44,15 @@ const zeile = () => wurzel.querySelector(".input-submitted");
 // M37 E4: das Feld nimmt hoechstens so viel an, wie der Server behaelt (BuzzerInputState.MaxLength).
 pruefe(feld().getAttribute("maxlength") === "80", "Das Feld hat keine Grenze von 80 Zeichen: " + feld().getAttribute("maxlength"));
 
+// M82: der Satz ueber dem Feld steht nur kurz auch darin - ein langer stand abgeschnitten da.
+pruefe(feld().getAttribute("placeholder") === "Wie hoch?", "Ein kurzer Satz steht nicht im Feld: " + feld().getAttribute("placeholder"));
+const lang = zustand(1);
+lang.layoutInfo.placeholder = "Deine Antwort – dein ganzes Team muss richtig liegen";
+layout.update(lang);
+pruefe(feld().getAttribute("placeholder") === "Hier eintippen", "Ein langer Satz steht abgeschnitten im Feld: " + feld().getAttribute("placeholder"));
+pruefe(wurzel.querySelector(".input-label")?.textContent === lang.layoutInfo.placeholder, "Der Satz fehlt ueber dem Feld.");
+layout.update(zustand(1));
+
 pruefe(feld().disabled === false, "Das Eingabefeld ist gesperrt, obwohl die Runde offen ist.");
 
 // --- Abgeben ---
@@ -55,6 +64,12 @@ pruefe(zeile().hidden === false, "Die Abgabezeile bleibt versteckt.");
 pruefe(zeile().textContent.includes("3798"), "Die Abgabezeile nennt den Wert nicht: " + zeile().textContent);
 pruefe(knopf().textContent === "Erneut abgeben",
     "Der Knopf laedt nicht zum Aendern ein: " + knopf().textContent);
+
+// --- Ist die Runde zu (oder im Finale abgegeben), laedt nichts mehr zum Aendern ein (M82) ---
+layout.update(zustand(1, true));
+pruefe(knopf().disabled === true && knopf().textContent === "Abgegeben ✓", "Nach dem Rundenende steht am Knopf: " + knopf().textContent);
+layout.update(zustand(1));
+pruefe(knopf().textContent === "Erneut abgeben", "Wieder offen steht am Knopf: " + knopf().textContent);
 
 // --- Die Gegenrichtung zuerst: derselbe Stand aendert nichts ---
 layout.update(zustand(1));

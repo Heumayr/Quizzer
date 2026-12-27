@@ -37,7 +37,7 @@
             </Grid>
 
             <Grid Grid.Row="1" Grid.Column="0" HorizontalAlignment="Center">
-                <Label FontSize="18" FontWeight="DemiBold" Content="{Binding Player.DisplayName}"></Label>
+                <Label FontSize="18" FontWeight="DemiBold" Content="{Binding CardSubLabel}"></Label>
             </Grid>
 
             <Border Grid.Row="2" Grid.Column="0" Width="150" Height="150" BorderThickness="3" CornerRadius="10" BorderBrush="#333333">

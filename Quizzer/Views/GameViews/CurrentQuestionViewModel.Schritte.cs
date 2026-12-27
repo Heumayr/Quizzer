@@ -30,6 +30,7 @@ namespace Quizzer.Views.GameViews
                 Leiste.RaiseStepFlow();
                 Vorlesen.Melde();
                 Kopf.MeldePunkte();
+                PlayersResultViewModel?.MeldeGewinnerwerte();
                 DeckeAntwortenAuf();
                 Regeln.Beratungszeit.StarteWennLesbar(); // R5-5
                 Antwortzeit.SchrittGewechselt();

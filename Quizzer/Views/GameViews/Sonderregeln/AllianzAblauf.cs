@@ -18,6 +18,9 @@ namespace Quizzer.Views.GameViews.Sonderregeln
         /// <summary>Ohne Ausloeser gibt es niemanden, der waehlt - dann keine Vorphase.</summary>
         public override bool HatVorphase => Grundlage.Ausloeser != null;
 
+        /// <summary>Nur der Ausloeser waehlt.</summary>
+        public override int Abgebende => 1;
+
         private Guid? Partner => Grundlage.Ausloeser is { } a ? Von(a) : null;
 
         public override IReadOnlyCollection<Guid>? Antwortende

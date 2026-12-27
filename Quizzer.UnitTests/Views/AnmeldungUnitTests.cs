@@ -318,6 +318,24 @@ namespace Quizzer.UnitTests.Views
             Assert.AreNotEqual(a.Id, vm.SelectedModerator?.Id);
         }
 
+        /// <summary>Beim nächsten Start steht vorgewählt, wer zuletzt geleitet hat - nicht der Erste im Alphabet (M82).</summary>
+        [TestMethod]
+        public async Task TheNextStartPreselectsWhoeverSignedInLast()
+        {
+            var a = await AnlegenAsync("Aaa Erst " + Guid.NewGuid().ToString("N")[..6], moderator: true);
+            var z = await AnlegenAsync("Zzz Spaet " + Guid.NewGuid().ToString("N")[..6], moderator: true);
+
+            var vm = await GeladenAsync();
+            Assert.AreNotEqual(z.Id, vm.SelectedModerator?.Id, "Der Letzte im Alphabet steht schon vorher da - dann misst das Folgende nichts.");
+
+            vm.SelectedModerator = z;
+            vm.SignInCommand.Execute(null);
+            Assert.IsTrue(vm.SignedIn);
+            Session.SignOut();
+
+            Assert.AreEqual(z.Id, (await GeladenAsync()).SelectedModerator?.Id, "Nach dem Neustart ist jemand anderer vorgewaehlt: " + a.Designation);
+        }
+
         /// <summary>Der Abbruch-Knopf heißt beim Start anders als beim Wechsel.</summary>
         [TestMethod]
         public async Task TheCancelButtonIsNamedForTheSituation()

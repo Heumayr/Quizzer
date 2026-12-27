@@ -309,7 +309,7 @@ namespace Quizzer.Views.BuzzerViews
                 await SendTeamsAsync();
 
                 PendingJoins.Clear();
-                OnPropertyChanged(nameof(PendingJoinsVisibility));
+                MeldeAnfragen();
                 await EnableJoiningAsync();
                 Zuschauer.Hoere(_server.BuzzerController!.EventBus);
 

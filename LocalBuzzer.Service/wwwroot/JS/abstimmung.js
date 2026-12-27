@@ -4,7 +4,7 @@
 export function abstimmungsText(vote) {
     if (!vote) return "";
 
-    const stand = `${vote.voted ?? 0} von ${vote.of ?? 0} haben abgestimmt`;
+    const stand = `${vote.voted ?? 0} von ${vote.of ?? 0} abgestimmt`;
 
     if (vote.closed) {
         return vote.result ? `Euer Team: ${vote.result}` : `Abstimmung zu – ${stand}`;

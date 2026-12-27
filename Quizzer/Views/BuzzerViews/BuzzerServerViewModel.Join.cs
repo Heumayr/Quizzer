@@ -44,7 +44,7 @@ namespace Quizzer.Views.BuzzerViews
             _server.JoinRequests.Requested += request => RunOnUi(() =>
             {
                 PendingJoins.Add(new JoinItem(request));
-                OnPropertyChanged(nameof(PendingJoinsVisibility));
+                MeldeAnfragen();
             });
         }
 
@@ -75,9 +75,30 @@ namespace Quizzer.Views.BuzzerViews
 
         private AsyncRelayCommand? acceptJoinCommand;
 
-        public ICommand AcceptJoinCommand => acceptJoinCommand ??= new AsyncRelayCommand(async p =>
+        public ICommand AcceptJoinCommand => acceptJoinCommand ??= new AsyncRelayCommand(
+            p => p is JoinItem item ? NimmAnAsync(item) : Task.CompletedTask);
+
+        private AsyncRelayCommand? acceptAllJoinsCommand;
+
+        /// <summary>Zu Beginn des Abends melden sich alle auf einmal - einer nach dem anderen, damit jeder seinen Platz bekommt (M82).</summary>
+        public ICommand AcceptAllJoinsCommand => acceptAllJoinsCommand ??= new AsyncRelayCommand(async _ =>
         {
-            if (p is not JoinItem item || _server == null || Game == null)
+            foreach (var item in PendingJoins.ToList())
+                await NimmAnAsync(item);
+        });
+
+        /// <summary>Erst ab zwei Anfragen - bei einer steht „Annehmen“ schon daneben.</summary>
+        public Visibility AcceptAllVisibility => PendingJoins.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+
+        private void MeldeAnfragen()
+        {
+            OnPropertyChanged(nameof(PendingJoinsVisibility));
+            OnPropertyChanged(nameof(AcceptAllVisibility));
+        }
+
+        private async Task NimmAnAsync(JoinItem item)
+        {
+            if (_server == null || Game == null)
                 return;
 
             var player = await ResolveJoinPlayerAsync(item.Request);
@@ -103,7 +124,7 @@ namespace Quizzer.Views.BuzzerViews
 
             _server.JoinRequests.Accept(item.Request.Id, player.Id);
             RemoveJoin(item);
-        });
+        }
 
         private RelayCommand? declineJoinCommand;
 
@@ -155,7 +176,7 @@ namespace Quizzer.Views.BuzzerViews
         private void RemoveJoin(JoinItem item)
         {
             PendingJoins.Remove(item);
-            OnPropertyChanged(nameof(PendingJoinsVisibility));
+            MeldeAnfragen();
         }
     }
 }

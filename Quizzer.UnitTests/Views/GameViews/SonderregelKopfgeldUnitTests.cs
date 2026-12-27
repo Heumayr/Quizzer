@@ -34,6 +34,17 @@ namespace Quizzer.UnitTests.Views.GameViews
             Assert.AreEqual(Visibility.Visible, vm.Sonderregel.HinweisVisibility, "Der Beamer nennt den Gesuchten nicht.");
             Assert.AreEqual($"{SpecialRuleProfiles.Symbol} Kopfgeld auf {world.Players[0].CalculatedDisplayName}", vm.Sonderregel.Hinweis);
             Assert.AreEqual("Gesucht", anna.SonderregelText);
+
+            // --- Ohne Vorphase erklaert sich die Regel auf dem Startbildschirm, danach gehoert er der Frage (M82) ---
+            Assert.IsTrue(vm.CurrentStep?.IsStart, "Die Frage beginnt nicht am Start - dann misst das Folgende nichts.");
+            Assert.IsTrue(vm.Sonderregel.AmStart, "Das Kopfgeld erklaert sich nirgends.");
+            Assert.AreEqual("Sonderregel: Kopfgeld", vm.Vorlesen.Kopf);
+            StringAssert.StartsWith(vm.Vorlesen.Text, vm.Sonderregel.Regeltext);
+            StringAssert.EndsWith(vm.Vorlesen.Text, vm.Question.QuestionText);
+            Assert.AreEqual("Die Mitspieler sehen die Regel.", vm.Vorlesen.MitspielerSehen);
+            Assert.AreEqual(string.Empty, vm.Sonderregel.Stand);
+            await vm.NextStepCommnad!.ExecuteAsync(null);
+            Assert.AreNotEqual("Sonderregel: Kopfgeld", vm.Vorlesen.Kopf, "Nach dem Start steht noch die Regel da.");
             Assert.AreEqual("Jäger", bert.SonderregelText);
 
             // --- Bert richtig: Anna zahlt, ohne bewertet zu sein ---
@@ -63,6 +74,16 @@ namespace Quizzer.UnitTests.Views.GameViews
                 merk.Aenderungen().ToList(), "Die Ruecknahme sieht das Kopfgeld nicht auf allen Karten.");
             await merk.NimmZurueckAsync(world.Game);
             Assert.IsTrue(world.Coordinate.QuestionResults.All(r => r.FinalScore == 0), "Nach der Ruecknahme steht noch ein Teil des Kopfgelds.");
+        }
+
+        /// <summary>Sind alle gleichauf, ist niemand gesucht - dann wird auch keine Regel vorgelesen.</summary>
+        [TestMethod]
+        public async Task WithoutALeaderNothingIsExplained()
+        {
+            var vm = await OeffneAsync(CellSpecialRule.Bounty, spieler: 2, kontostaende: [20, 20]);
+
+            Assert.IsFalse(vm.Sonderregel.AmStart, "Es wird ein Kopfgeld erklaert, das nicht gilt.");
+            Assert.AreEqual(vm.Question!.TypDisplayName, vm.Vorlesen.Kopf);
         }
 
         /// <summary>R4-5: „Ohne Wertung“ von Hand auf der Karte der Gesuchten - sie zahlt weiter, sonst bekaeme der Jaeger Punkte aus dem Nichts.</summary>

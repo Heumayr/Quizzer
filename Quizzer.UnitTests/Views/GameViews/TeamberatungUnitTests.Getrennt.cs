@@ -10,6 +10,23 @@ namespace Quizzer.UnitTests.Views.GameViews
     /// </summary>
     public partial class TeamberatungUnitTests
     {
+        /// <summary>Wer nie ein Telefon angemeldet hat, spricht nicht, solange im Team jemand eins hat; ohne ein einziges bleibt die Folge (M82).</summary>
+        [TestMethod]
+        public async Task SomeoneWithoutAPhoneOnlySpeaksIfNobodyInTheTeamHasOne()
+        {
+            FensterEinrichten = _ =>
+            {
+                foreach (var i in new[] { 0, 2, 3 })
+                    world!.Players[i].ConnectionState = PlayerConnection.Unknown;
+
+                return Task.CompletedTask;
+            };
+
+            await OeffneTeamberatungAsync();
+
+            CollectionAssert.AreEquivalent(new[] { Id(1), Id(2) }, Hub.AnswerLock.Answerers!.ToArray(), "Für das Team spricht jemand ohne Telefon.");
+        }
+
         [TestMethod]
         public async Task LiftingTheJokerBlockDoesNotBringBackADisconnectedSpeaker()
         {

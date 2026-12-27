@@ -81,6 +81,83 @@ namespace Quizzer.UnitTests.Views.GameViews
                 CollectionAssert.AreEqual(new[] { 1, -1 }, richtungen);
             });
 
+        /// <summary>Eine Regel ohne Vorphase steht nur auf dem Startbildschirm - beim naechsten Schritt gehoert er der Frage (M82).</summary>
+        [TestMethod]
+        public void ARuleWithoutPrePhaseIsExplainedOnTheStartScreenOnly()
+            => UiTestHost.Run(() =>
+            {
+                const string regeltext = "Wer richtig liegt, bekommt das Kopfgeld.";
+                var vm = new QuestionPreviewViewModel();
+                vm.SetQuestion(Frage(QuestionType.Default));
+                vm.Beamer.ShowQuestionView = Visibility.Visible;
+                var ansicht = new QuestionScreenView { DataContext = vm.Beamer };
+                var fenster = new Window { Content = ansicht, Width = 960, Height = 540, ShowActivated = false };
+                fenster.Show();
+
+                try
+                {
+                    var regel = vm.Beamer.QuestionStepViewContext!.Sonderregel!;
+                    regel.Zeige("Kopfgeld", regeltext, string.Empty, vorphaseLaeuft: false);
+                    Pump();
+                    Assert.IsFalse(Lesbar(ansicht).Contains(regeltext), "Eine Regel mit Vorphase stuende noch einmal da.");
+
+                    regel.ErklaereAmStart();
+                    Pump();
+                    CollectionAssert.Contains(Lesbar(ansicht).ToArray(), regeltext, "Der Beamer erklaert die Regel nicht.");
+
+                    vm.NextCommand.Execute(null);
+                    Pump();
+                    Assert.IsFalse(Lesbar(ansicht).Contains(regeltext), "Die Regel verdeckt die Frage.");
+                    CollectionAssert.Contains(Lesbar(ansicht).ToArray(), Fragetext);
+                }
+                finally
+                {
+                    fenster.Close();
+                }
+            });
+
+        /// <summary>Hinweis und Auflösung einer Regel stehen neben der Frage, nicht auf ihr - sie verdeckten sonst Antworten (M82).</summary>
+        [TestMethod]
+        public void TheRuleNeverCoversTheQuestion()
+            => UiTestHost.Run(() =>
+            {
+                var vm = new QuestionPreviewViewModel();
+                vm.SetQuestion(Frage(QuestionType.MultipleChoice));
+                vm.Beamer.ShowQuestionView = Visibility.Visible;
+                var ansicht = new QuestionScreenView { DataContext = vm.Beamer };
+                var fenster = new Window { Content = ansicht, Width = 960, Height = 540, ShowActivated = false };
+                fenster.Show();
+
+                try
+                {
+                    while (vm.CanNext)
+                        vm.NextCommand.Execute(null);
+
+                    var regel = vm.Beamer.QuestionStepViewContext!.Sonderregel!;
+                    regel.Zeige("Team-Abstimmung", "Die Mehrheit gilt.", string.Empty, vorphaseLaeuft: false, hinweis: "Jeder stimmt für sich");
+                    regel.ZeigeAufloesung(["Rot – C (1 von 2)", "Blau – C (1 von 1)", "Grün – D (1 von 1)"]);
+                    Pump();
+
+                    var hinweis = Platz(ansicht, "Regelhinweis");
+                    var inhalt = Platz(ansicht, "Inhalt");
+                    var aufloesung = Platz(ansicht, "Regelaufloesung");
+
+                    Assert.IsTrue(hinweis.Height > 10 && aufloesung.Height > 30 && inhalt.Height > 100, $"Etwas fehlt: {hinweis} / {inhalt} / {aufloesung}");
+                    Assert.IsTrue(hinweis.Bottom <= inhalt.Top + 0.5, $"Der Hinweis verdeckt die Frage: {hinweis} / {inhalt}");
+                    Assert.IsTrue(aufloesung.Top >= inhalt.Bottom - 0.5, $"Die Auflösung verdeckt die Antworten: {aufloesung} / {inhalt}");
+                }
+                finally
+                {
+                    fenster.Close();
+                }
+            });
+
+        private static Rect Platz(QuestionScreenView ansicht, string name)
+        {
+            var teil = (FrameworkElement)ansicht.FindName(name);
+            return new Rect(teil.TranslatePoint(new Point(), ansicht), teil.TranslatePoint(new Point(teil.ActualWidth, teil.ActualHeight), ansicht));
+        }
+
         /// <summary>
         /// <b>Auf dem Startbildschirm ist kein Fragetext lesbar</b> (Nutzerwort 2026-09-06) - auch keiner, der unter einer Karte
         /// liegt oder gerade verblasst. Und schnelles Durchklicken landet auf dem letzten Schritt, ohne dass etwas liegen bleibt.
